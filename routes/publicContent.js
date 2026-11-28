@@ -85,26 +85,38 @@ function registerPublicPlatformRoutes(app, { db, dbPath, jwtSecret, searchEngine
     }
   });
 
+  function getRequestBaseUrl(req) {
+    const rawProto = req.get('x-forwarded-proto') || req.protocol || 'https';
+    const proto = String(rawProto).split(',')[0].trim() || 'https';
+    const host = String(req.get('host') || 'pryaska.net').trim();
+    return `${proto}://${host}`;
+  }
+
+  const CANONICAL_ORIGIN = 'https://pryaska.net';
+
   // 3. SEO: robots.txt
   app.get('/robots.txt', (req, res) => {
-    const baseUrl = `${req.protocol}://${req.get('host')}`;
+    const baseUrl = getRequestBaseUrl(req);
+    const sitemapHost = baseUrl.includes('pryaska.net') ? CANONICAL_ORIGIN : baseUrl;
     res.type('text/plain').send(
-      `User-agent: *\nAllow: /\nAllow: /dreams\nAllow: /articles\nAllow: /poems\nAllow: /hezara\nAllow: /privacy\nAllow: /terms\nDisallow: /api/\n\nSitemap: ${baseUrl}/sitemap.xml\n`
+      `User-agent: *\nAllow: /\nAllow: /dreams\nAllow: /articles\nAllow: /poems\nAllow: /hezara\nAllow: /exams\nAllow: /privacy\nAllow: /terms\nDisallow: /api/\n\nSitemap: ${sitemapHost}/sitemap.xml\n`
     );
   });
 
   // 4. SEO: Dynamic XML Sitemap
   app.get('/sitemap.xml', (req, res) => {
     try {
-      const baseUrl = `${req.protocol}://${req.get('host')}`;
+      const reqBase = getRequestBaseUrl(req);
+      const baseUrl = reqBase.includes('pryaska.net') ? CANONICAL_ORIGIN : reqBase;
       const urls = [
         { loc: `${baseUrl}/`, priority: '1.0', changefreq: 'daily' },
-        { loc: `${baseUrl}/dreams`, priority: '0.9', changefreq: 'daily' },
-        { loc: `${baseUrl}/articles`, priority: '0.9', changefreq: 'weekly' },
+        { loc: `${baseUrl}/dreams`, priority: '0.95', changefreq: 'daily' },
         { loc: `${baseUrl}/poems`, priority: '0.9', changefreq: 'weekly' },
+        { loc: `${baseUrl}/articles`, priority: '0.9', changefreq: 'weekly' },
         { loc: `${baseUrl}/hezara`, priority: '0.9', changefreq: 'weekly' },
-        { loc: `${baseUrl}/privacy`, priority: '0.6', changefreq: 'monthly' },
-        { loc: `${baseUrl}/terms`, priority: '0.6', changefreq: 'monthly' }
+        { loc: `${baseUrl}/exams`, priority: '0.7', changefreq: 'monthly' },
+        { loc: `${baseUrl}/privacy`, priority: '0.5', changefreq: 'monthly' },
+        { loc: `${baseUrl}/terms`, priority: '0.5', changefreq: 'monthly' }
       ];
 
       try {
@@ -155,34 +167,39 @@ function registerPublicPlatformRoutes(app, { db, dbPath, jwtSecret, searchEngine
     }
   });
 
-  // 5. Dynamic SEO & Open Graph HTML Server for Public Pages
+  // 5. Dynamic SEO, Canonical, Open Graph & Schema.org JSON-LD Server for Public Pages
   function buildSeoMeta(req, pageKey) {
-    const baseUrl = `${req.protocol}://${req.get('host')}`;
+    const reqBase = getRequestBaseUrl(req);
+    const baseUrl = CANONICAL_ORIGIN;
     const id = Number(req.query.id) || 0;
     const defaultImage = `${baseUrl}/images/logo.jpg`;
 
     const defaults = {
       home: {
-        title: 'پریاسکەی عەبدی | پێگەی زانست و لێکدانەوەی خەون',
-        description: 'ناوەندێکی زانستی، فیکری و پەروەردەیی بۆ وانە شەرعییەکان، لێکدانەوەی خەون، وتار و شیعری پریاسکەی عەبدی.',
+        title: 'پریاسکەی عەبدی | ئازاد عەبدی (ئازادی معەبیر) — تەعبیری خەون و زانست',
+        description: 'پێگەی فەرمی پریاسکە (پریاسکەی عەبدی) تایبەت بە مامۆستا ئازاد عەبدی (ئازادی معەبیر / ئازادی موعەبیر) بۆ زانستی تەعبیری خەون، لێکدانەوەی خەون، وانە، شیعر و وتارەکان.',
+        keywords: 'پریاسکە, پریاسکەی عەبدی, ئازاد عەبدی, مامۆستا ئازاد عەبدی, ئازادی معەبیر, ئازادی موعەبیر, تەعبیری خەون, لێکدانەوەی خەون, تەئویلی خەون, هەزارەی عەبدی, pryaska',
         image: defaultImage,
         url: `${baseUrl}/`
       },
       dreams: {
-        title: 'خەونە لێکدراوەکان | پریاسکەی عەبدی',
-        description: 'ئەرشیفی خەونە لێکدراوەکان بە ڕاڤەی زانستی و شەرعی لە پریاسکەی عەبدی.',
+        title: 'خەونە لێکدراوەکان | تەعبیری خەون — ئازاد عەبدی (ئازادی معەبیر) | پریاسکە',
+        description: 'ئەرشیفی خەونە لێکدراوەکان و تەعبیری خەون بە ڕاڤەی زانستی و شەرعی لەلایەن ئازاد عەبدی (ئازادی معەبیر) لە پێگەی پریاسکەی عەبدی.',
+        keywords: 'تەعبیری خەون, لێکدانەوەی خەون, خەونە لێکدراوەکان, ئازادی معەبیر, ئازادی موعەبیر, ئازاد عەبدی, پریاسکە, پریاسکەی عەبدی',
         image: defaultImage,
         url: `${baseUrl}/dreams`
       },
       articles: {
-        title: 'پریاسکەی وتار | پریاسکەی عەبدی',
-        description: 'ناوەندێکی زانستی و ئەدەبی بۆ نووسین و بڵاوکردنەوەی وتارە زانستی، ئەدەبی و فیکرییەکان.',
+        title: 'پریاسکەی وتار — بابەتە زانستی و ئەدەبییەکان | پریاسکەی عەبدی',
+        description: 'وتار و نووسینە زانستی، ئەدەبی و فیکرییەکان دەربارەی زانستی تەعبیری خەون و پەروەردە لە پریاسکەی عەبدی (ئازاد عەبدی).',
+        keywords: 'پریاسکەی وتار, پریاسکە, پریاسکەی عەبدی, ئازاد عەبدی, تەعبیری خەون, وتار',
         image: defaultImage,
         url: `${baseUrl}/articles`
       },
       poems: {
-        title: 'پریاسکەی شیعر | شیعرەکانی مامۆستا ئازاد',
-        description: 'کۆمەڵە شیعر و هەڵبەستە ڕوحانی و ئەدەبییەکانی مامۆستا ئازاد لە پریاسکەی عەبدی.',
+        title: 'پریاسکەی عەبدی — دیوانی شیعرەکانی ئازاد عەبدی | پریاسکە',
+        description: 'دیوان و کۆمەڵە شیعرە ڕوحانی و ئەدەبییەکانی ئازاد عەبدی (ئازادی معەبیر / م. ئازاد) لە پلاتفۆرمی پریاسکەی عەبدی.',
+        keywords: 'پریاسکەی عەبدی, شیعری ئازاد عەبدی, ئازاد عەبدی, ئازادی معەبیر, پریاسکەی ئەدەبی, پریاسکە',
         image: defaultImage,
         url: `${baseUrl}/poems`
       }
@@ -195,22 +212,22 @@ function registerPublicPlatformRoutes(app, { db, dbPath, jwtSecret, searchEngine
         if (pageKey === 'dreams') {
           const d = db.prepare('SELECT id, title, dream_text, interpretation, image_url FROM dream_posts WHERE id = ?').get(id);
           if (d) {
-            meta.title = `${d.title} | خەونە لێکدراوەکان`;
+            meta.title = `${d.title} | تەعبیری خەون — پریاسکەی عەبدی`;
             meta.description = String(d.interpretation || d.dream_text || meta.description).replace(/\s+/g, ' ').slice(0, 170);
-            if (d.image_url) meta.image = d.image_url.startsWith('http') ? d.image_url : `${baseUrl}${d.image_url}`;
+            if (d.image_url) meta.image = d.image_url.startsWith('http') ? d.image_url : `${reqBase}${d.image_url}`;
             meta.url = `${baseUrl}/dreams?id=${d.id}`;
           }
         } else if (pageKey === 'articles') {
           const a = db.prepare("SELECT id, title, content FROM articles WHERE id = ? AND status = 'approved'").get(id);
           if (a) {
-            meta.title = `${a.title} | پریاسکەی وتار`;
+            meta.title = `${a.title} | پریاسکەی وتار — پریاسکەی عەبدی`;
             meta.description = String(a.content || meta.description).replace(/\s+/g, ' ').slice(0, 170);
             meta.url = `${baseUrl}/articles?id=${a.id}`;
           }
         } else if (pageKey === 'poems') {
           const p = db.prepare('SELECT id, title, content FROM poems WHERE id = ?').get(id);
           if (p) {
-            meta.title = `${p.title} | پریاسکەی شیعر`;
+            meta.title = `${p.title} | پریاسکەی عەبدی — ئازاد عەبدی`;
             meta.description = String(p.content || meta.description).replace(/\s+/g, ' ').slice(0, 170);
             meta.url = `${baseUrl}/poems?id=${p.id}`;
           }
@@ -221,6 +238,55 @@ function registerPublicPlatformRoutes(app, { db, dbPath, jwtSecret, searchEngine
     return meta;
   }
 
+  function buildJsonLd(meta) {
+    const graph = {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'WebSite',
+          '@id': `${CANONICAL_ORIGIN}/#website`,
+          url: `${CANONICAL_ORIGIN}/`,
+          name: 'پریاسکەی عەبدی',
+          alternateName: ['پریاسکە', 'Pryaska', 'پریاسکەی ئازادی معەبیر', 'پریاسکەی ئازادی موعەبیر'],
+          inLanguage: 'ckb',
+          description: 'پێگەی فەرمی پریاسکەی عەبدی تایبەت بە مامۆستا ئازاد عەبدی (ئازادی معەبیر) بۆ فێربوونی زانستی تەعبیری خەون، لێکدانەوەی خەون، شیعر و وتار.',
+          potentialAction: {
+            '@type': 'SearchAction',
+            target: `${CANONICAL_ORIGIN}/?q={search_term_string}`,
+            'query-input': 'required name=search_term_string'
+          }
+        },
+        {
+          '@type': 'Person',
+          '@id': `${CANONICAL_ORIGIN}/#azad-abdy`,
+          name: 'ئازاد عەبدی',
+          alternateName: ['ئازادی معەبیر', 'ئازادی موعەبیر', 'مامۆستا ئازاد عەبدی', 'م. ئازاد'],
+          jobTitle: 'معەبیر و مامۆستای زانستی تەعبیری خەون',
+          knowsAbout: ['تەعبیری خەون', 'لێکدانەوەی خەون', 'تەئویلی خەون', 'ئەدەب و شیعری کوردی'],
+          url: `${CANONICAL_ORIGIN}/`
+        },
+        {
+          '@type': 'EducationalOrganization',
+          '@id': `${CANONICAL_ORIGIN}/#organization`,
+          name: 'پریاسکەی عەبدی',
+          alternateName: ['پریاسکە', 'پلاتفۆرمی پریاسکە'],
+          url: `${CANONICAL_ORIGIN}/`,
+          logo: `${CANONICAL_ORIGIN}/images/logo.jpg`,
+          founder: { '@id': `${CANONICAL_ORIGIN}/#azad-abdy` }
+        },
+        {
+          '@type': 'WebPage',
+          url: meta.url,
+          name: meta.title,
+          description: meta.description,
+          inLanguage: 'ckb',
+          isPartOf: { '@id': `${CANONICAL_ORIGIN}/#website` }
+        }
+      ]
+    };
+    return JSON.stringify(graph).replace(/<\//g, '<\\/');
+  }
+
   function serveHtmlWithSeo(req, res, filename, pageKey) {
     res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
     const filePath = path.join(publicDir, filename);
@@ -228,7 +294,12 @@ function registerPublicPlatformRoutes(app, { db, dbPath, jwtSecret, searchEngine
       let html = fs.readFileSync(filePath, 'utf8');
       const meta = buildSeoMeta(req, pageKey);
       const seoBlock = [
+        `  <link rel="canonical" href="${escapeHtmlAttr(meta.url)}">`,
+        `  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">`,
+        `  <meta name="author" content="ئازاد عەبدی — پریاسکەی عەبدی">`,
+        `  <meta name="keywords" content="${escapeHtmlAttr(meta.keywords)}">`,
         `  <meta name="description" content="${escapeHtmlAttr(meta.description)}">`,
+        `  <meta property="og:locale" content="ckb_IQ">`,
         `  <meta property="og:site_name" content="پریاسکەی عەبدی">`,
         `  <meta property="og:type" content="${req.query.id ? 'article' : 'website'}">`,
         `  <meta property="og:title" content="${escapeHtmlAttr(meta.title)}">`,
@@ -238,15 +309,13 @@ function registerPublicPlatformRoutes(app, { db, dbPath, jwtSecret, searchEngine
         `  <meta name="twitter:card" content="summary_large_image">`,
         `  <meta name="twitter:title" content="${escapeHtmlAttr(meta.title)}">`,
         `  <meta name="twitter:description" content="${escapeHtmlAttr(meta.description)}">`,
-        `  <meta name="twitter:image" content="${escapeHtmlAttr(meta.image)}">`
+        `  <meta name="twitter:image" content="${escapeHtmlAttr(meta.image)}">`,
+        `  <script type="application/ld+json">${buildJsonLd(meta)}</script>`
       ].join('\n');
 
-      // Inject Open Graph tags cleanly right before </head> if not already present
+      html = html.replace(/<title>[^<]*<\/title>/i, `<title>${escapeHtmlAttr(meta.title)}</title>`);
       if (!html.includes('property="og:title"')) {
         html = html.replace('</head>', `${seoBlock}\n</head>`);
-      }
-      if (req.query.id) {
-        html = html.replace(/<title>[^<]*<\/title>/i, `<title>${escapeHtmlAttr(meta.title)}</title>`);
       }
       res.setHeader('Content-Type', 'text/html; charset=utf-8');
       return res.send(html);
