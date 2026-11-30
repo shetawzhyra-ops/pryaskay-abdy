@@ -1315,6 +1315,18 @@
         let audioDuration = dreamRecordSeconds || 0;
 
         try {
+          const token = localStorage.getItem('ferga_token') || localStorage.getItem('seereen_token') || '';
+          const uploadMediaFile = async (fd, errMsg) => {
+            const upRes = await fetch('/api/dreams/upload-media', {
+              method: 'POST',
+              headers: token ? { 'Authorization': 'Bearer ' + token } : {},
+              body: fd
+            });
+            const upData = await upRes.json();
+            if (!upRes.ok || !upData.success) throw new Error(upData.error || errMsg);
+            return upData.url;
+          };
+
           if (mediaType === 'audio') {
             const audioInput = document.getElementById('dreamAudioFileInput');
             const hasAudioFile = audioInput && audioInput.files && audioInput.files[0];
@@ -1322,10 +1334,7 @@
               const fd = new FormData();
               if (dreamRecordedAudioBlob) fd.append('media', dreamRecordedAudioBlob, 'voice-' + Date.now() + '.webm');
               else fd.append('media', audioInput.files[0]);
-              const upRes = await fetch('/api/dreams/upload-media', { method: 'POST', body: fd });
-              const upData = await upRes.json();
-              if (!upData.success) throw new Error(upData.error || 'هەڵە لە بارکردنی دەنگ');
-              uploadedMediaUrl = upData.url;
+              uploadedMediaUrl = await uploadMediaFile(fd, 'هەڵە لە بارکردنی دەنگ');
             } else {
               mediaType = 'text';
             }
@@ -1334,10 +1343,7 @@
             if (imgInput && imgInput.files && imgInput.files[0]) {
               const fd = new FormData();
               fd.append('media', imgInput.files[0]);
-              const upRes = await fetch('/api/dreams/upload-media', { method: 'POST', body: fd });
-              const upData = await upRes.json();
-              if (!upData.success) throw new Error(upData.error || 'هەڵە لە بارکردنی وێنە');
-              uploadedMediaUrl = upData.url;
+              uploadedMediaUrl = await uploadMediaFile(fd, 'هەڵە لە بارکردنی وێنە');
             } else if (imageUrlTyped) {
               uploadedMediaUrl = imageUrlTyped;
             } else {
@@ -1348,10 +1354,7 @@
             if (vidInput && vidInput.files && vidInput.files[0]) {
               const fd = new FormData();
               fd.append('media', vidInput.files[0]);
-              const upRes = await fetch('/api/dreams/upload-media', { method: 'POST', body: fd });
-              const upData = await upRes.json();
-              if (!upData.success) throw new Error(upData.error || 'هەڵە لە بارکردنی ڤیدیۆ');
-              uploadedMediaUrl = upData.url;
+              uploadedMediaUrl = await uploadMediaFile(fd, 'هەڵە لە بارکردنی ڤیدیۆ');
             } else {
               mediaType = 'text';
             }

@@ -9072,6 +9072,18 @@ async function handlePublishDreamPostSubmit(event) {
   try {
     let uploadedMediaUrl = '';
 
+    const authTok = token || localStorage.getItem('ferga_token') || localStorage.getItem('seereen_token') || '';
+    const uploadDreamMedia = async (formData, errMsg) => {
+      const upRes = await fetch('/api/dreams/upload-media', {
+        method: 'POST',
+        headers: authTok ? { 'Authorization': `Bearer ${authTok}` } : {},
+        body: formData
+      });
+      const upData = await upRes.json();
+      if (upRes.ok && upData.success) return upData.url;
+      throw new Error(upData.error || errMsg);
+    };
+
     // Handle Upload depending on selected type
     if (mediaType === 'audio') {
       const fileInput = document.getElementById('pdpAudioFileInput');
@@ -9083,48 +9095,21 @@ async function handlePublishDreamPostSubmit(event) {
         } else if (hasAudioFile) {
           formData.append('media', fileInput.files[0]);
         }
-        const upRes = await fetch('/api/dreams/upload-media', {
-          method: 'POST',
-          body: formData
-        });
-        const upData = await upRes.json();
-        if (upData.success) {
-          uploadedMediaUrl = upData.url;
-        } else {
-          throw new Error(upData.error || 'هەڵە لە بارکردنی فایلی دەنگ');
-        }
+        uploadedMediaUrl = await uploadDreamMedia(formData, 'هەڵە لە بارکردنی فایلی دەنگ');
       }
     } else if (mediaType === 'image') {
       const imgInput = document.getElementById('pdpImageFileInput');
       if (imgInput && imgInput.files && imgInput.files[0]) {
         const formData = new FormData();
         formData.append('media', imgInput.files[0]);
-        const upRes = await fetch('/api/dreams/upload-media', {
-          method: 'POST',
-          body: formData
-        });
-        const upData = await upRes.json();
-        if (upData.success) {
-          uploadedMediaUrl = upData.url;
-        } else {
-          throw new Error(upData.error || 'هەڵە لە بارکردنی وێنە');
-        }
+        uploadedMediaUrl = await uploadDreamMedia(formData, 'هەڵە لە بارکردنی وێنە');
       }
     } else if (mediaType === 'video') {
       const vidInput = document.getElementById('pdpVideoFileInput');
       if (vidInput && vidInput.files && vidInput.files[0]) {
         const formData = new FormData();
         formData.append('media', vidInput.files[0]);
-        const upRes = await fetch('/api/dreams/upload-media', {
-          method: 'POST',
-          body: formData
-        });
-        const upData = await upRes.json();
-        if (upData.success) {
-          uploadedMediaUrl = upData.url;
-        } else {
-          throw new Error(upData.error || 'هەڵە لە بارکردنی ڤیدیۆ');
-        }
+        uploadedMediaUrl = await uploadDreamMedia(formData, 'هەڵە لە بارکردنی ڤیدیۆ');
       }
     }
 
@@ -9143,7 +9128,10 @@ async function handlePublishDreamPostSubmit(event) {
 
     const postRes = await fetch('/api/dreams/posts', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        ...(authTok ? { 'Authorization': `Bearer ${authTok}` } : {})
+      },
       body: JSON.stringify(payload)
     });
     const postData = await postRes.json();
@@ -9622,6 +9610,7 @@ async function handleEditDreamPostSubmit(event) {
   if (submitText) submitText.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> پاشەکەوتکردن...';
 
   try {
+    const authTok = token || localStorage.getItem('ferga_token') || localStorage.getItem('seereen_token') || '';
     let uploadedMediaUrl = directUrl;
 
     // If a new file was uploaded
@@ -9630,10 +9619,11 @@ async function handleEditDreamPostSubmit(event) {
       formData.append('media', editPdpNewSelectedFile);
       const upRes = await fetch('/api/dreams/upload-media', {
         method: 'POST',
+        headers: authTok ? { 'Authorization': `Bearer ${authTok}` } : {},
         body: formData
       });
       const upData = await upRes.json();
-      if (upData.success) {
+      if (upRes.ok && upData.success) {
         uploadedMediaUrl = upData.url;
       } else {
         throw new Error(upData.error || 'هەڵە لە بارکردنی فایل');
@@ -9656,7 +9646,10 @@ async function handleEditDreamPostSubmit(event) {
 
     const res = await fetch(`/api/dreams/posts/${postId}`, {
       method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        ...(authTok ? { 'Authorization': `Bearer ${authTok}` } : {})
+      },
       body: JSON.stringify(payload)
     });
 
@@ -9696,8 +9689,10 @@ async function deleteDreamPostDirect(postId, fromEditModal = false) {
   }
 
   try {
+    const authTok = token || localStorage.getItem('ferga_token') || localStorage.getItem('seereen_token') || '';
     const res = await fetch(`/api/dreams/posts/${postId}`, {
-      method: 'DELETE'
+      method: 'DELETE',
+      headers: authTok ? { 'Authorization': `Bearer ${authTok}` } : {}
     });
     const data = await res.json();
     if (!res.ok || !data.success) {

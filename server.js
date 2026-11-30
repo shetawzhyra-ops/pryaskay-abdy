@@ -894,7 +894,29 @@ app.post('/api/dreams/posts/:id/react', (req, res) => {
   }
 });
 
-app.post('/api/dreams/upload-media', (req, res) => {
+function requireDreamPublisher(req, res, next) {
+  const u = req.user;
+  const role = String(u?.role || '').toLowerCase().trim();
+  const uname = String(u?.username || '').toLowerCase().trim();
+  const fname = String(u?.full_name || '').trim();
+  const allowed = Boolean(
+    u && (
+      role === 'admin' ||
+      role === 'super_admin' ||
+      role === 'teacher' ||
+      uname === 'azad' ||
+      Number(u.id) === 6 ||
+      fname.includes('ئازاد') ||
+      isHemnOrAzadUser(u)
+    )
+  );
+  if (!allowed) {
+    return res.status(403).json({ success: false, error: 'تەنها مامۆستا و ئەدمین دەسەڵاتی بڵاوکردنەوە و بەڕێوەبردنی خەونەکانیان هەیە' });
+  }
+  next();
+}
+
+app.post('/api/dreams/upload-media', authMiddleware, requireDreamPublisher, (req, res) => {
   upload.single('media')(req, res, async (err) => {
     if (err) {
       return res.status(400).json({ error: err.message || 'هەڵە لە بارکردنی فایل' });
@@ -911,7 +933,7 @@ app.post('/api/dreams/upload-media', (req, res) => {
   });
 });
 
-app.post('/api/dreams/posts', (req, res) => {
+app.post('/api/dreams/posts', authMiddleware, requireDreamPublisher, (req, res) => {
   try {
     const {
       title,
@@ -957,7 +979,7 @@ app.post('/api/dreams/posts', (req, res) => {
   }
 });
 
-app.put('/api/dreams/posts/:id', (req, res) => {
+app.put('/api/dreams/posts/:id', authMiddleware, requireDreamPublisher, (req, res) => {
   try {
     const { id } = req.params;
     const { title, dream_text, interpretation, author_name, author_badge, image_url, media_type, video_url, audio_url, audio_duration } = req.body;
@@ -985,7 +1007,7 @@ app.put('/api/dreams/posts/:id', (req, res) => {
   }
 });
 
-app.delete('/api/dreams/posts/:id', (req, res) => {
+app.delete('/api/dreams/posts/:id', authMiddleware, requireDreamPublisher, (req, res) => {
   try {
     const { id } = req.params;
     deleteDreamPost(Number(id));
