@@ -99,7 +99,7 @@ function registerPublicPlatformRoutes(app, { db, dbPath, jwtSecret, searchEngine
     const baseUrl = getRequestBaseUrl(req);
     const sitemapHost = baseUrl.includes('pryaska.net') ? CANONICAL_ORIGIN : baseUrl;
     res.type('text/plain').send(
-      `User-agent: *\nAllow: /\nAllow: /dreams\nAllow: /articles\nAllow: /poems\nAllow: /hezara\nAllow: /exams\nAllow: /privacy\nAllow: /terms\nDisallow: /api/\n\nSitemap: ${sitemapHost}/sitemap.xml\n`
+      `User-agent: *\nAllow: /\nAllow: /dreams\nAllow: /articles\nAllow: /poems\nAllow: /faq\nAllow: /hezara\nAllow: /exams\nAllow: /privacy\nAllow: /terms\nDisallow: /api/\n\nSitemap: ${sitemapHost}/sitemap.xml\n`
     );
   });
 
@@ -113,6 +113,7 @@ function registerPublicPlatformRoutes(app, { db, dbPath, jwtSecret, searchEngine
         { loc: `${baseUrl}/dreams`, priority: '0.95', changefreq: 'daily' },
         { loc: `${baseUrl}/poems`, priority: '0.9', changefreq: 'weekly' },
         { loc: `${baseUrl}/articles`, priority: '0.9', changefreq: 'weekly' },
+        { loc: `${baseUrl}/faq`, priority: '0.9', changefreq: 'weekly' },
         { loc: `${baseUrl}/hezara`, priority: '0.9', changefreq: 'weekly' },
         { loc: `${baseUrl}/exams`, priority: '0.7', changefreq: 'monthly' },
         { loc: `${baseUrl}/privacy`, priority: '0.5', changefreq: 'monthly' },
@@ -149,6 +150,18 @@ function registerPublicPlatformRoutes(app, { db, dbPath, jwtSecret, searchEngine
           urls.push({
             loc: `${baseUrl}/poems?id=${p.id}`,
             lastmod: p.created_at ? new Date(p.created_at).toISOString().slice(0, 10) : undefined,
+            priority: '0.8',
+            changefreq: 'monthly'
+          });
+        }
+      } catch (e) {}
+
+      try {
+        const faqs = db.prepare('SELECT id, created_at FROM faq_posts ORDER BY created_at DESC LIMIT 100').all();
+        for (const f of faqs) {
+          urls.push({
+            loc: `${baseUrl}/faq?id=${f.id}`,
+            lastmod: f.created_at ? new Date(f.created_at).toISOString().slice(0, 10) : undefined,
             priority: '0.8',
             changefreq: 'monthly'
           });
@@ -202,6 +215,13 @@ function registerPublicPlatformRoutes(app, { db, dbPath, jwtSecret, searchEngine
         keywords: 'پریاسکەی عەبدی, شیعری ئازاد عەبدی, ئازاد عەبدی, ئازادی معەبیر, پریاسکەی ئەدەبی, پریاسکە',
         image: defaultImage,
         url: `${baseUrl}/poems`
+      },
+      faq: {
+        title: 'وەڵامی پسیارە باوەکان | پریاسکەی عەبدی — ئازاد عەبدی',
+        description: 'وەڵامی پرسیارە باوەکان دەربارەی تەعبیری خەون، زانست، شەرع و ڕێنماییەکانی ئازاد عەبدی (ئازادی معەبیر) لە پلاتفۆرمی پریاسکەی عەبدی.',
+        keywords: 'وەڵامی پسیارە باوەکان, وەڵامی پرسیارە باوەکان, پریاسکە, پریاسکەی عەبدی, ئازاد عەبدی, ئازادی معەبیر, تەعبیری خەون',
+        image: defaultImage,
+        url: `${baseUrl}/faq`
       }
     };
 
@@ -230,6 +250,14 @@ function registerPublicPlatformRoutes(app, { db, dbPath, jwtSecret, searchEngine
             meta.title = `${p.title} | پریاسکەی عەبدی — ئازاد عەبدی`;
             meta.description = String(p.content || meta.description).replace(/\s+/g, ' ').slice(0, 170);
             meta.url = `${baseUrl}/poems?id=${p.id}`;
+          }
+        } else if (pageKey === 'faq') {
+          const f = db.prepare('SELECT id, title, content, image_url FROM faq_posts WHERE id = ?').get(id);
+          if (f) {
+            meta.title = `${f.title} | وەڵامی پسیارە باوەکان — پریاسکەی عەبدی`;
+            meta.description = String(f.content || meta.description).replace(/\s+/g, ' ').slice(0, 170);
+            if (f.image_url) meta.image = f.image_url.startsWith('http') ? f.image_url : `${reqBase}${f.image_url}`;
+            meta.url = `${baseUrl}/faq?id=${f.id}`;
           }
         }
       } catch (e) {}
@@ -327,6 +355,7 @@ function registerPublicPlatformRoutes(app, { db, dbPath, jwtSecret, searchEngine
   app.get('/dreams', (req, res) => serveHtmlWithSeo(req, res, 'dreams.html', 'dreams'));
   app.get('/poems', (req, res) => serveHtmlWithSeo(req, res, 'poems.html', 'poems'));
   app.get('/articles', (req, res) => serveHtmlWithSeo(req, res, 'articles.html', 'articles'));
+  app.get('/faq', (req, res) => serveHtmlWithSeo(req, res, 'faq.html', 'faq'));
   app.get('/', (req, res) => serveHtmlWithSeo(req, res, 'index.html', 'home'));
 }
 

@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <script>try{sessionStorage.setItem('has_visited_section','true');document.documentElement.classList.remove('dark');}catch(e){}</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="/images/icon-192.png?v=6">
+  <meta name="theme-color" content="#334032">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>وەڵامی پسیارە باوەکان — پریاسکەی عەبدی</title>
+
+  <!-- Favicon -->
+  <link rel="apple-touch-icon" href="/images/icon-192.png?v=6">
+  <link rel="icon" type="image/png" sizes="512x512" href="/images/icon-512.png?v=6">
+
+  <!-- Google Fonts: Classical Islamic Calligraphy (Amiri & Noto Naskh Arabic) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:ital,wght@0,400;0,700;1,400&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Scheherazade+New:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <!-- Tailwind CSS -->
+  <link rel="stylesheet" href="/css/tailwind.built.css?v=1.0">
+
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="/css/style.css?v=98.0&t=1795490000">
+  <!-- Shared Palettes -->
+  <script src="/js/palettes.js?v=92.0&t=1795420000"></script>
+  <script>
+    if (typeof applyActiveSavedTheme === 'function') {
+      applyActiveSavedTheme();
+    }
+  </script>
+  <style>
+    #faqHeader {
+      position: fixed !important;
+      top: 0 !important;
+      left: 0 !important;
+      right: 0 !important;
+      width: 100% !important;
+      z-index: 40 !important;
+      background: rgba(238, 224, 204, 0.96) !important;
+      border-bottom: 1px solid rgba(156, 120, 78, 0.32) !important;
+      box-shadow: 0 8px 24px -8px rgba(42, 24, 10, 0.14) !important;
+    }
+    .faq-body-text {
+      font-feature-settings: "liga" 1, "calt" 1;
+      text-wrap: pretty;
+      word-break: break-word;
+    }
+    html, body {
+      background-color: #86b89c !important;
+    }
+    .brand-title {
+      background: none !important;
+      -webkit-background-clip: unset !important;
+      -webkit-text-fill-color: #361c0c !important;
+      color: #361c0c !important;
+      text-shadow: none !important;
+      filter: none !important;
+    }
+    #btnBackToHome, #btnDialectDropdown {
+      background: rgba(228, 212, 189, 0.96) !important;
+      border: 1px solid rgba(156, 120, 78, 0.35) !important;
+      color: #361c0c !important;
+    }
+    #btnBackToHome i, #btnDialectDropdown i {
+      color: #85430e !important;
+    }
+    .glass-card, .faq-card, .modal-content {
+      background: linear-gradient(166deg, rgba(244, 233, 216, 0.99) 0%, rgba(229, 212, 188, 0.97) 100%) !important;
+      border: 1px solid rgba(156, 120, 78, 0.36) !important;
+      box-shadow: 0 18px 42px -12px rgba(42, 24, 10, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.72) !important;
+      color: #54371f !important;
+    }
+    h1, h2, h3, h4, .faq-title {
+      color: #361c0c !important;
+    }
+    p, .faq-body-text {
+      color: #54371f !important;
+    }
+    .faq-highlight-card {
+      border-color: #d97706 !important;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.35), 0 18px 42px -12px rgba(42, 24, 10, 0.25) !important;
+    }
+    @media (max-width: 639px) {
+      #faqHeader .max-w-6xl {
+        padding-left: 0.65rem !important;
+        padding-right: 0.65rem !important;
+        height: 3.75rem !important;
+        gap: 0.4rem !important;
+      }
+      #faqHeader .brand-title {
+        font-size: 0.92rem !important;
+        line-height: 1.2 !important;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      #faqHeader #btnBackToHome {
+        padding: 0.42rem 0.58rem !important;
+        min-width: 2.1rem;
+        height: 2.1rem;
+        justify-content: center;
+      }
+      #faqHeader #btnBackToHomeText,
+      #faqHeader #currentDialectLabel {
+        display: none !important;
+      }
+      #faqHeader #btnDialectDropdown,
+      #faqHeader .pgs-trigger-btn {
+        padding: 0.42rem 0.56rem !important;
+        height: 2.1rem;
+        gap: 0.3rem !important;
+        border-radius: 999px !important;
+      }
+      #faqHeader #btnOpenNewFaqModal {
+        padding: 0.42rem 0.7rem !important;
+        height: 2.1rem;
+        font-size: 0.74rem !important;
+        border-radius: 999px !important;
+        white-space: nowrap !important;
+      }
+    }
+  </style>
+</head>
+<body class="light-theme light-mode in-landing text-[#361c0c] font-kurdish min-h-screen flex flex-col antialiased selection:bg-amber-400 selection:text-[#2b1406]">
+
+  <!-- Fixed Header / Navbar -->
+  <header id="faqHeader" class="fixed top-0 left-0 right-0 z-40 w-full backdrop-blur-xl transition-colors duration-300">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-2">
+
+      <!-- Brand Logo + Back to Home Button -->
+      <div class="flex items-center gap-2.5 sm:gap-4 min-w-0">
+        <a href="/" class="flex items-center gap-2.5 sm:gap-3 group cursor-pointer focus:outline-none select-none shrink-0" title="گەڕانەوە بۆ پەڕەی سەرەکی">
+          <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 p-[1.5px] shadow-md transition-all duration-300 shrink-0 overflow-hidden">
+            <img src="/images/logo.jpg?v=1796050000" alt="پریاسکەی عەبدی" class="w-full h-full object-cover rounded-[14px] bg-white">
+          </div>
+          <span class="brand-title text-lg sm:text-2xl font-black tracking-wide text-[#361c0c] whitespace-nowrap">
+            پریاسکەی عەبدی
+          </span>
+        </a>
+
+        <!-- Back Button -->
+        <a
+          href="/"
+          id="btnBackToHome"
+          class="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-1.5 rounded-full bg-[#e4d4bd] hover:bg-[#d9c4a6] border border-[#9c784e]/35 text-xs font-bold text-[#361c0c] transition-all duration-200 cursor-pointer shadow-sm group whitespace-nowrap"
+          title="گەڕانەوە بۆ پەڕەی سەرەکی"
+        >
+          <i class="fa-solid fa-arrow-right text-[#85430e] text-xs transition-transform group-hover:translate-x-1"></i>
+          <span id="btnBackToHomeText">گەڕانەوە بۆ سەرەکی</span>
+        </a>
+      </div>
+
+      <!-- Header Controls: Search (injected), Dialect & Staff Add Button -->
+      <div id="faqHeaderActions" class="flex items-center gap-1.5 sm:gap-3 shrink-0">
+
+        <!-- Dialect Selector Dropdown -->
+        <div class="relative inline-block text-right z-40" id="dialectDropdownContainer">
+          <button
+            id="btnDialectDropdown"
+            type="button"
+            onclick="toggleFaqDialect(event)"
+            class="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1.5 rounded-full bg-[#e4d4bd] hover:bg-[#d9c4a6] border border-[#9c784e]/35 text-[#361c0c] text-xs font-bold transition-all duration-200 shadow-sm cursor-pointer group"
+            aria-haspopup="true"
+            aria-expanded="false"
+          >
+            <i class="fa-solid fa-language text-[#85430e] text-xs transition-transform group-hover:scale-110"></i>
+            <span id="currentDialectLabel">شێوەزار: سۆرانی</span>
+            <i id="dialectChevron" class="fa-solid fa-chevron-down text-[9px] text-[#78350f] transition-transform duration-200"></i>
+          </button>
+
+          <!-- Floating Dialect Menu -->
+          <div
+            id="dialectDropdownMenu"
+            class="hidden absolute top-full mt-2.5 left-0 sm:left-1/2 sm:-translate-x-1/2 w-60 sm:w-72 rounded-2xl border border-[#9c784e]/40 p-2.5 shadow-2xl z-50 text-right bg-[#f5ead9] animate-dropdown-in"
+          >
+            <div class="px-3 py-1.5 text-[11px] font-bold text-[#78350f] border-b border-[#9c784e]/20 mb-1.5 flex items-center justify-between">
+              <span>شێوەزارەکانی زمانی کوردی</span>
+              <i class="fa-solid fa-shapes text-[#b45309] text-[10px]"></i>
+            </div>
+
+            <button type="button" onclick="selectFaqDialect('sorani')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition-colors text-[#361c0c] hover:bg-amber-500/20 group cursor-pointer">
+              <div class="flex items-center gap-2.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-600 shadow-sm"></span>
+                <span class="font-bold text-[#361c0c] text-sm">سۆرانی</span>
+                <span class="text-[11px] text-[#785336] font-latin">(Sorani)</span>
+              </div>
+              <i class="fa-solid fa-check text-[#b45309] text-xs"></i>
+            </button>
+
+            <button type="button" onclick="selectFaqDialect('kurmanji')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition-colors text-[#361c0c] hover:bg-amber-500/20 group cursor-pointer">
+              <div class="flex items-center gap-2.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-transparent"></span>
+                <span class="font-bold text-[#361c0c] text-sm">کرمانجی</span>
+                <span class="text-[11px] text-[#785336] font-latin">(Kurmancî)</span>
+              </div>
+            </button>
+
+            <button type="button" onclick="selectFaqDialect('hawrami')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition-colors text-[#361c0c] hover:bg-amber-500/20 group cursor-pointer">
+              <div class="flex items-center gap-2.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-transparent"></span>
+                <span class="font-bold text-[#361c0c] text-sm">هەورامی</span>
+                <span class="text-[11px] text-[#785336] font-latin">(Hawramî)</span>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Add FAQ Post Button (Shown for Teachers, Admins & Azad) -->
+        <div id="adminFaqActionContainer" class="hidden">
+          <button
+            id="btnOpenNewFaqModal"
+            type="button"
+            onclick="openNewFaqModal()"
+            class="px-3.5 sm:px-4 py-1.5 sm:py-2 text-xs font-bold gap-2 shadow-md inline-flex items-center rounded-xl bg-gradient-to-r from-amber-500 via-amber-600 to-amber-700 hover:from-amber-600 hover:to-amber-800 text-white transition active:scale-95 cursor-pointer"
+          >
+            <i class="fa-solid fa-plus text-xs"></i>
+            <span>بڵاوکردنەوە</span><span class="hidden sm:inline">ی وەڵامی نوێ</span>
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </header>
+
+  <!-- Spacer to prevent content from hiding underneath the fixed header -->
+  <div class="h-16 sm:h-20 w-full shrink-0" aria-hidden="true"></div>
+
+  <!-- Main Content Wrapper -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+
+    <!-- Hero Header for FAQ Page -->
+    <section class="glass-card p-6 sm:p-9 rounded-3xl border border-[#9c784e]/35 text-center relative overflow-hidden shadow-2xl">
+      <div class="pointer-events-none absolute inset-2 rounded-[1.25rem] border border-[#9c784e]/25"></div>
+      <div class="pointer-events-none absolute top-0 left-[22%] right-[22%] h-[2px] bg-gradient-to-r from-transparent via-amber-600/70 to-transparent"></div>
+
+      <div class="relative z-10 max-w-2xl mx-auto space-y-3.5">
+        <!-- Question Icon Badge -->
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 border border-amber-200/60 flex items-center justify-center text-2xl shadow-md text-[#241206]">
+          <i class="fa-solid fa-circle-question"></i>
+        </div>
+
+        <h1 id="faqPageTitle" class="text-3xl sm:text-4xl font-bold text-[#361c0c] tracking-tight">
+          وەڵامی پسیارە باوەکان
+        </h1>
+
+        <p id="faqPageSubtitle" class="text-xs sm:text-base text-[#54371f] max-w-xl mx-auto leading-relaxed font-medium">
+          وەڵامی ڕوون و زانستی بۆ گرنگترین پسیارە دووبارەبووەکان دەربارەی تەعبیری خەون، شەرع و ڕێنماییەکانی پریاسکەی عەبدی.
+        </p>
+
+        <!-- Stats & Action Bar -->
+        <div class="pt-2 flex items-center justify-center gap-3 flex-wrap">
+          <span id="faqCountBadge" class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#e4d4bd] border border-[#9c784e]/35 text-[#361c0c] text-xs font-bold shadow-sm">
+            <i class="fa-solid fa-book-open text-[#b45309] text-[11px]"></i>
+            <span id="faqCountText">0 بابەت بڵاوکراوەتەوە</span>
+          </span>
+        </div>
+
+        <!-- Direct Publish Action Inside FAQ Section (Shown for Staff/Admin) -->
+        <div id="heroFaqPublishContainer" class="hidden pt-2">
+          <button
+            type="button"
+            onclick="openNewFaqModal()"
+            class="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-2xl bg-gradient-to-r from-amber-500 via-amber-600 to-amber-700 hover:brightness-110 text-white font-black text-xs sm:text-sm shadow-lg shadow-amber-600/25 border border-amber-300/50 transition-all active:scale-95 cursor-pointer"
+          >
+            <i class="fa-solid fa-plus-circle text-sm"></i>
+            <span>دانانی پسیار و وەڵامی نوێ</span>
+          </button>
+        </div>
+
+        <!-- Search FAQ Bar -->
+        <div class="pt-2 max-w-md mx-auto">
+          <div class="relative">
+            <i class="fa-solid fa-magnifying-glass absolute right-3.5 top-1/2 -translate-y-1/2 text-[#85430e] text-xs"></i>
+            <input
+              type="text"
+              id="faqSearchInput"
+              oninput="filterFaqs(this.value)"
+              placeholder="گەڕان لەناو پسیار، وەڵام یان نووسەردا..."
+              class="w-full pr-9 pl-4 py-2.5 rounded-2xl bg-[#fbf7f0] border border-[#9c784e]/35 text-xs sm:text-sm font-medium text-[#361c0c] placeholder:text-[#8c6846] focus:outline-none focus:border-amber-600 shadow-sm transition"
+            >
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- FAQ Feed Section (NO COMMENTS WIDGET BY DESIGN) -->
+    <section id="faqFeedContainer" class="space-y-6">
+      <div id="faqFeed" class="max-w-3xl mx-auto space-y-6">
+        <div class="glass-card p-10 text-center text-[#54371f] animate-pulse space-y-3 rounded-3xl">
+          <i class="fa-solid fa-spinner fa-spin text-2xl text-[#b45309]"></i>
+          <p class="text-sm font-bold">پسیارە باوەکان باردەکرێن...</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom Return Navigation -->
+    <div class="pt-6 pb-2 text-center">
+      <a
+        href="/"
+        class="inline-flex items-center gap-2.5 px-6 py-2.5 rounded-xl bg-[#f4e9d8] hover:bg-[#e4d4bd] border border-[#9c784e]/35 text-xs sm:text-sm font-bold text-[#361c0c] transition-all cursor-pointer shadow-md group"
+      >
+        <i class="fa-solid fa-arrow-right text-[#b45309] text-xs transition-transform group-hover:translate-x-1"></i>
+        <span>گەڕانەوە بۆ پەڕەی سەرەکیی پریاسکەی عەبدی</span>
+      </a>
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="mt-auto border-t border-[#9c784e]/30 py-6 text-center text-xs text-[#54371f] bg-[#eee0cc]/96 backdrop-blur-md">
+    <div class="max-w-4xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div class="flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-amber-600"></span>
+        <span class="font-bold text-[#361c0c]">پریاسکەی عەبدی</span>
+      </div>
+      <p>
+        سەرجەم مافەکان پارێزراون بۆ پریاسکەی عەبدی © 2026
+      </p>
+      <div class="flex flex-wrap items-center justify-center gap-3">
+        <a href="/dreams" class="hover:underline font-bold">خەونە لێکدراوەکان</a>
+        <span>·</span>
+        <a href="/poems" class="hover:underline font-bold">پریاسکەی عەبدی</a>
+        <span>·</span>
+        <a href="/articles" class="hover:underline font-bold">پریاسکەی وتار</a>
+        <span>·</span>
+        <a href="/privacy" class="hover:underline font-bold">تایبەتمەندی</a>
+        <span>·</span>
+        <a href="/terms" class="hover:underline font-bold">مەرجەکان</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================== -->
+  <!-- MODAL: Add New FAQ (#modalNewFaq) -->
+  <!-- ========================================== -->
+  <div id="modalNewFaq" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1a241b]/65 backdrop-blur-md hidden animate-fade-in">
+    <div class="modal-content rounded-3xl p-6 sm:p-7 w-full max-w-xl shadow-2xl relative max-h-[90vh] overflow-y-auto text-right text-[#361c0c]">
+
+      <button onclick="closeNewFaqModal()" type="button" class="absolute top-4 left-4 text-[#78350f] hover:text-[#361c0c] p-2 rounded-xl transition cursor-pointer">
+        <i class="fa-solid fa-xmark text-lg"></i>
+      </button>
+
+      <div class="flex items-center gap-3 border-b border-[#9c784e]/25 pb-4 mb-5">
+        <div class="w-10 h-10 rounded-2xl bg-amber-500/15 border border-amber-600/30 text-[#b45309] flex items-center justify-center text-lg shadow-sm">
+          <i class="fa-solid fa-circle-question"></i>
+        </div>
+        <div>
+          <h3 class="text-xl font-bold text-[#361c0c]">دانانی پسیار و وەڵامی نوێ</h3>
+          <p class="text-xs text-[#54371f] font-medium">بڵاوکردنەوەی وەڵام بۆ پسیارە باوەکان (بە دەق یان دەنگ/وێنە/ڤیدیۆ)</p>
+        </div>
+      </div>
+
+      <form id="formNewFaq" onsubmit="submitNewFaq(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-[#361c0c] mb-1.5">دەقی پسیار یان ناونیشان:</label>
+          <input
+            type="text"
+            id="faqInputTitle"
+            required
+            placeholder="نموونە: ئایا هەموو خەونێک تەئویلی هەیە؟"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-[#9c784e]/35 bg-[#fbf7f0] text-sm font-bold text-[#361c0c] placeholder-[#8c6846] focus:outline-none focus:border-amber-600"
+          >
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-1.5 flex-wrap">
+            <label class="block text-xs font-bold text-[#361c0c]">دەقی وەڵام (ئەگەر دەنگ/وێنە/ڤیدیۆ دابنرێت ئیختیارییە):</label>
+            <div class="inline-flex items-center gap-1 p-1 rounded-xl bg-[#efe3d1] border border-[#9c784e]/30" id="newFaqAlignGroup" role="group" aria-label="ئاراستەی نووسین">
+              <button type="button" data-align="right" onclick="setFaqAlign('newFaq', 'right')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold flex items-center gap-1 bg-amber-600 text-white shadow-sm transition cursor-pointer" title="بردنە لای ڕاست">
+                <i class="fa-solid fa-align-right"></i><span>لای ڕاست</span>
+              </button>
+              <button type="button" data-align="center" onclick="setFaqAlign('newFaq', 'center')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold flex items-center gap-1 text-[#54371f] hover:bg-amber-500/15 transition cursor-pointer" title="ناوەڕاست">
+                <i class="fa-solid fa-align-center"></i><span>ناوەڕاست</span>
+              </button>
+              <button type="button" data-align="left" onclick="setFaqAlign('newFaq', 'left')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold flex items-center gap-1 text-[#54371f] hover:bg-amber-500/15 transition cursor-pointer" title="بردنە لای چەپ">
+                <i class="fa-solid fa-align-left"></i><span>لای چەپ</span>
+              </button>
+            </div>
+          </div>
+          <input type="hidden" id="faqInputAlign" value="right">
+          <textarea
+            id="faqInputContent"
+            rows="6"
+            placeholder="وەڵامی ڕوون و تەواو لێرە بنووسە..."
+            style="text-align: right;"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-[#9c784e]/35 bg-[#fbf7f0] text-sm font-serif leading-loose text-[#361c0c] placeholder-[#8c6846] focus:outline-none focus:border-amber-600"
+          ></textarea>
+        </div>
+
+        <div id="newFaqMediaHost"></div>
+
+        <div>
+          <label class="block text-xs font-bold text-[#361c0c] mb-1.5">ناوی وەڵامدەرەوە / نووسەر:</label>
+          <input
+            type="text"
+            id="faqInputAuthor"
+            value="م. ئازاد"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-[#9c784e]/35 bg-[#fbf7f0] text-sm font-bold text-[#361c0c] focus:outline-none focus:border-amber-600"
+          >
+        </div>
+
+        <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-[#9c784e]/25">
+          <button
+            type="button"
+            onclick="closeNewFaqModal()"
+            class="px-4 py-2 rounded-xl bg-[#e4d4bd] text-[#361c0c] font-bold text-xs hover:bg-[#d9c4a6] border border-[#9c784e]/30 transition cursor-pointer"
+          >
+            پەشیمانبوونەوە
+          </button>
+          <button
+            type="submit"
+            id="btnSubmitFaq"
+            class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white font-bold text-xs sm:text-sm shadow-md transition active:scale-95 cursor-pointer flex items-center gap-1.5"
+          >
+            <i class="fa-solid fa-paper-plane text-xs"></i>
+            <span>بڵاوکردنەوەی وەڵام</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MODAL: Edit Existing FAQ (#modalEditFaq) -->
+  <!-- ========================================== -->
+  <div id="modalEditFaq" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1a241b]/65 backdrop-blur-md hidden animate-fade-in">
+    <div class="modal-content rounded-3xl p-6 sm:p-7 w-full max-w-xl shadow-2xl relative max-h-[90vh] overflow-y-auto text-right text-[#361c0c]">
+      <button onclick="closeEditFaqModal()" type="button" class="absolute top-4 left-4 text-[#78350f] hover:text-[#361c0c] p-2 rounded-xl transition cursor-pointer">
+        <i class="fa-solid fa-xmark text-lg"></i>
+      </button>
+
+      <div class="flex items-center gap-3 border-b border-[#9c784e]/25 pb-4 mb-5">
+        <div class="w-10 h-10 rounded-2xl bg-amber-500/15 border border-amber-600/30 text-[#b45309] flex items-center justify-center text-lg shadow-sm">
+          <i class="fa-solid fa-pen-to-square"></i>
+        </div>
+        <div>
+          <h3 class="text-xl font-bold text-[#361c0c]">دەستکاریکردنی پسیار و وەڵام</h3>
+          <p class="text-xs text-[#54371f] font-medium">گۆڕانکاری لە ناونیشان، دەقی وەڵام و میدیا</p>
+        </div>
+      </div>
+
+      <form id="formEditFaq" onsubmit="submitEditFaq(event)" class="space-y-4">
+        <input type="hidden" id="editFaqId">
+        <div>
+          <label class="block text-xs font-bold text-[#361c0c] mb-1.5">دەقی پسیار یان ناونیشان:</label>
+          <input
+            type="text"
+            id="editFaqInputTitle"
+            required
+            placeholder="ناونیشانی پسیار..."
+            class="w-full px-3.5 py-2.5 rounded-xl border border-[#9c784e]/35 bg-[#fbf7f0] text-sm font-bold text-[#361c0c] placeholder-[#8c6846] focus:outline-none focus:border-amber-600"
+          >
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-1.5 flex-wrap">
+            <label class="block text-xs font-bold text-[#361c0c]">دەقی وەڵام (ئەگەر دەنگ/وێنە/ڤیدیۆ دابنرێت ئیختیارییە):</label>
+            <div class="inline-flex items-center gap-1 p-1 rounded-xl bg-[#efe3d1] border border-[#9c784e]/30" id="editFaqAlignGroup" role="group" aria-label="ئاراستەی نووسین">
+              <button type="button" data-align="right" onclick="setFaqAlign('editFaq', 'right')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold flex items-center gap-1 bg-amber-600 text-white shadow-sm transition cursor-pointer" title="بردنە لای ڕاست">
+                <i class="fa-solid fa-align-right"></i><span>لای ڕاست</span>
+              </button>
+              <button type="button" data-align="center" onclick="setFaqAlign('editFaq', 'center')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold flex items-center gap-1 text-[#54371f] hover:bg-amber-500/15 transition cursor-pointer" title="ناوەڕاست">
+                <i class="fa-solid fa-align-center"></i><span>ناوەڕاست</span>
+              </button>
+              <button type="button" data-align="left" onclick="setFaqAlign('editFaq', 'left')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold flex items-center gap-1 text-[#54371f] hover:bg-amber-500/15 transition cursor-pointer" title="بردنە لای چەپ">
+                <i class="fa-solid fa-align-left"></i><span>لای چەپ</span>
+              </button>
+            </div>
+          </div>
+          <input type="hidden" id="editFaqInputAlign" value="right">
+          <textarea
+            id="editFaqInputContent"
+            rows="6"
+            placeholder="دەقی وەڵام..."
+            style="text-align: right;"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-[#9c784e]/35 bg-[#fbf7f0] text-sm font-serif leading-loose text-[#361c0c] placeholder-[#8c6846] focus:outline-none focus:border-amber-600"
+          ></textarea>
+        </div>
+
+        <div id="editFaqMediaHost"></div>
+
+        <div>
+          <label class="block text-xs font-bold text-[#361c0c] mb-1.5">ناوی وەڵامدەرەوە / نووسەر:</label>
+          <input
+            type="text"
+            id="editFaqInputAuthor"
+            value="م. ئازاد"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-[#9c784e]/35 bg-[#fbf7f0] text-sm font-bold text-[#361c0c] focus:outline-none focus:border-amber-600"
+          >
+        </div>
+
+        <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-[#9c784e]/25">
+          <button
+            type="button"
+            onclick="closeEditFaqModal()"
+            class="px-4 py-2 rounded-xl bg-[#e4d4bd] text-[#361c0c] font-bold text-xs hover:bg-[#d9c4a6] border border-[#9c784e]/30 transition cursor-pointer"
+          >
+            پاشگەزبوونەوە
+          </button>
+          <button
+            type="submit"
+            id="btnSaveEditFaq"
+            class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white font-bold text-xs sm:text-sm shadow-md transition active:scale-95 cursor-pointer flex items-center gap-1.5"
+          >
+            <i class="fa-solid fa-check text-xs"></i>
+            <span>پاشەکەوتکردنی گۆڕانکاری</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="faqToast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2 rounded-2xl bg-[#f4e9d8] text-[#361c0c] text-xs font-bold shadow-2xl border border-[#9c784e]/45 flex items-center gap-2">
+    <i class="fa-solid fa-circle-check text-[#b45309]"></i>
+    <span id="faqToastText">پەیام</span>
+  </div>
+
+  <!-- Socket.io -->
+  <script src="/socket.io/socket.io.js"></script>
+  <!-- Shared Media Helper -->
+  <script src="/js/poem-media.js?v=3.0&t=1796800000"></script>
+  <!-- Dedicated FAQ Script -->
+  <script src="/js/faq.js?v=1.0&t=1796800000"></script>
+  <!-- PWA & Android App Installation Controller -->
+  <script src="/js/pwa-install.js?v=5.0&t=1795550000"></script>
+  <!-- Global Search (Comments intentionally omitted on /faq) -->
+  <script src="/js/global-search.js?v=3.0&t=1796800000" defer></script>
+</body>
+</html>

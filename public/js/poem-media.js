@@ -428,7 +428,8 @@
     return parts.join('');
   };
 
-  window.createPoemMediaController = function createPoemMediaController(prefix, hostId) {
+  window.createPoemMediaController = function createPoemMediaController(prefix, hostId, opts = {}) {
+    const uploadUrl = (opts && opts.uploadUrl) ? String(opts.uploadUrl) : '/api/poems/upload-media';
     const state = {
       activePanel: '',
       audioUrl: '',
@@ -706,7 +707,7 @@
           const fd = new FormData();
           if (filename) fd.append('media', fileOrBlob, filename);
           else fd.append('media', fileOrBlob);
-          const res = await fetch('/api/poems/upload-media', {
+          const res = await fetch(uploadUrl, {
             method: 'POST',
             headers: { 'Authorization': `Bearer ${token}` },
             body: fd
