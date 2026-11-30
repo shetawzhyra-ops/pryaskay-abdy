@@ -266,7 +266,7 @@ app.use(express.static(path.join(__dirname, 'public'), {
   index: false,
   maxAge: '1h',
   setHeaders: (res, filePath) => {
-    if (filePath.endsWith('.html')) {
+    if (filePath.endsWith('.html') || filePath.endsWith('manifest.json')) {
       res.setHeader('Cache-Control', 'no-cache, must-revalidate');
     } else if (filePath.endsWith('.js') || filePath.endsWith('.css')) {
       res.setHeader('Cache-Control', 'public, max-age=3600, must-revalidate');
