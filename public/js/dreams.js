@@ -1369,7 +1369,6 @@
           const interpretation = rawInterpretation || rawDreamText || (mediaType === 'audio' ? 'تۆماری دەنگی' : (mediaType === 'video' ? 'ڤیدیۆ' : (mediaType === 'image' ? 'وێنەی خەون' : 'لێکدانەوە و ئامۆژگاری')));
           const dream_text = rawDreamText || interpretation;
 
-          const token = localStorage.getItem('ferga_token') || localStorage.getItem('seereen_token');
           const res = await fetch('/api/dreams/posts', {
             method: 'POST',
             headers: {
