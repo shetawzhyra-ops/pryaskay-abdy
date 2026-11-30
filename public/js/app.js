@@ -24346,7 +24346,7 @@ const LANDING_DIALECTS = {
   kurmanji: {
     name: 'کرمانجی',
     heroTitle: 'پریاسکەی ئازادی موعەبیر',
-    heroSubtitle: 'Navendeke akademîk û zanistî bo dersên perwerdeyî û şîrovekirina xewnan bi awayekî dirust û bawerpêkirî',
+    heroSubtitle: 'Taybet bi fêrbûna zanista te\'bîr û şîrovekirina xewnên we',
     heroBtn: 'Xewnê bişîne',
     actionText: 'Beşdar bibe di vê beşê de',
     sections: [
@@ -24373,7 +24373,7 @@ const LANDING_DIALECTS = {
   hawrami: {
     name: 'هەورامی',
     heroTitle: 'پریاسکەی ئازادی موعەبیر',
-    heroSubtitle: 'ناوەندێوی ئەکادیمی و زانستی پەی وانە پەروەردەییەکا و ماناکەردەو خەونا بە شێوازێوی دروست و باوەڕپێکریا',
+    heroSubtitle: 'تایبەت بە فێربییەو زانستو تەعبیر و ماناکەردەو خەونەکاتان',
     heroBtn: 'پەیام و خەون کیانە',
     actionText: 'بەشدار بیە ئی بەشەنە',
     sections: [
