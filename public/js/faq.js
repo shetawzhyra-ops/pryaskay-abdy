@@ -1,5 +1,5 @@
 /**
- * Dedicated FAQ Page Script — وەڵامی پسیارە باوەکان
+ * Dedicated FAQ Page Script — وەڵامی پرسیارە باوەکان
  * Full rich post capabilities (text alignment, audio/image/video media, search, share, likes),
  * with public comments intentionally disabled for this section.
  */
@@ -15,15 +15,15 @@
     sorani: {
       label: 'شێوەزار: سۆرانی',
       back: 'گەڕانەوە بۆ سەرەکی',
-      title: 'وەڵامی پسیارە باوەکان',
-      subtitle: 'وەڵامی ڕوون و زانستی بۆ گرنگترین پسیارە دووبارەبووەکان دەربارەی تەعبیری خەون، شەرع و ڕێنماییەکانی پریاسکەی عەبدی.',
+      title: 'وەڵامی پرسیارە باوەکان',
+      subtitle: 'وەڵامی ڕوون و زانستی بۆ گرنگترین پرسیارە دووبارەبووەکان دەربارەی تەعبیری خەون، شەرع و ڕێنماییەکانی پریاسکەی عەبدی.',
       countSuffix: 'بابەت بڵاوکراوەتەوە'
     },
     kurmanji: {
       label: 'شێوەزار: کرمانجی',
       back: 'ڤەگەڕیان بۆ سەرەکی',
-      title: 'بەرسڤێن پسیارێن بەربەلاڤ',
-      subtitle: 'بەرسڤێن زانستی و شەرعی بۆ گرنگترین پسیارێن دووبارەبووی ل دۆر تەعبیرا خەونان و ڕێنمایێن پریاسکەیا عەبدی.',
+      title: 'بەرسڤێن پرسیارێن بەربەلاڤ',
+      subtitle: 'بەرسڤێن زانستی و شەرعی بۆ گرنگترین پرسیارێن دووبارەبووی ل دۆر تەعبیرا خەونان و ڕێنمایێن پریاسکەیا عەبدی.',
       countSuffix: 'بابەت هاتینە بەلاڤکرن'
     },
     hawrami: {
@@ -142,7 +142,7 @@
       if (container) {
         container.innerHTML = `
           <div class="glass-card p-8 rounded-3xl text-center text-rose-500 font-bold text-sm">
-            هەڵەیەک ڕوویدا لە بارکردنی پسیارە باوەکان. تکایە دواتر تاقی بکەرەوە.
+            هەڵەیەک ڕوویدا لە بارکردنی پرسیارە باوەکان. تکایە دواتر تاقی بکەرەوە.
           </div>
         `;
       }
@@ -175,7 +175,7 @@
       container.innerHTML = `
         <div class="glass-card p-12 text-center text-[#54371f] rounded-3xl space-y-3">
           <i class="fa-solid fa-circle-question text-3xl text-amber-500/60 block"></i>
-          <p class="font-bold text-sm">هێشتا هیچ وەڵامێک لە پسیارە باوەکاندا بڵاونەکراوەتەوە</p>
+          <p class="font-bold text-sm">هێشتا هیچ وەڵامێک لە پرسیارە باوەکاندا بڵاونەکراوەتەوە</p>
         </div>
       `;
       return;
@@ -431,7 +431,7 @@ ${escapeHtml(faq.content)}
   };
 
   window.deleteFaq = async function(id) {
-    if (!confirm('دڵنیایت لە سڕینەوەی ئەم پۆستە لە وەڵامی پسیارە باوەکان؟')) return;
+    if (!confirm('دڵنیایت لە سڕینەوەی ئەم پۆستە لە وەڵامی پرسیارە باوەکان؟')) return;
     const token = localStorage.getItem('ferga_token') || localStorage.getItem('seereen_token');
     try {
       const res = await fetch(`/api/faq/${id}`, {

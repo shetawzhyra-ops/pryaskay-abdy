@@ -217,9 +217,9 @@ function registerPublicPlatformRoutes(app, { db, dbPath, jwtSecret, searchEngine
         url: `${baseUrl}/poems`
       },
       faq: {
-        title: 'وەڵامی پسیارە باوەکان | پریاسکەی عەبدی — ئازاد عەبدی',
+        title: 'وەڵامی پرسیارە باوەکان | پریاسکەی عەبدی — ئازاد عەبدی',
         description: 'وەڵامی پرسیارە باوەکان دەربارەی تەعبیری خەون، زانست، شەرع و ڕێنماییەکانی ئازاد عەبدی (ئازادی معەبیر) لە پلاتفۆرمی پریاسکەی عەبدی.',
-        keywords: 'وەڵامی پسیارە باوەکان, وەڵامی پرسیارە باوەکان, پریاسکە, پریاسکەی عەبدی, ئازاد عەبدی, ئازادی معەبیر, تەعبیری خەون',
+        keywords: 'وەڵامی پرسیارە باوەکان, پرسیارە باوەکان, پریاسکە, پریاسکەی عەبدی, ئازاد عەبدی, ئازادی معەبیر, تەعبیری خەون',
         image: defaultImage,
         url: `${baseUrl}/faq`
       }
@@ -254,7 +254,7 @@ function registerPublicPlatformRoutes(app, { db, dbPath, jwtSecret, searchEngine
         } else if (pageKey === 'faq') {
           const f = db.prepare('SELECT id, title, content, image_url FROM faq_posts WHERE id = ?').get(id);
           if (f) {
-            meta.title = `${f.title} | وەڵامی پسیارە باوەکان — پریاسکەی عەبدی`;
+            meta.title = `${f.title} | وەڵامی پرسیارە باوەکان — پریاسکەی عەبدی`;
             meta.description = String(f.content || meta.description).replace(/\s+/g, ' ').slice(0, 170);
             if (f.image_url) meta.image = f.image_url.startsWith('http') ? f.image_url : `${reqBase}${f.image_url}`;
             meta.url = `${baseUrl}/faq?id=${f.id}`;

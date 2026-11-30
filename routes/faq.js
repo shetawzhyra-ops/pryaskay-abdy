@@ -3,7 +3,7 @@ const path = require('path');
 const jwt = require('jsonwebtoken');
 
 /**
- * Registers REST and media endpoints for the FAQ section ("وەڵامی پسیارە باوەکان").
+ * Registers REST and media endpoints for the FAQ section ("وەڵامی پرسیارە باوەکان").
  * Posts share rich text alignment, audio/image/video media, search, share, and likes,
  * while comments remain intentionally disabled for this section.
  */
@@ -47,7 +47,7 @@ function registerFaqRoutes(app, {
       return null;
     }
     if (!isManager) {
-      res.status(403).json({ success: false, error: 'دەسەڵاتی بەڕێوەبردنی وەڵامی پسیارە باوەکانت نییە' });
+      res.status(403).json({ success: false, error: 'دەسەڵاتی بەڕێوەبردنی وەڵامی پرسیارە باوەکانت نییە' });
       return null;
     }
     return authedUser;
@@ -59,7 +59,7 @@ function registerFaqRoutes(app, {
       const list = faqDb.getAll();
       res.json({ success: true, faqs: list });
     } catch (err) {
-      res.status(500).json({ success: false, error: 'هەڵە لە هێنانی پسیارە باوەکان' });
+      res.status(500).json({ success: false, error: 'هەڵە لە هێنانی پرسیارە باوەکان' });
     }
   });
 
@@ -129,7 +129,7 @@ function registerFaqRoutes(app, {
       res.json({ success: true, faq });
     } catch (err) {
       console.error('Error posting FAQ:', err);
-      res.status(500).json({ success: false, error: 'هەڵە ڕوویدا لە بڵاوکردنەوەی وەڵامی پسیار' });
+      res.status(500).json({ success: false, error: 'هەڵە ڕوویدا لە بڵاوکردنەوەی وەڵامی پرسیار' });
     }
   });
 

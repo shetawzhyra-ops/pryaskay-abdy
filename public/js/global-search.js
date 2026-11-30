@@ -16,7 +16,7 @@
     dream: { label: 'خەونەکان', icon: 'fa-moon' },
     article: { label: 'وتارەکان', icon: 'fa-feather-pointed' },
     poem: { label: 'شیعرەکان', icon: 'fa-scroll' },
-    faq: { label: 'پسیارە باوەکان', icon: 'fa-circle-question' },
+    faq: { label: 'پرسیارە باوەکان', icon: 'fa-circle-question' },
     announcement: { label: 'ئاگاداری', icon: 'fa-bullhorn' },
     book: { label: 'کتێبخانە', icon: 'fa-book-open' },
     lesson: { label: 'وانەکان', icon: 'fa-headphones' }
