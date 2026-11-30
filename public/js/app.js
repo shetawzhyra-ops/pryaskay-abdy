@@ -1642,23 +1642,99 @@ function urlBase64ToUint8Array(base64String) {
   return outputArray;
 }
 
+function isIOSDevice() {
+  const ua = navigator.userAgent || '';
+  return (/iPad|iPhone|iPod/.test(ua) && !window.MSStream) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+}
+
+function isPWAStandalone() {
+  return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+}
+
+function showIOSInstallForPushGuide() {
+  const msg =
+    'بۆ چالاککردنی ئاگادارییەکانی مۆبایل لەسەر ئایفۆن و ئایپاد:\n\n' +
+    '١. لە خوارەوەی براوسەری Safari پەنجە بنێ بە دوگمەی Share.\n' +
+    '٢. هەڵبژێرە: Add to Home Screen پاشان Add.\n' +
+    '٣. ئێستا ئەپی «پریاسکەی عەبدی» لەسەر شاشەی سەرەکی مۆبایلەکەت بکەرەوە و لەوێ ئاگادارییەکان چالاک بکە.';
+  if (typeof window.openManualInstallModal === 'function') {
+    window.openManualInstallModal();
+    if (typeof showLiveToastNotification === 'function') {
+      showLiveToastNotification('سەرەتا لە Share ➔ Add to Home Screen زیادی بکە بۆ سەر شاشە و لەوێوە بیکەرەوە 📱', 'amber');
+    }
+  } else {
+    alert(msg);
+  }
+}
+
+function showPushDeniedGuide() {
+  if (isIOSDevice()) {
+    alert(
+      'مۆڵەتی ئاگاداری لە ئایفۆنەکەتدا ڕاگیراوە (Denied) 🚫\n\n' +
+      'بۆ چالاککردنەوەی بڕۆ بۆ:\n' +
+      'Settings ➔ Notifications ➔ پریاسکەی عەبدی ➔ Allow Notifications چالاک بکە.'
+    );
+  } else {
+    alert(
+      'ئاگادارییەکان لە وێبگەڕەکەتدا بلۆک کراون (Blocked).\n' +
+      'تکایە لە بەشی سێتینگی وێبگەڕ یان مۆبایلەکەت ڕێگەپێدان بدە بە Notifications.'
+    );
+  }
+}
+
 function isPushNotificationSupported() {
   return ('serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window);
 }
 
+async function syncPushSubscriptionToServer(sub) {
+  if (!sub) return false;
+  const headers = { 'Content-Type': 'application/json' };
+  const authToken = token || localStorage.getItem('ferga_token') || localStorage.getItem('seereen_token');
+  if (authToken) {
+    headers['Authorization'] = `Bearer ${authToken}`;
+  }
+  const res = await fetch('/api/notifications/subscribe', {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({
+      subscription: typeof sub.toJSON === 'function' ? sub.toJSON() : sub,
+      userAgent: navigator.userAgent
+    })
+  });
+  return res.ok;
+}
+
 async function updatePushNotificationUI() {
+  const needsIOSHomeScreen = isIOSDevice() && !isPWAStandalone();
   if (!isPushNotificationSupported()) {
     const btn = document.getElementById('pushNotificationBtn');
-    if (btn) btn.classList.add('opacity-50');
+    if (btn && !needsIOSHomeScreen) btn.classList.add('opacity-50');
     const drawerBadge = document.getElementById('drawerNotificationStatusBadge');
     if (drawerBadge) {
-      drawerBadge.innerText = 'پشتگیری ناکرێت';
-      drawerBadge.className = 'text-[10px] bg-rose-500/20 text-rose-300 font-bold px-2 py-0.5 rounded-md';
+      drawerBadge.innerText = needsIOSHomeScreen ? 'بیخە سەر شاشە 📱' : 'پشتگیری ناکرێت';
+      drawerBadge.className = needsIOSHomeScreen
+        ? 'text-[10px] bg-amber-500/20 text-amber-300 font-bold px-2 py-0.5 rounded-md border border-amber-500/30'
+        : 'text-[10px] bg-rose-500/20 text-rose-300 font-bold px-2 py-0.5 rounded-md';
     }
     const profBadge = document.getElementById('profNotificationStatusBadge');
     if (profBadge) {
-      profBadge.innerText = 'پشتگیری ناکرێت';
-      profBadge.className = 'text-[10px] bg-rose-500/20 text-rose-300 font-bold px-2 py-0.5 rounded-md';
+      profBadge.innerText = needsIOSHomeScreen ? 'بیخە سەر شاشە 📱' : 'پشتگیری ناکرێت';
+      profBadge.className = needsIOSHomeScreen
+        ? 'text-[10px] bg-amber-500/20 text-amber-300 font-bold px-2.5 py-0.5 rounded-full border border-amber-500/30'
+        : 'text-[10px] bg-rose-500/20 text-rose-300 font-bold px-2 py-0.5 rounded-md';
+    }
+    const profToggleBtn = document.getElementById('profNotificationToggleBtn');
+    if (profToggleBtn && needsIOSHomeScreen) {
+      profToggleBtn.className = 'flex-1 py-2 px-3 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black text-xs rounded-xl shadow-lg transition flex items-center justify-center gap-1.5 active:scale-95 cursor-pointer';
+      profToggleBtn.innerHTML = '<i class="fa-solid fa-mobile-screen"></i><span>زیادکردن بۆ سەر شاشە 📱</span>';
+    }
+    const banner = document.getElementById('notificationPermissionBanner');
+    if (banner) {
+      if (needsIOSHomeScreen && currentUser && sessionStorage.getItem('dismissed_push_banner') !== 'true') {
+        banner.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
+      }
     }
     return;
   }
@@ -1727,11 +1803,11 @@ async function updatePushNotificationUI() {
       }
       if (profTestBtn) profTestBtn.classList.remove('hidden');
     } else if (permission === 'denied') {
-      profBadge.innerText = 'بلۆککراوە لە وێبگەڕ 🚫';
+      profBadge.innerText = isIOSDevice() ? 'بلۆککراوە لە ئایفۆن 🚫' : 'بلۆککراوە لە وێبگەڕ 🚫';
       profBadge.className = 'text-[10px] bg-rose-500/20 text-rose-300 font-bold px-2.5 py-0.5 rounded-full border border-rose-500/30';
       if (profToggleBtn) {
-        profToggleBtn.className = 'flex-1 py-2 px-3 bg-slate-700 text-slate-400 font-bold text-xs rounded-xl cursor-not-allowed flex items-center justify-center gap-1.5';
-        profToggleBtn.innerHTML = '<i class="fa-solid fa-ban"></i><span>بلۆککراوە لە Settings</span>';
+        profToggleBtn.className = 'flex-1 py-2 px-3 bg-rose-600/25 hover:bg-rose-600/40 text-rose-200 font-bold text-xs rounded-xl border border-rose-500/40 cursor-pointer flex items-center justify-center gap-1.5';
+        profToggleBtn.innerHTML = '<i class="fa-solid fa-gear"></i><span>چاککردن لە Settings</span>';
       }
       if (profTestBtn) profTestBtn.classList.add('hidden');
     } else {
@@ -1784,25 +1860,18 @@ async function updatePushNotificationUI() {
 }
 
 async function initPushNotifications() {
-  if (!isPushNotificationSupported()) return;
+  if (!isPushNotificationSupported()) {
+    updatePushNotificationUI();
+    return;
+  }
 
   try {
     const reg = await navigator.serviceWorker.ready;
     const sub = await reg.pushManager.getSubscription();
-    
-    if (sub && Notification.permission === 'granted' && token) {
-      // Sync with server in background to keep active
-      fetch('/api/notifications/subscribe', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
-        },
-        body: JSON.stringify({
-          subscription: sub.toJSON(),
-          userAgent: navigator.userAgent
-        })
-      }).catch(() => {});
+
+    if (sub && Notification.permission === 'granted') {
+      // Sync with server in background whether guest or logged in (links to user_id once logged in)
+      syncPushSubscriptionToServer(sub).catch(() => {});
       isPushSubscribed = true;
     }
   } catch (err) {
@@ -1821,18 +1890,32 @@ function requestNotificationPermission() {
 }
 
 async function subscribeToPushNotifications(showFeedback = true) {
+  if (isIOSDevice() && !isPWAStandalone()) {
+    if (showFeedback) showIOSInstallForPushGuide();
+    return false;
+  }
   if (!isPushNotificationSupported()) {
     if (showFeedback) alert('ببورە! ئەم وێبگەڕە پشتگیری لە سیستەمی ئاگاداری مۆبایل و شاشە (Push Notifications) ناکات.');
     return false;
   }
 
   try {
-    // 1. Request permission
-    const permission = await Notification.requestPermission();
+    // Handle already-denied state cleanly before requesting permission
+    if (Notification.permission === 'denied') {
+      if (showFeedback) showPushDeniedGuide();
+      updatePushNotificationUI();
+      return false;
+    }
+
+    // 1. CRITICAL FOR iOS SAFARI: Request permission IMMEDIATELY inside the user's click gesture (before any await fetch / SW ready)
+    const permission = Notification.permission === 'granted'
+      ? 'granted'
+      : await Notification.requestPermission();
+
     if (permission !== 'granted') {
       if (showFeedback) {
         if (permission === 'denied') {
-          alert('ئاگادارییەکان لە وێبگەڕەکەتدا بلۆک کراون (Blocked).\nتکایە لە بەشی سێتینگی وێبگەڕ یان مۆبایلەکەت ڕێگەپێدان بدە بە Notifications.');
+          showPushDeniedGuide();
         } else {
           showLiveToastNotification('ڕێگەپێدانی ئاگاداری پەسەند نەکرا!', 'amber');
         }
@@ -1841,14 +1924,20 @@ async function subscribeToPushNotifications(showFeedback = true) {
       return false;
     }
 
-    // 2. Fetch VAPID public key
+    // 2. Ensure Service Worker is registered & ready
+    let reg = await navigator.serviceWorker.getRegistration('/sw.js');
+    if (!reg) {
+      reg = await navigator.serviceWorker.register('/sw.js');
+    }
+    reg = await navigator.serviceWorker.ready;
+
+    // 3. Fetch VAPID public key
     const keyRes = await fetch('/api/notifications/vapid-public-key');
     if (!keyRes.ok) throw new Error('سێرڤەر کلیلی ئاگاداری نەدۆزییەوە');
     const { publicKey } = await keyRes.json();
     if (!publicKey) throw new Error('Public key missing');
 
-    // 3. Register or get subscription
-    const reg = await navigator.serviceWorker.ready;
+    // 4. Register or get subscription
     let sub = await reg.pushManager.getSubscription();
     if (!sub) {
       const appKey = urlBase64ToUint8Array(publicKey);
@@ -1858,21 +1947,9 @@ async function subscribeToPushNotifications(showFeedback = true) {
       });
     }
 
-    // 4. Send subscription to server
-    if (token) {
-      const res = await fetch('/api/notifications/subscribe', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
-        },
-        body: JSON.stringify({
-          subscription: sub.toJSON(),
-          userAgent: navigator.userAgent
-        })
-      });
-      if (!res.ok) throw new Error('نەتوانرا لە سێرڤەر تۆمار بکرێت');
-    }
+    // 5. Save subscription to server & DB (works both before login and after login)
+    const saved = await syncPushSubscriptionToServer(sub);
+    if (!saved) throw new Error('نەتوانرا لە سێرڤەر تۆمار بکرێت');
 
     isPushSubscribed = true;
     updatePushNotificationUI();
@@ -1923,15 +2000,25 @@ async function unsubscribeFromPushNotifications(showFeedback = true) {
 }
 
 async function togglePushNotifications() {
+  if (isIOSDevice() && !isPWAStandalone()) {
+    showIOSInstallForPushGuide();
+    return;
+  }
   if (!isPushNotificationSupported()) {
     alert('ئەم ئامێرە یان وێبگەڕە پشتگیری لە ئاگاداری سیستەم ناکات.');
+    return;
+  }
+
+  // IMPORTANT FOR iOS SAFARI: Do NOT await serviceWorker.ready before Notification.requestPermission()
+  if (Notification.permission !== 'granted') {
+    await subscribeToPushNotifications(true);
     return;
   }
 
   const reg = await navigator.serviceWorker.ready;
   const sub = await reg.pushManager.getSubscription();
 
-  if (sub && Notification.permission === 'granted') {
+  if (sub) {
     if (confirm('ئایا دڵنیایت لە ناچالاککردنی ئاگادارییەکانی سەر شاشە و مۆبایل؟')) {
       await unsubscribeFromPushNotifications(true);
     }
@@ -1941,18 +2028,17 @@ async function togglePushNotifications() {
 }
 
 async function testPushNotification() {
+  if (isIOSDevice() && !isPWAStandalone()) {
+    showIOSInstallForPushGuide();
+    return;
+  }
   if (!token) {
     alert('تکایە سەرەتا بچۆ ژوورەوە بۆ تاقیکردنەوە.');
     return;
   }
   if (!isPushSubscribed && Notification.permission !== 'granted') {
-    const ok = confirm('ئاگادارییەکان لەسەر ئەم ئامێرە هێشتا چالاک نەکراون! ئایا دەتەوێت سەرەتا چالاکیان بکەیت؟');
-    if (ok) {
-      const subSuccess = await subscribeToPushNotifications(true);
-      if (!subSuccess) return;
-    } else {
-      return;
-    }
+    const subSuccess = await subscribeToPushNotifications(true);
+    if (!subSuccess) return;
   }
 
   try {
@@ -1990,22 +2076,28 @@ async function fetchNotificationPreferences() {
 }
 
 async function toggleAllChatNotifications() {
+  if (isIOSDevice() && !isPWAStandalone()) {
+    showIOSInstallForPushGuide();
+    return;
+  }
   if (!isPushNotificationSupported()) {
     alert('ببورە! ئەم وێبگەڕە پشتگیری لە سیستەمی ئاگاداری مۆبایل ناکات.');
     return;
   }
 
-  // Ensure push permission and subscription are active
-  const reg = await navigator.serviceWorker.ready;
-  const sub = await reg.pushManager.getSubscription();
-
-  if (!sub || Notification.permission !== 'granted') {
-    const ok = confirm('بۆ چالاککردنی ئاگاداری تەواوی چاتەکان (وەک ماسنجەر)، سەرەتا پێویستە مۆڵەتی ئاگاداری مۆبایل بدەیت. ئایا مۆڵەت دەدەیت؟');
-    if (!ok) return;
+  // Call subscribeToPushNotifications BEFORE awaiting serviceWorker.ready when permission isn't granted yet
+  if (Notification.permission !== 'granted') {
     const subscribed = await subscribeToPushNotifications(false);
     if (!subscribed) {
-      alert('مۆڵەتی ئاگاداری پێنەدرا. تکایە لە ڕێکخستنی وێبگەڕ ڕێگە بە ئاگاداری بدە.');
+      showPushDeniedGuide();
       return;
+    }
+  } else {
+    const reg = await navigator.serviceWorker.ready;
+    const sub = await reg.pushManager.getSubscription();
+    if (!sub) {
+      const subscribed = await subscribeToPushNotifications(false);
+      if (!subscribed) return;
     }
   }
 

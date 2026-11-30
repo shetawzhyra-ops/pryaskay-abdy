@@ -8,8 +8,8 @@
   let deferredInstallPrompt = null;
   const ua = navigator.userAgent || '';
   const isAndroid = /Android/i.test(ua);
-  const isIOS = /iPad|iPhone|iPod/.test(ua) && !window.MSStream;
-  const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua);
+  const isIOS = (/iPad|iPhone|iPod/.test(ua) && !window.MSStream) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua) || isIOS;
   const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
   const isSecure = window.isSecureContext || location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
 
@@ -227,6 +227,7 @@
       modal.classList.remove('hidden');
     }
   }
+  window.openManualInstallModal = showManualInstallModal;
 
   window.closeManualInstallModal = function() {
     const modal = document.getElementById('manualInstallModal');

@@ -2,7 +2,7 @@
  * Service Worker for پریاسکەی عەبدی (PWA, Offline Fallback & Background Push Notifications)
  */
 
-const CACHE_NAME = 'pryaska-cache-v9';
+const CACHE_NAME = 'pryaska-cache-v10';
 const STATIC_ASSETS = [
   '/',
   '/offline.html',
@@ -91,24 +91,31 @@ self.addEventListener('push', (event) => {
 // Clicking a notification focuses or opens the exact target URL
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const targetUrl = (event.notification.data && event.notification.data.url) || '/';
+  const rawUrl = (event.notification.data && event.notification.data.url) || '/';
+  let targetUrl = '/';
+  try {
+    targetUrl = new URL(rawUrl, self.location.origin).href;
+  } catch (e) {
+    targetUrl = self.location.origin + '/';
+  }
 
-  event.waitUntil(
-    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
-      for (const client of clientList) {
-        if ('focus' in client) {
-          client.focus();
-          if (targetUrl && targetUrl !== '/' && 'navigate' in client) {
-            return client.navigate(targetUrl).catch(() => client);
+  event.waitUntil((async () => {
+    const clientList = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const client of clientList) {
+      if ('focus' in client) {
+        try {
+          await client.focus();
+          if (rawUrl && rawUrl !== '/' && 'navigate' in client) {
+            await client.navigate(targetUrl).catch(() => {});
           }
           return client;
-        }
+        } catch (e) {}
       }
-      if (self.clients.openWindow) {
-        return self.clients.openWindow(targetUrl);
-      }
-    })
-  );
+    }
+    if (self.clients.openWindow) {
+      return self.clients.openWindow(targetUrl);
+    }
+  })());
 });
 
 // Fetch: network-first for dynamic pages & assets, offline.html fallback for navigations

@@ -73,85 +73,89 @@ if (webpush) {
       vapidKeys = webpush.generateVAPIDKeys();
       fs.writeFileSync(vapidPath, JSON.stringify(vapidKeys, null, 2), 'utf8');
     }
+    const envSubject = String(process.env.VAPID_SUBJECT || '').trim();
+    const vapidSubject = (
+      envSubject &&
+      !/localhost|\.local\b/i.test(envSubject) &&
+      /^(mailto:|https:\/\/)/i.test(envSubject)
+    ) ? envSubject : 'mailto:support@pryaska.net';
     webpush.setVapidDetails(
-      'mailto:admin@localhost',
+      vapidSubject,
       vapidKeys.publicKey,
       vapidKeys.privateKey
     );
+    console.log(`🔔 Web Push VAPID ready (subject: ${vapidSubject})`);
   } catch (err) {
     console.error('VAPID setup error:', err);
   }
+}
+
+async function dispatchPushNotifications(subs, payload, contextLabel = 'broadcast') {
+  if (!webpush || !vapidKeys || !Array.isArray(subs) || subs.length === 0) {
+    return { total: 0, sent: 0, removed: 0, failed: 0, errors: [] };
+  }
+  const payloadStr = JSON.stringify({
+    title: payload.title || 'پریاسکەی عەبدی',
+    body: payload.body || '',
+    icon: payload.icon || '/images/icon-192.png?v=6',
+    badge: payload.badge || '/favicon.png?v=6',
+    tag: payload.tag || ('pryaska-' + Date.now()),
+    data: payload.data || { url: '/' }
+  });
+
+  const stats = { total: subs.length, sent: 0, removed: 0, failed: 0, errors: [] };
+
+  await Promise.allSettled(subs.map(async (sub) => {
+    const pushConfig = {
+      endpoint: sub.endpoint,
+      keys: { p256dh: sub.p256dh, auth: sub.auth }
+    };
+    try {
+      await webpush.sendNotification(pushConfig, payloadStr);
+      stats.sent++;
+    } catch (err) {
+      const status = err && err.statusCode;
+      if (status === 404 || status === 410) {
+        pushSubscriptions.remove(sub.endpoint);
+        stats.removed++;
+      } else {
+        stats.failed++;
+        let host = 'unknown';
+        try { host = new URL(sub.endpoint).host; } catch (e) {}
+        const detail = {
+          context: contextLabel,
+          host,
+          statusCode: status || null,
+          body: err && err.body ? String(err.body).slice(0, 300) : '',
+          message: err && err.message ? err.message : String(err)
+        };
+        stats.errors.push(detail);
+        console.error(`❌ WebPush send error [${contextLabel}] (${host}, HTTP ${status || 'ERR'}):`, detail.body || detail.message);
+      }
+    }
+  }));
+
+  return stats;
 }
 
 async function sendPushNotificationToAll(payload, excludeUserId = null) {
   if (!webpush || !vapidKeys) return;
   try {
     const subs = pushSubscriptions.getAll(excludeUserId);
-    if (!subs || subs.length === 0) return;
-
-    const payloadStr = JSON.stringify({
-      title: payload.title || 'پریاسکەی عەبدی',
-      body: payload.body || '',
-      icon: payload.icon || '/images/logo.jpg',
-      badge: payload.badge || '/images/logo.jpg',
-      tag: payload.tag || ('seereen-' + Date.now()),
-      data: payload.data || { url: '/' }
-    });
-
-    const promises = subs.map(sub => {
-      const pushConfig = {
-        endpoint: sub.endpoint,
-        keys: {
-          p256dh: sub.p256dh,
-          auth: sub.auth
-        }
-      };
-      return webpush.sendNotification(pushConfig, payloadStr).catch(err => {
-        if (err && (err.statusCode === 404 || err.statusCode === 410)) {
-          pushSubscriptions.remove(sub.endpoint);
-        }
-      });
-    });
-
-    await Promise.allSettled(promises);
+    return await dispatchPushNotifications(subs, payload, 'all');
   } catch (err) {
     console.error('Error broadcasting push notification:', err);
   }
 }
 
 async function sendPushNotificationToUser(userId, payload) {
-  if (!webpush || !vapidKeys || !userId) return;
+  if (!webpush || !vapidKeys || !userId) return { total: 0, sent: 0, removed: 0, failed: 0, errors: [] };
   try {
     const subs = pushSubscriptions.getByUserId(userId);
-    if (!subs || subs.length === 0) return;
-
-    const payloadStr = JSON.stringify({
-      title: payload.title || 'پریاسکەی عەبدی',
-      body: payload.body || '',
-      icon: payload.icon || '/images/logo.jpg',
-      badge: payload.badge || '/images/logo.jpg',
-      tag: payload.tag || ('seereen-' + Date.now()),
-      data: payload.data || { url: '/' }
-    });
-
-    const promises = subs.map(sub => {
-      const pushConfig = {
-        endpoint: sub.endpoint,
-        keys: {
-          p256dh: sub.p256dh,
-          auth: sub.auth
-        }
-      };
-      return webpush.sendNotification(pushConfig, payloadStr).catch(err => {
-        if (err && (err.statusCode === 404 || err.statusCode === 410)) {
-          pushSubscriptions.remove(sub.endpoint);
-        }
-      });
-    });
-
-    await Promise.allSettled(promises);
+    return await dispatchPushNotifications(subs, payload, `user:${userId}`);
   } catch (err) {
     console.error('Error sending push notification to user:', err);
+    return { total: 0, sent: 0, removed: 0, failed: 1, errors: [{ message: err.message }] };
   }
 }
 
@@ -159,33 +163,14 @@ async function sendPushNotificationToAllChatSubscribers(payload, excludeUserId =
   if (!webpush || !vapidKeys) return;
   try {
     const subs = pushSubscriptions.getAllChatSubscribers(excludeUserId);
-    if (!subs || subs.length === 0) return;
-
-    const payloadStr = JSON.stringify({
+    return await dispatchPushNotifications(subs, {
       title: payload.title || 'نامەی نوێ',
       body: payload.body || '',
-      icon: payload.icon || '/favicon.png',
-      badge: payload.badge || '/favicon.png',
+      icon: payload.icon || '/favicon.png?v=6',
+      badge: payload.badge || '/favicon.png?v=6',
       tag: payload.tag || ('chat-msg-' + Date.now()),
       data: payload.data || { url: '/' }
-    });
-
-    const promises = subs.map(sub => {
-      const pushConfig = {
-        endpoint: sub.endpoint,
-        keys: {
-          p256dh: sub.p256dh,
-          auth: sub.auth
-        }
-      };
-      return webpush.sendNotification(pushConfig, payloadStr).catch(err => {
-        if (err && (err.statusCode === 404 || err.statusCode === 410)) {
-          pushSubscriptions.remove(sub.endpoint);
-        }
-      });
-    });
-
-    await Promise.allSettled(promises);
+    }, 'chat');
   } catch (err) {
     console.error('Error broadcasting push notification to chat subscribers:', err);
   }
@@ -6119,16 +6104,23 @@ app.post('/api/notifications/unsubscribe', (req, res) => {
 app.post('/api/notifications/test', authMiddleware, async (req, res) => {
   try {
     const payload = {
-      title: 'ستافی سیرین 🌸 (تاقیکردنەوە)',
-      body: `سڵاو ${req.user.full_name}! ئاگادارییەکانی مۆبایل بە سەرکەوتوویی کار دەکەن و دەنگ دەدەن 🔔📱`,
-      icon: '/images/logo.jpg',
-      badge: '/images/logo.jpg',
+      title: 'پریاسکەی عەبدی 🌸 (تاقیکردنەوە)',
+      body: `سڵاو ${req.user.full_name}! ئاگادارییەکانی مۆبایل بە سەرکەوتوویی کار دەکەن 🔔📱`,
+      icon: '/images/icon-192.png?v=6',
+      badge: '/favicon.png?v=6',
       tag: 'test-push-' + Date.now(),
       data: { url: '/' }
     };
-    await sendPushNotificationToUser(req.user.id, payload);
-    res.json({ success: true, message: 'ئاگاداری تاقیکاری ڕەوانەی شاشەی مۆبایلەکەت کرا!' });
+    const stats = await sendPushNotificationToUser(req.user.id, payload);
+    if (stats && stats.total === 0) {
+      return res.status(400).json({ success: false, error: 'هیچ ئامێرێکی تۆمارکراو بۆ هەژمارەکەت نەدۆزرایەوە. سەرەتا ئاگاداری چالاک بکە.', stats });
+    }
+    if (stats && stats.sent === 0 && stats.failed > 0) {
+      return res.status(502).json({ success: false, error: 'ناردنی ئاگاداری سەرکەوتوو نەبوو، تکایە دووبارە ئاگاداری چالاک بکەرەوە.', stats });
+    }
+    res.json({ success: true, message: 'ئاگاداری تاقیکاری ڕەوانەی شاشەی مۆبایلەکەت کرا!', stats });
   } catch (err) {
+    console.error('Push test endpoint error:', err);
     res.status(500).json({ error: 'نەتوانرا ئاگاداری بنێردرێت' });
   }
 });
