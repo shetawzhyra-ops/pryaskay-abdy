@@ -122,8 +122,14 @@
     const textEl = card.querySelector(cfg.textSelector);
     if (!textEl) return;
 
-    const hostBox = textEl.parentElement;
+    const existingWrap = textEl.closest('.prm-wrap');
+    const hostBox = existingWrap ? existingWrap.parentElement : textEl.parentElement;
     if (!hostBox) return;
+
+    // Guard against stale duplicate button rows inside wrapper
+    if (existingWrap) {
+      existingWrap.querySelectorAll('.prm-btn-row').forEach((n) => n.remove());
+    }
 
     const key = getPostKey(card, cfg.prefix, idx);
 
@@ -223,15 +229,25 @@
 
   function setupObservers() {
     injectStyles();
+    let hasTarget = false;
     for (const cfg of TARGETS) {
       const feedEl = document.getElementById(cfg.feedId);
       if (!feedEl) continue;
-      scanAll();
+      hasTarget = true;
       const mut = new MutationObserver(() => {
         // Re-scan after DOM finishes updating
         requestAnimationFrame(() => scanAll());
       });
       mut.observe(feedEl, { childList: true });
+    }
+    if (!hasTarget) return;
+
+    scanAll();
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        requestAnimationFrame(() => scanAll());
+      }).catch(() => {});
     }
 
     let resizeTimer = null;

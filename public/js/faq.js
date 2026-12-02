@@ -219,9 +219,7 @@
       const alignClass = safeAlign === 'center' ? 'text-center' : (safeAlign === 'left' ? 'text-left' : 'text-right');
       const contentHtml = hasContent ? `
           <div class="my-4 p-5 sm:p-6 rounded-2xl bg-[#fbf7f0]/90 border border-[#9c784e]/25 shadow-inner">
-            <div style="text-align: ${safeAlign};" class="faq-body-text ${alignClass} font-serif text-base sm:text-lg text-[#361c0c] leading-[2.1] whitespace-pre-line select-text font-medium">
-${escapeHtml(faq.content)}
-            </div>
+            <div style="text-align: ${safeAlign};" class="faq-body-text ${alignClass} font-serif text-base sm:text-lg text-[#361c0c] leading-[2.1] whitespace-pre-line select-text font-medium">${escapeHtml(String(faq.content).trim())}</div>
           </div>` : '';
 
       return `

@@ -202,9 +202,7 @@
       const contentHtml = hasContent ? `
           <!-- Poem Verses Body -->
           <div class="my-4 p-5 sm:p-7 rounded-2xl bg-[#fbf7f0]/90 border border-[#9c784e]/25 shadow-inner">
-            <div style="text-align: ${safeAlign};" class="poem-verse-text ${alignClass} font-serif text-base sm:text-lg md:text-xl text-[#361c0c] leading-[2.3] sm:leading-[2.5] whitespace-pre-line select-text font-medium tracking-wide">
-${escapeHtml(poem.content)}
-            </div>
+            <div style="text-align: ${safeAlign};" class="poem-verse-text ${alignClass} font-serif text-base sm:text-lg md:text-xl text-[#361c0c] leading-[2.3] sm:leading-[2.5] whitespace-pre-line select-text font-medium tracking-wide">${escapeHtml(String(poem.content).trim())}</div>
           </div>` : '';
 
       return `
