@@ -867,7 +867,83 @@ function validateClientRegisterField(elId, value, validatorFn) {
   return true;
 }
 
-// Handle Register with Gender & Mandatory Applicant Info
+function setRegFieldRedState(el, errEl, showRed, msg) {
+  if (!el) return;
+  if (showRed) {
+    el.classList.remove('border-[#9c784e]/35', 'bg-[#fbf7f0]', 'text-[#361c0c]', 'focus:border-amber-600');
+    el.classList.add('border-2', 'border-rose-600', 'ring-2', 'ring-rose-500/30', 'bg-rose-50', 'text-rose-900', 'focus:border-rose-600');
+    el.style.setProperty('border-color', '#e11d48', 'important');
+    el.style.setProperty('background-color', '#ffe4e6', 'important');
+    el.style.setProperty('color', '#881337', 'important');
+    el.style.setProperty('box-shadow', '0 0 0 3px rgba(225, 29, 72, 0.25)', 'important');
+    if (errEl) {
+      if (msg) errEl.textContent = msg;
+      errEl.classList.remove('hidden');
+    }
+  } else {
+    el.classList.remove('border-2', 'border-rose-600', 'ring-2', 'ring-rose-500/30', 'bg-rose-50', 'text-rose-900', 'focus:border-rose-600');
+    el.classList.add('border-[#9c784e]/35', 'bg-[#fbf7f0]', 'text-[#361c0c]', 'focus:border-amber-600');
+    el.style.removeProperty('border-color');
+    el.style.removeProperty('background-color');
+    el.style.removeProperty('color');
+    el.style.removeProperty('box-shadow');
+    if (errEl) errEl.classList.add('hidden');
+  }
+}
+
+function isValidThreePartName(rawVal) {
+  const val = String(rawVal || '').replace(/\s+/g, ' ').trim();
+  if (!val || /[A-Za-z]/.test(val)) return false;
+  const parts = val.split(' ').filter(Boolean);
+  if (parts.length < 3) return false;
+  return parts.every((p) => {
+    const c = p.replace(/\s+/g, '');
+    if ((c.length >= 4 && /^(.)\1+$/.test(c)) || /^[.\-_!?@#$%^&*+=~/\\]+$/.test(c)) return false;
+    const lettersOnly = p.replace(/[^\u0600-\u06FF]/g, '');
+    return lettersOnly.length >= 2;
+  });
+}
+
+function validateRegFullNameLive(forceRed = false) {
+  const el = document.getElementById('regFullName');
+  const errEl = document.getElementById('regFullNameError');
+  if (!el) return true;
+  const val = (el.value || '').replace(/\s+/g, ' ').trim();
+  const hasLatin = /[A-Za-z]/.test(val);
+  const isOk = isValidThreePartName(val);
+  const showRed = (!isOk && (val.length > 0 || forceRed));
+  const msg = hasLatin
+    ? 'نابێت ناوی سیانی بە ئینگلیزی بنووسرێت؛ تکایە بە کوردی یان عەرەبی بینووسە.'
+    : 'تکایە ناوی سیانی بنووسە (سێ ناو: ناوی خۆت و باوکت و باپیرت)';
+  setRegFieldRedState(el, errEl, showRed, msg);
+  return isOk;
+}
+
+function isValidNonEnglishUsername(rawVal) {
+  const val = String(rawVal || '').replace(/\s+/g, ' ').trim();
+  if (!val || val.length < 2) return false;
+  if (/[A-Za-z]/.test(val)) return false;
+  const c = val.replace(/\s+/g, '');
+  if ((c.length >= 4 && /^(.)\1+$/.test(c)) || /^[.\-_!?@#$%^&*+=~/\\]+$/.test(c)) return false;
+  return /[\u0600-\u06FF]/.test(val);
+}
+
+function validateRegUsernameLive(forceRed = false) {
+  const el = document.getElementById('regUsername');
+  const errEl = document.getElementById('regUsernameError');
+  if (!el) return true;
+  const val = (el.value || '').replace(/\s+/g, ' ').trim();
+  const hasLatin = /[A-Za-z]/.test(val);
+  const isOk = isValidNonEnglishUsername(val);
+  const showRed = hasLatin || (!isOk && (val.length > 0 || forceRed));
+  const msg = hasLatin
+    ? 'نابێت ناوی خوازراو بە ئینگلیزی بنووسرێت؛ تکایە بە کوردی یان عەرەبی بینووسە.'
+    : 'تکایە ناوی خوازراو بە پیتی کوردی یان عەرەبی بنووسە (بەلایەنی کەم ٢ پیت).';
+  setRegFieldRedState(el, errEl, showRed, msg);
+  return isOk;
+}
+
+// Handle Register with Gender, Non-English 3-Part Name & Mandatory WhatsApp 4-Digit OTP
 async function handleRegister(e) {
   e.preventDefault();
   hideAuthAlert();
@@ -877,6 +953,7 @@ async function handleRegister(e) {
   const gender = genderEl ? genderEl.value : '';
   const phoneRaw = (document.getElementById('regPhone')?.value || '').replace(/\s+/g, ' ').trim();
   const phone = normalizeAuthDigits(phoneRaw);
+  const phoneDigitsOnly = normalizeAuthDigits(phone).replace(/\D/g, '');
   const languages = (document.getElementById('regLanguages')?.value || '').replace(/\s+/g, ' ').trim();
   const profession = (document.getElementById('regProfession')?.value || '').replace(/\s+/g, ' ').trim();
   const residence = (document.getElementById('regResidence')?.value || '').replace(/\s+/g, ' ').trim();
@@ -892,7 +969,15 @@ async function handleRegister(e) {
   };
 
   if (!validateClientRegisterField('regFullName', fullName, (v) => {
-    if (!v || v.length < 3 || !hasLetters(v) || isJunk(v)) return 'تکایە ناوی سیانی بە دروستی بنووسە (بەلایەنی کەم ٣ پیت).';
+    if (/[A-Za-z]/.test(v)) {
+      validateRegFullNameLive(true);
+      return 'نابێت ناوی سیانی بە ئینگلیزی بنووسرێت؛ تکایە بە کوردی یان عەرەبی بینووسە.';
+    }
+    if (!isValidThreePartName(v)) {
+      validateRegFullNameLive(true);
+      return 'تکایە ناوی سیانی بە تەواوی بنووسە (سێ ناو: ناوی خۆت، باوکت و باپیرت).';
+    }
+    validateRegFullNameLive(false);
     return '';
   })) return;
 
@@ -939,7 +1024,15 @@ async function handleRegister(e) {
   })) return;
 
   if (!validateClientRegisterField('regUsername', username, (v) => {
-    if (!v || v.length < 2 || isJunk(v)) return 'تکایە ناوی خوازراو (Nickname) بە دروستی بنووسە.';
+    if (/[A-Za-z]/.test(v)) {
+      validateRegUsernameLive(true);
+      return 'نابێت ناوی خوازراو بە ئینگلیزی بنووسرێت؛ تکایە بە کوردی یان عەرەبی بینووسە.';
+    }
+    if (!isValidNonEnglishUsername(v)) {
+      validateRegUsernameLive(true);
+      return 'تکایە ناوی خوازراو بە پیتی کوردی یان عەرەبی بنووسە.';
+    }
+    validateRegUsernameLive(false);
     return '';
   })) return;
 
@@ -955,8 +1048,65 @@ async function handleRegister(e) {
     return;
   }
 
+  // Step 1: Once all fields are valid, send 4-digit WhatsApp OTP and show the 4 empty boxes
+  const otpSectionEl = document.getElementById('regOtpSection');
+  const isOtpStepOpen = otpSectionEl && !otpSectionEl.classList.contains('hidden') && regOtpSentForPhone === phoneDigitsOnly;
+
+  if (!isOtpStepOpen) {
+    btn.disabled = true;
+    btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> ناردنی کۆدی واتساپ...`;
+    try {
+      const otpRes = await fetch('/api/auth/register/send-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ phone, username })
+      });
+      const otpData = await otpRes.json();
+
+      if (!otpRes.ok) {
+        if (otpData.cooldownRemaining) {
+          regOtpSentForPhone = phoneDigitsOnly;
+          if (otpSectionEl) otpSectionEl.classList.remove('hidden');
+          startRegOtpCooldown(otpData.cooldownRemaining);
+          clearRegOtpBoxes();
+          document.getElementById('regOtpDigit0')?.focus();
+        }
+        showAuthAlert(otpData.error || 'نەتوانرا کۆدی واتساپ بنێردرێت', 'error');
+        return;
+      }
+
+      regOtpSentForPhone = phoneDigitsOnly;
+      clearRegOtpBoxes();
+      if (otpSectionEl) {
+        otpSectionEl.classList.remove('hidden');
+        try { otpSectionEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
+      }
+      const statusMsg = document.getElementById('regOtpStatusMsg');
+      if (statusMsg) {
+        statusMsg.textContent = 'کۆدێکی ٤ ژمارەیی بۆ واتساپەکەت نێردرا؛ تا هەر ٤ خانەکە پڕ نەکەیتەوە داواکارییەکەت نانێردرێت بۆ ئەدمین.';
+      }
+      startRegOtpCooldown(60);
+      showAuthAlert('کۆدێکی ٤ ژمارەیی بۆ واتساپەکەت نێردرا، لە چوار خانە بەتاڵەکەدا بینووسە ✅', 'success');
+      setTimeout(() => document.getElementById('regOtpDigit0')?.focus(), 80);
+    } catch (err) {
+      showAuthAlert('پەیوەندی لەگەڵ سێرڤەر ناتەواوە', 'error');
+    } finally {
+      btn.disabled = false;
+      updateRegSubmitBtnLabel();
+    }
+    return;
+  }
+
+  // Step 2: Require all 4 empty OTP boxes to be filled before sending request to admin
+  const otpCodeInput = getRegOtpBoxesValue();
+  if (!/^\d{4}$/.test(otpCodeInput)) {
+    showAuthAlert('تکایە هەر چوار خانە بەتاڵەکە بە کۆدی واتساپ پڕ بکەرەوە؛ تا پڕ نەکرێنەوە داواکارییەکەت نانێردرێت بۆ ئەدمین.', 'error');
+    focusFirstEmptyRegOtpBox();
+    return;
+  }
+
   btn.disabled = true;
-  btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> چاوەڕێبە...`;
+  btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> پشکنین و ناردن...`;
 
   try {
     const res = await fetch('/api/auth/register', {
@@ -966,6 +1116,7 @@ async function handleRegister(e) {
         full_name: fullName,
         gender,
         phone,
+        otp_code: otpCodeInput,
         languages,
         profession,
         residence,
@@ -979,17 +1130,176 @@ async function handleRegister(e) {
 
     if (!res.ok) {
       showAuthAlert(data.error || 'تۆمارکردن سەرکەوتوو نەبوو', 'error');
+      if (data.field === 'otp_code') {
+        clearRegOtpBoxes();
+        document.getElementById('regOtpDigit0')?.focus();
+      }
       return;
     }
 
     showAuthAlert(`<b>${data.message}</b>`, 'success');
     document.getElementById('registerForm').reset();
+    resetRegOtpState();
     setTimeout(() => { switchAuthTab('login'); }, 3000);
   } catch (err) {
     showAuthAlert('پەیوەندی لەگەڵ سێرڤەر ناتەواوە', 'error');
   } finally {
     btn.disabled = false;
+    updateRegSubmitBtnLabel();
+  }
+}
+
+// --- Registration 4-Digit WhatsApp OTP (4 Empty Boxes After Full Form Fill) ---
+let regOtpSentForPhone = '';
+let regOtpCooldownTimer = null;
+
+function getRegOtpBoxElements() {
+  return [0, 1, 2, 3].map((i) => document.getElementById(`regOtpDigit${i}`)).filter(Boolean);
+}
+
+function getRegOtpBoxesValue() {
+  return getRegOtpBoxElements()
+    .map((el) => normalizeAuthDigits(el.value || '').replace(/\D/g, '').slice(0, 1))
+    .join('');
+}
+
+function clearRegOtpBoxes() {
+  getRegOtpBoxElements().forEach((el) => { el.value = ''; });
+}
+
+function focusFirstEmptyRegOtpBox() {
+  const boxes = getRegOtpBoxElements();
+  const empty = boxes.find((el) => !normalizeAuthDigits(el.value || '').replace(/\D/g, ''));
+  (empty || boxes[0])?.focus();
+}
+
+function updateRegSubmitBtnLabel() {
+  const btn = document.getElementById('regSubmitBtn');
+  if (!btn) return;
+  const otpSectionEl = document.getElementById('regOtpSection');
+  const isOtpOpen = otpSectionEl && !otpSectionEl.classList.contains('hidden');
+  if (isOtpOpen) {
+    btn.innerHTML = `<span>دڵنیاکردنەوە و ناردنی داواکاری بۆ ئەدمین</span> <i class="fa-solid fa-check-double"></i>`;
+  } else {
     btn.innerHTML = `<span>ناردنی داواکاری خۆتۆمارکردن</span> <i class="fa-solid fa-paper-plane"></i>`;
+  }
+}
+
+function resetRegOtpState() {
+  regOtpSentForPhone = '';
+  if (regOtpCooldownTimer) {
+    clearInterval(regOtpCooldownTimer);
+    regOtpCooldownTimer = null;
+  }
+  const section = document.getElementById('regOtpSection');
+  const timerEl = document.getElementById('regOtpTimerText');
+  const resendBtn = document.getElementById('regResendOtpBtn');
+  clearRegOtpBoxes();
+  if (section) section.classList.add('hidden');
+  if (timerEl) timerEl.textContent = '';
+  if (resendBtn) resendBtn.classList.add('hidden');
+  setRegFieldRedState(document.getElementById('regFullName'), document.getElementById('regFullNameError'), false);
+  setRegFieldRedState(document.getElementById('regUsername'), document.getElementById('regUsernameError'), false);
+  updateRegSubmitBtnLabel();
+}
+
+function onRegPhoneInputChanged() {
+  const raw = document.getElementById('regPhone')?.value || '';
+  const digits = normalizeAuthDigits(raw).replace(/\D/g, '');
+  if (regOtpSentForPhone && digits !== regOtpSentForPhone) {
+    resetRegOtpState();
+  }
+}
+
+function onRegOtpBoxInput(idx, el) {
+  const clean = normalizeAuthDigits(el.value || '').replace(/\D/g, '');
+  if (clean.length > 1) {
+    const boxes = getRegOtpBoxElements();
+    clean.slice(0, 4).split('').forEach((ch, offset) => {
+      if (boxes[offset]) boxes[offset].value = ch;
+    });
+    const nextIdx = Math.min(3, clean.length);
+    boxes[nextIdx]?.focus();
+    return;
+  }
+  el.value = clean;
+  if (clean && idx < 3) {
+    document.getElementById(`regOtpDigit${idx + 1}`)?.focus();
+  }
+}
+
+function onRegOtpBoxKeydown(idx, e) {
+  if (e.key === 'Backspace' && !e.target.value && idx > 0) {
+    const prev = document.getElementById(`regOtpDigit${idx - 1}`);
+    if (prev) {
+      prev.focus();
+      prev.value = '';
+    }
+  }
+}
+
+function onRegOtpBoxPaste(e) {
+  const text = (e.clipboardData || window.clipboardData)?.getData('text') || '';
+  const digits = normalizeAuthDigits(text).replace(/\D/g, '').slice(0, 4);
+  if (!digits) return;
+  e.preventDefault();
+  const boxes = getRegOtpBoxElements();
+  digits.split('').forEach((ch, idx) => {
+    if (boxes[idx]) boxes[idx].value = ch;
+  });
+  boxes[Math.min(3, digits.length - 1)]?.focus();
+}
+
+function startRegOtpCooldown(seconds = 60) {
+  if (regOtpCooldownTimer) clearInterval(regOtpCooldownTimer);
+  let remaining = Math.max(1, Number(seconds) || 60);
+  const timerEl = document.getElementById('regOtpTimerText');
+  const resendBtn = document.getElementById('regResendOtpBtn');
+
+  if (resendBtn) resendBtn.classList.add('hidden');
+
+  const update = () => {
+    if (timerEl) timerEl.textContent = `دووبارە ناردن پاش ${remaining} چرکە`;
+    if (remaining <= 0) {
+      clearInterval(regOtpCooldownTimer);
+      regOtpCooldownTimer = null;
+      if (timerEl) timerEl.textContent = '';
+      if (resendBtn) resendBtn.classList.remove('hidden');
+      return;
+    }
+    remaining -= 1;
+  };
+  update();
+  regOtpCooldownTimer = setInterval(update, 1000);
+}
+
+async function resendRegWhatsAppOtp() {
+  hideAuthAlert();
+  const phoneRaw = (document.getElementById('regPhone')?.value || '').replace(/\s+/g, ' ').trim();
+  const phone = normalizeAuthDigits(phoneRaw);
+  const resendBtn = document.getElementById('regResendOtpBtn');
+  if (resendBtn) resendBtn.disabled = true;
+
+  try {
+    const res = await fetch('/api/auth/register/send-otp', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ phone })
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      if (data.cooldownRemaining) startRegOtpCooldown(data.cooldownRemaining);
+      showAuthAlert(data.error || 'نەتوانرا کۆد دووبارە بنێردرێت', 'error');
+      return;
+    }
+    clearRegOtpBoxes();
+    document.getElementById('regOtpDigit0')?.focus();
+    startRegOtpCooldown(60);
+    showAuthAlert('کۆدێکی نوێی ٤ ژمارەیی بۆ واتساپەکەت نێردرا ✅', 'success');
+  } catch (err) {
+    showAuthAlert('پەیوەندی لەگەڵ سێرڤەر ناتەواوە', 'error');
+  } finally {
+    if (resendBtn) resendBtn.disabled = false;
   }
 }
 
@@ -10056,9 +10366,11 @@ function openAdminModal() {
   }
 
   const isSuper = hasSuperAdminPrivileges(currentUser);
+  const isMaster = typeof isMasterSuperAdmin === 'function' ? isMasterSuperAdmin(currentUser) : false;
   const tabBackups = document.getElementById('adminTabBackups');
   const tabAiSecurity = document.getElementById('adminTabAiSecurity');
   const tabReports = document.getElementById('adminTabReports');
+  const tabWhatsApp = document.getElementById('adminTabWhatsApp');
   if (tabBackups) {
     if (isSuper) tabBackups.classList.remove('hidden');
     else tabBackups.classList.add('hidden');
@@ -10071,6 +10383,10 @@ function openAdminModal() {
     if (isSuper) tabReports.classList.remove('hidden');
     else tabReports.classList.add('hidden');
   }
+  if (tabWhatsApp) {
+    if (isMaster) tabWhatsApp.classList.remove('hidden');
+    else tabWhatsApp.classList.add('hidden');
+  }
 
   document.getElementById('adminModal').classList.remove('hidden');
   loadPendingProfileChangesCount();
@@ -10078,28 +10394,32 @@ function openAdminModal() {
 }
 
 function closeAdminModal() {
+  stopAdminWhatsAppPolling();
   document.getElementById('adminModal').classList.add('hidden');
 }
 
 function switchAdminSubTab(tab) {
   currentAdminSubTab = tab;
+  if (tab !== 'whatsapp') stopAdminWhatsAppPolling();
   const tabPending = document.getElementById('adminTabPending');
   const tabUsers = document.getElementById('adminTabUsers');
   const tabPasswordResets = document.getElementById('adminTabPasswordResets');
   const tabProfileChanges = document.getElementById('adminTabProfileChanges');
   const tabBackups = document.getElementById('adminTabBackups');
+  const tabWhatsApp = document.getElementById('adminTabWhatsApp');
   const contentPending = document.getElementById('adminContentPending');
   const contentUsers = document.getElementById('adminContentUsers');
   const contentPasswordResets = document.getElementById('adminContentPasswordResets');
   const contentProfileChanges = document.getElementById('adminContentProfileChanges');
   const contentBackups = document.getElementById('adminContentBackups');
+  const contentWhatsApp = document.getElementById('adminContentWhatsApp');
 
   // Reset all tabs active state
-  [tabPending, tabUsers, tabPasswordResets, tabProfileChanges, tabBackups].forEach(t => {
+  [tabPending, tabUsers, tabPasswordResets, tabProfileChanges, tabBackups, tabWhatsApp].forEach(t => {
     if (t) t.classList.remove('active');
   });
   // Hide all panels
-  [contentPending, contentUsers, contentPasswordResets, contentProfileChanges, contentBackups].forEach(c => {
+  [contentPending, contentUsers, contentPasswordResets, contentProfileChanges, contentBackups, contentWhatsApp].forEach(c => {
     if (c) c.classList.add('hidden');
   });
 
@@ -10123,6 +10443,210 @@ function switchAdminSubTab(tab) {
     if (tabBackups) tabBackups.classList.add('active');
     if (contentBackups) contentBackups.classList.remove('hidden');
     loadAdminBackupsList();
+  } else if (tab === 'whatsapp') {
+    if (tabWhatsApp) tabWhatsApp.classList.add('active');
+    if (contentWhatsApp) contentWhatsApp.classList.remove('hidden');
+    loadAdminWhatsAppStatus(true);
+    startAdminWhatsAppPolling();
+  }
+}
+
+// --- Master Super Admin: Dedicated WhatsApp OTP Gateway UI ---
+let waAdminPollTimer = null;
+
+function stopAdminWhatsAppPolling() {
+  if (waAdminPollTimer) {
+    clearInterval(waAdminPollTimer);
+    waAdminPollTimer = null;
+  }
+}
+
+function startAdminWhatsAppPolling() {
+  stopAdminWhatsAppPolling();
+  waAdminPollTimer = setInterval(() => {
+    const modal = document.getElementById('adminModal');
+    if (!modal || modal.classList.contains('hidden') || currentAdminSubTab !== 'whatsapp') {
+      stopAdminWhatsAppPolling();
+      return;
+    }
+    loadAdminWhatsAppStatus(false);
+  }, 3000);
+}
+
+function renderAdminWhatsAppStatus(data = {}) {
+  const badge = document.getElementById('waAdminStatusBadge');
+  const phoneEl = document.getElementById('waAdminConnectedPhone');
+  const sentEl = document.getElementById('waAdminTotalSent');
+  const disconnectBtn = document.getElementById('waAdminDisconnectBtn');
+  const connectMethods = document.getElementById('waAdminConnectMethods');
+  const errorBanner = document.getElementById('waAdminErrorBanner');
+  const qrImg = document.getElementById('waAdminQrImg');
+  const qrPlaceholder = document.getElementById('waAdminQrPlaceholder');
+  const pairBox = document.getElementById('waAdminPairingCodeBox');
+  const pairVal = document.getElementById('waAdminPairingCodeValue');
+  const pairInput = document.getElementById('waAdminPairPhone');
+
+  if (pairInput && !pairInput.value.trim() && data.defaultPhoneHint) {
+    pairInput.value = data.defaultPhoneHint;
+  }
+
+  if (badge) {
+    const st = data.status || 'disconnected';
+    if (st === 'connected') {
+      badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-black bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+      badge.textContent = 'پەیوەندیدارە ✅';
+    } else if (st === 'qr_ready') {
+      badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-black bg-amber-500/20 text-amber-300 border border-amber-500/40';
+      badge.textContent = 'چاوەڕوانی سکانی QR';
+    } else if (st === 'pairing_code_ready') {
+      badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-black bg-amber-500/20 text-amber-300 border border-amber-500/40';
+      badge.textContent = 'چاوەڕوانی کۆدی ٨ پیتی';
+    } else if (st === 'connecting') {
+      badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-black bg-slate-700 text-amber-200 border border-slate-600';
+      badge.textContent = 'لە پەیوەندیدایە...';
+    } else {
+      badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-black bg-rose-500/20 text-rose-300 border border-rose-500/35';
+      badge.textContent = 'پەیوەندی نەبەستراوە';
+    }
+  }
+
+  if (phoneEl) {
+    phoneEl.textContent = data.connectedPhone ? `+${data.connectedPhone}` : '—';
+  }
+  if (sentEl) {
+    sentEl.textContent = String(Number(data.totalSent) || 0);
+  }
+  if (disconnectBtn) {
+    const showDisconnect = Boolean(data.connected || data.status === 'qr_ready' || data.status === 'pairing_code_ready' || data.status === 'connecting');
+    disconnectBtn.classList.toggle('hidden', !showDisconnect);
+  }
+  if (connectMethods) {
+    connectMethods.classList.toggle('hidden', Boolean(data.connected));
+  }
+  if (errorBanner) {
+    if (data.lastError && !data.connected) {
+      errorBanner.textContent = data.lastError;
+      errorBanner.classList.remove('hidden');
+    } else {
+      errorBanner.classList.add('hidden');
+    }
+  }
+
+  if (qrImg && qrPlaceholder) {
+    if (data.qrCodeDataUrl && !data.connected) {
+      qrImg.src = data.qrCodeDataUrl;
+      qrImg.classList.remove('hidden');
+      qrPlaceholder.classList.add('hidden');
+    } else {
+      qrImg.classList.add('hidden');
+      qrPlaceholder.classList.remove('hidden');
+    }
+  }
+
+  if (pairBox && pairVal) {
+    if (data.pairingCode && !data.connected) {
+      const formatted = String(data.pairingCode).replace(/^(.{4})(.{4})$/, '$1-$2');
+      pairVal.textContent = formatted;
+      pairBox.classList.remove('hidden');
+    } else {
+      pairBox.classList.add('hidden');
+    }
+  }
+}
+
+async function loadAdminWhatsAppStatus(showToastOnError = false) {
+  try {
+    const res = await fetch('/api/admin/whatsapp/status', {
+      headers: { 'Authorization': `Bearer ${token}` }
+    });
+    if (!res.ok) return;
+    const data = await res.json();
+    renderAdminWhatsAppStatus(data);
+  } catch (err) {
+    if (showToastOnError && typeof showToast === 'function') {
+      showToast('نەتوانرا دۆخی واتساپ بهێنرێت', 'error');
+    }
+  }
+}
+
+async function refreshAdminWhatsAppQR() {
+  const btn = document.getElementById('waAdminRefreshQrBtn');
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i><span>دروستکردن...</span>';
+  }
+  try {
+    const res = await fetch('/api/admin/whatsapp/refresh-qr', {
+      method: 'POST',
+      headers: { 'Authorization': `Bearer ${token}` }
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      if (typeof showToast === 'function') showToast(data.error || 'هەڵە لە دروستکردنی QR', 'error');
+      return;
+    }
+    renderAdminWhatsAppStatus(data);
+  } catch (err) {
+    if (typeof showToast === 'function') showToast('هەڵەی پەیوەندی لەگەڵ سێرڤەر', 'error');
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fa-solid fa-qrcode"></i><span>دروستکردنی QR کۆد</span>';
+    }
+  }
+}
+
+async function requestAdminWhatsAppPairingCode() {
+  const phoneInput = document.getElementById('waAdminPairPhone');
+  const btn = document.getElementById('waAdminPairBtn');
+  const phone = normalizeAuthDigits(phoneInput?.value || '').trim();
+  if (!phone || phone.replace(/\D/g, '').length < 7) {
+    if (typeof showToast === 'function') showToast('تکایە ژمارەی تەلەفون بە دروستی بنووسە (نموونە: 07727724637)', 'error');
+    phoneInput?.focus();
+    return;
+  }
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i><span>ئامادەکردن...</span>';
+  }
+  try {
+    const res = await fetch('/api/admin/whatsapp/pair-code', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      },
+      body: JSON.stringify({ phone })
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      if (typeof showToast === 'function') showToast(data.error || 'نەتوانرا کۆدی بەستنەوە دروست بکرێت', 'error');
+      return;
+    }
+    renderAdminWhatsAppStatus(data);
+    if (typeof showToast === 'function') showToast('کۆدی ٨ پیتی ئامادەبوو، لە واتساپی مۆبایلەکەت بینووسە ✅', 'success');
+  } catch (err) {
+    if (typeof showToast === 'function') showToast('هەڵەی پەیوەندی لەگەڵ سێرڤەر', 'error');
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fa-solid fa-key"></i><span>وەرگرتنی کۆد</span>';
+    }
+  }
+}
+
+async function disconnectAdminWhatsApp() {
+  if (!confirm('دڵنیایت دەتەوێت پەیوەندیی ئەم ژمارە واتساپە بپچڕێنیت بۆ ئەوەی ژمارەیەکی تر ببەستیتەوە؟')) return;
+  try {
+    const res = await fetch('/api/admin/whatsapp/disconnect', {
+      method: 'POST',
+      headers: { 'Authorization': `Bearer ${token}` }
+    });
+    const data = await res.json();
+    renderAdminWhatsAppStatus(data);
+    if (typeof showToast === 'function') showToast('پەیوەندیی واتساپ پچڕێنرا', 'success');
+  } catch (err) {
+    if (typeof showToast === 'function') showToast('هەڵە لە پچڕاندنی واتساپ', 'error');
   }
 }
 

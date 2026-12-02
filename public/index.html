@@ -2615,8 +2615,9 @@ Change language here • تغيير لغة الموقع من هنا
 <label class="block text-xs font-semibold text-slate-300 mb-1">ناوی سیانی <span class="text-rose-600 font-black">*</span></label>
 <div class="relative">
 <span class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-amber-700/75"><i class="fa-solid fa-id-card text-xs"></i></span>
-<input type="text" id="regFullName" required minlength="3" placeholder="ناوی خۆت و باوکت و باپیرت بنووسە" class="w-full pr-9 pl-3 py-2.5 bg-[#fbf7f0] border border-[#9c784e]/35 rounded-xl text-sm focus:outline-none focus:border-amber-600 text-[#361c0c]">
+<input type="text" id="regFullName" required minlength="5" placeholder="ناوی خۆت و باوکت و باپیرت بنووسە" oninput="validateRegFullNameLive()" onblur="validateRegFullNameLive()" class="w-full pr-9 pl-3 py-2.5 bg-[#fbf7f0] border border-[#9c784e]/35 rounded-xl text-sm focus:outline-none focus:border-amber-600 text-[#361c0c] transition">
 </div>
+<p id="regFullNameError" class="hidden mt-1 text-[11px] font-bold text-rose-600">تکایە ناوی سیانی بنووسە (سێ ناو: ناوی خۆت و باوکت و باپیرت)</p>
 </div>
 
 <div>
@@ -2640,7 +2641,7 @@ Change language here • تغيير لغة الموقع من هنا
 <label class="block text-xs font-semibold text-slate-300 mb-1">ژمارەی تەلەفون <span class="text-rose-600 font-black">*</span></label>
 <div class="relative">
 <span class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-amber-700/75"><i class="fa-solid fa-phone text-xs"></i></span>
-<input type="tel" id="regPhone" required minlength="7" maxlength="18" dir="ltr" placeholder="0750 123 4567" class="w-full pr-9 pl-3 py-2.5 bg-[#fbf7f0] border border-[#9c784e]/35 rounded-xl text-sm text-right focus:outline-none focus:border-amber-600 text-[#361c0c]">
+<input type="tel" id="regPhone" required minlength="7" maxlength="18" dir="ltr" placeholder="0750 123 4567" oninput="onRegPhoneInputChanged()" class="w-full pr-9 pl-3 py-2.5 bg-[#fbf7f0] border border-[#9c784e]/35 rounded-xl text-sm text-right focus:outline-none focus:border-amber-600 text-[#361c0c]">
 </div>
 </div>
 <div>
@@ -2689,9 +2690,10 @@ Change language here • تغيير لغة الموقع من هنا
 <div>
 <div class="flex items-center justify-between mb-1">
 <label class="block text-xs font-semibold text-slate-300">ناوی خوازراو (Nickname) <span class="text-rose-600 font-black">*</span></label>
-<span class="text-[11px] text-amber-400 font-normal">لەناو سایتەکەدا بەم ناوە دەردەکەویت</span>
+<span class="text-[11px] text-amber-400 font-normal">بە کوردی یان عەرەبی بینووسە (ئینگلیزی ڕێگەپێدراو نییە)</span>
 </div>
-<input type="text" id="regUsername" required minlength="2" placeholder="ناوێکی گونجاو بۆ دەرکەوتن لە پۆل" class="w-full px-3.5 py-2.5 bg-[#fbf7f0] border border-[#9c784e]/35 rounded-xl text-sm focus:outline-none focus:border-amber-600 text-[#361c0c]">
+<input type="text" id="regUsername" required minlength="2" placeholder="ناوێکی کوردی بۆ دەرکەوتن لە پۆل" oninput="validateRegUsernameLive()" onblur="validateRegUsernameLive()" class="w-full px-3.5 py-2.5 bg-[#fbf7f0] border border-[#9c784e]/35 rounded-xl text-sm focus:outline-none focus:border-amber-600 text-[#361c0c] transition">
+<p id="regUsernameError" class="hidden mt-1 text-[11px] font-bold text-rose-600">نابێت ناوی خوازراو بە ئینگلیزی بنووسرێت؛ تکایە بە کوردی یان عەرەبی بینووسە.</p>
 </div>
 
 <div>
@@ -2708,6 +2710,25 @@ Change language here • تغيير لغة الموقع من هنا
 <input type="checkbox" id="regAgreeTerms" required class="mt-0.5 w-4 h-4 accent-amber-600 shrink-0 cursor-pointer">
 <span>ڕازیم بە <a href="/privacy" target="_blank" class="underline font-black text-amber-700 dark:text-amber-300">سیاسەتی تایبەتمەندی</a> و <a href="/terms" target="_blank" class="underline font-black text-amber-700 dark:text-amber-300">مەرجەکانی بەکارهێنان (EULA)</a> و پابەندم بە یاساکانی کۆمەڵگا.</span>
 </label>
+
+<!-- Step 2: 4 Empty WhatsApp OTP Boxes (Shown after filling all fields) -->
+<div id="regOtpSection" class="hidden rounded-2xl border-2 border-[#e5b84b]/65 dark:border-amber-500/45 bg-[#fef7e6] dark:bg-slate-900/80 p-4 sm:p-5 space-y-3 text-center shadow-sm">
+<div class="flex items-center justify-center gap-1.5 text-xs font-black text-amber-800 dark:text-amber-300">
+<i class="fa-brands fa-whatsapp text-base text-emerald-600"></i>
+<span>کۆدی ٤ ژمارەیی واتساپ لەم چوار خانەیە بنووسە</span>
+</div>
+<div dir="ltr" class="flex items-center justify-center gap-2.5 sm:gap-3">
+<input type="text" id="regOtpDigit0" inputmode="numeric" maxlength="1" autocomplete="one-time-code" class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-[#fbf7f0] border-2 border-[#9c784e]/55 text-center text-xl sm:text-2xl font-black text-[#361c0c] focus:outline-none focus:border-amber-600 focus:ring-2 focus:ring-amber-500/30 transition" oninput="onRegOtpBoxInput(0, this)" onkeydown="onRegOtpBoxKeydown(0, event)" onpaste="onRegOtpBoxPaste(event)">
+<input type="text" id="regOtpDigit1" inputmode="numeric" maxlength="1" class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-[#fbf7f0] border-2 border-[#9c784e]/55 text-center text-xl sm:text-2xl font-black text-[#361c0c] focus:outline-none focus:border-amber-600 focus:ring-2 focus:ring-amber-500/30 transition" oninput="onRegOtpBoxInput(1, this)" onkeydown="onRegOtpBoxKeydown(1, event)" onpaste="onRegOtpBoxPaste(event)">
+<input type="text" id="regOtpDigit2" inputmode="numeric" maxlength="1" class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-[#fbf7f0] border-2 border-[#9c784e]/55 text-center text-xl sm:text-2xl font-black text-[#361c0c] focus:outline-none focus:border-amber-600 focus:ring-2 focus:ring-amber-500/30 transition" oninput="onRegOtpBoxInput(2, this)" onkeydown="onRegOtpBoxKeydown(2, event)" onpaste="onRegOtpBoxPaste(event)">
+<input type="text" id="regOtpDigit3" inputmode="numeric" maxlength="1" class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-[#fbf7f0] border-2 border-[#9c784e]/55 text-center text-xl sm:text-2xl font-black text-[#361c0c] focus:outline-none focus:border-amber-600 focus:ring-2 focus:ring-amber-500/30 transition" oninput="onRegOtpBoxInput(3, this)" onkeydown="onRegOtpBoxKeydown(3, event)" onpaste="onRegOtpBoxPaste(event)">
+</div>
+<p id="regOtpStatusMsg" class="text-[11px] font-semibold text-[#6b4829] dark:text-slate-300 leading-relaxed px-1">کۆدێکی ٤ ژمارەیی بۆ واتساپەکەت نێردرا؛ تا هەر ٤ خانەکە پڕ نەکەیتەوە داواکارییەکەت نانێردرێت بۆ ئەدمین.</p>
+<div class="flex items-center justify-center gap-3 flex-wrap text-xs pt-0.5 px-2">
+<span id="regOtpTimerText" class="font-bold text-amber-700 dark:text-amber-300"></span>
+<button type="button" id="regResendOtpBtn" onclick="resendRegWhatsAppOtp()" class="hidden text-amber-700 dark:text-amber-300 hover:underline font-black cursor-pointer">دووبارە ناردنی کۆد</button>
+</div>
+</div>
 
 <button type="submit" id="regSubmitBtn" class="w-full py-3 bg-gradient-to-r from-amber-500 via-amber-600 to-amber-700 hover:from-amber-600 hover:to-amber-800 text-white font-black rounded-xl shadow-lg shadow-amber-600/30 border border-amber-400/50 transition flex items-center justify-center gap-2 cursor-pointer active:scale-[0.99]">
 <span>ناردنی داواکاری خۆتۆمارکردن</span>
@@ -4424,6 +4445,13 @@ title="دەستکاریکردنی وەڵام پێش تەواوبوونی کات"
 </div>
 <span class="admin-tile-label text-[11px] sm:text-xs font-bold truncate max-w-full">ڕاپۆرتەکانی ناوەڕۆک</span>
 </button>
+<!-- 8. WhatsApp OTP Gateway (Master Super Admin Only) -->
+<button id="adminTabWhatsApp" type="button" onclick="switchAdminSubTab('whatsapp')" class="hidden admin-subtab-tile group" title="بەستنەوەی واتساپ (OTP)">
+<div class="admin-subtab-icon-box w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 transition-transform">
+<i class="fa-brands fa-whatsapp text-sm sm:text-base"></i>
+</div>
+<span class="admin-tile-label text-[11px] sm:text-xs font-bold truncate max-w-full">واتساپ</span>
+</button>
 </div>
 <div id="adminContentPending" class="flex-1 overflow-y-auto p-3.5 sm:p-5">
 <div id="pendingEmptyMessage" class="hidden text-center py-12 text-slate-500">
@@ -4505,6 +4533,95 @@ class="w-full bg-slate-900 border border-slate-700 rounded-xl pr-9 pl-3 py-2 tex
 </h5>
 <div id="adminBackupsList" class="space-y-2">
 <div class="text-center py-6 text-slate-500 text-xs">لە بارکردندایە...</div>
+</div>
+</div>
+</div>
+<!-- WHATSAPP OTP GATEWAY CONTENT (MASTER SUPER ADMIN ONLY) -->
+<div id="adminContentWhatsApp" class="hidden flex-1 overflow-y-auto p-3.5 sm:p-5 space-y-4">
+<div class="rounded-2xl border border-emerald-500/30 bg-slate-950/70 p-4 flex items-center justify-between gap-3 flex-wrap">
+<div class="flex items-center gap-3">
+<div class="w-11 h-11 rounded-2xl bg-emerald-500/15 border border-emerald-500/35 flex items-center justify-center text-emerald-400 text-xl shrink-0">
+<i class="fa-brands fa-whatsapp"></i>
+</div>
+<div>
+<div class="flex items-center gap-2 flex-wrap">
+<h4 class="font-black text-sm text-white">بەستنەوەی واتساپ بۆ کۆدی خۆتۆمارکردن</h4>
+<span id="waAdminStatusBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-slate-800 text-slate-300 border border-slate-700">پشکنین...</span>
+</div>
+<p class="text-xs text-slate-400 mt-0.5">
+ژمارەی پەیوەندیدار: <span id="waAdminConnectedPhone" dir="ltr" class="font-bold text-amber-300">—</span>
+<span class="mx-1.5 text-slate-600">|</span>
+کۆدی نێردراو: <span id="waAdminTotalSent" class="font-bold text-emerald-400">0</span>
+</p>
+</div>
+</div>
+<div class="flex items-center gap-2 flex-wrap">
+<button type="button" onclick="loadAdminWhatsAppStatus(true)" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 transition flex items-center gap-1.5 cursor-pointer">
+<i class="fa-solid fa-arrows-rotate text-[11px]"></i>
+<span>نوێکردنەوە</span>
+</button>
+<button type="button" id="waAdminDisconnectBtn" onclick="disconnectAdminWhatsApp()" class="hidden px-3 py-1.5 rounded-xl bg-rose-600/20 hover:bg-rose-600/35 border border-rose-500/40 text-xs font-bold text-rose-300 transition flex items-center gap-1.5 cursor-pointer">
+<i class="fa-solid fa-link-slash text-[11px]"></i>
+<span>پچڕاندن / گۆڕینی ژمارە</span>
+</button>
+</div>
+</div>
+
+<div id="waAdminErrorBanner" class="hidden rounded-xl border border-rose-500/40 bg-rose-950/35 px-3.5 py-2.5 text-xs font-semibold text-rose-200"></div>
+
+<div id="waAdminConnectMethods" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+<!-- Method 1: QR Code -->
+<div class="rounded-2xl border border-slate-800 bg-slate-950/60 p-4 flex flex-col items-center text-center space-y-3">
+<div class="w-full flex items-center justify-between">
+<h5 class="font-black text-xs sm:text-sm text-amber-300 flex items-center gap-1.5">
+<i class="fa-solid fa-qrcode"></i>
+<span>ڕێگای ١: سکانی QR کۆد</span>
+</h5>
+<button type="button" id="waAdminRefreshQrBtn" onclick="refreshAdminWhatsAppQR()" class="px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold transition flex items-center gap-1.5 cursor-pointer">
+<i class="fa-solid fa-qrcode"></i>
+<span>دروستکردنی QR کۆد</span>
+</button>
+</div>
+<div id="waAdminQrWrapper" class="w-56 h-56 rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-center p-2 overflow-hidden">
+<img id="waAdminQrImg" src="" alt="WhatsApp QR Code" class="hidden w-full h-full object-contain rounded-xl bg-white p-1">
+<div id="waAdminQrPlaceholder" class="text-slate-400 text-xs space-y-2 px-3">
+<i class="fa-solid fa-qrcode text-3xl text-slate-600"></i>
+<p>بۆ دروستکردنی QR کۆد، کلیک لە <b class="text-emerald-400">دروستکردنی QR کۆد</b> بکە، پاشان بە واتساپی مۆبایلەکەت سکانی بکە.</p>
+</div>
+</div>
+<p class="text-[11px] text-slate-400 leading-relaxed">
+واتساپی مۆبایلەکەت بکەرەوە ← <b>Linked Devices</b> ← <b>Link a Device</b> ← سکانی QR بکە
+</p>
+</div>
+
+<!-- Method 2: 8-Char Pairing Code -->
+<div class="rounded-2xl border border-slate-800 bg-slate-950/60 p-4 flex flex-col justify-between space-y-3">
+<div class="space-y-3">
+<h5 class="font-black text-xs sm:text-sm text-amber-300 flex items-center gap-1.5">
+<i class="fa-solid fa-hashtag"></i>
+<span>ڕێگای ٢: کۆدی ٨ پیتی (بێ سکانکردن)</span>
+</h5>
+<p class="text-xs text-slate-400 leading-relaxed">
+ئەگەر لە هەمان مۆبایلدا دەتەوێت بیبەستیتەوە، ژمارە تەلەفونەکە بنووسە بۆ وەرگرتنی کۆدێکی ٨ پیتی/ژمارەیی:
+</p>
+<div class="space-y-2">
+<label class="block text-[11px] font-bold text-slate-300">ژمارەی واتساپی سایت</label>
+<div class="flex flex-col sm:flex-row items-stretch gap-2">
+<input type="tel" id="waAdminPairPhone" dir="ltr" value="07727724637" placeholder="07727724637" class="min-w-0 flex-1 px-3 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white text-right focus:outline-none focus:border-emerald-500">
+<button type="button" id="waAdminPairBtn" onclick="requestAdminWhatsAppPairingCode()" class="shrink-0 px-3.5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-black transition cursor-pointer flex items-center justify-center gap-1.5">
+<i class="fa-solid fa-key"></i>
+<span>وەرگرتنی کۆد</span>
+</button>
+</div>
+</div>
+<div id="waAdminPairingCodeBox" class="hidden rounded-2xl border border-emerald-500/40 bg-emerald-950/30 p-3 text-center space-y-1.5">
+<p class="text-[11px] text-emerald-300 font-bold">ئەم کۆدە لە واتساپی مۆبایلەکەت بنووسە:</p>
+<div id="waAdminPairingCodeValue" dir="ltr" class="text-2xl font-black tracking-[0.25em] text-white font-mono select-all">---- ----</div>
+</div>
+</div>
+<p class="text-[11px] text-slate-400 leading-relaxed pt-1 border-t border-slate-800/80">
+واتساپی مۆبایل ← <b>Linked Devices</b> ← <b>Link a Device</b> ← لە خوارەوە <b>Link with phone number instead</b> هەڵبژێرە.
+</p>
 </div>
 </div>
 </div>
@@ -8422,7 +8539,7 @@ class="w-full bg-slate-950/80 border border-slate-700 rounded-xl px-3 py-2 text-
 <!-- Shared Poem Media Helper -->
 <script src="/js/poem-media.js?v=2.0&t=1796510000"></script>
 <!-- Main Application Logic -->
-<script src="/js/app.js?v=152.0&t=1797100000"></script>
+<script src="/js/app.js?v=153.0&t=1797420000"></script>
 <!-- Store Compliance (Account Deletion, UGC Report & User Blocking) -->
 <script src="/js/compliance.js?v=1.0&t=1796090000"></script>
   <!-- PWA & Android App Installation Controller -->

@@ -6,6 +6,8 @@ const { createSearchEngine } = require('./lib/search');
 const { securityHeaders, createCorsOptions, authLimiter, publicWriteLimiter, apiGeneralLimiter } = require('./middleware/security');
 const { createUploadMiddleware } = require('./middleware/uploads');
 const { validateRegistrationPayload } = require('./lib/registration');
+const { createOTP, verifyOTP, isPhoneVerified, clearOTP } = require('./lib/otp');
+const whatsappGateway = require('./lib/whatsapp');
 const { registerPublicPlatformRoutes } = require('./routes/publicContent');
 const { registerPublicCommentsRoutes } = require('./routes/publicComments');
 const { registerPublicViewsRoutes } = require('./routes/publicViews');
@@ -1810,6 +1812,26 @@ app.post('/api/auth/register', (req, res) => {
       certificate
     } = check.data;
 
+    // Require 4-digit WhatsApp OTP verification for the entered phone number
+    const suppliedOtp = req.body && req.body.otp_code ? String(req.body.otp_code).trim() : '';
+    let phoneVerified = isPhoneVerified(phone);
+    if (!phoneVerified) {
+      if (!suppliedOtp) {
+        return res.status(400).json({
+          error: 'تکایە سەرەتا کۆدی ٤ ژمارەیی واتساپ بنێرە و دڵنیای بکەرەوە.',
+          field: 'otp_code'
+        });
+      }
+      const otpCheck = verifyOTP(phone, suppliedOtp);
+      if (!otpCheck.valid) {
+        return res.status(400).json({
+          error: otpCheck.error,
+          field: 'otp_code'
+        });
+      }
+      phoneVerified = true;
+    }
+
     const existing = users.findByUsername(trimmedUsername);
     if (existing) {
       return res.status(400).json({ error: 'ئەم ناوی خوازراوە پێشتر بەکارهاتووە', field: 'username' });
@@ -1823,6 +1845,7 @@ app.post('/api/auth/register', (req, res) => {
       residence,
       certificate
     });
+    clearOTP(phone);
 
     io.emit('new_pending_user', {
       id: newId,
@@ -1844,6 +1867,85 @@ app.post('/api/auth/register', (req, res) => {
   } catch (err) {
     console.error('Register error:', err);
     return res.status(500).json({ error: 'هەڵەیەک ڕوویدا لە تۆمارکردن' });
+  }
+});
+
+// 1b. Registration WhatsApp 4-Digit OTP: Send Code
+app.post('/api/auth/register/send-otp', publicWriteLimiter, async (req, res) => {
+  try {
+    const rawPhone = req.body && req.body.phone ? String(req.body.phone).trim() : '';
+    const check = validateRegistrationPayload({
+      full_name: 'بەکارهێنەری کاتی تاقیکردنەوە',
+      gender: 'male',
+      phone: rawPhone,
+      languages: 'کوردی',
+      profession: 'قوتابی',
+      residence: 'هەولێر',
+      certificate: 'بەکالۆریۆس',
+      username: 'بەکارهێنەری_کاتی',
+      password: 'temp_password_123'
+    });
+    if (!check.valid && check.field === 'phone') {
+      return res.status(400).json({ error: check.error, field: 'phone' });
+    }
+
+    const candidateUsername = req.body && req.body.username ? String(req.body.username).trim() : '';
+    if (candidateUsername && users.findByUsername(candidateUsername)) {
+      return res.status(400).json({ error: 'ئەم ناوی خوازراوە پێشتر بەکارهاتووە', field: 'username' });
+    }
+
+    const waStatus = whatsappGateway.getWhatsAppStatus();
+    if (!waStatus.connected) {
+      return res.status(503).json({
+        error: 'سیستەمی واتساپی سایت هێشتا بە ژمارەی تەلەفونەوە نەبەستراوەتەوە. تکایە بەڕێوەبەری گشتی لە بەشی واتساپ ژمارەیەک ببەستێتەوە.',
+        notConnected: true
+      });
+    }
+
+    const created = createOTP(rawPhone);
+    if (created.error) {
+      return res.status(429).json({
+        error: created.error,
+        cooldownRemaining: created.cooldownRemaining || 0
+      });
+    }
+
+    const sendRes = await whatsappGateway.sendWhatsAppOTP(created.normalized, created.code);
+    if (!sendRes.success) {
+      clearOTP(rawPhone);
+      return res.status(sendRes.notConnected ? 503 : 400).json({
+        error: sendRes.error || 'ناردنی کۆد لە واتساپ سەرکەوتوو نەبوو'
+      });
+    }
+
+    return res.json({
+      success: true,
+      message: 'کۆدی ٤ ژمارەیی بۆ واتساپی ژمارەکەت نێردرا. تکایە بینووسە.',
+      expiresInSeconds: created.expiresInSeconds
+    });
+  } catch (err) {
+    console.error('Send OTP error:', err);
+    return res.status(500).json({ error: 'هەڵەیەک ڕوویدا لە ناردنی کۆدی واتساپ' });
+  }
+});
+
+// 1c. Registration WhatsApp 4-Digit OTP: Verify Code
+app.post('/api/auth/register/verify-otp', publicWriteLimiter, (req, res) => {
+  try {
+    const rawPhone = req.body && req.body.phone ? String(req.body.phone).trim() : '';
+    const code = req.body && req.body.code ? String(req.body.code).trim() : '';
+    const result = verifyOTP(rawPhone, code);
+    if (!result.valid) {
+      return res.status(400).json({ error: result.error, field: 'otp_code' });
+    }
+    return res.json({
+      success: true,
+      verified: true,
+      message: 'ژمارەی تەلەفون بە سەرکەوتوویی دڵنیاکرایەوە ✅'
+    });
+  } catch (err) {
+    console.error('Verify OTP error:', err);
+    return res.status(500).json({ error: 'هەڵەیەک ڕوویدا لە دڵنیاکردنەوەی کۆد' });
   }
 });
 
@@ -5882,6 +5984,46 @@ app.post('/api/admin/special-badge', authMiddleware, requireMasterSuperAdmin, (r
     badges: newBadges,
     badge_count: newBadges.length
   });
+});
+
+// --- DEDICATED WHATSAPP OTP GATEWAY (MASTER SUPER ADMIN ONLY) ---
+app.get('/api/admin/whatsapp/status', authMiddleware, requireMasterSuperAdmin, (req, res) => {
+  try {
+    return res.json(whatsappGateway.getWhatsAppStatus());
+  } catch (err) {
+    return res.status(500).json({ error: 'هەڵە لە وەرگرتنی دۆخی واتساپ' });
+  }
+});
+
+app.post('/api/admin/whatsapp/refresh-qr', authMiddleware, requireMasterSuperAdmin, async (req, res) => {
+  try {
+    const status = await whatsappGateway.refreshWhatsAppQR();
+    return res.json(status);
+  } catch (err) {
+    console.error('WhatsApp refresh QR error:', err);
+    return res.status(500).json({ error: err.message || 'نەتوانرا QR کۆد دروست بکرێت' });
+  }
+});
+
+app.post('/api/admin/whatsapp/pair-code', authMiddleware, requireMasterSuperAdmin, async (req, res) => {
+  try {
+    const phone = req.body && req.body.phone ? String(req.body.phone).trim() : '';
+    const status = await whatsappGateway.requestWhatsAppPairingCode(phone);
+    return res.json(status);
+  } catch (err) {
+    console.error('WhatsApp pairing code error:', err);
+    return res.status(400).json({ error: err.message || 'نەتوانرا کۆدی بەستنەوە (Pairing Code) دروست بکرێت' });
+  }
+});
+
+app.post('/api/admin/whatsapp/disconnect', authMiddleware, requireMasterSuperAdmin, async (req, res) => {
+  try {
+    const status = await whatsappGateway.disconnectWhatsApp();
+    return res.json(status);
+  } catch (err) {
+    console.error('WhatsApp disconnect error:', err);
+    return res.status(500).json({ error: 'نەتوانرا پەیوەندیی واتساپ بپچڕێنرێت' });
+  }
 });
 
 // --- ADMIN / TEACHER MEDIA UPLOADS (IMAGES, VIDEOS, PDF & DOCUMENTS) ---
@@ -10513,6 +10655,7 @@ if (!process.env.VERCEL && process.env.NODE_ENV !== 'test') {
     console.log(`  💻 بۆ کۆمپیوتەر (Localhost):  http://localhost:${PORT}`);
     console.log(`  📱 بۆ مۆبایل (سەر هەمان وایفای): http://${localIp}:${PORT}`);
     console.log(`====================================================`);
+    try { whatsappGateway.autoInitIfSessionExists(); } catch (e) {}
   });
 }
 

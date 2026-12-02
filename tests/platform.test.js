@@ -6,7 +6,8 @@ const path = require('node:path');
 const { isAllowedUpload } = require('../middleware/uploads');
 const { normalizeKurdishArabic } = require('../lib/search');
 const { createBackupManager } = require('../lib/backup');
-const { validateRegistrationPayload } = require('../lib/registration');
+const { validateRegistrationPayload, validateThreePartName } = require('../lib/registration');
+const { normalizePhoneNumber, createOTP, verifyOTP, isPhoneVerified, clearOTP } = require('../lib/otp');
 const { addComment, getComments, deleteComment } = require('../lib/comments');
 const { db, dbPath } = require('../db');
 
@@ -140,7 +141,7 @@ test('PWA Service Worker, Offline Folio, and optimized assets serve HTTP 200', a
   }
 });
 
-test('Registration validator strictly enforces phone, languages, profession, residence, certificate', () => {
+test('Registration validator strictly enforces triple Kurdish/Arabic name, non-English username, and mandatory fields', () => {
   const baseValid = {
     full_name: 'ئەحمەد محەمەد عەلی',
     gender: 'male',
@@ -149,13 +150,20 @@ test('Registration validator strictly enforces phone, languages, profession, res
     profession: 'قوتابی',
     residence: 'هەولێر',
     certificate: 'بەکالۆریۆس',
-    username: 'ahmad_test',
+    username: 'ئەحمەد_تێست',
     password: 'password123'
   };
 
   const ok = validateRegistrationPayload(baseValid);
   assert.equal(ok.valid, true);
   assert.equal(ok.data.phone, '07501234567');
+
+  // Triple name & no-English enforcement
+  assert.equal(validateThreePartName('ئەحمەد عەلی').valid, false);
+  assert.equal(validateThreePartName('Ahmad Ali Hassan').valid, false);
+  assert.equal(validateRegistrationPayload({ ...baseValid, full_name: 'ئەحمەد عەلی' }).valid, false);
+  assert.equal(validateRegistrationPayload({ ...baseValid, full_name: 'ئەحمەد علی ahmad' }).valid, false);
+  assert.equal(validateRegistrationPayload({ ...baseValid, username: 'ahmad_test' }).valid, false);
 
   for (const key of ['phone', 'languages', 'profession', 'residence', 'certificate']) {
     const missing = { ...baseValid, [key]: '' };
@@ -170,6 +178,20 @@ test('Registration validator strictly enforces phone, languages, profession, res
   assert.equal(validateRegistrationPayload({ ...baseValid, profession: '1234' }).valid, false);
   assert.equal(validateRegistrationPayload({ ...baseValid, residence: '...' }).valid, false);
   assert.equal(validateRegistrationPayload({ ...baseValid, certificate: '!' }).valid, false);
+});
+
+test('WhatsApp 4-digit OTP generator, normalizer, and verifier work end-to-end', () => {
+  const testPhone = '٠٧٧٢٧٧٢٤٦٣٧';
+  assert.equal(normalizePhoneNumber(testPhone), '9647727724637');
+  clearOTP(testPhone);
+  const created = createOTP(testPhone);
+  assert.ok(/^\d{4}$/.test(created.code));
+  assert.equal(verifyOTP(testPhone, '0000').valid, created.code === '0000');
+  const good = verifyOTP(testPhone, created.code);
+  assert.equal(good.valid, true);
+  assert.equal(isPhoneVerified(testPhone), true);
+  clearOTP(testPhone);
+  assert.equal(isPhoneVerified(testPhone), false);
 });
 
 test('POST /api/auth/register rejects incomplete or invalid mandatory applicant fields with HTTP 400', async () => {
