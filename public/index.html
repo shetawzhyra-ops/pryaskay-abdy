@@ -1535,6 +1535,7 @@ body.light-theme #mainMenuDrawerPanel .overflow-y-auto button:not(#drawerCreateG
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="pryaska">
+  <script src="/js/public-font-scale.js?v=1.0&t=1797300000"></script>
 <!-- Tailwind CSS CDN -->
 <link rel="stylesheet" href="/css/tailwind.built.css?v=2.0">
 <!-- FontAwesome Icons -->
@@ -2189,6 +2190,25 @@ class="quran-hero-pill-outline px-4 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs 
 </section>
 <!-- Reserved Space for Posts, Publications & Announcements (بۆشایی بڵاوکراوە و ئاگادارییەکان) -->
 <section id="announcementsSection" class="space-y-4">
+<!-- Outer-Site Accessible Font Size Controls (+ / -) directly above 📢 icon -->
+<div id="publicFontControlBar" class="flex items-center justify-start -mb-1">
+<div class="pfc-pill" role="group" aria-label="کۆنترۆڵی قەبارەی نووسین">
+<span class="pfc-label select-none">
+<i class="fa-solid fa-text-height pfc-icon"></i>
+<span>قەبارەی نووسین</span>
+</span>
+<div class="pfc-divider"></div>
+<button type="button" id="btnPublicFontIncrease" onclick="adjustPublicFontScale(1)" class="pfc-btn pfc-btn-plus" title="گەورەکردنی نووسین" aria-label="گەورەکردنی نووسین">
+<i class="fa-solid fa-plus"></i>
+</button>
+<button type="button" id="btnPublicFontReset" onclick="resetPublicFontScale()" class="pfc-percent font-latin" title="گەڕاندنەوە بۆ قەبارەی ئاسایی (100%)" aria-label="قەبارەی ئاسایی">
+<span id="publicFontPercentText">100%</span>
+</button>
+<button type="button" id="btnPublicFontDecrease" onclick="adjustPublicFontScale(-1)" class="pfc-btn pfc-btn-minus" title="بچووککردنەوەی نووسین" aria-label="بچووککردنەوەی نووسین">
+<i class="fa-solid fa-minus"></i>
+</button>
+</div>
+</div>
 <!-- Section Header with Sequential Carousel Controls -->
 <div class="landing-section-header flex items-center justify-between pb-3.5 flex-wrap gap-2.5">
 <div class="flex items-center gap-3">
