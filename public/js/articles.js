@@ -193,7 +193,7 @@
       const dateStr = formatDate(art.created_at);
 
       return `
-        <article class="glass-card relative overflow-hidden rounded-3xl p-5 sm:p-8 border border-[#9c784e]/35 shadow-xl hover:border-amber-600/50 transition-all duration-300 space-y-4">
+        <article data-view-entity="article:${art.id}" class="glass-card relative overflow-hidden rounded-3xl p-5 sm:p-8 border border-[#9c784e]/35 shadow-xl hover:border-amber-600/50 transition-all duration-300 space-y-4">
           
           <!-- Top Row: Author Info & Approval Badge -->
           <div class="flex items-center justify-between flex-wrap gap-3 pb-3 border-b border-[#9c784e]/20">
@@ -257,6 +257,16 @@
                 <i class="fa-solid fa-share-nodes text-[#b45309]"></i>
                 <span>هاوبەشکردن</span>
               </button>
+
+              <!-- Real Unique Views Counter -->
+              <span
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#fbf7f0]/90 border border-[#9c784e]/30 text-[#54371f] text-xs font-bold shadow-sm"
+                title="ژمارەی بینەرانی ڕاستەقینە"
+              >
+                <i class="fa-regular fa-eye text-[11px] text-[#b45309]"></i>
+                <span data-view-count="article:${art.id}" class="font-latin">${art.views || 0}</span>
+                <span>بینەر</span>
+              </span>
             </div>
 
             <!-- Admin Actions (Edit & Delete matching Dreams section) -->

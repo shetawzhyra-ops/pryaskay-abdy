@@ -8,6 +8,7 @@ const { createUploadMiddleware } = require('./middleware/uploads');
 const { validateRegistrationPayload } = require('./lib/registration');
 const { registerPublicPlatformRoutes } = require('./routes/publicContent');
 const { registerPublicCommentsRoutes } = require('./routes/publicComments');
+const { registerPublicViewsRoutes } = require('./routes/publicViews');
 const { registerExamRoutes } = require('./routes/exams');
 const { registerHezaraRoutes } = require('./routes/hezara');
 const { registerComplianceRoutes } = require('./routes/compliance');
@@ -1028,6 +1029,13 @@ registerPublicPlatformRoutes(app, {
   publicDir: path.join(__dirname, 'public')
 });
 registerPublicCommentsRoutes(app, {
+  db,
+  users,
+  jwtSecret: JWT_SECRET,
+  io,
+  publicWriteLimiter
+});
+registerPublicViewsRoutes(app, {
   db,
   users,
   jwtSecret: JWT_SECRET,

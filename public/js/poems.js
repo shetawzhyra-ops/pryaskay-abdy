@@ -208,7 +208,7 @@ ${escapeHtml(poem.content)}
           </div>` : '';
 
       return `
-        <article class="glass-card rounded-3xl p-5 sm:p-8 border border-[#9c784e]/35 shadow-xl hover:shadow-2xl hover:border-amber-600/50 transition-all duration-300 relative overflow-hidden group">
+        <article data-view-entity="poem:${poem.id}" class="glass-card rounded-3xl p-5 sm:p-8 border border-[#9c784e]/35 shadow-xl hover:shadow-2xl hover:border-amber-600/50 transition-all duration-300 relative overflow-hidden group">
           <!-- Card Header -->
           <div class="flex items-center justify-between gap-3 pb-3.5 mb-4 border-b border-[#9c784e]/25">
             <div class="flex items-center gap-2.5 min-w-0">
@@ -233,8 +233,17 @@ ${escapeHtml(poem.content)}
           <!-- Card Footer -->
           <div class="pt-3 border-t border-[#9c784e]/25 flex items-center justify-end gap-3 flex-wrap text-xs">
 
-            <!-- Actions: Like & Share -->
-            <div class="flex items-center gap-2">
+            <!-- Actions: Views, Share & Like -->
+            <div class="flex items-center gap-2 flex-wrap">
+              <span
+                class="px-3 py-1.5 rounded-xl bg-[#fbf7f0]/90 border border-[#9c784e]/30 text-[#54371f] font-bold flex items-center gap-1.5 shadow-sm"
+                title="ژمارەی بینەرانی ڕاستەقینە"
+              >
+                <i class="fa-regular fa-eye text-[11px] text-[#b45309]"></i>
+                <span data-view-count="poem:${poem.id}" class="font-latin text-xs">${poem.views || 0}</span>
+                <span>بینەر</span>
+              </span>
+
               <button 
                 onclick="sharePoem(${poem.id})" 
                 class="px-3.5 py-1.5 rounded-xl bg-[#e4d4bd]/85 hover:bg-[#d9c4a6] border border-[#9c784e]/30 text-[#361c0c] font-bold transition-all active:scale-95 flex items-center gap-1.5 cursor-pointer shadow-sm"

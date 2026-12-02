@@ -225,7 +225,7 @@ ${escapeHtml(faq.content)}
           </div>` : '';
 
       return `
-        <article id="faqCard_${faq.id}" data-faq-id="${faq.id}" class="glass-card rounded-3xl p-5 sm:p-8 border border-[#9c784e]/35 shadow-xl hover:shadow-2xl hover:border-amber-600/50 transition-all duration-300 relative overflow-hidden group">
+        <article id="faqCard_${faq.id}" data-faq-id="${faq.id}" data-view-entity="faq:${faq.id}" class="glass-card rounded-3xl p-5 sm:p-8 border border-[#9c784e]/35 shadow-xl hover:shadow-2xl hover:border-amber-600/50 transition-all duration-300 relative overflow-hidden group">
           <!-- Card Header -->
           <div class="flex items-start justify-between gap-3 pb-3.5 mb-4 border-b border-[#9c784e]/25">
             <div class="flex items-start gap-2.5 min-w-0">
@@ -252,9 +252,18 @@ ${escapeHtml(faq.content)}
           ${contentHtml}
           ${mediaHtml}
 
-          <!-- Card Footer: Share & Like (Comments intentionally disabled) -->
+          <!-- Card Footer: Views, Share & Like (Comments intentionally disabled) -->
           <div class="pt-3 border-t border-[#9c784e]/25 flex items-center justify-end gap-3 flex-wrap text-xs">
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span
+                class="px-3 py-1.5 rounded-xl bg-[#fbf7f0]/90 border border-[#9c784e]/30 text-[#54371f] font-bold flex items-center gap-1.5 shadow-sm"
+                title="ژمارەی بینەرانی ڕاستەقینە"
+              >
+                <i class="fa-regular fa-eye text-[11px] text-[#b45309]"></i>
+                <span data-view-count="faq:${faq.id}" class="font-latin text-xs">${faq.views || 0}</span>
+                <span>بینەر</span>
+              </span>
+
               <button
                 onclick="shareFaq(${faq.id})"
                 class="px-3.5 py-1.5 rounded-xl bg-[#e4d4bd]/85 hover:bg-[#d9c4a6] border border-[#9c784e]/30 text-[#361c0c] font-bold transition-all active:scale-95 flex items-center gap-1.5 cursor-pointer shadow-sm"

@@ -141,6 +141,19 @@ function initDb() {
       UNIQUE(faq_id, client_id)
     );
 
+    CREATE TABLE IF NOT EXISTS post_views (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      entity_type TEXT NOT NULL,
+      entity_id INTEGER NOT NULL,
+      viewer_key TEXT NOT NULL,
+      ip_hash TEXT NOT NULL DEFAULT '',
+      created_at INTEGER NOT NULL,
+      UNIQUE(entity_type, entity_id, viewer_key)
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_post_views_entity
+      ON post_views(entity_type, entity_id, ip_hash, created_at DESC);
+
 
 
     CREATE TABLE IF NOT EXISTS users (
@@ -579,6 +592,9 @@ function initDb() {
   try { db.exec("ALTER TABLE poems ADD COLUMN audio_url TEXT NOT NULL DEFAULT ''"); } catch (e) {}
   try { db.exec("ALTER TABLE poems ADD COLUMN audio_duration INTEGER NOT NULL DEFAULT 0"); } catch (e) {}
   try { db.exec("ALTER TABLE poems ADD COLUMN text_align TEXT NOT NULL DEFAULT 'center'"); } catch (e) {}
+  try { db.exec("ALTER TABLE poems ADD COLUMN views INTEGER NOT NULL DEFAULT 0"); } catch (e) {}
+  try { db.exec("ALTER TABLE articles ADD COLUMN views INTEGER NOT NULL DEFAULT 0"); } catch (e) {}
+  try { db.exec("ALTER TABLE faq_posts ADD COLUMN views INTEGER NOT NULL DEFAULT 0"); } catch (e) {}
   try { db.exec("ALTER TABLE exam_questions ADD COLUMN correct_answer TEXT NOT NULL DEFAULT ''"); } catch (e) {}
   try {
     db.exec(`
@@ -3833,6 +3849,7 @@ const articlesDb = {
   delete(id) {
     try {
       db.prepare('DELETE FROM article_reactions WHERE article_id = ?').run(id);
+      db.prepare("DELETE FROM post_views WHERE entity_type = 'article' AND entity_id = ?").run(id);
       return db.prepare('DELETE FROM articles WHERE id = ?').run(id);
     } catch (e) {
       return false;
@@ -3922,6 +3939,7 @@ const poemsDb = {
   delete(id) {
     try {
       db.prepare('DELETE FROM poem_reactions WHERE poem_id = ?').run(id);
+      db.prepare("DELETE FROM post_views WHERE entity_type = 'poem' AND entity_id = ?").run(id);
       return db.prepare('DELETE FROM poems WHERE id = ?').run(id);
     } catch (e) {
       return false;
@@ -4010,6 +4028,7 @@ const faqDb = {
   delete(id) {
     try {
       db.prepare('DELETE FROM faq_reactions WHERE faq_id = ?').run(id);
+      db.prepare("DELETE FROM post_views WHERE entity_type = 'faq' AND entity_id = ?").run(id);
       return db.prepare('DELETE FROM faq_posts WHERE id = ?').run(id);
     } catch (e) {
       return false;
