@@ -128,7 +128,8 @@
         if (!type || !id) return;
         const key = `${type}:${id}`;
 
-        if (entry.isIntersecting && entry.intersectionRatio >= 0.35) {
+        const visibleHeight = entry.intersectionRect ? entry.intersectionRect.height : 0;
+        if (entry.isIntersecting && (entry.intersectionRatio >= 0.35 || visibleHeight >= 200)) {
           if (seenInSession.has(key) || dwellTimers.has(key)) return;
           const t = setTimeout(() => {
             dwellTimers.delete(key);
@@ -143,7 +144,7 @@
           }
         }
       });
-    }, { threshold: [0.35, 0.6] });
+    }, { threshold: [0.1, 0.25, 0.4] });
     return intersectionObs;
   }
 
