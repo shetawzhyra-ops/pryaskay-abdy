@@ -45,27 +45,70 @@
 
       /* Guard fixed headers on narrow mobile screens so scaled rem text never overflows header */
       @media (max-width: 639px) {
-        html:not(.in-app-mode)[data-public-font-scaled="1"] #landingHeader > div,
+        html:not(.in-app-mode)[data-public-font-scaled="1"] #landingHeader {
+          padding: 9px 12px !important;
+        }
+        html:not(.in-app-mode)[data-public-font-scaled="1"] #landingHeader > div {
+          height: 40px !important;
+          gap: 6px !important;
+        }
+        html:not(.in-app-mode)[data-public-font-scaled="1"] #landingHeader .logo-brand-container {
+          gap: 8px !important;
+        }
+        html:not(.in-app-mode)[data-public-font-scaled="1"] #landingHeader .landing-emblem-box {
+          width: 36px !important;
+          height: 36px !important;
+          border-radius: 12px !important;
+        }
+        html:not(.in-app-mode)[data-public-font-scaled="1"] #landingHeader .landing-brand-word {
+          font-size: 16px !important;
+          line-height: 1.2 !important;
+        }
+        html:not(.in-app-mode)[data-public-font-scaled="1"] #landingHeader #btnLoginPublic {
+          height: 34px !important;
+          padding: 0 12px !important;
+          font-size: 12px !important;
+          gap: 5px !important;
+        }
+        html:not(.in-app-mode)[data-public-font-scaled="1"] #landingHeader #btnLandingThemeToggle,
+        html:not(.in-app-mode)[data-public-font-scaled="1"] #landingHeader #btnDialectDropdown {
+          height: 34px !important;
+          min-width: 34px !important;
+          width: 34px !important;
+          padding: 0 !important;
+          font-size: 13px !important;
+        }
+        html:not(.in-app-mode)[data-public-font-scaled="1"] #landingHeader i {
+          font-size: 13px !important;
+        }
+        html:not(.in-app-mode)[data-public-font-scaled="1"] #landingPage main {
+          padding-top: 66px !important;
+        }
         html:not(.in-app-mode)[data-public-font-scaled="1"] #poemsHeader > div,
         html:not(.in-app-mode)[data-public-font-scaled="1"] #articlesHeader > div,
         html:not(.in-app-mode)[data-public-font-scaled="1"] #faqHeader > div,
         html:not(.in-app-mode)[data-public-font-scaled="1"] #dreamsHeader > div {
-          height: 60px !important;
+          height: 56px !important;
+          padding-left: 10px !important;
+          padding-right: 10px !important;
+          gap: 6px !important;
         }
-        html:not(.in-app-mode)[data-public-font-scaled="1"] #landingHeader .brand-title,
         html:not(.in-app-mode)[data-public-font-scaled="1"] #poemsHeader .brand-title,
         html:not(.in-app-mode)[data-public-font-scaled="1"] #articlesHeader .brand-title,
         html:not(.in-app-mode)[data-public-font-scaled="1"] #faqHeader .brand-title,
         html:not(.in-app-mode)[data-public-font-scaled="1"] #dreamsHeader .brand-title {
-          font-size: 15px !important;
+          font-size: 14px !important;
         }
-        html:not(.in-app-mode)[data-public-font-scaled="1"] #landingHeader button,
-        html:not(.in-app-mode)[data-public-font-scaled="1"] #landingHeader a,
         html:not(.in-app-mode)[data-public-font-scaled="1"] #poemsHeader button,
         html:not(.in-app-mode)[data-public-font-scaled="1"] #articlesHeader button,
         html:not(.in-app-mode)[data-public-font-scaled="1"] #faqHeader button,
-        html:not(.in-app-mode)[data-public-font-scaled="1"] #dreamsHeader button {
+        html:not(.in-app-mode)[data-public-font-scaled="1"] #dreamsHeader button,
+        html:not(.in-app-mode)[data-public-font-scaled="1"] #poemsHeader #btnBackToHome,
+        html:not(.in-app-mode)[data-public-font-scaled="1"] #articlesHeader #btnBackToHome,
+        html:not(.in-app-mode)[data-public-font-scaled="1"] #faqHeader #btnBackToHome,
+        html:not(.in-app-mode)[data-public-font-scaled="1"] #dreamsHeader #btnBackToHome {
           font-size: 12px !important;
+          height: 32px !important;
         }
       }
 
