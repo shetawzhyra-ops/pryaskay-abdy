@@ -229,8 +229,8 @@
           </h2>
 
           <!-- Content Body -->
-          <div class="article-body-text text-sm sm:text-base text-[#54371f] leading-loose pt-1 bg-[#fbf7f0]/75 p-4 sm:p-5 rounded-2xl border border-[#9c784e]/20">
-            ${escapeHtml(art.content)}
+          <div class="bg-[#fbf7f0]/90 p-4 sm:p-5 rounded-2xl border border-[#9c784e]/20">
+            <div class="article-body-text text-sm sm:text-base text-[#54371f] leading-loose">${escapeHtml(art.content)}</div>
           </div>
 
           <!-- Bottom Actions: Like, Share, Admin controls -->
