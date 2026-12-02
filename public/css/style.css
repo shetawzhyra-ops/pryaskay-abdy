@@ -9425,9 +9425,9 @@ body.light-theme .landing-footer-brand {
 
 
 
-  /* Back to Classrooms Lobby Button on Mobile: clean, prominent "هۆبەکان" */
+  /* Back to Classrooms Lobby Button on Mobile: visible ONLY inside a classroom, hidden in lobby */
 
-  #backToClassroomsLobbyBtn {
+  #backToClassroomsLobbyBtn:not(.hidden) {
 
     display: inline-flex !important;
 
@@ -9440,6 +9440,12 @@ body.light-theme .landing-footer-brand {
     font-size: 11px !important;
 
     font-weight: 800 !important;
+
+  }
+
+  #backToClassroomsLobbyBtn.hidden {
+
+    display: none !important;
 
   }
 
@@ -10454,6 +10460,12 @@ body.light-theme #mainApp > header [onclick*="openMyProfile"]:hover {
 }
 
 
+
+#backToClassroomsLobbyBtn.hidden {
+
+  display: none !important;
+
+}
 
 #backToClassroomsLobbyBtn {
 
