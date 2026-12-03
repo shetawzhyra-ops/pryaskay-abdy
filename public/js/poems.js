@@ -63,16 +63,12 @@
   // Helper: Check if logged-in user is Mamosta Azad or Super Admin Manager
   function isAzadUser(u) {
     if (!u) return false;
-    const uname = (u.username || '').toLowerCase().trim();
-    const fname = (u.full_name || '').trim();
-    return uname === 'azad' || Number(u.id) === 6 || fname.includes('ئازاد');
+    const uname = String(u.username || '').toLowerCase().trim();
+    return uname === 'azad' || Number(u.id) === 6;
   }
 
   function canEditPoem(u) {
-    if (!u) return false;
-    const uname = (u.username || '').toLowerCase().trim();
-    const role = (u.role || '').toLowerCase().trim();
-    return isAzadUser(u) || role === 'super_admin' || uname === 'hemntjabar' || uname === 'admin' || Number(u.id) === 3 || Number(u.id) === 1;
+    return isAzadUser(u);
   }
 
   function updatePoemPublisherUI() {

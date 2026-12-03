@@ -487,3 +487,163 @@ test('Registration uses exact username matching (allows ئاشتی alongside ئ�
     }
   }
 });
+
+test('FAQ, Poems, and Dreams publishing/editing/deleting/uploading are strictly restricted to Mamosta Azad only', async () => {
+  initDb();
+  const jwtSecret = process.env.JWT_SECRET || 'seereen_group_chat_super_secret_key_2026';
+  const ts = Date.now();
+  const createdUserIds = [];
+  const createdFaqIds = [];
+  const createdPoemIds = [];
+  const createdDreamPostIds = [];
+
+  const ins = db.prepare(
+    "INSERT INTO users (username, full_name, password_hash, gender, role, status, created_at) VALUES (?, ?, 'hash', 'male', ?, 'approved', ?)"
+  );
+
+  try {
+    // 1. Non-Azad super_admin (even role='super_admin' must be blocked)
+    const superId = Number(ins.run(`test_other_super_${ts}`, 'تێست سوپەر ئەدمین', 'super_admin', ts).lastInsertRowid);
+    createdUserIds.push(superId);
+    const superToken = jwt.sign({ id: superId, username: `test_other_super_${ts}`, role: 'super_admin' }, jwtSecret, { expiresIn: '1h' });
+
+    // 2. Regular user whose full_name happens to contain 'ئازاد' (must NOT match)
+    const fakeAzadId = Number(ins.run(`test_fake_azad_${ts}`, 'ئازاد فائق توفيق', 'student', ts).lastInsertRowid);
+    createdUserIds.push(fakeAzadId);
+    const fakeAzadToken = jwt.sign({ id: fakeAzadId, username: `test_fake_azad_${ts}`, role: 'student' }, jwtSecret, { expiresIn: '1h' });
+
+    // 3. Real Mamosta Azad (username='azad' or id=6)
+    let azadUser = db.prepare("SELECT * FROM users WHERE lower(trim(username)) = 'azad' OR id = 6 LIMIT 1").get();
+    if (!azadUser) {
+      const azadId = Number(ins.run('azad', 'ئازادی موعەبیر', 'super_admin', ts).lastInsertRowid);
+      createdUserIds.push(azadId);
+      azadUser = db.prepare('SELECT * FROM users WHERE id = ?').get(azadId);
+    }
+    const azadToken = jwt.sign({ id: azadUser.id, username: azadUser.username, role: azadUser.role }, jwtSecret, { expiresIn: '1h' });
+
+    const endpoints = [
+      { method: 'POST', path: '/api/faq', body: { title: 't', content: 'c' } },
+      { method: 'PUT', path: '/api/faq/999999', body: { title: 't', content: 'c' } },
+      { method: 'DELETE', path: '/api/faq/999999' },
+      { method: 'POST', path: '/api/faq/upload-media' },
+      { method: 'POST', path: '/api/poems', body: { title: 't', content: 'c' } },
+      { method: 'PUT', path: '/api/poems/999999', body: { title: 't', content: 'c' } },
+      { method: 'DELETE', path: '/api/poems/999999' },
+      { method: 'POST', path: '/api/poems/upload-media' },
+      { method: 'POST', path: '/api/dreams/posts', body: { title: 't', interpretation: 'c' } },
+      { method: 'PUT', path: '/api/dreams/posts/999999', body: { title: 't', interpretation: 'c' } },
+      { method: 'DELETE', path: '/api/dreams/posts/999999' },
+      { method: 'POST', path: '/api/dreams/upload-media' }
+    ];
+
+    for (const ep of endpoints) {
+      // Guest -> 401
+      const guestRes = await fetch(`${BASE_URL}${ep.path}`, {
+        method: ep.method,
+        headers: ep.body ? { 'Content-Type': 'application/json' } : undefined,
+        body: ep.body ? JSON.stringify(ep.body) : undefined
+      });
+      assert.equal(guestRes.status, 401, `Guest must get 401 on ${ep.method} ${ep.path}`);
+
+      // Other super_admin -> 403
+      const superRes = await fetch(`${BASE_URL}${ep.path}`, {
+        method: ep.method,
+        headers: {
+          ...(ep.body ? { 'Content-Type': 'application/json' } : {}),
+          'Authorization': `Bearer ${superToken}`
+        },
+        body: ep.body ? JSON.stringify(ep.body) : undefined
+      });
+      assert.equal(superRes.status, 403, `Non-Azad super_admin must get 403 on ${ep.method} ${ep.path}`);
+
+      // User named ئازاد فائق توفيق -> 403
+      const fakeRes = await fetch(`${BASE_URL}${ep.path}`, {
+        method: ep.method,
+        headers: {
+          ...(ep.body ? { 'Content-Type': 'application/json' } : {}),
+          'Authorization': `Bearer ${fakeAzadToken}`
+        },
+        body: ep.body ? JSON.stringify(ep.body) : undefined
+      });
+      assert.equal(fakeRes.status, 403, `User with full_name containing ئازاد must get 403 on ${ep.method} ${ep.path}`);
+    }
+
+    const azadHeaders = { 'Content-Type': 'application/json', 'Authorization': `Bearer ${azadToken}` };
+
+    // Mamosta Azad full CRUD: FAQ
+    const faqCreate = await fetch(`${BASE_URL}/api/faq`, {
+      method: 'POST',
+      headers: azadHeaders,
+      body: JSON.stringify({ title: `تێست پرسیار ${ts}`, content: 'وەڵامی تێست' })
+    });
+    assert.equal(faqCreate.status, 200);
+    const faqCreated = await faqCreate.json();
+    const faqId = faqCreated.faq.id;
+    createdFaqIds.push(faqId);
+
+    const faqUpdate = await fetch(`${BASE_URL}/api/faq/${faqId}`, {
+      method: 'PUT',
+      headers: azadHeaders,
+      body: JSON.stringify({ title: `تێست پرسیار نوێ ${ts}`, content: 'وەڵامی نوێ' })
+    });
+    assert.equal(faqUpdate.status, 200);
+
+    const faqDel = await fetch(`${BASE_URL}/api/faq/${faqId}`, { method: 'DELETE', headers: azadHeaders });
+    assert.equal(faqDel.status, 200);
+
+    // Mamosta Azad full CRUD: Poems
+    const poemCreate = await fetch(`${BASE_URL}/api/poems`, {
+      method: 'POST',
+      headers: azadHeaders,
+      body: JSON.stringify({ title: `تێست شیعر ${ts}`, content: 'دەقی تێست' })
+    });
+    assert.equal(poemCreate.status, 200);
+    const poemCreated = await poemCreate.json();
+    const poemId = poemCreated.poem.id;
+    createdPoemIds.push(poemId);
+
+    const poemUpdate = await fetch(`${BASE_URL}/api/poems/${poemId}`, {
+      method: 'PUT',
+      headers: azadHeaders,
+      body: JSON.stringify({ title: `تێست شیعر نوێ ${ts}`, content: 'دەقی نوێ' })
+    });
+    assert.equal(poemUpdate.status, 200);
+
+    const poemDel = await fetch(`${BASE_URL}/api/poems/${poemId}`, { method: 'DELETE', headers: azadHeaders });
+    assert.equal(poemDel.status, 200);
+
+    // Mamosta Azad full CRUD: Dreams
+    const dreamCreate = await fetch(`${BASE_URL}/api/dreams/posts`, {
+      method: 'POST',
+      headers: azadHeaders,
+      body: JSON.stringify({ title: `تێست خەون ${ts}`, interpretation: 'لێکدانەوەی تێست' })
+    });
+    assert.equal(dreamCreate.status, 200);
+    const dreamCreated = await dreamCreate.json();
+    const dreamId = dreamCreated.post.id;
+    createdDreamPostIds.push(dreamId);
+
+    const dreamUpdate = await fetch(`${BASE_URL}/api/dreams/posts/${dreamId}`, {
+      method: 'PUT',
+      headers: azadHeaders,
+      body: JSON.stringify({ title: `تێست خەون نوێ ${ts}`, interpretation: 'لێکدانەوەی نوێ' })
+    });
+    assert.equal(dreamUpdate.status, 200);
+
+    const dreamDel = await fetch(`${BASE_URL}/api/dreams/posts/${dreamId}`, { method: 'DELETE', headers: azadHeaders });
+    assert.equal(dreamDel.status, 200);
+  } finally {
+    for (const id of createdFaqIds) {
+      db.prepare('DELETE FROM faq_posts WHERE id = ?').run(id);
+    }
+    for (const id of createdPoemIds) {
+      db.prepare('DELETE FROM poems WHERE id = ?').run(id);
+    }
+    for (const id of createdDreamPostIds) {
+      db.prepare('DELETE FROM dream_posts WHERE id = ?').run(id);
+    }
+    for (const id of createdUserIds) {
+      db.prepare('DELETE FROM users WHERE id = ?').run(id);
+    }
+  }
+});

@@ -982,20 +982,8 @@
   // --- PUBLISHER PERMISSION & UI HELPERS ---
   function isDreamPublisher(user) {
     if (!user) return false;
-    const role = (user.role || '').toLowerCase().trim();
-    const uname = (user.username || '').toLowerCase().trim();
-    const fname = (user.full_name || '').trim();
-    return (
-      role === 'super_admin' ||
-      uname === 'hemntjabar' ||
-      uname === 'hemn' ||
-      uname === 'admin' ||
-      Number(user.id) === 1 ||
-      Number(user.id) === 3 ||
-      uname === 'azad' ||
-      Number(user.id) === 6 ||
-      fname.includes('ئازاد')
-    );
+    const uname = String(user.username || '').toLowerCase().trim();
+    return uname === 'azad' || Number(user.id) === 6;
   }
 
   function updateDreamPublisherUI() {

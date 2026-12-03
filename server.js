@@ -311,9 +311,9 @@ function resolvePoemAuth(req) {
       authedUser = users.findById(decoded.id);
     } catch (e) {}
   }
-  const uname = (authedUser?.username || '').toLowerCase().trim();
-  const isAzad = Boolean(authedUser && (uname === 'azad' || Number(authedUser.id) === 6 || (authedUser.full_name || '').includes('ئازاد')));
-  const isManager = Boolean(authedUser && (isAzad || isHemnOrAzadUser(authedUser)));
+  const uname = String(authedUser?.username || '').toLowerCase().trim();
+  const isAzad = Boolean(authedUser && (uname === 'azad' || Number(authedUser.id) === 6));
+  const isManager = isAzad;
   return { authedUser, isAzad, isManager };
 }
 
@@ -451,8 +451,8 @@ app.delete('/api/poems/:id', (req, res) => {
       return res.status(401).json({ success: false, error: 'تکایە بچۆ ژوورەوە' });
     }
 
-    const uname = (authedUser.username || '').toLowerCase().trim();
-    const isAzad = uname === 'azad' || authedUser.id === 6 || (authedUser.full_name || '').includes('ئازاد');
+    const uname = String(authedUser.username || '').toLowerCase().trim();
+    const isAzad = uname === 'azad' || Number(authedUser.id) === 6;
 
     if (!isAzad) {
       return res.status(403).json({ success: false, error: 'تەنها مامۆستا ئازاد دەتوانێت شیعر بسڕێتەوە' });
@@ -881,15 +881,10 @@ app.post('/api/dreams/posts/:id/react', (req, res) => {
 
 function requireDreamPublisher(req, res, next) {
   const u = req.user;
-  const allowed = Boolean(
-    u && (
-      u.role === 'super_admin' ||
-      isMasterSuperAdmin(u) ||
-      isHemnOrAzadUser(u)
-    )
-  );
+  const uname = String(u?.username || '').toLowerCase().trim();
+  const allowed = Boolean(u && (uname === 'azad' || Number(u.id) === 6));
   if (!allowed) {
-    return res.status(403).json({ success: false, error: 'تەنها سوپەر ئەدمین دەسەڵاتی بڵاوکردنەوە و بەڕێوەبردنی خەونەکانی هەیە' });
+    return res.status(403).json({ success: false, error: 'تەنها مامۆستا ئازاد دەسەڵاتی بڵاوکردنەوە و بەڕێوەبردنی خەونەکانی هەیە' });
   }
   next();
 }

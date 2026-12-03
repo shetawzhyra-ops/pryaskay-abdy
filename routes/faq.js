@@ -28,12 +28,9 @@ function registerFaqRoutes(app, {
         }
       } catch (e) {}
     }
-    const role = String(authedUser?.role || '').toLowerCase().trim();
+    const uname = String(authedUser?.username || '').toLowerCase().trim();
     const isManager = Boolean(
-      authedUser && (
-        role === 'super_admin' ||
-        (typeof isHemnOrAzadUser === 'function' && isHemnOrAzadUser(authedUser))
-      )
+      authedUser && (uname === 'azad' || Number(authedUser.id) === 6)
     );
     return { authedUser, isManager };
   }
@@ -45,7 +42,7 @@ function registerFaqRoutes(app, {
       return null;
     }
     if (!isManager) {
-      res.status(403).json({ success: false, error: 'دەسەڵاتی بەڕێوەبردنی وەڵامی پرسیارە باوەکانت نییە' });
+      res.status(403).json({ success: false, error: 'تەنها مامۆستا ئازاد دەسەڵاتی بڵاوکردنەوە و بەڕێوەبردنی وەڵامی پرسیارە باوەکانی هەیە' });
       return null;
     }
     return authedUser;

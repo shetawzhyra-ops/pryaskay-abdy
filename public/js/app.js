@@ -26461,16 +26461,12 @@ ${escapeHtml(poem.content)}
 
 function isAzadUserLoggedIn() {
   if (!currentUser) return false;
-  const uname = (currentUser.username || '').toLowerCase().trim();
-  return uname === 'azad' || currentUser.id === 6 || (currentUser.full_name || '').includes('ئازاد');
+  const uname = String(currentUser.username || '').toLowerCase().trim();
+  return uname === 'azad' || Number(currentUser.id) === 6;
 }
 
 function canManageLandingPoems() {
-  if (isAzadUserLoggedIn()) return true;
-  if (!currentUser) return false;
-  const uname = (currentUser.username || '').toLowerCase().trim();
-  const role = (currentUser.role || '').toLowerCase().trim();
-  return uname === 'hemntjabar' || uname === 'admin' || role === 'super_admin' || currentUser.id === 3 || currentUser.id === 1;
+  return isAzadUserLoggedIn();
 }
 
 function checkAzadPoemPrivilege() {
