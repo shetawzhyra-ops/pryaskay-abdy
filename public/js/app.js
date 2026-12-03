@@ -12969,7 +12969,7 @@ function openDreamAuthModal() {
   }
 
   const genderRadios = document.querySelectorAll('input[name="dreamerGenderRadio"]');
-  if (currentUser && currentUser.gender) {
+  if (currentUser && (currentUser.gender === 'male' || currentUser.gender === 'female')) {
     genderRadios.forEach((r) => {
       r.checked = (r.value === currentUser.gender);
       r.disabled = true;
@@ -27174,7 +27174,7 @@ async function openDirectDreamPrompt() {
   document.querySelectorAll('input[name="directDreamerMarital"]').forEach((r) => { r.checked = false; });
 
   const genderRadios = document.querySelectorAll('input[name="directDreamerGender"]');
-  if (currentUser && currentUser.gender) {
+  if (currentUser && (currentUser.gender === 'male' || currentUser.gender === 'female')) {
     genderRadios.forEach((r) => {
       r.checked = (r.value === currentUser.gender);
       r.disabled = true;
