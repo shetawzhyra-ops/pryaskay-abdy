@@ -10869,6 +10869,7 @@ async function approveUser(userId, role = 'student') {
       loadPendingUsersList();
       checkPendingCount();
       loadAllMembers();
+      if (typeof loadAllUsersList === 'function') loadAllUsersList();
     }
   } catch (e) {
     alert('هەڵەیەک ڕوویدا');
@@ -10889,6 +10890,7 @@ async function rejectUser(userId) {
     if (res.ok) {
       loadPendingUsersList();
       checkPendingCount();
+      if (typeof loadAllUsersList === 'function') loadAllUsersList();
     }
   } catch (e) {
     alert('هەڵەیەک ڕوویدا');
@@ -10934,7 +10936,7 @@ function renderAllUsersList() {
   try {
     const isSuperAdmin = currentUser && currentUser.role === 'super_admin';
 
-    let list = allUsersAdminCache;
+    let list = allUsersAdminCache.filter(u => u.status === 'approved');
     if (adminUsersSearchQuery) {
       list = list.filter(u => 
         (u.full_name && u.full_name.toLowerCase().includes(adminUsersSearchQuery)) ||
