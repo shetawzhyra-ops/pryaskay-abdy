@@ -22,12 +22,24 @@ function registerPublicCommentsRoutes(app, { db, users, jwtSecret, io, publicWri
     }
 
     const role = user ? String(user.role || '').toLowerCase() : '';
-    const isAdmin = Boolean(user && (role === 'super_admin' || role === 'admin' || role === 'teacher'));
+    const uname = user ? String(user.username || '').toLowerCase().trim() : '';
+    const isOwner = Boolean(
+      user && (
+        role === 'super_admin' ||
+        uname === 'hemntjabar' ||
+        uname === 'hemn' ||
+        uname === 'azad' ||
+        uname === 'admin' ||
+        Number(user.id) === 1 ||
+        Number(user.id) === 3 ||
+        Number(user.id) === 6
+      )
+    );
     return {
       user,
       userId: user ? user.id : null,
       clientId,
-      isAdmin
+      isAdmin: isOwner
     };
   }
 

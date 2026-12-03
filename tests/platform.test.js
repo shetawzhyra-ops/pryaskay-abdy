@@ -10,7 +10,8 @@ const { validateRegistrationPayload, validateThreePartName } = require('../lib/r
 const { validateDreamProfilePayload } = require('../lib/dreamProfile');
 const { normalizePhoneNumber, createOTP, verifyOTP, isPhoneVerified, clearOTP } = require('../lib/otp');
 const { addComment, getComments, deleteComment } = require('../lib/comments');
-const { db, dbPath } = require('../db');
+const jwt = require('jsonwebtoken');
+const { db, dbPath, initDb } = require('../db');
 
 const BASE_URL = process.env.TEST_BASE_URL || 'http://127.0.0.1:3000';
 
@@ -326,5 +327,107 @@ test('Dream API rejects incomplete profile and blocks dreamer text messages (voi
     assert.equal(msgData.voiceOnly, true);
   } finally {
     db.prepare('DELETE FROM dream_sessions WHERE id = ?').run(startData.session.id);
+  }
+});
+
+test('Badges are cleared/disabled and all 4 roles (teacher, admin, student, guest) are strictly cosmetic with identical baseline capabilities', async () => {
+  try { require('dotenv').config(); } catch (e) {}
+  initDb();
+
+  const remainingBadges = db.prepare("SELECT COUNT(*) as c FROM users WHERE special_badge IS NOT NULL").get();
+  assert.equal(remainingBadges.c, 0, 'All special_badge values must be cleared');
+
+  const remainingNewStudents = db.prepare("SELECT COUNT(*) as c FROM users WHERE role = 'new_student'").get();
+  assert.equal(remainingNewStudents.c, 0, 'No stale new_student roles should remain');
+
+  const jwtSecret = process.env.JWT_SECRET || 'seereen_group_chat_super_secret_key_2026';
+  const masterUser = db.prepare("SELECT * FROM users WHERE role = 'super_admin' LIMIT 1").get();
+  assert.ok(masterUser, 'Expected at least one super_admin user for admin tests');
+  const masterToken = jwt.sign({ id: masterUser.id, username: masterUser.username, role: masterUser.role }, jwtSecret, { expiresIn: '1h' });
+
+  const ts = Date.now();
+  const createdIds = [];
+  const ins = db.prepare(
+    "INSERT INTO users (username, full_name, password_hash, gender, role, status, created_at) VALUES (?, ?, 'hash', 'male', ?, 'approved', ?)"
+  );
+
+  try {
+    const rolesToTest = ['teacher', 'admin', 'student', 'guest'];
+    const tokensByRole = {};
+    for (const r of rolesToTest) {
+      const info = ins.run(`test_cosmetic_${r}_${ts}`, `تێست ${r}`, r, ts);
+      const id = Number(info.lastInsertRowid);
+      createdIds.push(id);
+      tokensByRole[r] = {
+        id,
+        token: jwt.sign({ id, username: `test_cosmetic_${r}_${ts}`, role: r }, jwtSecret, { expiresIn: '1h' })
+      };
+    }
+
+    // 1. Badge assignment endpoint is disabled even for Master Super Admin
+    const badgeRes = await fetch(`${BASE_URL}/api/admin/special-badge`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${masterToken}` },
+      body: JSON.stringify({ user_id: tokensByRole.student.id, special_badge: 'black' })
+    });
+    assert.equal(badgeRes.status, 403);
+
+    // 2. Role endpoint rejects removed new_student and accepts all 4 cosmetic roles
+    const badRoleRes = await fetch(`${BASE_URL}/api/admin/role`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${masterToken}` },
+      body: JSON.stringify({ user_id: tokensByRole.student.id, role: 'new_student' })
+    });
+    assert.equal(badRoleRes.status, 400);
+
+    for (const r of rolesToTest) {
+      const roleRes = await fetch(`${BASE_URL}/api/admin/role`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${masterToken}` },
+        body: JSON.stringify({ user_id: tokensByRole.student.id, role: r })
+      });
+      assert.equal(roleRes.status, 200, `Master Super Admin must be able to set cosmetic role ${r}`);
+    }
+
+    // 3. teacher, admin, student, and guest share identical baseline capabilities (no extra admin power & no guest block)
+    for (const r of rolesToTest) {
+      const tok = tokensByRole[r].token;
+      const authHeaders = { 'Content-Type': 'application/json', 'Authorization': `Bearer ${tok}` };
+
+      const adminUsersRes = await fetch(`${BASE_URL}/api/admin/users`, { headers: authHeaders });
+      assert.equal(adminUsersRes.status, 403, `${r} must not access /api/admin/users`);
+
+      const dreamSessionsRes = await fetch(`${BASE_URL}/api/dream/admin/sessions`, { headers: authHeaders });
+      assert.equal(dreamSessionsRes.status, 403, `${r} must not access /api/dream/admin/sessions`);
+
+      const pollRes = await fetch(`${BASE_URL}/api/polls`, {
+        method: 'POST',
+        headers: authHeaders,
+        body: JSON.stringify({ question: 'تێست؟', options: ['١', '٢'] })
+      });
+      assert.equal(pollRes.status, 403, `${r} must not create polls`);
+
+      const alarmRes = await fetch(`${BASE_URL}/api/alarms`, {
+        method: 'POST',
+        headers: authHeaders,
+        body: JSON.stringify({ title: 'تێست', targetTime: ts + 60000 })
+      });
+      assert.equal(alarmRes.status, 403, `${r} must not create alarms`);
+
+      const questionRes = await fetch(`${BASE_URL}/api/chat/question`, {
+        method: 'POST',
+        headers: authHeaders,
+        body: JSON.stringify({ question_text: 'تێست؟' })
+      });
+      assert.equal(questionRes.status, 403, `${r} must not post timed questions`);
+
+      const libRes = await fetch(`${BASE_URL}/api/library/books`, { headers: authHeaders });
+      assert.equal(libRes.status, 200, `${r} must be able to read library books equally`);
+    }
+  } finally {
+    for (const id of createdIds) {
+      db.prepare('DELETE FROM role_history WHERE user_id = ?').run(id);
+      db.prepare('DELETE FROM users WHERE id = ?').run(id);
+    }
   }
 });

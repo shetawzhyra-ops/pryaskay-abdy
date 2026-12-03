@@ -1009,7 +1009,9 @@
         if (state.user && state.user.id) {
           $('hzUserName').textContent = state.user.full_name || state.user.username || '';
           const role = String(state.user.role || '').toLowerCase();
-          const roleText = (role === 'teacher' || role === 'super_admin' || role === 'admin') ? 'مامۆستا' : 'گوێگر';
+          const roleText = role === 'super_admin'
+            ? 'سوپەر ئەدمین'
+            : (role === 'teacher' ? 'مامۆستا' : (role === 'admin' ? 'ئەدمین' : (role === 'guest' ? 'میوان' : 'بەژداربوو')));
           $('hzUserRoleBadge').textContent = roleText;
           $('hzUserPill').classList.remove('hidden');
         }

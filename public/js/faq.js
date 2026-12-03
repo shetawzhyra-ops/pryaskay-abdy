@@ -63,8 +63,6 @@
     const fname = (u.full_name || '').trim();
     const role = (u.role || '').toLowerCase().trim();
     return (
-      role === 'teacher' ||
-      role === 'admin' ||
       role === 'super_admin' ||
       uname === 'azad' ||
       uname === 'hemntjabar' ||

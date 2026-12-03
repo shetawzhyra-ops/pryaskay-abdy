@@ -4004,70 +4004,8 @@ class="w-full bg-slate-800/90 border border-slate-700/70 rounded-xl pr-8 pl-8 py
 <div class="flex items-center gap-2 flex-wrap" id="profActionButtonsSlot"></div>
 </div>
 
-<!-- Master Super Admin: Assign Special Badges Panel -->
-<div id="profSpecialBadgeAdminCard" class="hidden prof-section-card p-3.5 rounded-2xl shadow-sm space-y-2.5">
-<div class="flex items-center justify-between border-b pb-2">
-<span class="text-xs font-black flex items-center gap-1.5">
-<i class="fa-solid fa-id-badge text-amber-600"></i>
-<span>بەخشین و بەڕێوەبردنی باجەکان</span>
-</span>
-<span id="profActiveBadgeTag" class="text-[10px] font-bold opacity-75">بێ باج</span>
-</div>
-<div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
-<button type="button" onclick="toggleSpecialBadge('white')" id="badgeBtnWhite" class="p-2.5 rounded-xl border text-right transition flex flex-col justify-between group active:scale-95 shadow-sm cursor-pointer">
-<div class="flex items-center justify-between mb-1">
-<span class="font-black text-xs flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-slate-400"></span> باجی سپی</span>
-<span id="badgeStatusWhite" class="text-[9px]"></span>
-</div>
-<div class="text-[9px] opacity-75 leading-snug">ڕاوێژکاری زیرەک</div>
-</button>
-<button type="button" onclick="toggleSpecialBadge('blue')" id="badgeBtnBlue" class="p-2.5 rounded-xl border text-right transition flex flex-col justify-between group active:scale-95 shadow-sm cursor-pointer">
-<div class="flex items-center justify-between mb-1">
-<span class="font-black text-xs flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-sky-500"></span> باجی شین</span>
-<span id="badgeStatusBlue" class="text-[9px]"></span>
-</div>
-<div class="text-[9px] opacity-75 leading-snug">چاودێری چات</div>
-</button>
-<button type="button" onclick="toggleSpecialBadge('green')" id="badgeBtnGreen" class="p-2.5 rounded-xl border text-right transition flex flex-col justify-between group active:scale-95 shadow-sm cursor-pointer">
-<div class="flex items-center justify-between mb-1">
-<span class="font-black text-xs flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> باجی سەوز</span>
-<span id="badgeStatusGreen" class="text-[9px]"></span>
-</div>
-<div class="text-[9px] opacity-75 leading-snug">ڕێکخستن و لایڤ</div>
-</button>
-<button type="button" onclick="toggleSpecialBadge('black')" id="badgeBtnBlack" class="p-2.5 rounded-xl border text-right transition flex flex-col justify-between group active:scale-95 shadow-sm cursor-pointer">
-<div class="flex items-center justify-between mb-1">
-<span class="font-black text-xs flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-slate-700"></span> باجی ڕەش</span>
-<span id="badgeStatusBlack" class="text-[9px]"></span>
-</div>
-<div class="text-[9px] opacity-75 leading-snug">سوپەر ئەدمین</div>
-</button>
-<button type="button" onclick="toggleSpecialBadge('red')" id="badgeBtnRed" class="p-2.5 rounded-xl border text-right transition flex flex-col justify-between group active:scale-95 shadow-sm cursor-pointer">
-<div class="flex items-center justify-between mb-1">
-<span class="font-black text-xs flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-rose-500"></span> باجی سور</span>
-<span id="badgeStatusRed" class="text-[9px]"></span>
-</div>
-<div class="text-[9px] opacity-75 leading-snug">کۆنتڕۆڵی لایڤ</div>
-</button>
-<button type="button" onclick="toggleSpecialBadge('purple')" id="badgeBtnPurple" class="p-2.5 rounded-xl border text-right transition flex flex-col justify-between group active:scale-95 shadow-sm cursor-pointer">
-<div class="flex items-center justify-between mb-1">
-<span class="font-black text-xs flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-purple-500"></span> باجی مۆر</span>
-<span id="badgeStatusPurple" class="text-[9px]"></span>
-</div>
-<div class="text-[9px] opacity-75 leading-snug">لێکدانەوەی خەون</div>
-</button>
-</div>
-<div class="pt-1 flex items-center justify-between gap-2 flex-wrap">
-<button type="button" onclick="assignAllSpecialBadges()" class="px-3 py-1.5 rounded-xl text-[10px] font-black transition flex items-center gap-1.5 shadow-sm active:scale-95 cursor-pointer">
-<i class="fa-solid fa-crown text-amber-600"></i>
-<span>پێدانی هەموو باجەکان 🌟</span>
-</button>
-<button type="button" onclick="removeAllSpecialBadges()" class="px-3 py-1.5 rounded-xl text-[10px] font-bold transition flex items-center gap-1.5 shadow-sm active:scale-95 cursor-pointer">
-<i class="fa-solid fa-xmark text-xs"></i>
-<span>لابردنی هەمووی</span>
-</button>
-</div>
-</div>
+<!-- Special Badges Panel temporarily removed until rebuilt -->
+<div id="profSpecialBadgeAdminCard" class="hidden"></div>
 
 <!-- User Badges Showcase Card -->
 <div id="profBadgesOverviewCard" class="hidden prof-section-card p-3.5 rounded-2xl space-y-2.5 shadow-sm">

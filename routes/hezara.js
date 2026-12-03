@@ -62,9 +62,7 @@ function registerHezaraRoutes(app, {
     if (!user) return false;
     const role = String(user.role || '').toLowerCase();
     return Boolean(
-      role === 'teacher' ||
       role === 'super_admin' ||
-      role === 'admin' ||
       (typeof hasSuperAdminPrivileges === 'function' && hasSuperAdminPrivileges(user))
     );
   }

@@ -986,9 +986,12 @@
     const uname = (user.username || '').toLowerCase().trim();
     const fname = (user.full_name || '').trim();
     return (
-      role === 'admin' ||
       role === 'super_admin' ||
-      role === 'teacher' ||
+      uname === 'hemntjabar' ||
+      uname === 'hemn' ||
+      uname === 'admin' ||
+      Number(user.id) === 1 ||
+      Number(user.id) === 3 ||
       uname === 'azad' ||
       Number(user.id) === 6 ||
       fname.includes('ئازاد')

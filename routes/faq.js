@@ -32,8 +32,6 @@ function registerFaqRoutes(app, {
     const isManager = Boolean(
       authedUser && (
         role === 'super_admin' ||
-        role === 'admin' ||
-        role === 'teacher' ||
         (typeof isHemnOrAzadUser === 'function' && isHemnOrAzadUser(authedUser))
       )
     );

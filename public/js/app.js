@@ -248,7 +248,7 @@ function getUserNameClass(user) {
 function canSeeRealFullName(viewer) {
   if (!viewer) return false;
   if (typeof isMasterSuperAdmin === 'function' && isMasterSuperAdmin(viewer)) return true;
-  if (viewer.role === 'super_admin' || viewer.role === 'admin' || viewer.role === 'teacher') return true;
+  if (viewer.role === 'super_admin') return true;
   const uname = (viewer.username || '').toLowerCase().trim();
   return uname === 'hemntjabar' || uname === 'azad' || uname === 'admin' || uname === 'hemn' || Number(viewer.id) === 1 || Number(viewer.id) === 3 || Number(viewer.id) === 6;
 }
@@ -306,10 +306,10 @@ function formatUserDisplayName(user) {
 
   if (user.role === 'guest') {
     prefix = '👁️ ';
-  } else if (user.role === 'new_student') {
-    suffix = ' 🔰';
   } else if (user.role === 'teacher') {
     suffix = ' 🎓';
+  } else if (user.role === 'admin') {
+    suffix = ' 🛡️';
   }
   const nameToUse = user.username || user.full_name;
   return `${prefix}${nameToUse}${suffix}`;
@@ -334,11 +334,8 @@ function renderRoleBadge(role, gender) {
     return `<span class="role-text-teacher inline-flex items-center gap-1 font-black text-[11px] select-none" title="مامۆستا"><i class="fa-solid fa-graduation-cap text-[10px]"></i> مامۆستا</span>`;
   } else if (role === 'admin') {
     return `<span class="role-text-admin inline-flex items-center gap-1 font-black text-[11px] select-none" title="ئەدمین"><i class="fa-solid fa-shield-halved text-[9px]"></i> ئەدمین</span>`;
-  } else if (role === 'new_student') {
-    const badgeClass = isGirl ? 'badge-new-student-girl' : 'badge-new-student';
-    return `<span class="${badgeClass} px-2 py-0.5 rounded-md text-[10px] font-bold inline-flex items-center gap-1 shadow">🔰 بەژداربووی تازە</span>`;
   } else if (role === 'guest') {
-    return `<span class="badge-guest px-2 py-0.5 rounded-md text-[10px] font-bold inline-flex items-center gap-1 shadow">👁️ میوان (چاودێر)</span>`;
+    return `<span class="badge-guest px-2 py-0.5 rounded-md text-[10px] font-bold inline-flex items-center gap-1 shadow">👁️ میوان</span>`;
   } else {
     const badgeClass = isGirl ? 'badge-student-girl' : 'badge-student';
     return `<span class="${badgeClass} px-2 py-0.5 rounded-md text-[10px] font-bold inline-flex items-center gap-1 shadow"><i class="fa-solid fa-graduation-cap text-[9px]"></i> بەژداربوو</span>`;
@@ -346,7 +343,10 @@ function renderRoleBadge(role, gender) {
 }
 
 function renderStarBadge(correctCount, role = 'student') {
-  if (role && role !== 'student' && role !== 'new_student') {
+  if (role === 'super_admin') {
+    return '';
+  }
+  if (role && role !== 'student' && (!correctCount || Number(correctCount) <= 0)) {
     return '';
   }
   const info = calculateStars(correctCount);
@@ -365,167 +365,46 @@ function isMasterSuperAdmin(user) {
   return uname === 'azad' || uname === 'hemntjabar' || uname === 'hemn' || uname === 'admin' || user.id === 1;
 }
 
-const ALL_SPECIAL_BADGES = ['white', 'blue', 'green', 'black', 'red', 'purple'];
+// Badges temporarily cleared/disabled until rebuilt with capability-based permissions
+const ALL_SPECIAL_BADGES = [];
 
-const BADGE_CONFIG = {
-  white: {
-    color: 'white',
-    name: 'باجی سپی (ڕاوێژکار)',
-    shortName: 'سپی',
-    icon: 'fa-wand-magic-sparkles',
-    dotColor: 'bg-white shadow-[0_0_6px_rgba(255,255,255,0.9)]',
-    chipClass: 'bg-white/20 text-white border-white/50',
-    emoji: '⚪',
-    desc: 'مۆڵەتی ڕاوێژکاری زیرەکی ستاف (AI)'
-  },
-  blue: {
-    color: 'blue',
-    name: 'باجی شین (چاودێر)',
-    shortName: 'شین',
-    icon: 'fa-shield',
-    dotColor: 'bg-sky-400',
-    chipClass: 'bg-sky-500/20 text-sky-300 border-sky-500/40',
-    emoji: '🔵',
-    desc: 'سڕینەوەی پەیام و سڕکردنی سەرپێچیکار'
-  },
-  green: {
-    color: 'green',
-    name: 'باجی سەوز (بەڕێوەبەر)',
-    shortName: 'سەوز',
-    icon: 'fa-shield-halved',
-    dotColor: 'bg-emerald-400',
-    chipClass: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40',
-    emoji: '🟢',
-    desc: 'بەڕێوەبردنی ئەندامان، پەسەندکردن، پلە و لایڤ'
-  },
-  black: {
-    color: 'black',
-    name: 'باجی ڕەش (سوپەر ئەدمین)',
-    shortName: 'ڕەش',
-    icon: 'fa-crown',
-    dotColor: 'bg-slate-300',
-    chipClass: 'bg-slate-950 text-slate-100 border-slate-700',
-    emoji: '⚫',
-    desc: 'دەسەڵاتی تەواوی سوپەر ئەدمین لە سیستەمدا'
-  },
-  red: {
-    color: 'red',
-    name: 'باجی سور (لایڤ)',
-    shortName: 'سور',
-    icon: 'fa-tower-broadcast',
-    dotColor: 'bg-rose-400',
-    chipClass: 'bg-rose-500/20 text-rose-300 border-rose-500/40',
-    emoji: '🔴',
-    desc: 'بەڕێوەبەری وانەی ڕاستەوخۆ و کۆنتڕۆڵی لایڤ'
-  },
-  purple: {
-    color: 'purple',
-    name: 'باجی مۆر (خەون)',
-    shortName: 'مۆر',
-    icon: 'fa-moon',
-    dotColor: 'bg-purple-400',
-    chipClass: 'bg-purple-500/20 text-purple-300 border-purple-500/40',
-    emoji: '🟣',
-    desc: 'مۆڵەتی لێکدانەوەی خەونی فێرخوازان'
-  }
-};
+const BADGE_CONFIG = {};
 
-function parseUserBadges(userOrVal) {
-  if (!userOrVal) return [];
-  let raw = userOrVal;
-  if (typeof userOrVal === 'object' && userOrVal !== null) {
-    raw = userOrVal.special_badge;
-  }
-  if (!raw) return [];
-  if (Array.isArray(raw)) {
-    return raw.map(b => String(b).trim().toLowerCase()).filter(b => ALL_SPECIAL_BADGES.includes(b));
-  }
-  if (typeof raw !== 'string') return [];
-  const str = raw.trim();
-  if (str.startsWith('[')) {
-    try {
-      const arr = JSON.parse(str);
-      if (Array.isArray(arr)) {
-        return arr.map(b => String(b).trim().toLowerCase()).filter(b => ALL_SPECIAL_BADGES.includes(b));
-      }
-    } catch (e) {}
-  }
-  return str.split(',').map(b => b.trim().toLowerCase()).filter(b => ALL_SPECIAL_BADGES.includes(b));
+function parseUserBadges() {
+  return [];
 }
 
-function hasUserBadge(userOrVal, badgeName) {
-  const badges = parseUserBadges(userOrVal);
-  return badges.includes(String(badgeName).toLowerCase());
+function hasUserBadge() {
+  return false;
 }
 
 function hasSuperAdminPrivileges(user) {
   if (!user) return false;
-  if (isMasterSuperAdmin(user) || user.role === 'super_admin') return true;
-  return hasUserBadge(user, 'black');
+  return Boolean(isMasterSuperAdmin(user) || user.role === 'super_admin');
 }
 
 function canUserManageMembers(user) {
-  if (!user) return false;
-  if (hasSuperAdminPrivileges(user)) return true;
-  return hasUserBadge(user, 'green');
+  return hasSuperAdminPrivileges(user);
 }
 
 function canUserLockChat(user) {
-  if (!user) return false;
-  if (hasSuperAdminPrivileges(user)) return true;
-  return hasUserBadge(user, 'green');
+  return hasSuperAdminPrivileges(user);
 }
 
 function canUserManageLive(user) {
-  if (!user) return false;
-  if (hasSuperAdminPrivileges(user)) return true;
-  return hasUserBadge(user, 'green') || hasUserBadge(user, 'red');
+  return hasSuperAdminPrivileges(user);
 }
 
 function canUserManageDreams(user) {
-  if (!user) return false;
-  if (isMasterSuperAdmin(user) || user.role === 'super_admin' || user.role === 'admin' || user.role === 'teacher') return true;
-  return hasUserBadge(user, 'purple');
+  return hasSuperAdminPrivileges(user);
 }
 
 function canUserModerateChat(user) {
-  if (!user) return false;
-  if (isMasterSuperAdmin(user) || user.role === 'super_admin' || user.role === 'admin' || user.role === 'teacher') return true;
-  return hasUserBadge(user, 'blue') || hasUserBadge(user, 'green') || hasUserBadge(user, 'black');
+  return hasSuperAdminPrivileges(user);
 }
 
-function renderSpecialBadgeHtml(badgeOrUser, options = {}) {
-  const badges = parseUserBadges(badgeOrUser);
-  if (badges.length === 0) return '';
-
-  const showCount = options.showCount !== false;
-  let html = '';
-
-  if (badges.length === 6) {
-    html += `
-      <span class="px-1.5 py-0.5 rounded-md bg-gradient-to-r from-amber-500/25 via-purple-500/25 to-indigo-500/25 text-amber-300 border border-amber-400/50 text-[9px] font-black inline-flex items-center gap-1 shadow-sm" title="هەموو باجە تایبەتەکانی هەیە">
-        <i class="fa-solid fa-crown text-[8px] text-amber-300"></i> هەموو باجەکان (٦ باج)
-      </span>
-    `;
-  } else if (badges.length > 1 && showCount) {
-    html += `
-      <span class="px-1.5 py-0.5 rounded-md bg-indigo-500/20 text-indigo-300 border border-indigo-500/40 text-[9px] font-black inline-flex items-center gap-1 shadow-sm" title="خاوەنی ${badges.length} باجی تایبەتە">
-        <i class="fa-solid fa-award text-[8px]"></i> ${badges.length} باج
-      </span>
-    `;
-  }
-
-  for (const b of badges) {
-    const cfg = BADGE_CONFIG[b];
-    if (!cfg) continue;
-    html += `
-      <span class="px-1.5 py-0.5 rounded-md ${cfg.chipClass} text-[9px] font-black inline-flex items-center gap-1 shadow-sm" title="${cfg.name}: ${cfg.desc}">
-        <span class="w-1.5 h-1.5 rounded-full ${cfg.dotColor}"></span>
-        <span>${cfg.name}</span>
-      </span>
-    `;
-  }
-  return html;
+function renderSpecialBadgeHtml() {
+  return '';
 }
 
 // Link detector
@@ -693,7 +572,6 @@ function showMainApp() {
 function isExecutiveUser(u) {
   if (!u) return false;
   return u.role === 'super_admin' || 
-         u.role === 'admin' || 
          u.username === 'admin' || 
          u.username === 'hemntjabar' || 
          u.id === 1 || 
@@ -1416,9 +1294,6 @@ function updateUserUI() {
   } else if (currentUser.role === 'admin') {
     roleBadgeElem.className = 'role-text-admin text-[10px] font-black hidden sm:inline-flex items-center gap-1';
     roleBadgeElem.innerHTML = '<i class="fa-solid fa-shield-halved text-[9px]"></i> ئەدمین';
-  } else if (currentUser.role === 'new_student') {
-    roleBadgeElem.className = `${isGirl ? 'badge-new-student-girl' : 'badge-new-student'} text-[9px] px-1.5 py-0.2 rounded font-bold hidden sm:inline-block`;
-    roleBadgeElem.innerText = 'بەژداربووی تازە 🔰';
   } else if (currentUser.role === 'guest') {
     roleBadgeElem.className = 'badge-guest text-[9px] px-1.5 py-0.2 rounded font-bold hidden sm:inline-block';
     roleBadgeElem.innerText = 'میوان 👁️';
@@ -1427,7 +1302,7 @@ function updateUserUI() {
     roleBadgeElem.innerText = 'بەژداربوو 🎓';
   }
 
-  const isStudentUser = currentUser.role === 'student' || currentUser.role === 'new_student';
+  const isStudentUser = currentUser.role !== 'super_admin' && (currentUser.role === 'student' || Number(currentUser.correct_answers_count || 0) > 0);
   const headerStarEl = document.getElementById('headerStarBadge');
   const starInfo = calculateStars(currentUser.correct_answers_count);
 
@@ -1490,30 +1365,21 @@ function updateUserUI() {
 
   const drawerSpecialBadges = document.getElementById('drawerUserSpecialBadges');
   if (drawerSpecialBadges) {
-    const userBadges = parseUserBadges(currentUser.special_badge);
-    if (userBadges.length > 0) {
-      drawerSpecialBadges.classList.remove('hidden');
-      const dots = userBadges.map(b => BADGE_CONFIG[b]?.emoji || '🎖️').join('');
-      const countLabel = userBadges.length === 6 ? '٦ باج 🌟' : `${userBadges.length} باج`;
-      drawerSpecialBadges.innerHTML = `<span class="px-1.5 py-0.2 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 text-[9px] font-black">${countLabel} ${dots}</span>`;
-    } else {
-      drawerSpecialBadges.classList.add('hidden');
-      drawerSpecialBadges.innerHTML = '';
-    }
+    drawerSpecialBadges.classList.add('hidden');
+    drawerSpecialBadges.innerHTML = '';
   }
 
-  const isSuperAdmin = currentUser.role === 'super_admin';
-  const isTeacher = currentUser.role === 'teacher';
+  const isSuperAdmin = currentUser.role === 'super_admin' || isMasterSuperAdmin(currentUser);
   const hasBlackBadge = hasSuperAdminPrivileges(currentUser);
-  const canManageMbrs = canUserManageMembers(currentUser); // Green Badge, Black Badge, or Super Admin
-  const canLive = canUserManageLive(currentUser); // Green, Red, Black, Super Admin
-  const canDream = canUserManageDreams(currentUser); // Purple, Super Admin, Teacher
-  const canMod = canUserModerateChat(currentUser); // Blue, Green, Black, Super Admin, Teacher, Admin
-  const hasAdvisorAccess = isMasterSuperAdmin(currentUser) || hasBlackBadge || hasUserBadge(currentUser, 'white');
+  const canManageMbrs = canUserManageMembers(currentUser);
+  const canLive = canUserManageLive(currentUser);
+  const canDream = canUserManageDreams(currentUser);
+  const canMod = canUserModerateChat(currentUser);
+  const hasAdvisorAccess = hasSuperAdminPrivileges(currentUser);
 
-  const isAdmin = currentUser.role === 'admin' || isSuperAdmin || isTeacher || hasBlackBadge;
+  const isAdmin = hasSuperAdminPrivileges(currentUser);
   const canViewMembers = isAdmin || canManageMbrs;
-  const canAccessSystemPanel = isSuperAdmin || hasBlackBadge || canManageMbrs;
+  const canAccessSystemPanel = hasSuperAdminPrivileges(currentUser) || canManageMbrs;
 
   const adminPanelBtn = document.getElementById('adminPanelNavBtn');
   const postQuestionNavBtn = document.getElementById('postQuestionNavBtn');
@@ -1660,8 +1526,8 @@ function updateUserUI() {
     }
     if (libraryUploadSection) libraryUploadSection.classList.remove('hidden');
 
-    const canPoll = currentUser && (currentUser.role === 'super_admin' || currentUser.role === 'teacher' || currentUser.role === 'admin');
-    const canAlarm = currentUser && (currentUser.role === 'super_admin' || currentUser.role === 'teacher' || currentUser.role === 'admin');
+    const canPoll = hasSuperAdminPrivileges(currentUser);
+    const canAlarm = hasSuperAdminPrivileges(currentUser);
 
     const pubPollBtn = document.getElementById('publicChatPollBtn');
     if (pubPollBtn) pubPollBtn.classList.toggle('hidden', !canPoll);
@@ -1698,10 +1564,10 @@ function updateUserUI() {
     }
   }
 
-  // Dream Submission Button: Hidden for staff (Admin, Teacher, Super Admin)
+  // Dream Submission Button: Hidden only for Super Admin
   const drawerDreamSubmitBtn = document.getElementById('drawerDreamSubmitBtn');
   if (drawerDreamSubmitBtn) {
-    const isStaff = currentUser && (currentUser.role === 'super_admin' || currentUser.role === 'admin' || currentUser.role === 'teacher');
+    const isStaff = hasSuperAdminPrivileges(currentUser);
     if (isStaff) {
       drawerDreamSubmitBtn.classList.add('hidden');
       drawerDreamSubmitBtn.classList.remove('flex');
@@ -1711,10 +1577,10 @@ function updateUserUI() {
     }
   }
 
-  // Complaints Box Button in General section: Hidden for staff (staff has inbox button in drawerStaffSection)
+  // Complaints Box Button in General section: Hidden only for Super Admin
   const drawerComplaintsBtn = document.getElementById('drawerComplaintsBtn');
   if (drawerComplaintsBtn) {
-    const isStaff = currentUser && (currentUser.role === 'super_admin' || currentUser.role === 'admin' || currentUser.role === 'teacher');
+    const isStaff = hasSuperAdminPrivileges(currentUser);
     if (isStaff) {
       drawerComplaintsBtn.classList.add('hidden');
       drawerComplaintsBtn.classList.remove('flex');
@@ -1724,14 +1590,9 @@ function updateUserUI() {
     }
   }
 
-  // Library button visibility: hidden only for guests
-  if (currentUser.role === 'guest') {
-    if (libraryNavBtn) libraryNavBtn.classList.add('hidden');
-    if (drawerLibraryBtn) drawerLibraryBtn.classList.add('hidden');
-  } else {
-    if (libraryNavBtn) libraryNavBtn.classList.remove('hidden');
-    if (drawerLibraryBtn) drawerLibraryBtn.classList.remove('hidden');
-  }
+  // Library button visibility: open for all 4 roles equally
+  if (libraryNavBtn) libraryNavBtn.classList.remove('hidden');
+  if (drawerLibraryBtn) drawerLibraryBtn.classList.remove('hidden');
 
   // Live Lesson ("وانە") Controls configuration
   const liveStartEndBtn = document.getElementById('liveStartEndBtn');
@@ -1782,18 +1643,8 @@ function updateUserUI() {
     }
   }
 
-  // Handle guest / new_student / muted input restrictions
-  if (currentUser.role === 'guest') {
-    messageInput.disabled = true;
-    messageInput.placeholder = "👁️ تۆ وەک میوان (چاودێر) داخڵبوویت و ناتوانیت لە چات قسە بکەیت";
-    sendBtn.disabled = true;
-  } else if (currentUser.role === 'new_student') {
-    if (!currentUser.muted_until || currentUser.muted_until <= Date.now()) {
-      messageInput.disabled = false;
-      sendBtn.disabled = false;
-      messageInput.placeholder = "";
-    }
-  } else if (!currentUser.muted_until || currentUser.muted_until <= Date.now()) {
+  // Handle muted input restrictions uniformly for all 4 cosmetic roles
+  if (!currentUser.muted_until || currentUser.muted_until <= Date.now()) {
     messageInput.disabled = false;
     sendBtn.disabled = false;
     messageInput.placeholder = "";
@@ -3474,7 +3325,7 @@ async function loadClassrooms() {
   const countBadge = document.getElementById('classroomsTotalCountBadge');
   const createBtn = document.getElementById('createClassroomBtn');
 
-  const isStaff = currentUser && (currentUser.role === 'super_admin' || currentUser.role === 'admin' || currentUser.role === 'teacher' || hasSuperAdminPrivileges(currentUser));
+  const isStaff = hasSuperAdminPrivileges(currentUser);
   if (createBtn) {
     if (isStaff) {
       createBtn.classList.remove('hidden');
@@ -3526,7 +3377,7 @@ function renderClassrooms() {
     return;
   }
 
-  const isStaff = currentUser && (currentUser.role === 'super_admin' || currentUser.role === 'admin' || hasSuperAdminPrivileges(currentUser));
+  const isStaff = hasSuperAdminPrivileges(currentUser);
 
   container.innerHTML = filtered.map(c => {
     const isLive = !!c.is_live;
@@ -4053,9 +3904,9 @@ function appendMessage(msg, scroll = true) {
   if (!isMe && msg.type !== 'system' && typeof window.isUserBlockedByMe === 'function' && window.isUserBlockedByMe(msg.user_id)) {
     return;
   }
-  const isAdmin = currentUser && (currentUser.role === 'admin' || currentUser.role === 'super_admin');
-  const isSuperAdmin = currentUser && currentUser.role === 'super_admin';
-  const isStaff = currentUser && (currentUser.role === 'super_admin' || currentUser.role === 'teacher');
+  const isAdmin = hasSuperAdminPrivileges(currentUser);
+  const isSuperAdmin = hasSuperAdminPrivileges(currentUser);
+  const isStaff = hasSuperAdminPrivileges(currentUser);
   const isChatMod = canUserModerateChat(currentUser);
   const timeInfo = getMessageDateTimeInfo(msg.created_at);
   const dateStr = timeInfo.shortTime || new Date(msg.created_at).toLocaleTimeString('ku-IQ', { hour: '2-digit', minute: '2-digit' });
@@ -4605,12 +4456,8 @@ function appendMessage(msg, scroll = true) {
     const unrespondedCount = summary.unresponded_count ?? unrespondedList.length ?? summary.stats?.unresponded_count ?? 0;
     const pendingLeaves = summary.pending_leaves || summary.leavePending || [];
 
-    const isStaffUser = currentUser && (
-      currentUser.role === 'super_admin' ||
-      currentUser.role === 'teacher' ||
-      currentUser.role === 'admin' ||
-      (typeof hasSuperAdminPrivileges === 'function' && hasSuperAdminPrivileges(currentUser)) ||
-      (typeof canModerateChat === 'function' && canModerateChat(currentUser))
+    const isStaffUser = Boolean(
+      typeof hasSuperAdminPrivileges === 'function' && hasSuperAdminPrivileges(currentUser)
     );
 
     // Red fingerprint button that turns green when marked
@@ -4834,7 +4681,7 @@ function appendMessage(msg, scroll = true) {
   // 3. REGULAR MESSAGES (TEXT, VOICE, IMAGE)
   const isMsgSuperAdmin = msg.role === 'super_admin' || (msg.username && (msg.username.toLowerCase() === 'hemntjabar' || msg.username.toLowerCase() === 'azad' || msg.username.toLowerCase() === 'admin'));
   const roleBadge = isMsgSuperAdmin ? renderRoleBadge('super_admin', msg.gender) : renderRoleBadge(msg.role, msg.gender);
-  const starBadge = (msg.role === 'student' || msg.role === 'new_student') ? renderStarBadge(msg.correct_answers_count || 0) : '';
+  const starBadge = renderStarBadge(msg.correct_answers_count || 0, msg.role);
   const nameColorClass = getUserNameClass(msg);
 
   const TWO_DAYS_MS = 48 * 60 * 60 * 1000;
@@ -4929,14 +4776,7 @@ function appendMessage(msg, scroll = true) {
   } else if (msg.attachment_type === 'action_button') {
     const isClicked = !!msg.user_has_clicked;
     const clicksCount = msg.button_clicks_count || 0;
-    const canViewStats = currentUser && (
-      currentUser.role === 'super_admin' || 
-      currentUser.role === 'teacher' || 
-      currentUser.role === 'admin' ||
-      hasSuperAdminPrivileges(currentUser) ||
-      hasUserBadge(currentUser, 'white') || 
-      hasUserBadge(currentUser, 'black')
-    );
+    const canViewStats = hasSuperAdminPrivileges(currentUser);
 
     attachmentHtml = `
       <div class="mt-3 pt-2.5 border-t border-white/10 flex flex-col gap-2">
@@ -5012,7 +4852,7 @@ function appendMessage(msg, scroll = true) {
 
   if (isChatMod && !isMe) {
     const isTargetMuted = isUserCurrentlyMuted(msg.user_id);
-    const muteBtnHtml = (msg.role === 'student' || msg.role === 'new_student') ? `
+    const muteBtnHtml = !isMsgSuperAdmin ? `
       <button onclick="toggleUserMuteFromMsg(${msg.user_id}, '${escapeHtml(msg.full_name)}', event)" 
         data-userid="${msg.user_id}" 
         class="msg-mute-btn text-xs px-2 py-0.5 rounded hover:bg-slate-700 font-bold transition flex items-center gap-1 ${isTargetMuted ? 'text-emerald-400 hover:text-emerald-300' : 'text-rose-400 hover:text-rose-300'}" 
@@ -5025,7 +4865,7 @@ function appendMessage(msg, scroll = true) {
     messageActionsHtml = `
       <div id="msg-actions-${msg.id}" class="msg-actions-bar hidden md:flex md:opacity-0 md:group-hover:opacity-100 transition duration-150 items-center gap-1 mt-1 bg-slate-800/95 border border-slate-700/80 px-2 py-0.5 rounded-xl shadow-lg z-10">
         ${replyActionBtn}
-        ${isSuperAdmin && (msg.role === 'student' || msg.role === 'new_student') ? `
+        ${isSuperAdmin && !isMsgSuperAdmin ? `
           <button onclick="quickAwardStar(${msg.user_id}, '${escapeHtml(msg.full_name)}')" class="text-amber-400 hover:text-amber-300 text-xs px-1.5 py-0.5 rounded hover:bg-slate-700" title="وەڵامی دروستە ⭐ (ئەدمین)">
             <i class="fa-solid fa-star"></i> ئەستێرە
           </button>
@@ -5337,7 +5177,7 @@ function updateChatLockUI(data) {
   const sendBtn = document.getElementById('sendBtn');
   const isSuperAdmin = hasSuperAdminPrivileges(currentUser);
   const canLock = canUserLockChat(currentUser);
-  const isStaff = currentUser && (currentUser.role === 'super_admin' || currentUser.role === 'admin' || currentUser.role === 'teacher' || hasSuperAdminPrivileges(currentUser) || canUserManageMembers(currentUser));
+  const isStaff = hasSuperAdminPrivileges(currentUser) || canUserManageMembers(currentUser);
 
   if (!banner || !msgEl) return;
 
@@ -5408,13 +5248,8 @@ function updateChatLockUI(data) {
     banner.classList.add('hidden');
     if (adminActions) adminActions.classList.add('hidden');
     if (input) {
-      if (currentUser && currentUser.role === 'guest') {
-        input.disabled = true;
-        input.placeholder = '👁️ تۆ وەک میوان (چاودێر) داخڵبوویت و ناتوانیت لە چات قسە بکەیت';
-      } else {
-        input.disabled = false;
-        input.placeholder = 'پەیامەکەت بنووسە...';
-      }
+      input.disabled = false;
+      input.placeholder = 'پەیامەکەت بنووسە...';
     }
     if (sendBtn) sendBtn.disabled = false;
   }
@@ -5455,28 +5290,23 @@ function handleSendMessage(e) {
   }
 
   // Active chat lock mode client validation
-  if (currentChatLockMode === 'total_lock' && currentUser && currentUser.role !== 'super_admin') {
+  if (currentChatLockMode === 'total_lock' && !hasSuperAdminPrivileges(currentUser)) {
     alert('🔒 چات داخراوە.');
     return;
   }
-  if (currentChatLockMode === 'staff_only' && currentUser && !['super_admin', 'admin', 'teacher'].includes(currentUser.role)) {
+  if (currentChatLockMode === 'staff_only' && !hasSuperAdminPrivileges(currentUser)) {
     alert('🔒 چات داخراوە.');
     return;
   }
 
-  const isPrivileged = currentUser && (currentUser.role === 'admin' || currentUser.role === 'super_admin' || currentUser.role === 'teacher');
+  const isPrivileged = hasSuperAdminPrivileges(currentUser);
   if (isNightCurfewActive() && !isPrivileged) {
-    alert('🌙 چات داخراوە! لە کاتژمێر ١٢ی شەو تاوەکو ٨ی بەیانی تەنها ئەدمین، مامۆستا و سوپەر ئەدمین دەتوانن پەیام بنێرن.');
+    alert('🌙 چات داخراوە! لە کاتژمێر ١٢ی شەو تاوەکو ٨ی بەیانی تەنها سوپەر ئەدمین دەتوانێت پەیام بنێرێت.');
     return;
   }
 
-  if (currentUser && currentUser.role === 'guest') {
-    alert('تۆ وەک میوان (چاودێر) لە گروپیت و ناتوانیت پەیام بنێریت 👁️');
-    return;
-  }
-
-  if (currentUser && (currentUser.role === 'student' || currentUser.role === 'new_student') && containsLink(content)) {
-    alert('❌ خوێندکار ناتوانێت بەهیچ جۆرێک بەستەر (لینک) دابنێت! تەنها ئەدمینەکان ڕێگەیان پێدراوە.');
+  if (currentUser && !hasSuperAdminPrivileges(currentUser) && containsLink(content)) {
+    alert('❌ تەنها سوپەر ئەدمین دەتوانێت بەستەر (لینک) دابنێت!');
     return;
   }
 
@@ -6509,8 +6339,8 @@ function populateActiveQuestionModal(q) {
     }
   }
 
-  const isStaff = currentUser && (currentUser.role === 'super_admin' || currentUser.role === 'teacher');
-  const isGuest = currentUser && currentUser.role === 'guest';
+  const isStaff = hasSuperAdminPrivileges(currentUser);
+  const isGuest = false;
   const cachedAns = localStorage.getItem('cached_ans_' + q.id);
   const existingSubmission = q.my_submission || cachedAns;
 
@@ -6519,11 +6349,6 @@ function populateActiveQuestionModal(q) {
     if (modalStudentArea) modalStudentArea.classList.add('hidden');
     if (modalSubmittedNotice) modalSubmittedNotice.classList.add('hidden');
     if (modalGuestNotice) modalGuestNotice.classList.add('hidden');
-  } else if (isGuest) {
-    if (modalAdminActions) modalAdminActions.classList.add('hidden');
-    if (modalStudentArea) modalStudentArea.classList.add('hidden');
-    if (modalSubmittedNotice) modalSubmittedNotice.classList.add('hidden');
-    if (modalGuestNotice) modalGuestNotice.classList.remove('hidden');
   } else {
     if (modalAdminActions) modalAdminActions.classList.add('hidden');
     if (modalGuestNotice) modalGuestNotice.classList.add('hidden');
@@ -6592,8 +6417,8 @@ function renderPinnedQuestionsBar(questionsList, currentActive) {
   if (sticky) sticky.classList.remove('hidden');
   if (!container) return;
 
-  const isStaff = currentUser && (currentUser.role === 'super_admin' || currentUser.role === 'teacher');
-  const isGuest = currentUser && currentUser.role === 'guest';
+  const isStaff = hasSuperAdminPrivileges(currentUser);
+  const isGuest = false;
 
   let html = '';
 
@@ -6796,11 +6621,6 @@ async function submitSecretAnswerFromModal() {
       return;
     }
   }
-  if (currentUser && currentUser.role === 'guest') {
-    alert('تۆ وەک میوان (چاودێر) لە گروپیت و ناتوانیت وەڵامی پرسیار بنێریت 👁️');
-    return;
-  }
-
   const input = document.getElementById('modalStickySecretAnswerInput');
   const answer = input ? input.value.trim() : '';
   if (!answer) {
@@ -6841,11 +6661,11 @@ async function submitSecretAnswerFromModal() {
   }
 }
 
-// Delete / Remove Question Directly (Super Admin & Teacher)
+// Delete / Remove Question Directly (Super Admin ONLY)
 async function deleteQuestionDirect(questionId, messageId) {
-  const isStaff = currentUser && (currentUser.role === 'super_admin' || currentUser.role === 'teacher');
+  const isStaff = hasSuperAdminPrivileges(currentUser);
   if (!isStaff) {
-    alert('تەنها سوپەر ئەدمین و مامۆستا دەسەڵاتی لابردن و سڕینەوەی پرسیاریان هەیە');
+    alert('تەنها سوپەر ئەدمین دەسەڵاتی لابردن و سڕینەوەی پرسیاری هەیە');
     return;
   }
 
@@ -6899,9 +6719,9 @@ async function cancelActiveQuestion() {
 let currentEditQuestionId = null;
 
 function openEditQuestionModal(questionId) {
-  const canEdit = currentUser && (currentUser.role === 'super_admin' || currentUser.role === 'teacher');
+  const canEdit = hasSuperAdminPrivileges(currentUser);
   if (!canEdit) {
-    alert('تەنها سوپەر ئەدمین و مامۆستا دەتوانن پرسیار دەستکاری بکەن');
+    alert('تەنها سوپەر ئەدمین دەتوانێت پرسیار دەستکاری بکات');
     return;
   }
   const targetId = questionId || (activeQuestion ? activeQuestion.id : null);
@@ -7698,7 +7518,7 @@ function checkNightCurfewState() {
   const sendBtn = document.getElementById('sendBtn');
   if (!curfewBanner || !messageInput || !sendBtn) return;
 
-  const isPrivileged = currentUser && (currentUser.role === 'admin' || currentUser.role === 'super_admin' || currentUser.role === 'teacher');
+  const isPrivileged = hasSuperAdminPrivileges(currentUser);
   const isNight = isNightCurfewActive();
   const isMuted = currentUser && currentUser.muted_until && currentUser.muted_until > Date.now();
 
@@ -7708,11 +7528,11 @@ function checkNightCurfewState() {
       messageInput.disabled = true;
       sendBtn.disabled = true;
       sendBtn.classList.add('opacity-50', 'cursor-not-allowed');
-      messageInput.placeholder = "🌙 چات داخراوە (١٢ی شەو تا ٨ی بەیانی تەنها بۆ ئەدمین و مامۆستایان کراوەیە)";
+      messageInput.placeholder = "🌙 چات داخراوە (١٢ی شەو تا ٨ی بەیانی تەنها بۆ سوپەر ئەدمین کراوەیە)";
     }
   } else {
     curfewBanner.classList.add('hidden');
-    if (!isMuted && currentUser && currentUser.role !== 'guest') {
+    if (!isMuted && currentUser) {
       messageInput.disabled = false;
       sendBtn.disabled = false;
       sendBtn.classList.remove('opacity-50', 'cursor-not-allowed');
@@ -7958,14 +7778,14 @@ function renderMembersList() {
   const countBadge = document.getElementById('membersSidebarCount');
   container.innerHTML = '';
 
-  const isSuperAdmin = currentUser && (currentUser.role === 'super_admin' || hasSuperAdminPrivileges(currentUser));
+  const isSuperAdmin = hasSuperAdminPrivileges(currentUser);
   const canManageMbrs = canUserManageMembers(currentUser);
   const canMod = canUserModerateChat(currentUser);
-  const isPrivileged = currentUser && (currentUser.role === 'admin' || currentUser.role === 'super_admin' || currentUser.role === 'teacher' || canManageMbrs || canMod);
+  const isPrivileged = hasSuperAdminPrivileges(currentUser) || canManageMbrs || canMod;
 
   let filtered = allMembersCache.filter(u => u.status === 'approved' && (!currentUser || Number(u.id) !== Number(currentUser.id)));
   if (memberFilter === 'student') filtered = filtered.filter(u => u.role === 'student');
-  if (memberFilter === 'admin') filtered = filtered.filter(u => u.role === 'admin' || u.role === 'super_admin' || u.role === 'teacher');
+  if (memberFilter === 'admin') filtered = filtered.filter(u => u.role === 'super_admin');
 
   if (membersSearchQuery) {
     filtered = filtered.filter(u => 
@@ -7989,7 +7809,7 @@ function renderMembersList() {
   filtered.forEach(u => {
     const isMe = currentUser && u.id === currentUser.id;
     const nameClass = getUserNameClass(u);
-    const starBadge = u.role === 'student' ? renderStarBadge(u.correct_answers_count) : '';
+    const starBadge = renderStarBadge(u.correct_answers_count, u.role);
     const roleBadge = renderRoleBadge(u.role, u.gender);
     const isMuted = u.muted_until && u.muted_until > Date.now();
 
@@ -8235,7 +8055,7 @@ async function openUserProfileModal(userId) {
           profAdvisorBtn.title = 'دەستەی سەرکردایەتی و ڕاوێژکار';
         }
       } else {
-        const hasAdvisorAccess = isMe && (isMasterSuperAdmin(currentUser) || hasSuperAdminPrivileges(currentUser) || hasUserBadge(currentUser, 'white'));
+        const hasAdvisorAccess = isMe && hasSuperAdminPrivileges(currentUser);
         if (hasAdvisorAccess) {
           profAdvisorBtn.classList.remove('hidden');
           profAdvisorBtn.classList.add('inline-flex');
@@ -8272,7 +8092,7 @@ async function openUserProfileModal(userId) {
       }
     }
 
-    const isTeacherOrManager = isExecutiveProfile || prof.role === 'teacher' || prof.role === 'admin' || prof.role === 'super_admin' || prof.username === 'admin' || prof.username === 'hemntjabar' || prof.id === 1 || prof.id === 3;
+    const isTeacherOrManager = isExecutiveProfile;
 
     const coursesViewCard = document.getElementById('profCoursesViewCard');
     const coursesRowsList = document.getElementById('profCoursesRowsList');
@@ -8434,16 +8254,16 @@ async function openUserProfileModal(userId) {
         roleHistorySec.classList.toggle('hidden', !prof.roleHistory || prof.roleHistory.length === 0);
       }
       if (solvedSec) {
-        const hasSolved = (prof.role === 'student' || prof.role === 'new_student') && prof.answeredQuestions && prof.answeredQuestions.length > 0;
+        const hasSolved = prof.role !== 'super_admin' && prof.answeredQuestions && prof.answeredQuestions.length > 0;
         solvedSec.classList.toggle('hidden', !hasSolved);
       }
     }
 
-    const isProfStudent = prof.role === 'student' || prof.role === 'new_student';
+    const isProfStudent = !isExecutiveProfile && prof.role !== 'super_admin';
     if (isProfStudent) {
       starsEl.innerHTML = prof.starInfo ? `${prof.starInfo.starIcons} ${prof.starInfo.points}` : '⭐ 0/10';
     } else {
-      starsEl.innerHTML = '<span class="text-slate-400 text-xs font-normal">ستاف</span>';
+      starsEl.innerHTML = '<span class="text-slate-400 text-xs font-normal">سوپەر ئەدمین</span>';
     }
     promoCountEl.innerText = `${prof.promotionsCount} جار`;
 
@@ -8455,8 +8275,9 @@ async function openUserProfileModal(userId) {
         const item = document.createElement('div');
         item.className = 'prof-inset-tile p-2.5 rounded-xl flex items-center justify-between shadow-sm';
         const d = new Date(h.created_at).toLocaleDateString('ku-IQ') + ' ' + new Date(h.created_at).toLocaleTimeString('ku-IQ', { hour: '2-digit', minute: '2-digit' });
-        const oldR = h.old_role === 'student' ? 'بەژداربوو' : 'ئەدمین';
-        const newR = h.new_role === 'admin' ? 'ئەدمین 🛡️' : 'بەژداربوو 🎓';
+        const roleLabelMap = { super_admin: 'سوپەر ئەدمین', teacher: 'مامۆستا 👨‍🏫', admin: 'ئەدمین 🛡️', guest: 'میوان 👁️', student: 'بەژداربوو 🎓' };
+        const oldR = roleLabelMap[h.old_role] || 'بەژداربوو';
+        const newR = roleLabelMap[h.new_role] || 'بەژداربوو 🎓';
 
         item.innerHTML = `
           <div>
@@ -8489,22 +8310,18 @@ async function openUserProfileModal(userId) {
       });
     }
 
-    const isSuperAdmin = currentUser && currentUser.role === 'super_admin';
-    const isPrivileged = currentUser && (currentUser.role === 'admin' || currentUser.role === 'super_admin' || currentUser.role === 'teacher');
+    const isSuperAdmin = hasSuperAdminPrivileges(currentUser);
+    const isPrivileged = hasSuperAdminPrivileges(currentUser);
     const isMuted = prof.muted_until && prof.muted_until > Date.now();
 
-    // Private Chat Button in Profile
+    // Private Chat Button in Profile (Normal users can message Super Admins; Super Admins can message everyone)
     const privContainer = document.getElementById('profPrivateChatContainer');
     if (privContainer) {
-      const isStaffUser = currentUser && (currentUser.role === 'super_admin' || currentUser.role === 'teacher');
-      const targetIsStaff = prof.role === 'super_admin' || prof.role === 'teacher';
+      const isStaffUser = hasSuperAdminPrivileges(currentUser);
+      const targetIsStaff = hasSuperAdminPrivileges(prof);
       const canSendPrivate = !isMe && (isStaffUser || targetIsStaff);
 
-      // Gender rule: male student cannot message female teacher
-      const isMaleStudent = currentUser && !isStaffUser && currentUser.gender === 'male';
-      const isForbiddenTarget = prof.role === 'teacher' && prof.gender === 'female';
-
-      if (canSendPrivate && !(isMaleStudent && isForbiddenTarget)) {
+      if (canSendPrivate) {
         privContainer.classList.remove('hidden');
         const privBtn = document.getElementById('profPrivateChatBtn');
         const privBtnText = document.getElementById('profPrivateChatBtnText');
@@ -8525,10 +8342,10 @@ async function openUserProfileModal(userId) {
     currentProfileUserId = prof.id;
     currentProfileUser = prof;
 
-    // Star Adjustment Controls (Super Admin & Teacher only for students)
+    // Star Adjustment Controls (Super Admin only)
     const starsAdjustContainer = document.getElementById('profStarsAdjustContainer');
     if (starsAdjustContainer) {
-      if (isProfStudent && (isSuperAdmin || (currentUser && currentUser.role === 'teacher'))) {
+      if (isProfStudent && isSuperAdmin) {
         starsAdjustContainer.classList.remove('hidden');
       } else {
         starsAdjustContainer.classList.add('hidden');
@@ -8596,47 +8413,10 @@ async function openUserProfileModal(userId) {
       }
     }
 
-    // Master Super Admin: Special Badges Panel (باجە تایبەتەکان)
+    // Special Badges Panel hidden while badge system is paused/rebuilt
     const badgeAdminCard = document.getElementById('profSpecialBadgeAdminCard');
-    const activeBadgeTag = document.getElementById('profActiveBadgeTag');
-
     if (badgeAdminCard) {
-      if (isMasterSuperAdmin(currentUser) && !isMe && !targetIsMaster && !isExecutiveProfile) {
-        badgeAdminCard.classList.remove('hidden');
-        const count = userBadges.length;
-        if (activeBadgeTag) {
-          if (count === 0) {
-            activeBadgeTag.innerHTML = '<span class="text-slate-400 font-bold">بێ باج</span>';
-          } else if (count === 6) {
-            activeBadgeTag.innerHTML = '<span class="text-amber-300 font-black">خاوەنی هەموو ٦ باجەکەیە 🌟</span>';
-          } else {
-            const dots = userBadges.map(b => BADGE_CONFIG[b]?.emoji || '🎖️').join(' ');
-            activeBadgeTag.innerHTML = `<span class="text-emerald-300 font-black">خاوەنی ${count} باجە (${dots})</span>`;
-          }
-        }
-        ALL_SPECIAL_BADGES.forEach(b => {
-          const cap = b.charAt(0).toUpperCase() + b.slice(1);
-          const btn = document.getElementById(`badgeBtn${cap}`);
-          const statusEl = document.getElementById(`badgeStatus${cap}`);
-          const isActive = userBadges.includes(b);
-          if (btn) {
-            if (isActive) {
-              btn.classList.add('ring-2', 'ring-indigo-400', 'bg-indigo-950/80', 'border-indigo-400');
-            } else {
-              btn.classList.remove('ring-2', 'ring-indigo-400', 'bg-indigo-950/80', 'border-indigo-400');
-            }
-          }
-          if (statusEl) {
-            if (isActive) {
-              statusEl.innerHTML = '<span class="px-1.5 py-0.2 rounded-md bg-emerald-500 text-slate-950 text-[8px] font-black">هەیەتی ✓</span>';
-            } else {
-              statusEl.innerHTML = '<span class="text-[8px] text-slate-500">لێدان بۆ پێدان</span>';
-            }
-          }
-        });
-      } else {
-        badgeAdminCard.classList.add('hidden');
-      }
+      badgeAdminCard.classList.add('hidden');
     }
 
     const canModerateThisUser = canUserModerateChat(currentUser);
@@ -8652,9 +8432,8 @@ async function openUserProfileModal(userId) {
             <select onchange="changeRole(${prof.id}, this.value); closeUserProfileModal();" class="bg-slate-900 border border-slate-700 text-xs text-white rounded-xl px-2.5 py-1.5 focus:outline-none focus:border-indigo-500 font-bold cursor-pointer">
               <option value="student" ${prof.role === 'student' ? 'selected' : ''}>🎓 بەژداربوو</option>
               <option value="teacher" ${prof.role === 'teacher' ? 'selected' : ''}>👨‍🏫 مامۆستا</option>
-              <option value="new_student" ${prof.role === 'new_student' ? 'selected' : ''}>🔰 بەژداربووی تازە</option>
-              <option value="guest" ${prof.role === 'guest' ? 'selected' : ''}>👁️ میوان (چاودێر)</option>
               <option value="admin" ${prof.role === 'admin' ? 'selected' : ''}>🛡️ ئەدمین</option>
+              <option value="guest" ${prof.role === 'guest' ? 'selected' : ''}>👁️ میوان</option>
             </select>
           </div>
         `;
@@ -8675,7 +8454,7 @@ async function openUserProfileModal(userId) {
       }
 
       let muteActionHtml = '';
-      if (prof.role === 'student' || prof.role === 'new_student') {
+      if (!targetIsMaster && prof.role !== 'super_admin') {
         if (isMuted) {
           muteActionHtml = `
             <button onclick="unmuteUser(${prof.id}); closeUserProfileModal();" class="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold transition flex items-center gap-1 shadow">
@@ -10027,158 +9806,16 @@ async function deleteDreamPostDirect(postId, fromEditModal = false) {
   }
 }
 
-async function toggleSpecialBadge(badge) {
-  if (!currentProfileUserId) return;
-  if (!isMasterSuperAdmin(currentUser)) {
-    alert('تەنها سوپەر ئەدمینی سەرەکی دەسەڵاتی بەخشینی باجی هەیە.');
-    return;
-  }
-
-  try {
-    const res = await fetch('/api/admin/special-badge', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${token}`
-      },
-      body: JSON.stringify({
-        user_id: currentProfileUserId,
-        action: 'toggle',
-        badge: badge
-      })
-    });
-
-    const data = await res.json();
-    if (!res.ok) {
-      alert(data.error || 'هەڵەیەک ڕوویدا');
-      return;
-    }
-
-    if (currentProfileUser) {
-      currentProfileUser.special_badge = data.special_badge;
-    }
-
-    if (Array.isArray(allMembersCache)) {
-      const idx = allMembersCache.findIndex(u => Number(u.id) === Number(currentProfileUserId));
-      if (idx !== -1) {
-        allMembersCache[idx].special_badge = data.special_badge;
-      }
-    }
-
-    if (Array.isArray(allUsersAdminCache)) {
-      const idx = allUsersAdminCache.findIndex(u => Number(u.id) === Number(currentProfileUserId));
-      if (idx !== -1) {
-        allUsersAdminCache[idx].special_badge = data.special_badge;
-      }
-    }
-
-    openUserProfileModal(currentProfileUserId);
-    if (typeof renderMembersList === 'function') {
-      renderMembersList();
-    }
-    if (typeof renderAllUsersList === 'function') {
-      renderAllUsersList();
-    }
-  } catch (err) {
-    console.error('Toggle special badge error:', err);
-    alert('هەڵەیەک لە پەیوەندی بە سێرڤەر ڕوویدا');
-  }
+async function toggleSpecialBadge() {
+  alert('سیستەمی باجە تایبەتەکان لە ئێستادا سڕاوەتەوە تا بە شێوەیەکی نوێ دابەش دەکرێتەوە.');
 }
 
 async function assignAllSpecialBadges() {
-  if (!currentProfileUserId) return;
-  if (!isMasterSuperAdmin(currentUser)) {
-    alert('تەنها سوپەر ئەدمینی سەرەکی دەسەڵاتی بەخشینی باجی هەیە.');
-    return;
-  }
-
-  if (!confirm('ئایا دڵنیایت لە پێدانی هەموو ٦ باجەکە بەیەکەوە بەم ئەندامە؟')) return;
-
-  try {
-    const res = await fetch('/api/admin/special-badge', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${token}`
-      },
-      body: JSON.stringify({
-        user_id: currentProfileUserId,
-        special_badge: 'all'
-      })
-    });
-
-    const data = await res.json();
-    if (!res.ok) {
-      alert(data.error || 'هەڵەیەک ڕوویدا');
-      return;
-    }
-
-    if (currentProfileUser) {
-      currentProfileUser.special_badge = data.special_badge;
-    }
-    if (Array.isArray(allMembersCache)) {
-      const idx = allMembersCache.findIndex(u => Number(u.id) === Number(currentProfileUserId));
-      if (idx !== -1) allMembersCache[idx].special_badge = data.special_badge;
-    }
-    if (Array.isArray(allUsersAdminCache)) {
-      const idx = allUsersAdminCache.findIndex(u => Number(u.id) === Number(currentProfileUserId));
-      if (idx !== -1) allUsersAdminCache[idx].special_badge = data.special_badge;
-    }
-
-    openUserProfileModal(currentProfileUserId);
-    if (typeof renderMembersList === 'function') renderMembersList();
-    if (typeof renderAllUsersList === 'function') renderAllUsersList();
-  } catch (err) {
-    alert('هەڵەیەک لە پەیوەندی بە سێرڤەر ڕوویدا');
-  }
+  alert('سیستەمی باجە تایبەتەکان لە ئێستادا سڕاوەتەوە تا بە شێوەیەکی نوێ دابەش دەکرێتەوە.');
 }
 
 async function removeAllSpecialBadges() {
-  if (!currentProfileUserId) return;
-  if (!isMasterSuperAdmin(currentUser)) {
-    alert('تەنها سوپەر ئەدمینی سەرەکی دەسەڵاتی بەخشینی باجی هەیە.');
-    return;
-  }
-
-  if (!confirm('ئایا دڵنیایت لە لابردنی هەموو باجە تایبەتەکانی ئەم ئەندامە؟')) return;
-
-  try {
-    const res = await fetch('/api/admin/special-badge', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${token}`
-      },
-      body: JSON.stringify({
-        user_id: currentProfileUserId,
-        special_badge: 'none'
-      })
-    });
-
-    const data = await res.json();
-    if (!res.ok) {
-      alert(data.error || 'هەڵەیەک ڕوویدا');
-      return;
-    }
-
-    if (currentProfileUser) {
-      currentProfileUser.special_badge = null;
-    }
-    if (Array.isArray(allMembersCache)) {
-      const idx = allMembersCache.findIndex(u => Number(u.id) === Number(currentProfileUserId));
-      if (idx !== -1) allMembersCache[idx].special_badge = null;
-    }
-    if (Array.isArray(allUsersAdminCache)) {
-      const idx = allUsersAdminCache.findIndex(u => Number(u.id) === Number(currentProfileUserId));
-      if (idx !== -1) allUsersAdminCache[idx].special_badge = null;
-    }
-
-    openUserProfileModal(currentProfileUserId);
-    if (typeof renderMembersList === 'function') renderMembersList();
-    if (typeof renderAllUsersList === 'function') renderAllUsersList();
-  } catch (err) {
-    alert('هەڵەیەک لە پەیوەندی بە سێرڤەر ڕوویدا');
-  }
+  alert('سیستەمی باجە تایبەتەکان لە ئێستادا سڕاوەتەوە.');
 }
 
 // Legacy compatibility
@@ -10321,9 +9958,9 @@ async function deleteUserAccount(userId, fullName) {
 }
 
 async function changeRole(userId, newRole) {
-  let roleName = 'بەژداربوو';
-  if (newRole === 'admin') roleName = 'ئەدمین';
-  if (newRole === 'new_student') roleName = 'بەژداربووی تازە 🔰';
+  let roleName = 'بەژداربوو 🎓';
+  if (newRole === 'teacher') roleName = 'مامۆستا 👨‍🏫';
+  if (newRole === 'admin') roleName = 'ئەدمین 🛡️';
   if (newRole === 'guest') roleName = 'میوان 👁️';
 
   if (!confirm(`ئایا دڵنیایت لە گۆڕینی پلەی ئەم بەکارهێنەرە بۆ (${roleName})؟`)) {
@@ -11198,10 +10835,10 @@ async function loadPendingUsersList() {
           <button onclick="approveUser(${u.id}, 'teacher')" class="px-3 py-2 bg-purple-700 hover:bg-purple-600 text-white rounded-xl font-bold text-xs shadow transition flex items-center justify-center gap-1.5 active:scale-95" title="پەسەندکردن وەک مامۆستا">
             <i class="fa-solid fa-graduation-cap text-white text-[11px]"></i> <span>مامۆستا</span>
           </button>
-          <button onclick="approveUser(${u.id}, 'new_student')" class="px-2.5 py-2 bg-teal-600 hover:bg-teal-500 text-white rounded-xl font-bold text-xs shadow transition flex items-center justify-center gap-1 active:scale-95" title="پەسەندکردن وەک بەژداربووی تازە (١ چات لە ٢٤ کاتژمێردا)">
-            <span>تازە 🔰</span>
+          <button onclick="approveUser(${u.id}, 'admin')" class="px-2.5 py-2 bg-emerald-700 hover:bg-emerald-600 text-white rounded-xl font-bold text-xs shadow transition flex items-center justify-center gap-1 active:scale-95" title="پەسەندکردن وەک ئەدمین">
+            <span>ئەدمین 🛡️</span>
           </button>
-          <button onclick="approveUser(${u.id}, 'guest')" class="px-2.5 py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-xl font-bold text-xs shadow transition flex items-center justify-center gap-1 active:scale-95" title="پەسەندکردن وەک میوان (تەنها چاودێر)">
+          <button onclick="approveUser(${u.id}, 'guest')" class="px-2.5 py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-xl font-bold text-xs shadow transition flex items-center justify-center gap-1 active:scale-95" title="پەسەندکردن وەک میوان">
             <span>میوان 👁️</span>
           </button>
           <button onclick="rejectUser(${u.id})" class="col-span-2 sm:col-span-1 px-3 py-2 bg-rose-600/20 hover:bg-rose-600 text-rose-300 hover:text-white border border-rose-500/40 rounded-xl font-bold text-xs transition flex items-center justify-center gap-1 active:scale-95" title="ڕەتکردنەوەی داواکاری">
@@ -11357,9 +10994,8 @@ function renderAllUsersList() {
               <select onchange="changeRole(${u.id}, this.value)" class="bg-transparent text-xs text-white font-bold focus:outline-none cursor-pointer">
                 <option value="student" class="bg-slate-900 text-sky-400" ${u.role === 'student' ? 'selected' : ''}>🎓 بەژداربوو</option>
                 <option value="teacher" class="bg-slate-900 text-purple-400" ${u.role === 'teacher' ? 'selected' : ''}>👨‍🏫 مامۆستا</option>
-                <option value="new_student" class="bg-slate-900 text-teal-400" ${u.role === 'new_student' ? 'selected' : ''}>🔰 تازە</option>
-                <option value="guest" class="bg-slate-900 text-slate-400" ${u.role === 'guest' ? 'selected' : ''}>👁️ میوان</option>
                 <option value="admin" class="bg-slate-900 text-emerald-400" ${u.role === 'admin' ? 'selected' : ''}>🛡️ ئەدمین</option>
+                <option value="guest" class="bg-slate-900 text-slate-400" ${u.role === 'guest' ? 'selected' : ''}>👁️ میوان</option>
               </select>
             </div>
 
@@ -11384,7 +11020,7 @@ function renderAllUsersList() {
             </button>
           ` : ''}
 
-          ${(u.role === 'student' || u.role === 'new_student') ? `
+          ${!isSuper ? `
             ${isMuted ? `
               <button onclick="unmuteUser(${u.id})" class="px-2.5 py-1.5 bg-amber-600/30 border border-amber-500/40 text-amber-300 rounded-xl text-xs font-bold transition active:scale-95">
                 لادانی سڕکردن
@@ -11675,7 +11311,7 @@ function renderQuestionsArchive(list) {
             : '<span class="px-2 py-0.5 rounded-md bg-rose-500/20 text-rose-300 border border-rose-500/30 text-[10px] font-bold animate-pulse">کاتی ماوە ⏳</span>'}
         </div>
         <div class="flex items-center gap-2">
-          ${(currentUser && (currentUser.role === 'super_admin' || currentUser.role === 'teacher')) ? `
+          ${hasSuperAdminPrivileges(currentUser) ? `
             <button 
               type="button" 
               onclick="deleteQuestionDirect(${q.id}, ${q.message_id || 'null'})" 
@@ -11709,7 +11345,7 @@ function renderQuestionsArchive(list) {
           تەوقیتی دانراو: <b class="font-mono text-slate-300">${q.duration_minutes || 5} خولەک</b>
         </div>
         <div class="flex items-center gap-2">
-          ${(currentUser && (currentUser.role === 'super_admin' || currentUser.role === 'teacher')) ? `
+          ${hasSuperAdminPrivileges(currentUser) ? `
             <button 
               type="button" 
               onclick="deleteQuestionDirect(${q.id}, ${q.message_id || 'null'})" 
@@ -11998,7 +11634,7 @@ function openLibraryModal() {
   // Show upload button for staff
   const uploadBtn = document.getElementById('libOpenUploadBtn');
   if (uploadBtn) {
-    const isStaff = currentUser && (currentUser.role === 'admin' || currentUser.role === 'super_admin' || currentUser.role === 'teacher');
+    const isStaff = hasSuperAdminPrivileges(currentUser);
     uploadBtn.classList.toggle('hidden', !isStaff);
   }
 
@@ -12199,7 +11835,7 @@ function renderLibraryBooks(books) {
     return;
   }
 
-  const isAdmin = currentUser && (currentUser.role === 'admin' || currentUser.role === 'super_admin' || currentUser.role === 'teacher');
+  const isAdmin = hasSuperAdminPrivileges(currentUser);
 
   // VIEW 1: DENSE RESPONSIVE GRID (DEFAULT - MAXIMUM BOOKS VISIBLE WITHOUT SCROLLING)
   if (currentLibraryView === 'grid') {
@@ -12426,7 +12062,7 @@ function openBookVolumesModal(bookId) {
     file_type: book.file_type || 'pdf'
   }];
 
-  const isAdmin = currentUser && (currentUser.role === 'admin' || currentUser.role === 'super_admin' || currentUser.role === 'teacher');
+  const isAdmin = hasSuperAdminPrivileges(currentUser);
 
   if (listEl) {
     listEl.innerHTML = files.map((f, idx) => {
@@ -12915,8 +12551,8 @@ window.clampDreamAgeInput = clampDreamAgeInput;
 
 // 1b. Open Dream Section from Auth / Drawer Screen
 async function openDreamSection() {
-  if (currentUser && (currentUser.role === 'super_admin' || currentUser.role === 'admin' || currentUser.role === 'teacher')) {
-    alert('تەنها قوتابیان و بەشداربووان دەتوانن خەون بنێرن بۆ لێکدانەوە.');
+  if (hasSuperAdminPrivileges(currentUser)) {
+    alert('بەشداربووان و میوانان دەتوانن خەون بنێرن بۆ لێکدانەوە.');
     return;
   }
 
@@ -12948,8 +12584,8 @@ async function openDreamSection() {
 }
 
 function openDreamAuthModal() {
-  if (currentUser && (currentUser.role === 'super_admin' || currentUser.role === 'admin' || currentUser.role === 'teacher')) {
-    alert('تەنها قوتابیان و بەشداربووان دەتوانن خەون بنێرن بۆ لێکدانەوە.');
+  if (hasSuperAdminPrivileges(currentUser)) {
+    alert('بەشداربووان و میوانان دەتوانن خەون بنێرن بۆ لێکدانەوە.');
     return;
   }
 
@@ -12991,8 +12627,8 @@ function closeDreamAuthModal() {
 }
 
 async function submitDreamerStart() {
-  if (currentUser && (currentUser.role === 'super_admin' || currentUser.role === 'admin' || currentUser.role === 'teacher')) {
-    alert('مامۆستا و ئەدمین ناتوانن خەون بنێرن بۆ لێکدانەوە.');
+  if (hasSuperAdminPrivileges(currentUser)) {
+    alert('سوپەر ئەدمین ناتوانێت خەون بنێرێت بۆ لێکدانەوە.');
     return;
   }
 
@@ -13595,7 +13231,7 @@ function openDreamAdminModal() {
   const sidebar = document.getElementById('dreamAdminSessionsSidebar');
   if (sidebar) sidebar.classList.remove('hidden');
 
-  const isSuperOrAdmin = currentUser && (currentUser.role === 'super_admin' || currentUser.role === 'admin' || isMasterSuperAdmin(currentUser));
+  const isSuperOrAdmin = hasSuperAdminPrivileges(currentUser);
 
   const roleIndicator = document.getElementById('dreamAdminRoleIndicator');
   if (roleIndicator) {
@@ -13737,7 +13373,7 @@ function renderDreamAdminSessionsCards() {
 
     card.onclick = () => selectDreamSession(s.id);
 
-    const canFavorite = isSuperAdmin || (currentUser && (currentUser.role === 'teacher' || hasUserBadge(currentUser, 'purple')));
+    const canFavorite = canUserManageDreams(currentUser);
     const starBtnHtml = canFavorite ? `
       <button onclick="event.stopPropagation(); toggleDreamFavorite(${s.id})" class="p-1 text-xs rounded hover:bg-slate-700/60 transition ${isFav ? 'text-amber-400' : 'text-slate-500 hover:text-amber-400'}" title="${isFav ? 'لابردنی ئەستێرە (دەرکردن لە لیستی لێکنەدراوەکان)' : 'دانانی ئەستێرە ⭐ (خستنە لیستی لێکنەدراوەکان)'}">
         <i class="${isFav ? 'fa-solid' : 'fa-regular'} fa-star"></i>
@@ -13841,10 +13477,8 @@ async function selectDreamSession(sessionId) {
   if (emptyPrompt) emptyPrompt.classList.add('hidden');
   if (chatArea) chatArea.classList.remove('hidden');
 
-  const isSuperAdmin = currentUser && currentUser.role === 'super_admin';
-  const isTeacher = currentUser && currentUser.role === 'teacher';
-  const hasPurpleBadge = hasUserBadge(currentUser, 'purple');
-  const canAnswer = isSuperAdmin || isTeacher || hasPurpleBadge;
+  const isSuperAdmin = hasSuperAdminPrivileges(currentUser);
+  const canAnswer = canUserManageDreams(currentUser);
   const inputBar = document.getElementById('dreamAdminInputBar');
   const callBtn = document.getElementById('adminStartCallBtn');
   const teacherNotice = document.getElementById('dreamTeacherNotice');
@@ -15092,7 +14726,7 @@ async function toggleDreamAvailability() {
 
 function renderMessageReactionsHtml(reactions, messageId) {
   if (!reactions || !Array.isArray(reactions) || reactions.length === 0) return '';
-  const isStaff = currentUser && (currentUser.role === 'super_admin' || currentUser.role === 'teacher');
+  const isStaff = hasSuperAdminPrivileges(currentUser);
   return reactions.map(r => {
     const isMine = (Array.isArray(r.user_ids) && currentUser)
       ? r.user_ids.includes(currentUser.id)
@@ -15129,7 +14763,7 @@ let currentReactionModalEmoji = null;
 
 async function showReactionUsersModal(messageId, emoji, event) {
   if (event) event.stopPropagation();
-  const isStaff = currentUser && (currentUser.role === 'super_admin' || currentUser.role === 'teacher');
+  const isStaff = hasSuperAdminPrivileges(currentUser);
   if (!isStaff) return;
 
   currentReactionModalMsgId = messageId;
@@ -15451,10 +15085,10 @@ async function openPrivateChatModal() {
 
   const sub = document.getElementById('privateChatHeaderSub');
   if (sub && currentUser) {
-    if (currentUser.role === 'super_admin' || currentUser.role === 'teacher') {
-      sub.innerText = 'ناردنی نامەی تایبەت بۆ هەموو بەکارهێنەران و قوتابیان';
+    if (hasSuperAdminPrivileges(currentUser)) {
+      sub.innerText = 'ناردنی نامەی تایبەت بۆ هەموو بەکارهێنەران و بەشداربووان';
     } else {
-      sub.innerText = 'گفتوگۆی تایبەت و ڕاستەوخۆ لەگەڵ مامۆستا و سوپەر ئەدمین';
+      sub.innerText = 'گفتوگۆی تایبەت و ڕاستەوخۆ لەگەڵ سوپەر ئەدمین';
     }
   }
 
@@ -15483,8 +15117,8 @@ async function openPrivateChatModal() {
     }
   }
 
-  // If student: default to staff tab. If staff: default to conversations tab
-  if (currentUser && (currentUser.role === 'super_admin' || currentUser.role === 'teacher')) {
+  // If student/user: default to staff tab. If super admin: default to conversations tab
+  if (hasSuperAdminPrivileges(currentUser)) {
     switchPrivateChatTab('conversations');
   } else {
     switchPrivateChatTab('staff');
@@ -15547,11 +15181,10 @@ async function loadPrivateStaffList() {
       return;
     }
 
-    const isMaleStudent = currentUser && currentUser.role !== 'super_admin' && currentUser.role !== 'teacher' && currentUser.gender === 'male';
-    const availableStaff = isMaleStudent ? data.staff.filter(s => !(s.role === 'teacher' && s.gender === 'female')) : data.staff;
+    const availableStaff = data.staff || [];
 
-    const superAdmins = availableStaff.filter(s => s.role === 'super_admin');
-    const teachers = availableStaff.filter(s => s.role === 'teacher');
+    const superAdmins = availableStaff;
+    const teachers = [];
 
     let html = '';
 
@@ -17148,7 +16781,7 @@ async function toggleLiveRecording() {
 
       // Auto archive to server live recordings list
       try {
-        if (token && currentUser && (currentUser.role === 'teacher' || currentUser.role === 'super_admin')) {
+        if (token && hasSuperAdminPrivileges(currentUser)) {
           const totalSecs = Math.max(1, Math.floor((Date.now() - (liveRecordingStartTime || Date.now())) / 1000));
           const durStr = `${String(Math.floor(totalSecs / 60)).padStart(2, '0')}:${String(totalSecs % 60).padStart(2, '0')}`;
           const formData = new FormData();
@@ -19356,7 +18989,7 @@ async function loadLiveRecordings() {
       return;
     }
 
-    const isStaff = currentUser && (currentUser.role === 'teacher' || currentUser.role === 'super_admin');
+    const isStaff = hasSuperAdminPrivileges(currentUser);
 
     container.innerHTML = data.recordings.map(rec => {
       const createdTime = rec.created_at ? new Date(rec.created_at).toLocaleString('ku-IQ') : '';
@@ -19523,12 +19156,7 @@ let currentRecordedLessonsFilter = '';
 let activeRecordedLessonsFormType = null; // 'teacher' | 'folder' | 'lesson' | null
 
 function isRecordedLessonsStaff() {
-  return currentUser && (
-    currentUser.role === 'teacher' || 
-    currentUser.role === 'super_admin' || 
-    currentUser.role === 'admin' || 
-    (typeof hasSuperAdminPrivileges === 'function' && hasSuperAdminPrivileges(currentUser))
-  );
+  return hasSuperAdminPrivileges(currentUser);
 }
 
 function updateRecordedLessonsStaffBar() {
@@ -22476,7 +22104,7 @@ async function openCustomGroupChatModal(groupId) {
   }
 
   // Poll & Alarm buttons in group chat
-  const canGroupAlarm = currentUser && (currentUser.role === 'super_admin' || currentUser.role === 'teacher' || currentUser.role === 'admin');
+  const canGroupAlarm = hasSuperAdminPrivileges(currentUser);
   const cgPollBtn = document.getElementById('customGroupPollBtn');
   if (cgPollBtn) cgPollBtn.classList.remove('hidden');
   const cgAlarmBtn = document.getElementById('customGroupAlarmBtn');
@@ -23590,7 +23218,7 @@ let pollCacheMap = new Map();
 
 function openPollsHubOrModal(chatType = 'public') {
   const targetType = chatType === 'custom_group' ? 'custom_group' : 'public';
-  if (currentUser && (currentUser.role === 'super_admin' || currentUser.role === 'teacher' || currentUser.role === 'admin')) {
+  if (hasSuperAdminPrivileges(currentUser)) {
     openCreatePollModal(targetType);
   } else {
     const scope = targetType === 'custom_group'
@@ -23680,9 +23308,8 @@ async function handleCreatePollSubmit(e) {
 
 function canManagePoll(poll) {
   if (!currentUser) return false;
-  if (currentUser.role === 'super_admin' || currentUser.role === 'teacher' || currentUser.role === 'admin') return true;
-  if (typeof isMasterSuperAdmin === 'function' && isMasterSuperAdmin(currentUser)) return true;
   if (typeof hasSuperAdminPrivileges === 'function' && hasSuperAdminPrivileges(currentUser)) return true;
+  if (typeof isMasterSuperAdmin === 'function' && isMasterSuperAdmin(currentUser)) return true;
   if (currentUser.username === 'hemntjabar' || currentUser.username === 'hemn' || currentUser.username === 'azad' || Number(currentUser.id) === 1 || Number(currentUser.id) === 3 || Number(currentUser.id) === 6) return true;
   const creatorId = poll && (poll.creator_id || poll.creatorId);
   if (creatorId && Number(currentUser.id) === Number(creatorId)) return true;
@@ -23691,9 +23318,8 @@ function canManagePoll(poll) {
 
 function canManageAlarm(alarm) {
   if (!currentUser) return false;
-  if (currentUser.role === 'super_admin' || currentUser.role === 'teacher' || currentUser.role === 'admin') return true;
-  if (typeof isMasterSuperAdmin === 'function' && isMasterSuperAdmin(currentUser)) return true;
   if (typeof hasSuperAdminPrivileges === 'function' && hasSuperAdminPrivileges(currentUser)) return true;
+  if (typeof isMasterSuperAdmin === 'function' && isMasterSuperAdmin(currentUser)) return true;
   if (currentUser.username === 'hemntjabar' || currentUser.username === 'hemn' || currentUser.username === 'azad' || Number(currentUser.id) === 1 || Number(currentUser.id) === 3 || Number(currentUser.id) === 6) return true;
   const creatorId = alarm && (alarm.creator_id || alarm.creatorId);
   if (creatorId && Number(currentUser.id) === Number(creatorId)) return true;
@@ -23974,8 +23600,8 @@ function updatePollDomCards(pollId, updatedPoll) {
   if (!pollId || !updatedPoll) return;
   pollCacheMap.set(Number(pollId), updatedPoll);
 
-  const isSuper = currentUser && (currentUser.role === 'super_admin' || currentUser.is_master_admin);
-  const canClose = isSuper || (currentUser && (currentUser.id === updatedPoll.creator_id || currentUser.role === 'teacher'));
+  const isSuper = hasSuperAdminPrivileges(currentUser);
+  const canClose = isSuper || (currentUser && currentUser.id === updatedPoll.creator_id);
   const rendered = renderPollCardHtml(updatedPoll, { canClose });
 
   const pubSlot = document.getElementById(`poll-msg-slot-${pollId}`);
@@ -24342,7 +23968,7 @@ if (typeof socket !== 'undefined' && socket) {
 
   // Complaints Alert for Staff
   socket.on('new_complaint_alert', (data) => {
-    const isStaff = currentUser && (currentUser.role === 'super_admin' || currentUser.role === 'teacher' || currentUser.role === 'admin');
+    const isStaff = hasSuperAdminPrivileges(currentUser);
     if (isStaff) {
       showLiveToastNotification(`📬 پەیامێکی نوێ لە سندووقی سکاڵا تۆمارکرا: "${(data?.subject || 'سکاڵای نوێ').slice(0, 30)}"`, 'amber');
       const badge = document.getElementById('drawerComplaintsBadge');
@@ -24376,12 +24002,7 @@ function openComplaintsModal() {
   if (!modal) return;
   modal.classList.remove('hidden');
 
-  const isStaff = currentUser && (
-    currentUser.role === 'super_admin' || 
-    currentUser.role === 'teacher' || 
-    currentUser.role === 'admin' ||
-    (typeof hasSuperAdminPrivileges === 'function' && hasSuperAdminPrivileges(currentUser))
-  );
+  const isStaff = hasSuperAdminPrivileges(currentUser);
 
   const tabs = document.getElementById('complaintsStaffTabs');
   const newBtn = document.getElementById('complaintsTabNewBtn');
@@ -24568,11 +24189,7 @@ async function handleSendComplaint(e) {
       showLiveToastNotification('📬 سکاڵاکەت بە سەرکەوتوویی و بە پارێزراوی تۆمارکرا', 'emerald');
       alert('سەرنج یان سکاڵاکەت بە سەرکەوتوویی گەیشتە سندووقی سکاڵا. دڵنیابە ناوت بە تەواوی پارێزراوە لە هەمووان.');
       
-      const isStaff = currentUser && (
-        currentUser.role === 'super_admin' || 
-        currentUser.role === 'teacher' || 
-        currentUser.role === 'admin'
-      );
+      const isStaff = hasSuperAdminPrivileges(currentUser);
       if (isStaff) {
         switchComplaintsTab('list');
       } else {
@@ -24971,7 +24588,7 @@ function renderActivitySessionsList(sessions) {
             <div class="text-right text-[11px] text-slate-400">
               <span>تۆمارکار: <strong class="text-teal-300">${escapeHtml(s.creator_name || 'ستاف')}</strong></span>
             </div>
-            ${(currentUser && (currentUser.role === 'super_admin' || currentUser.role === 'teacher' || currentUser.role === 'admin' || (typeof hasSuperAdminPrivileges === 'function' && hasSuperAdminPrivileges(currentUser)))) ? `
+            ${hasSuperAdminPrivileges(currentUser) ? `
               <button type="button" onclick="deleteAttendanceSessionClick(${s.id}, ${s.message_id || 0})" class="px-2 py-1 text-slate-400 hover:text-rose-300 hover:bg-rose-500/10 border border-transparent hover:border-rose-500/30 rounded-lg transition text-xs font-bold flex items-center gap-1 cursor-pointer" title="سڕینەوەی ئەم دانیشتنە 🗑️">
                 <i class="fa-solid fa-trash-can text-xs"></i>
                 <span class="text-[10px]">سڕینەوە</span>
@@ -25611,7 +25228,6 @@ function canCurrentUserManageAnnouncements() {
   const uname = (currentUser.username || '').toLowerCase().trim();
   return (
     currentUser.role === 'super_admin' ||
-    currentUser.role === 'admin' ||
     uname === 'azad' ||
     currentUser.id === 6 ||
     uname === 'hemntjabar' ||

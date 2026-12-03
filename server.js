@@ -534,15 +534,9 @@ app.post('/api/articles', (req, res) => {
       return res.status(400).json({ success: false, error: 'تکایە ناونیشان و دەقی کورتە وتارەکە بنووسە' });
     }
 
-    const artRole = (authedUser.role || '').toLowerCase();
-    const artUname = (authedUser.username || '').toLowerCase().trim();
-    const isDirectPublisher =
-      artRole === 'admin' ||
-      artRole === 'super_admin' ||
-      artRole === 'teacher' ||
-      artUname === 'azad' ||
-      Number(authedUser.id) === 6 ||
-      (authedUser.full_name || '').includes('ئازاد');
+    const isDirectPublisher = Boolean(
+      isHemnOrAzadUser(authedUser) || isMasterSuperAdmin(authedUser)
+    );
 
     const article = articlesDb.create({
       title: title.trim(),
@@ -700,9 +694,7 @@ app.put('/api/admin/articles/:id', (req, res) => {
         authedUser = users.findById(decoded.id);
       } catch (e) {}
     }
-    const _r = (authedUser?.role || '').toLowerCase();
-    const _u = (authedUser?.username || '').toLowerCase().trim();
-    const _isArtStaff = authedUser && (_r === 'admin' || _r === 'super_admin' || _r === 'teacher' || _u === 'azad' || Number(authedUser.id) === 6 || (authedUser.full_name || '').includes('ئازاد'));
+    const _isArtStaff = Boolean(authedUser && (isHemnOrAzadUser(authedUser) || isMasterSuperAdmin(authedUser)));
     if (!_isArtStaff) {
       return res.status(403).json({ success: false, error: 'دەسەڵاتی ئەدمین یان مامۆستات نییە' });
     }
@@ -736,7 +728,7 @@ app.delete('/api/admin/articles/:id', (req, res) => {
         authedUser = users.findById(decoded.id);
       } catch (e) {}
     }
-    const _r = (authedUser?.role || '').toLowerCase(); const _u = (authedUser?.username || '').toLowerCase().trim(); const _isArtStaff = authedUser && (_r === 'admin' || _r === 'super_admin' || _r === 'teacher' || _u === 'azad' || Number(authedUser.id) === 6 || (authedUser.full_name || '').includes('ئازاد')); if (!_isArtStaff) {
+    const _isArtStaff = Boolean(authedUser && (isHemnOrAzadUser(authedUser) || isMasterSuperAdmin(authedUser))); if (!_isArtStaff) {
       return res.status(403).json({ success: false, error: 'دەسەڵاتی ئەدمین یان مامۆستات نییە' });
     }
 
@@ -763,18 +755,7 @@ app.post('/api/articles/:id/react', (req, res) => {
 
 function canManageAnnouncements(user) {
   if (!user) return false;
-  const uname = String(user.username || '').toLowerCase().trim();
-  const fname = String(user.full_name || '').trim();
-  const isAzad = uname === 'azad' || user.id === 6 || (user.role === 'super_admin' && (uname === 'azad' || fname.includes('ئازاد')));
-  return (
-    user.role === 'super_admin' ||
-    user.role === 'admin' ||
-    isAzad ||
-    uname === 'hemntjabar' ||
-    uname === 'hemn' ||
-    uname === 'admin' ||
-    user.id === 1
-  );
+  return isHemnOrAzadUser(user) || isMasterSuperAdmin(user) || user.role === 'super_admin';
 }
 
 app.get('/api/announcements', (req, res) => {
@@ -900,22 +881,15 @@ app.post('/api/dreams/posts/:id/react', (req, res) => {
 
 function requireDreamPublisher(req, res, next) {
   const u = req.user;
-  const role = String(u?.role || '').toLowerCase().trim();
-  const uname = String(u?.username || '').toLowerCase().trim();
-  const fname = String(u?.full_name || '').trim();
   const allowed = Boolean(
     u && (
-      role === 'admin' ||
-      role === 'super_admin' ||
-      role === 'teacher' ||
-      uname === 'azad' ||
-      Number(u.id) === 6 ||
-      fname.includes('ئازاد') ||
+      u.role === 'super_admin' ||
+      isMasterSuperAdmin(u) ||
       isHemnOrAzadUser(u)
     )
   );
   if (!allowed) {
-    return res.status(403).json({ success: false, error: 'تەنها مامۆستا و ئەدمین دەسەڵاتی بڵاوکردنەوە و بەڕێوەبردنی خەونەکانیان هەیە' });
+    return res.status(403).json({ success: false, error: 'تەنها سوپەر ئەدمین دەسەڵاتی بڵاوکردنەوە و بەڕێوەبردنی خەونەکانی هەیە' });
   }
   next();
 }
@@ -1176,7 +1150,7 @@ const OFFICIAL_PROTECTED_NAMES = [
 ];
 
 function checkImpersonation(requestedName, userRole) {
-  if (['super_admin', 'teacher'].includes(userRole)) return { isForbidden: false };
+  if (userRole === 'super_admin') return { isForbidden: false };
   if (!requestedName) return { isForbidden: false };
 
   const { collapsed } = unmaskObfuscatedText(requestedName);
@@ -1196,7 +1170,7 @@ function checkImpersonation(requestedName, userRole) {
 const userFloodTracker = new Map(); // userId -> { timestamps: [], violationsCount: 0 }
 
 function checkFloodRaid(userId, userRole) {
-  if (['super_admin', 'teacher'].includes(userRole)) return { isFlood: false };
+  if (userRole === 'super_admin') return { isFlood: false };
 
   const now = Date.now();
   let entry = userFloodTracker.get(userId);
@@ -1225,7 +1199,7 @@ function checkFloodRaid(userId, userRole) {
 
 // 5. PRIVATE & DREAM HARASSMENT SHIELD
 function checkHarassmentContent(text, userRole) {
-  if (['super_admin', 'teacher'].includes(userRole)) return { isHarassment: false };
+  if (userRole === 'super_admin') return { isHarassment: false };
   if (!text) return { isHarassment: false };
 
   const phoneRegex = /(?:\+?964|00964|0)?[7][578][0-9]{8}\b/;
@@ -1383,82 +1357,53 @@ registerComplianceRoutes(app, {
   publicDir: path.join(__dirname, 'public')
 });
 
-const ALL_SPECIAL_BADGES = ['white', 'blue', 'green', 'black', 'red', 'purple'];
+// Badges temporarily cleared/disabled until rebuilt with granular permissions
+const ALL_SPECIAL_BADGES = [];
 
-function parseUserBadges(userOrVal) {
-  if (!userOrVal) return [];
-  let raw = userOrVal;
-  if (typeof userOrVal === 'object' && userOrVal !== null) {
-    raw = userOrVal.special_badge;
-  }
-  if (!raw) return [];
-  if (Array.isArray(raw)) {
-    return raw.map(b => String(b).trim().toLowerCase()).filter(b => ALL_SPECIAL_BADGES.includes(b));
-  }
-  if (typeof raw !== 'string') return [];
-  const str = raw.trim();
-  if (str.startsWith('[')) {
-    try {
-      const arr = JSON.parse(str);
-      if (Array.isArray(arr)) {
-        return arr.map(b => String(b).trim().toLowerCase()).filter(b => ALL_SPECIAL_BADGES.includes(b));
-      }
-    } catch (e) {}
-  }
-  return str.split(',').map(b => b.trim().toLowerCase()).filter(b => ALL_SPECIAL_BADGES.includes(b));
+function parseUserBadges() {
+  return [];
 }
 
-function hasUserBadge(userOrVal, badgeName) {
-  const badges = parseUserBadges(userOrVal);
-  return badges.includes(String(badgeName).toLowerCase());
+function hasUserBadge() {
+  return false;
 }
 
-// Helper: Has full Super Admin capabilities (Master Super Admin, super_admin, or Black Badge)
+// Helper: Has full Super Admin capabilities (Strictly Master Super Admin / role super_admin right now)
 function hasSuperAdminPrivileges(user) {
   if (!user) return false;
-  if (isMasterSuperAdmin(user) || user.role === 'super_admin') return true;
-  return hasUserBadge(user, 'black');
+  return Boolean(isMasterSuperAdmin(user) || user.role === 'super_admin');
 }
 
-// Helper: Can manage members and roles up to teacher (Super Admin, Black Badge, or Green Badge)
+function hasAnyAdminPrivileges(user) {
+  return hasSuperAdminPrivileges(user);
+}
+
+// Helper: Can manage members and roles -> Super Admin ONLY right now
 function canManageMembers(user) {
-  if (!user) return false;
-  if (hasSuperAdminPrivileges(user)) return true;
-  return hasUserBadge(user, 'green');
+  return hasSuperAdminPrivileges(user);
 }
 
-// Helper: Can lock/unlock chat
+// Helper: Can lock/unlock chat -> Super Admin ONLY right now
 function canLockChat(user, mode = 'staff_only') {
-  if (!user) return false;
-  if (hasSuperAdminPrivileges(user)) return true;
-  if (mode === 'total_lock') return false; // green badge cannot do total_lock
-  return hasUserBadge(user, 'green');
+  return hasSuperAdminPrivileges(user);
 }
 
-// Helper: Can manage Live lesson (Start, End, and Mod inside Live)
-// Only Master Super Admin or users with Black, Green, or Red badge!
-// Normal teachers and normal admins CANNOT manage Live!
+// Helper: Can manage Live lesson -> Super Admin ONLY right now
 function canManageLive(user) {
-  if (!user) return false;
-  if (hasSuperAdminPrivileges(user)) return true;
-  return hasUserBadge(user, 'green') || hasUserBadge(user, 'red');
+  return hasSuperAdminPrivileges(user);
 }
 
-// Helper: Can manage dreams (Master Super Admin, role super_admin, role admin, role teacher, OR special_badge === 'purple')
+// Helper: Can manage dreams -> Super Admin ONLY right now (cosmetic roles grant no extra power)
 function canManageDreams(user) {
-  if (!user) return false;
-  if (isMasterSuperAdmin(user) || user.role === 'super_admin' || user.role === 'admin' || user.role === 'teacher') return true;
-  return hasUserBadge(user, 'purple');
+  return hasSuperAdminPrivileges(user);
 }
 
-// Helper: Can moderate chat (Master Super Admin, super_admin, admin, teacher, OR Blue/Green/Black Badge)
+// Helper: Can moderate chat -> Super Admin ONLY right now
 function canModerateChat(user) {
-  if (!user) return false;
-  if (isMasterSuperAdmin(user) || user.role === 'super_admin' || user.role === 'admin' || user.role === 'teacher') return true;
-  return hasUserBadge(user, 'blue') || hasUserBadge(user, 'green') || hasUserBadge(user, 'black');
+  return hasSuperAdminPrivileges(user);
 }
 
-// Middleware: Chat Moderator (Super Admin, Admin, Teacher, or Blue/Green/Black Badge)
+// Middleware: Chat Moderator
 function requireChatModerator(req, res, next) {
   if (!canModerateChat(req.user)) {
     return res.status(403).json({ error: 'دەسەڵاتی چاودێری و پاراستنی چاتت نییە' });
@@ -1466,39 +1411,39 @@ function requireChatModerator(req, res, next) {
   next();
 }
 
-// Middleware: Dream Manager (Super Admin, Teacher, or Purple Badge)
+// Middleware: Dream Manager
 function requireDreamManager(req, res, next) {
   if (!canManageDreams(req.user)) {
-    return res.status(403).json({ error: 'تەنها مامۆستا، سوپەر ئەدمین یان هەڵگری باجی مۆر مۆڵەتی لێکدانەوەی خەونیان هەیە' });
+    return res.status(403).json({ error: 'دەسەڵاتی لێکدانەوەی خەونت نییە' });
   }
   next();
 }
 
-// Master Super Admin Middleware (Only Hemn Taha can grant/revoke badges)
+// Master Super Admin Middleware
 function requireMasterSuperAdmin(req, res, next) {
   if (!isMasterSuperAdmin(req.user)) {
-    return res.status(403).json({ error: 'تەنها سوپەر ئەدمینی سەرەکی دەسەڵاتی بەخشینی باجی هەیە' });
+    return res.status(403).json({ error: 'تەنها سوپەر ئەدمینی سەرەکی دەسەڵاتی ئەم کارەی هەیە' });
   }
   next();
 }
 
-// AI Advisor Access Middleware (Master Super Admin, role super_admin, admin/manager, Black Badge, or White Badge)
+// AI Advisor Access Middleware (Strictly Super Admin right now)
 function requireAiAdvisorAccess(req, res, next) {
-  if (!isMasterSuperAdmin(req.user) && req.user?.role !== 'super_admin' && req.user?.role !== 'admin' && req.user?.username !== 'admin' && !hasUserBadge(req.user, 'white') && !hasSuperAdminPrivileges(req.user)) {
-    return res.status(403).json({ error: 'تەنها سوپەر ئەدمین و بەڕێوەبەر مۆڵەتی بەکارهێنانی ڕاوێژکاری زیرەکیان هەیە' });
+  if (!hasSuperAdminPrivileges(req.user)) {
+    return res.status(403).json({ error: 'تەنها سوپەر ئەدمین مۆڵەتی بەکارهێنانی ڕاوێژکاری زیرەکی هەیە' });
   }
   next();
 }
 
-// Super Admin Privileges Middleware (Master Super Admin, role super_admin, or Black Badge)
+// Super Admin Privileges Middleware
 function requireSuperAdminPrivileges(req, res, next) {
   if (!hasSuperAdminPrivileges(req.user)) {
-    return res.status(403).json({ error: 'تەنها سوپەر ئەدمین و باجی ڕەش دەسەڵاتی ئەم کارەیان هەیە' });
+    return res.status(403).json({ error: 'تەنها سوپەر ئەدمین دەسەڵاتی ئەم کارەی هەیە' });
   }
   next();
 }
 
-// Member Manager Middleware (Super Admin, Black Badge, or Green Badge)
+// Member Manager Middleware
 function requireMemberManager(req, res, next) {
   if (!canManageMembers(req.user)) {
     return res.status(403).json({ error: 'دەسەڵاتی بەڕێوەبردنی ئەندامانت نییە' });
@@ -1514,18 +1459,18 @@ function requireSuperAdmin(req, res, next) {
   next();
 }
 
-// Admin / Super Admin / Teacher Middleware
+// Admin / Management Middleware (Strictly Super Admin until badge permissions are assigned)
 function requireAdmin(req, res, next) {
-  if (req.user.role !== 'admin' && req.user.role !== 'super_admin' && req.user.role !== 'teacher' && !hasSuperAdminPrivileges(req.user)) {
-    return res.status(403).json({ error: 'تەنها ئەدمین و مامۆستا دەسەڵاتی ئەم کارەیان هەیە' });
+  if (!hasSuperAdminPrivileges(req.user)) {
+    return res.status(403).json({ error: 'تەنها سوپەر ئەدمین دەسەڵاتی ئەم کارەی هەیە' });
   }
   next();
 }
 
-// Super Admin or Teacher Middleware (Strictly excludes normal admin and student)
+// Super Admin Management Middleware (Strictly Super Admin until badge permissions are assigned)
 function requireTeacherOrSuperAdmin(req, res, next) {
-  if (req.user.role !== 'super_admin' && req.user.role !== 'teacher' && req.user.role !== 'admin' && !hasSuperAdminPrivileges(req.user) && !canManageMembers(req.user)) {
-    return res.status(403).json({ error: 'تەنها سوپەر ئەدمین، مامۆستا و بەڕێوەبەر دەسەڵاتی ئەم کارەیان هەیە' });
+  if (!hasSuperAdminPrivileges(req.user)) {
+    return res.status(403).json({ error: 'تەنها سوپەر ئەدمین دەسەڵاتی ئەم کارەی هەیە' });
   }
   next();
 }
@@ -2012,7 +1957,7 @@ app.post('/api/auth/login', (req, res) => {
         role: user.role,
         status: user.status,
         avatar_url: user.avatar_url || null,
-        special_badge: user.special_badge || null,
+        special_badge: null,
         muted_until: user.muted_until,
         correct_answers_count: user.correct_answers_count,
         starInfo
@@ -2078,7 +2023,7 @@ app.get('/api/auth/me', authMiddleware, (req, res) => {
       role: req.user.role,
       status: req.user.status,
       avatar_url: req.user.avatar_url || null,
-      special_badge: req.user.special_badge || null,
+      special_badge: null,
       muted_until: req.user.muted_until,
       correct_answers_count: req.user.correct_answers_count,
       starInfo
@@ -2093,10 +2038,6 @@ app.get('/api/users/:id/profile', authMiddleware, (req, res) => {
   if (!profile) return res.status(404).json({ error: 'بەکارهێنەر نەدۆزرایەوە' });
   const canViewPersonalDetails =
     req.user.id === userId ||
-    req.user.role === 'super_admin' ||
-    req.user.role === 'admin' ||
-    req.user.role === 'teacher' ||
-    canManageMembers(req.user) ||
     hasSuperAdminPrivileges(req.user);
   if (!canViewPersonalDetails) {
     delete profile.phone;
@@ -2134,7 +2075,7 @@ app.put('/api/users/:id/courses', authMiddleware, (req, res) => {
       return res.status(403).json({ error: 'دەسەڵاتی دەستکاریکردنی ئەم پرۆفایلەت نییە' });
     }
 
-    const eligibleRoles = ['super_admin', 'teacher', 'admin', 'student', 'new_student'];
+    const eligibleRoles = ['super_admin', 'teacher', 'admin', 'student', 'guest'];
     const targetUser = users.findById(targetId);
     if (!targetUser) return res.status(404).json({ error: 'بەکارهێنەر نەدۆزرایەوە' });
 
@@ -2168,7 +2109,7 @@ app.post('/api/admin/approve', authMiddleware, requireMemberManager, (req, res) 
   const { user_id, role = 'student' } = req.body;
   if (!user_id) return res.status(400).json({ error: 'ناسنامەی بەکارهێنەر دیارینەکراوە' });
 
-  const validRoles = ['student', 'new_student', 'guest', 'teacher', 'admin'];
+  const validRoles = ['student', 'guest', 'teacher', 'admin'];
   const targetRole = validRoles.includes(role) ? role : 'student';
 
   users.updateStatus(user_id, 'approved');
@@ -3742,70 +3683,9 @@ async function executeAdvisorAction(actionName, args, reqUser, ioInstance) {
         const target = findTargetUser(args.username_or_id);
         if (!target) return { error: `بەکارهێنەر «${args.username_or_id}» نەدۆزرایەوە` };
         
-        // Strict Safety Check: Kak Hemn is completely immutable
-        if (isMasterSuperAdmin(target) || target.role === 'super_admin' || target.id === reqUser.id) {
-          return { error: '⚠️ بە هیچ شێوەیەک دەستکاری هەژماری کاک هێمن (Super Admin) ناکرێت، ئەم هەژمارە تەواو پارێزراوە!' };
-        }
-
-        const badgeInput = String(args.badge_color || '').toLowerCase().trim();
-        let currentBadges = parseUserBadges(target.special_badge);
-        let newBadges = [];
-
-        if (badgeInput === 'all' || badgeInput === 'هەموو' || badgeInput === 'full') {
-          newBadges = [...ALL_SPECIAL_BADGES];
-        } else if (badgeInput === 'none' || badgeInput === 'clear' || badgeInput === 'لابردن') {
-          newBadges = [];
-        } else {
-          const requested = badgeInput.split(',').map(s => s.trim().toLowerCase()).filter(s => ALL_SPECIAL_BADGES.includes(s));
-          if (requested.length === 0) {
-            return { error: 'ڕەنگی باج نادروستە. دەتوانیت blue, white, purple, green, black, red, all, none بنووسیت.' };
-          }
-          const action = (args.action || 'add').toLowerCase();
-          if (action === 'remove' || action === 'لێسەندنەوە') {
-            newBadges = currentBadges.filter(b => !requested.includes(b));
-          } else if (action === 'set' || action === 'دانان') {
-            newBadges = requested;
-          } else {
-            // Default: combine with existing badges
-            newBadges = Array.from(new Set([...currentBadges, ...requested]));
-          }
-        }
-
-        const badgeVal = newBadges.length > 0 ? newBadges.join(',') : null;
-        users.updateSpecialBadge(target.id, badgeVal);
-
-        for (const [sId, u] of onlineUsers.entries()) {
-          if (u.id === target.id) {
-            u.special_badge = badgeVal;
-          }
-        }
-
-        if (ioInstance) {
-          ioInstance.emit('user_special_badge_updated', {
-            user_id: target.id,
-            special_badge: badgeVal,
-            badges: newBadges,
-            badge_count: newBadges.length,
-            full_name: target.full_name
-          });
-          ioInstance.emit('user_updated', { id: target.id, special_badge: badgeVal });
-        }
-
-        const badgeNames = {
-          green: '🟢 سەوز',
-          black: '⚫ ڕەش',
-          red: '🔴 سور',
-          purple: '🟣 مۆر',
-          white: '⚪ سپی',
-          blue: '🔵 شین'
-        };
-        const badgeListNames = newBadges.map(b => badgeNames[b] || b).join('، ');
-
+        // Badges system is currently cleared/disabled until rebuilt
         return {
-          success: true,
-          message: newBadges.length > 0 
-            ? `باجەکانی ${target.full_name} نوێکرانەوە: ${newBadges.length} باج [${badgeListNames}] بە فەرمانی کاک هێمن.`
-            : `هەموو باجە تایبەتەکانی ${target.full_name} لێسەندرانەوە بە فەرمانی کاک هێمن.`
+          error: 'سیستەمی باجە تایبەتەکان لە ئێستادا سڕاوەتەوە و ڕاگیراوە تا بە شێوازێکی نوێ دابەش دەکرێتەوە.'
         };
       }
 
@@ -5640,14 +5520,15 @@ app.get('/api/advisor/gemini-status', authMiddleware, requireAiAdvisorAccess, (r
   }
 });
 
-// 7. Get all users / members list (Super Admin, Teacher, Admin, Black Badge, or Green Badge)
+// 7. Get all users / members list (Super Admin ONLY)
 app.get('/api/admin/users', authMiddleware, (req, res) => {
-  const isStaff = req.user.role === 'super_admin' || req.user.role === 'teacher' || req.user.role === 'admin' || canManageMembers(req.user) || hasSuperAdminPrivileges(req.user);
+  const isStaff = canManageMembers(req.user) || hasSuperAdminPrivileges(req.user);
   if (!isStaff) {
     return res.status(403).json({ error: 'دەسەڵاتی بینینی لیستی ئەندامانت نییە' });
   }
   const all = users.getAllUsers().map(u => ({
     ...u,
+    special_badge: null,
     starInfo: calculateStars(u.correct_answers_count)
   }));
   res.json({ users: all });
@@ -5826,7 +5707,7 @@ app.post('/api/admin/profile-change-requests/:id/reject', authMiddleware, requir
 // 8. Change user role (Super Admin, Black Badge, or Green Badge up to teacher)
 app.post('/api/admin/role', authMiddleware, requireMemberManager, (req, res) => {
   const { user_id, role } = req.body;
-  const validRoles = ['student', 'new_student', 'guest', 'teacher', 'admin'];
+  const validRoles = ['student', 'guest', 'teacher', 'admin'];
   if (!user_id || !role || !validRoles.includes(role)) {
     return res.status(400).json({ error: 'زانیارییەکان ناتەواون' });
   }
@@ -5850,7 +5731,6 @@ app.post('/api/admin/role', authMiddleware, requireMemberManager, (req, res) => 
   let roleNameKurdish = 'بەژداربوو';
   if (role === 'admin') roleNameKurdish = 'ئەدمین';
   if (role === 'teacher') roleNameKurdish = 'مامۆستا';
-  if (role === 'new_student') roleNameKurdish = 'بەژداربووی تازە';
   if (role === 'guest') roleNameKurdish = 'میوان';
 
   res.json({ success: true, message: `پلەکەی بە سەرکەوتوویی کرا بە ${roleNameKurdish}` });
@@ -5909,83 +5789,11 @@ app.delete('/api/admin/users/:id', authMiddleware, requireSuperAdminPrivileges, 
   res.json({ success: true, message: `ئەکاونتی (${target.full_name}) بە سەرکەوتوویی بە یەکجاری سڕایەوە و دەرکرا` });
 });
 
-// 11. Assign Special Badges (Master Super Admin Hemn Taha ONLY) - Multi-Badge Supported
+// 11. Special Badges system temporarily removed until rebuilt with capability-based design
 app.post('/api/admin/special-badge', authMiddleware, requireMasterSuperAdmin, (req, res) => {
-  const { user_id, special_badge, action, badge, badges } = req.body;
-  const userId = parseInt(user_id, 10);
-  if (!userId) return res.status(400).json({ error: 'ناسنامەی بەکارهێنەر نادروستە' });
-
-  const target = users.findById(userId);
-  if (!target) return res.status(404).json({ error: 'بەکارهێنەر نەدۆزرایەوە' });
-
-  if (isMasterSuperAdmin(target)) {
-    return res.status(403).json({ error: 'ناتوانیت باجی سوپەر ئەدمینی سەرەکی دەستکاری بکەیت' });
-  }
-
-  let currentBadges = parseUserBadges(target.special_badge);
-  let newBadges = [];
-
-  if (action === 'toggle' && badge) {
-    const b = String(badge).trim().toLowerCase();
-    if (!ALL_SPECIAL_BADGES.includes(b)) {
-      return res.status(400).json({ error: 'جۆری باج نادروستە' });
-    }
-    if (currentBadges.includes(b)) {
-      newBadges = currentBadges.filter(x => x !== b);
-    } else {
-      newBadges = [...currentBadges, b];
-    }
-  } else if (special_badge === 'all' || badge === 'all') {
-    newBadges = [...ALL_SPECIAL_BADGES];
-  } else if (special_badge === 'none' || special_badge === '' || special_badge === null || badge === 'none') {
-    newBadges = [];
-  } else if (Array.isArray(badges)) {
-    newBadges = parseUserBadges(badges);
-  } else {
-    newBadges = parseUserBadges(special_badge || badge);
-  }
-
-  // Ensure unique, valid badges preserving original order
-  newBadges = ALL_SPECIAL_BADGES.filter(b => newBadges.includes(b));
-  const badgeVal = newBadges.length > 0 ? newBadges.join(',') : null;
-
-  users.updateSpecialBadge(userId, badgeVal);
-
-  for (const [sId, u] of onlineUsers.entries()) {
-    if (u.id === userId) {
-      u.special_badge = badgeVal;
-    }
-  }
-  io.emit('online_users', Array.from(new Map(Array.from(onlineUsers.values()).map(u => [u.id, u])).values()));
-
-  io.emit('user_special_badge_updated', {
-    user_id: userId,
-    special_badge: badgeVal,
-    badges: newBadges,
-    badge_count: newBadges.length,
-    full_name: target.full_name
-  });
-  io.emit('user_updated', { id: userId, special_badge: badgeVal });
-
-  const badgeNames = {
-    white: '⚪ سپی (ڕاوێژکار)',
-    blue: '🔵 شین (چاودێر)',
-    green: '🟢 سەوز (بەڕێوەبەر)',
-    black: '⚫ ڕەش (سوپەر ئەدمین)',
-    red: '🔴 سور (لایڤ)',
-    purple: '🟣 مۆر (خەون)'
-  };
-  const badgeListLabels = newBadges.map(b => badgeNames[b] || b).join('، ');
-
-  res.json({
-    success: true,
-    message: newBadges.length > 0 
-      ? `باجەکانی (${target.full_name}) نوێکرانەوە: ${newBadges.length} باج [${badgeListLabels}]` 
-      : `هەموو باجەکانی (${target.full_name}) لابردران`,
-    user_id: userId,
-    special_badge: badgeVal,
-    badges: newBadges,
-    badge_count: newBadges.length
+  return res.status(403).json({
+    success: false,
+    error: 'سیستەمی باجدان لە ئێستادا سڕاوەتەوە و ڕاگیراوە تا بە فۆرمێکی نوێ دادەنرێتەوە.'
   });
 });
 
@@ -6094,7 +5902,7 @@ app.post('/api/chat/upload-voice', authMiddleware, requireAdmin, upload.single('
     if (activeLockMode === 'total_lock' && !hasSuperAdminPrivileges(req.user)) {
       return res.status(403).json({ error: '🔒 چات داخراوە' });
     }
-    if (activeLockMode === 'staff_only' && !['super_admin', 'admin', 'teacher'].includes(req.user.role) && !hasSuperAdminPrivileges(req.user) && !canManageMembers(req.user)) {
+    if (activeLockMode === 'staff_only' && !hasSuperAdminPrivileges(req.user)) {
       return res.status(403).json({ error: '🔒 چات داخراوە' });
     }
     if (!req.file) return res.status(400).json({ error: 'هیچ دەنگێک نەدۆزرایەوە' });
@@ -6134,8 +5942,8 @@ app.post('/api/admin/mute', authMiddleware, requireChatModerator, (req, res) => 
   if (!user_id) return res.status(400).json({ error: 'ناسنامەی بەکارهێنەر دیارینەکراوە' });
   const target = users.findById(user_id);
   if (!target) return res.status(404).json({ error: 'بەکارهێنەر نەدۆزرایەوە' });
-  if (target.role === 'super_admin' || target.role === 'admin' || isMasterSuperAdmin(target) || target.special_badge === 'black') {
-    return res.status(403).json({ error: 'تەنها خوێندکار یان ئەندامی ئاسایی دەتوانرێت سڕ بکرێت' });
+  if (target.role === 'super_admin' || isMasterSuperAdmin(target)) {
+    return res.status(403).json({ error: 'ناتوانیت سوپەر ئەدمین سڕ بکەیت' });
   }
 
   const mutedUntil = Date.now() + (hours * 60 * 60 * 1000);
@@ -6375,13 +6183,10 @@ app.get('/api/chat/active-question', authMiddleware, (req, res) => {
   const todayStart = getTodayStartTimestamp();
   const todayQuestions = questions.getTodayQuestions(todayStart);
 
-  const canSeeAnswer = req.user.role === 'super_admin' || req.user.role === 'teacher';
+  const canSeeAnswer = hasSuperAdminPrivileges(req.user);
 
   const mappedQuestions = todayQuestions.map(q => {
-    let mySubmission = null;
-    if (req.user.role === 'student' || req.user.role === 'new_student') {
-      mySubmission = questions.getStudentSubmission(q.id, req.user.id);
-    }
+    const mySubmission = questions.getStudentSubmission(q.id, req.user.id);
     const showCorrectAnswer = q.is_revealed || canSeeAnswer;
     return {
       ...q,
@@ -6566,8 +6371,7 @@ app.post('/api/complaints', authMiddleware, (req, res) => {
 app.get('/api/complaints', authMiddleware, (req, res) => {
   try {
     const isMaster = isMasterSuperAdmin(req.user);
-    const isTeacher = req.user.role === 'teacher';
-    const isStaff = isMaster || isTeacher || req.user.role === 'super_admin';
+    const isStaff = isMaster || req.user.role === 'super_admin';
 
     if (!isStaff) {
       return res.status(403).json({ error: 'دەسەڵاتی بینینی سندووقی سکاڵات نییە' });
@@ -6606,8 +6410,7 @@ app.get('/api/complaints', authMiddleware, (req, res) => {
 app.patch('/api/complaints/:id/status', authMiddleware, (req, res) => {
   try {
     const isMaster = isMasterSuperAdmin(req.user);
-    const isTeacher = req.user.role === 'teacher';
-    if (!isMaster && !isTeacher && req.user.role !== 'super_admin') {
+    if (!isMaster && req.user.role !== 'super_admin') {
       return res.status(403).json({ error: 'دەسەڵاتت نییە' });
     }
     const { status } = req.body;
@@ -6635,13 +6438,9 @@ app.delete('/api/complaints/:id', authMiddleware, (req, res) => {
   }
 });
 
-// 14. Student Submits Secret Answer (Hidden from other students until timer expires! Supports editing)
+// 14. Student Submits Secret Answer (Hidden from other users until timer expires! Supports editing)
 app.post('/api/chat/question/submit-secret-answer', authMiddleware, (req, res) => {
   try {
-    if (req.user.role === 'guest') {
-      return res.status(403).json({ error: 'تۆ وەک میوان (چاودێر) لە گروپیت و ناتوانیت وەڵامی پرسیار بدەیتەوە 👁️' });
-    }
-
     const { question_id, answer_text } = req.body;
     if (!question_id || !answer_text || !answer_text.trim()) {
       return res.status(400).json({ error: 'تکایە دەقی وەڵامەکەت بنووسە' });
@@ -6971,7 +6770,7 @@ app.post('/api/chat/question/edit', authMiddleware, requireTeacherOrSuperAdmin, 
 
 // 20. Questions Archive & Bank (Available to all users)
 app.get('/api/chat/questions/archive', authMiddleware, (req, res) => {
-  const canSeeAnswer = req.user.role === 'super_admin' || req.user.role === 'teacher';
+  const canSeeAnswer = hasSuperAdminPrivileges(req.user);
   const list = questions.getAllArchive().map(q => ({
     ...q,
     // Hide official answer of active unrevealed question from non-super_admin / non-teachers
@@ -6992,11 +6791,8 @@ const libraryUpload = multer({
   limits: { fileSize: 2048 * 1024 * 1024 } // 2GB (2048MB) for large books and multi-volume PDFs
 });
 
-// 21. Get all library books (Student, Teacher, Admin, Super Admin)
+// 21. Get all library books (All logged-in roles have equal access)
 app.get('/api/library/books', authMiddleware, (req, res) => {
-  if (req.user.role === 'guest') {
-    return res.status(403).json({ error: 'تەنها قوتابیان، مامۆستایان و ئەدمین دەتوانن سەردانی کتێبخانە بکەن 📖' });
-  }
   const search = req.query.search || '';
   const books = library.getAll(search);
   res.json({ books });
@@ -7615,12 +7411,12 @@ app.delete('/api/custom-groups/:id/messages/:messageId', authMiddleware, (req, r
 // POLLS SYSTEM (ڕاپرسی لە چاتی گشتی و گروپ چاتە تایبەتەکان)
 // =========================================================================
 
-// Create Poll (Super Admin, Teachers & Admin)
+// Create Poll (Super Admin only right now)
 app.post('/api/polls', authMiddleware, (req, res) => {
   try {
-    const isStaff = req.user.role === 'super_admin' || req.user.role === 'teacher' || req.user.role === 'admin';
+    const isStaff = hasSuperAdminPrivileges(req.user);
     if (!isStaff) {
-      return res.status(403).json({ error: 'تەنها سەرپەرشتیار، مامۆستا و ئەدمین دەتوانن ڕاپرسی دروست بکەن' });
+      return res.status(403).json({ error: 'تەنها سەرپەرشتیار دەتوانێت ڕاپرسی دروست بکات' });
     }
 
     const chatType = req.body.chatType === 'custom_group' ? 'custom_group' : 'public';
@@ -7855,12 +7651,12 @@ app.delete('/api/polls/:id', authMiddleware, (req, res) => {
 // EVENT COUNTDOWN ALARMS (زەنگی ئاگاداری)
 // =========================================================================
 
-// Create Alarm (Super Admin, Teacher, Admin)
+// Create Alarm (Super Admin only right now)
 app.post('/api/alarms', authMiddleware, (req, res) => {
   try {
-    const canSet = req.user.role === 'super_admin' || req.user.role === 'teacher' || req.user.role === 'admin';
+    const canSet = hasSuperAdminPrivileges(req.user);
     if (!canSet) {
-      return res.status(403).json({ error: 'تەنها سەرپەرشتیار، مامۆستا و ئەدمین دەتوانن زەنگی ئاگاداری دابنێن' });
+      return res.status(403).json({ error: 'تەنها سەرپەرشتیار دەتوانێت زەنگی ئاگاداری دابنێت' });
     }
 
     const chatType = req.body.chatType === 'custom_group' ? 'custom_group' : 'public';
@@ -7954,8 +7750,8 @@ app.put('/api/alarms/:id', authMiddleware, (req, res) => {
     const alarm = alarmsDb.getAlarmById(alarmId);
     if (!alarm) return res.status(404).json({ error: 'زەنگەکە نەدۆزرایەوە' });
 
-    const isSuper = isMasterSuperAdmin(req.user) || req.user.role === 'super_admin';
-    const canManage = isSuper || req.user.id === alarm.creator_id || req.user.role === 'teacher' || req.user.role === 'admin';
+    const isSuper = hasSuperAdminPrivileges(req.user);
+    const canManage = isSuper || req.user.id === alarm.creator_id;
     if (!canManage) return res.status(403).json({ error: 'مۆڵەتی دەستکاریکردنی ئەم زەنگەت نییە' });
 
     const title = String(req.body.title || '').trim();
@@ -7999,7 +7795,7 @@ app.delete('/api/alarms/:id', authMiddleware, (req, res) => {
     const alarm = alarmsDb.getAlarmById(alarmId);
     if (!alarm) return res.status(404).json({ error: 'زەنگەکە نەدۆزرایەوە' });
 
-    const canDelete = req.user.id === alarm.creator_id || req.user.role === 'super_admin' || req.user.role === 'teacher' || req.user.role === 'admin';
+    const canDelete = req.user.id === alarm.creator_id || hasSuperAdminPrivileges(req.user);
     if (!canDelete) return res.status(403).json({ error: 'مۆڵەتی سڕینەوەی ئەم زەنگەت نییە' });
 
     alarmsDb.deleteAlarm(alarmId);
@@ -8403,7 +8199,7 @@ app.post('/api/attendance/close', authMiddleware, requireTeacherOrSuperAdmin, (r
 // 4b. Delete Attendance Session - Staff Only (سڕینەوەی دانیشتنی غیابات)
 app.delete('/api/attendance/session/:id', authMiddleware, (req, res) => {
   try {
-    const isStaff = ['super_admin', 'teacher', 'admin'].includes(req.user.role) || hasSuperAdminPrivileges(req.user) || canModerateChat(req.user);
+    const isStaff = hasSuperAdminPrivileges(req.user) || canModerateChat(req.user);
     if (!isStaff) {
       return res.status(403).json({ error: 'تەنها سوپەر ئەدمین و مامۆستا دەسەڵاتی ئەم کارەیان هەیە' });
     }
@@ -8489,11 +8285,11 @@ app.post('/api/chat/messages/:id/react', authMiddleware, (req, res) => {
   res.json({ success: true, reactions: updatedReactions });
 });
 
-// Get Users Who Reacted to a Message (تەنها بۆ سوپەر ئەدمین و مامۆستا)
+// Get Users Who Reacted to a Message (تەنها بۆ سوپەر ئەدمین)
 app.get('/api/chat/messages/:id/reactions/:emoji/users', authMiddleware, (req, res) => {
-  const isStaff = req.user.role === 'super_admin' || req.user.role === 'teacher';
+  const isStaff = hasSuperAdminPrivileges(req.user);
   if (!isStaff) {
-    return res.status(403).json({ error: 'تەنها سوپەر ئەدمین و مامۆستا دەتوانن کاردانەوەکان ببینن' });
+    return res.status(403).json({ error: 'تەنها سوپەر ئەدمین دەتوانێت کاردانەوەکان ببینێت' });
   }
   const msgId = parseInt(req.params.id);
   const emoji = req.params.emoji;
@@ -8562,11 +8358,6 @@ app.get('/api/chat/button-latest-stats', authMiddleware, (req, res) => {
 app.get('/api/chat/private/conversations', authMiddleware, (req, res) => {
   try {
     let list = privateMessages.getConversationsList(req.user.id);
-    const isStaff = req.user.role === 'super_admin' || req.user.role === 'teacher';
-    const isMaleStudent = !isStaff && (req.user.gender === 'male');
-    if (isMaleStudent) {
-      list = list.filter(c => !(c.other_role === 'teacher' && c.other_gender === 'female'));
-    }
     res.json({ conversations: list });
   } catch (err) {
     console.error('Private conv error:', err);
@@ -8581,18 +8372,12 @@ app.get('/api/chat/private/messages/:otherUserId', authMiddleware, (req, res) =>
     const otherUser = users.findById(otherId);
     if (!otherUser) return res.status(404).json({ error: 'بەکارهێنەر نەدۆزرایەوە' });
 
-    const isStaff = req.user.role === 'super_admin' || req.user.role === 'teacher' || isHemnOrAzadUser(req.user);
-    const otherIsStaff = otherUser.role === 'super_admin' || otherUser.role === 'teacher' || isHemnOrAzadUser(otherUser);
+    const isStaff = hasSuperAdminPrivileges(req.user);
+    const otherIsStaff = hasSuperAdminPrivileges(otherUser);
 
-    // Restriction: Normal users can only message Super Admin & Teacher
+    // Restriction: Normal users can only message Super Admin
     if (!isStaff && !otherIsStaff) {
-      return res.status(403).json({ error: 'تەنها دەتوانیت نامەی تایبەت بۆ مامۆستا و سوپەر ئەدمین بنێریت' });
-    }
-
-    // Restriction: Male student cannot message female teacher
-    const isMaleStudent = !isStaff && (req.user.gender === 'male');
-    if (isMaleStudent && otherUser.role === 'teacher' && otherUser.gender === 'female') {
-      return res.status(403).json({ error: 'بەپێی ڕێنماییەکان، قوتابی کوڕ ناتوانێت پەیوەندی بە مامۆستای ئافرەتەوە بکات' });
+      return res.status(403).json({ error: 'تەنها دەتوانیت نامەی تایبەت بۆ سوپەر ئەدمین بنێریت' });
     }
 
     privateMessages.markAsRead(otherId, req.user.id);
@@ -8625,18 +8410,12 @@ app.post('/api/chat/private/send', authMiddleware, (req, res) => {
     const recipient = users.findById(recId);
     if (!recipient) return res.status(404).json({ error: 'وەرگر نەدۆزرایەوە' });
 
-    const isStaff = req.user.role === 'super_admin' || req.user.role === 'teacher' || isHemnOrAzadUser(req.user);
-    const recIsStaff = recipient.role === 'super_admin' || recipient.role === 'teacher' || isHemnOrAzadUser(recipient);
+    const isStaff = hasSuperAdminPrivileges(req.user);
+    const recIsStaff = hasSuperAdminPrivileges(recipient);
 
-    // Strict Rule: Normal accounts can ONLY message super_admin and teacher
+    // Strict Rule: Normal accounts can ONLY message super_admin
     if (!isStaff && !recIsStaff) {
-      return res.status(403).json({ error: 'تەنها دەتوانیت نامەی تایبەت بۆ مامۆستا و سوپەر ئەدمین بنێریت' });
-    }
-
-    // Gender Rule: Male student cannot message female teacher
-    const isMaleStudent = !isStaff && (req.user.gender === 'male');
-    if (isMaleStudent && recipient.role === 'teacher' && recipient.gender === 'female') {
-      return res.status(403).json({ error: 'بەپێی ڕێنماییەکان، قوتابی کوڕ ناتوانێت نامەی تایبەت بۆ مامۆستای ئافرەت بنێرێت' });
+      return res.status(403).json({ error: 'تەنها دەتوانیت نامەی تایبەت بۆ سوپەر ئەدمین بنێریت' });
     }
 
     // 1. Kurdish Smart NLP on private message
@@ -8688,15 +8467,13 @@ app.get('/api/chat/private/unread-count', authMiddleware, (req, res) => {
   }
 });
 
-// 5. Get Staff List (Teachers & Super Admins) for Private Chat
+// 5. Get Staff List (Super Admins) for Private Chat
 app.get('/api/chat/private/staff-list', authMiddleware, (req, res) => {
   try {
     const allUsers = users.getAllUsers();
-    const isStaff = req.user.role === 'super_admin' || req.user.role === 'teacher';
-    const isMaleStudent = !isStaff && (req.user.gender === 'male');
 
-    let staff = allUsers
-      .filter(u => (u.role === 'super_admin' || u.role === 'teacher') && u.id !== req.user.id)
+    const staff = allUsers
+      .filter(u => hasSuperAdminPrivileges(u) && u.id !== req.user.id)
       .map(u => {
         const isOnline = Array.from(onlineUsers.values()).some(o => o.id === u.id);
         return {
@@ -8708,11 +8485,6 @@ app.get('/api/chat/private/staff-list', authMiddleware, (req, res) => {
           is_online: isOnline
         };
       });
-
-    // Gender Rule: Male student cannot see or contact female teachers
-    if (isMaleStudent) {
-      staff = staff.filter(s => !(s.role === 'teacher' && s.gender === 'female'));
-    }
 
     res.json({ staff });
   } catch (err) {
@@ -8733,16 +8505,10 @@ app.post('/api/chat/private/upload-voice', authMiddleware, upload.fields([{ name
     const recipient = users.findById(recId);
     if (!recipient) return res.status(404).json({ error: 'وەرگر نەدۆزرایەوە' });
 
-    const isStaff = req.user.role === 'super_admin' || req.user.role === 'teacher';
-    const recIsStaff = recipient.role === 'super_admin' || recipient.role === 'teacher';
+    const isStaff = hasSuperAdminPrivileges(req.user);
+    const recIsStaff = hasSuperAdminPrivileges(recipient);
     if (!isStaff && !recIsStaff) {
-      return res.status(403).json({ error: 'تەنها دەتوانیت نامەی تایبەت بۆ مامۆستا و سوپەر ئەدمین بنێریت' });
-    }
-
-    // Gender Rule: Male student cannot message female teacher
-    const isMaleStudent = !isStaff && (req.user.gender === 'male');
-    if (isMaleStudent && recipient.role === 'teacher' && recipient.gender === 'female') {
-      return res.status(403).json({ error: 'بەپێی ڕێنماییەکان، قوتابی کوڕ ناتوانێت دەنگ بۆ مامۆستای ئافرەت بنێرێت' });
+      return res.status(403).json({ error: 'تەنها دەتوانیت نامەی تایبەت بۆ سوپەر ئەدمین بنێریت' });
     }
 
     const voiceUrl = `/uploads/${file.filename}`;
@@ -8790,16 +8556,10 @@ app.post('/api/chat/private/upload-image', authMiddleware, (req, res) => {
       const recipient = users.findById(recId);
       if (!recipient) return res.status(404).json({ error: 'وەرگر نەدۆزرایەوە' });
 
-      const isStaff = req.user.role === 'super_admin' || req.user.role === 'teacher';
-      const recIsStaff = recipient.role === 'super_admin' || recipient.role === 'teacher';
+      const isStaff = hasSuperAdminPrivileges(req.user);
+      const recIsStaff = hasSuperAdminPrivileges(recipient);
       if (!isStaff && !recIsStaff) {
-        return res.status(403).json({ error: 'تەنها دەتوانیت نامەی تایبەت بۆ مامۆستا و سوپەر ئەدمین بنێریت' });
-      }
-
-      // Gender Rule: Male student cannot message female teacher
-      const isMaleStudent = !isStaff && (req.user.gender === 'male');
-      if (isMaleStudent && recipient.role === 'teacher' && recipient.gender === 'female') {
-        return res.status(403).json({ error: 'بەپێی ڕێنماییەکان، قوتابی کوڕ ناتوانێت وێنە بۆ مامۆستای ئافرەت بنێرێت' });
+        return res.status(403).json({ error: 'تەنها دەتوانیت نامەی تایبەت بۆ سوپەر ئەدمین بنێریت' });
       }
 
       const imageUrl = `/uploads/${req.file.filename}`;
@@ -9216,9 +8976,9 @@ app.post('/api/dream/start', (req, res) => {
       } catch (e) {}
     }
 
-    // STRICT: Staff & Dream Interpreters (Super Admin, Admin, Teacher, or Purple Badge) cannot submit dreams!
-    if (authedUser && (canManageDreams(authedUser) || authedUser.role === 'admin') && !req.body.isGuestTest) {
-      return res.status(403).json({ error: 'مامۆستا و بەڕێوەبەرانی خەون ناتوانن خەون بنێرن بۆ لێکدانەوە' });
+    // STRICT: Only Super Admin (dream managers) cannot submit dreams as guest test!
+    if (authedUser && canManageDreams(authedUser) && !req.body.isGuestTest) {
+      return res.status(403).json({ error: 'بەڕێوەبەرانی خەون ناتوانن خەون بنێرن بۆ لێکدانەوە' });
     }
 
     let session = null;
@@ -9385,13 +9145,12 @@ app.post('/api/dream/message', async (req, res) => {
       const user = users.findById(decoded.id);
       if (!user) return res.status(401).json({ error: 'بەکارهێنەر نەدۆزرایەوە' });
 
-      // STRICT PERMISSION: SUPER ADMIN, TEACHER, OR PURPLE BADGE CAN REPLY TO DREAMERS!
       if (!canManageDreams(user)) {
-        return res.status(403).json({ error: 'تەنها مامۆستا، سوپەر ئەدمین یان هەڵگری باجی مۆر بۆیان هەیە وەڵامی خەون بین بدەنەوە' });
+        return res.status(403).json({ error: 'تەنها سوپەر ئەدمین دەسەڵاتی وەڵامدانەوەی خەونی هەیە' });
       }
 
       targetSessionId = parseInt(sessionId);
-      senderType = (user.role === 'super_admin' || user.role === 'teacher') ? user.role : 'dream_interpreter';
+      senderType = hasSuperAdminPrivileges(user) ? 'super_admin' : 'dream_interpreter';
       senderName = (user.full_name && user.full_name.trim()) ? user.full_name.trim() : (user.username || 'لێکدەرەوەی خەون');
     } else {
       return res.status(401).json({ error: 'ڕێگاپێدراو نییە' });
@@ -9527,10 +9286,10 @@ app.post('/api/dream/upload-voice', upload.single('voice'), (req, res) => {
       const decoded = jwt.verify(token, JWT_SECRET);
       const user = users.findById(decoded.id);
       if (!user || !canManageDreams(user)) {
-        return res.status(403).json({ error: 'تەنها مامۆستا، سوپەر ئەدمین یان هەڵگری باجی مۆر بۆیان هەیە دەنگ بنێرن بۆ خەون بین' });
+        return res.status(403).json({ error: 'تەنها سوپەر ئەدمین دەسەڵاتی ناردنی دەنگ بۆ خەون بین هەیە' });
       }
       targetSessionId = sessionId;
-      senderType = (user.role === 'super_admin' || user.role === 'teacher') ? user.role : 'dream_interpreter';
+      senderType = hasSuperAdminPrivileges(user) ? 'super_admin' : 'dream_interpreter';
       senderName = (user.full_name && user.full_name.trim()) ? user.full_name.trim() : (user.username || 'لێکدەرەوەی خەون');
     } else {
       return res.status(401).json({ error: 'ڕێگاپێدراو نییە' });
@@ -9923,9 +9682,8 @@ io.on('connection', (socket) => {
   });
 
   socket.on('dream_call_start', (data) => {
-    // super_admin, teacher, and purple badge can start calls!
     if (!canManageDreams(user)) return;
-    const defaultName = user.role === 'teacher' ? (user.full_name || 'مامۆستا') : (user.role === 'super_admin' ? (user.full_name || 'هێمن طه') : (user.full_name || 'لێکدەرەوەی خەون'));
+    const defaultName = user.full_name || 'لێکدەرەوەی خەون';
     socket.to(`dream_${data.sessionId}`).emit('dream_incoming_call', {
       ...data,
       callerName: defaultName
@@ -9954,7 +9712,7 @@ io.on('connection', (socket) => {
     full_name: user.full_name,
     gender: user.gender || 'male',
     role: user.role,
-    special_badge: user.special_badge || null,
+    special_badge: null,
     starInfo: calculateStars(user.correct_answers_count)
   });
 
@@ -9986,13 +9744,13 @@ io.on('connection', (socket) => {
       }
 
       // 1. Red Alert Lockdown Check
-      if (isRedAlertActive && !['super_admin', 'admin', 'teacher'].includes(freshUser.role) && !hasSuperAdminPrivileges(freshUser) && !canManageMembers(freshUser)) {
-        socket.emit('error_message', '🚨 دۆخی نائاسایی (Red Alert Lockdown) کارایە! چات بە شێوەی پارێزراو تەنها بۆ ستاف کراوەیە.');
+      if (isRedAlertActive && !hasSuperAdminPrivileges(freshUser) && !canManageMembers(freshUser)) {
+        socket.emit('error_message', '🚨 دۆخی نائاسایی (Red Alert Lockdown) کارایە! چات بە شێوەی پارێزراو تەنها بۆ سوپەر ئەدمین کراوەیە.');
         return;
       }
 
       // 2. Anti-Flood & Raid Protection
-      const floodCheck = checkFloodRaid(freshUser.id, freshUser.role);
+      const floodCheck = checkFloodRaid(freshUser.id, hasSuperAdminPrivileges(freshUser) ? 'super_admin' : freshUser.role);
       if (floodCheck.isFlood) {
         const freezeSecs = floodCheck.freezeDurationSecs || 60;
         users.muteUser(freshUser.id, freezeSecs);
@@ -10018,8 +9776,8 @@ io.on('connection', (socket) => {
       const content = (data.content || '').trim();
       if (!content) return;
 
-      // 3. Smart Kurdish NLP Guard & Malicious Link Shield (For non-staff)
-      if (!['super_admin', 'admin', 'teacher'].includes(freshUser.role) && !hasSuperAdminPrivileges(freshUser) && !hasAnyAdminPrivileges(freshUser)) {
+      // 3. Smart Kurdish NLP Guard & Malicious Link Shield (For non-super-admins)
+      if (!hasSuperAdminPrivileges(freshUser) && !hasAnyAdminPrivileges(freshUser)) {
         const nlpResult = scanKurdishSmartText(content);
         if (nlpResult.isBlocked) {
           aiSecurity.logIncident('bad_word', freshUser.id, freshUser.full_name, `وشەی قەدەغەکراو: "${nlpResult.matched}" لە دەقی: "${content.substring(0, 60)}"`, 'high', 'blocked');
@@ -10104,37 +9862,23 @@ io.on('connection', (socket) => {
         socket.emit('error_message', '🔒 چات داخراوە.');
         return;
       }
-      if (activeLockMode === 'staff_only' && !['super_admin', 'admin', 'teacher'].includes(freshUser.role) && !hasSuperAdminPrivileges(freshUser) && !canManageMembers(freshUser)) {
+      if (activeLockMode === 'staff_only' && !hasSuperAdminPrivileges(freshUser) && !canManageMembers(freshUser)) {
         socket.emit('error_message', '🔒 چات داخراوە.');
         return;
       }
 
-      // Night Curfew (12:00 AM - 08:00 AM Iraq Time): Only Super Admin, Admin, Teacher, Black Badge, or Green Badge
-      const curfewExemptRoles = ['super_admin', 'admin', 'teacher'];
-      if (isNightCurfewActive() && !curfewExemptRoles.includes(freshUser.role) && !hasSuperAdminPrivileges(freshUser) && !canManageMembers(freshUser)) {
-        socket.emit('error_message', '🌙 چات داخراوە! لە کاتژمێر ١٢ی شەو تاوەکو ٨ی بەیانی تەنها ئەدمین، مامۆستا و سوپەر ئەدمین دەتوانن پەیام بنێرن.');
+      // Night Curfew (12:00 AM - 08:00 AM Iraq Time): Super Admin only right now
+      if (isNightCurfewActive() && !hasSuperAdminPrivileges(freshUser) && !canManageMembers(freshUser)) {
+        socket.emit('error_message', '🌙 چات داخراوە! لە کاتژمێر ١٢ی شەو تاوەکو ٨ی بەیانی تەنها سوپەر ئەدمین دەتوانێت پەیام بنێرێت.');
         return;
       }
 
-      if (freshUser.role === 'guest') {
-        socket.emit('error_message', 'تۆ وەک میوان (چاودێر) لە گروپیت و ناتوانیت پەیام بنێریت 👁️');
+      if (!hasSuperAdminPrivileges(freshUser) && containsLink(content)) {
+        socket.emit('error_message', '❌ ناتوانیت بەهیچ جۆرێک بەستەر (لینک) بنێریت! تەنها سوپەر ئەدمین بۆی هەیە.');
         return;
       }
 
-      if (freshUser.role === 'new_student') {
-        const count24h = messages.getUserMessageCountLast24h(freshUser.id);
-        if (count24h >= 1) {
-          socket.emit('error_message', '⚠️ وەک بەژداربووی تازە، لە شەو و ڕۆژێکدا (٢٤ کاتژمێر) تەنها بۆت هەیە یەک پەیام بنێریت!');
-          return;
-        }
-      }
-
-      if ((freshUser.role === 'student' || freshUser.role === 'new_student') && containsLink(content)) {
-        socket.emit('error_message', '❌ خوێندکار ناتوانێت بەهیچ جۆرێک بەستەر (لینک) بنێرێت! تەنها ئەدمین بۆی هەیە.');
-        return;
-      }
-
-      const isPrivilegedUser = ['super_admin', 'teacher', 'admin'].includes(freshUser.role) || freshUser.special_badge === 'black' || freshUser.special_badge === 'white' || hasSuperAdminPrivileges(freshUser) || canModerateChat(freshUser);
+      const isPrivilegedUser = hasSuperAdminPrivileges(freshUser) || canModerateChat(freshUser);
       const hasButtonTrigger = isPrivilegedUser && /@دوگم[ەه]/.test(content);
       const hasAttendanceTrigger = isPrivilegedUser && /@(هاتن|غیابات|غەیبات|ئامادەبوون|ئامادەبون)/i.test(content);
 
@@ -10185,7 +9929,7 @@ io.on('connection', (socket) => {
         attendanceDb.updateMessageId(createdAttendanceSession.id, savedMsg.id);
       }
 
-      const isStaffUser = freshUser.role === 'super_admin' || freshUser.role === 'teacher';
+      const isStaffUser = hasSuperAdminPrivileges(freshUser);
       const isMentionAll = isStaffUser && (
         content.includes('@هەموو') || 
         content.includes('@هەمو') || 
@@ -10440,7 +10184,7 @@ io.on('connection', (socket) => {
       roomId
     });
 
-    if (user.role === 'teacher' || user.role === 'super_admin') {
+    if (hasSuperAdminPrivileges(user)) {
       socket.to('live_room_' + roomId).emit('live_teacher_joined', {
         name: user.full_name,
         fullName: user.full_name,
@@ -10461,7 +10205,7 @@ io.on('connection', (socket) => {
     const roomId = socket.liveRoomId || Number(data && (data.room_id || data.roomId)) || socket.activeClassroomId || 1;
     const targetLive = getRoomLiveState(roomId);
 
-    if (user.role === 'teacher' || user.role === 'super_admin') {
+    if (hasSuperAdminPrivileges(user)) {
       socket.to('live_room_' + roomId).emit('live_teacher_left', {
         name: user.full_name,
         fullName: user.full_name,
@@ -10660,7 +10404,7 @@ io.on('connection', (socket) => {
     const activeRId = socket.liveRoomId || 1;
     const targetLive = getRoomLiveState(activeRId);
     if (targetLive.participants.has(socket.id)) {
-      if (user && (user.role === 'teacher' || user.role === 'super_admin')) {
+      if (hasSuperAdminPrivileges(user)) {
         io.to('live_room_' + activeRId).emit('live_teacher_left', {
           name: user.full_name,
           fullName: user.full_name,
