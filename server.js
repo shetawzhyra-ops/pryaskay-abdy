@@ -1778,9 +1778,13 @@ app.post('/api/auth/register', (req, res) => {
       phoneVerified = true;
     }
 
-    const existing = users.findByUsername(trimmedUsername);
+    const existing = users.findExactByUsernameForRegistration(trimmedUsername);
     if (existing) {
-      return res.status(400).json({ error: 'ئەم ناوی خوازراوە پێشتر بەکارهاتووە', field: 'username' });
+      if (existing.status === 'rejected') {
+        users.delete(existing.id);
+      } else {
+        return res.status(400).json({ error: 'ئەم ناوی خوازراوە پێشتر بەکارهاتووە', field: 'username' });
+      }
     }
 
     const passwordHash = bcrypt.hashSync(password, 10);
@@ -1836,8 +1840,11 @@ app.post('/api/auth/register/send-otp', publicWriteLimiter, async (req, res) => 
     }
 
     const candidateUsername = req.body && req.body.username ? String(req.body.username).trim() : '';
-    if (candidateUsername && users.findByUsername(candidateUsername)) {
-      return res.status(400).json({ error: 'ئەم ناوی خوازراوە پێشتر بەکارهاتووە', field: 'username' });
+    if (candidateUsername) {
+      const existingCandidate = users.findExactByUsernameForRegistration(candidateUsername);
+      if (existingCandidate && existingCandidate.status !== 'rejected') {
+        return res.status(400).json({ error: 'ئەم ناوی خوازراوە پێشتر بەکارهاتووە', field: 'username' });
+      }
     }
 
     const waStatus = whatsappGateway.getWhatsAppStatus();

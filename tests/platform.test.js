@@ -11,7 +11,7 @@ const { validateDreamProfilePayload } = require('../lib/dreamProfile');
 const { normalizePhoneNumber, createOTP, verifyOTP, isPhoneVerified, clearOTP } = require('../lib/otp');
 const { addComment, getComments, deleteComment } = require('../lib/comments');
 const jwt = require('jsonwebtoken');
-const { db, dbPath, initDb } = require('../db');
+const { db, dbPath, initDb, users } = require('../db');
 
 const BASE_URL = process.env.TEST_BASE_URL || 'http://127.0.0.1:3000';
 
@@ -427,6 +427,62 @@ test('Badges are cleared/disabled and all 4 roles (teacher, admin, student, gues
   } finally {
     for (const id of createdIds) {
       db.prepare('DELETE FROM role_history WHERE user_id = ?').run(id);
+      db.prepare('DELETE FROM users WHERE id = ?').run(id);
+    }
+  }
+});
+
+test('Registration uses exact username matching (allows ئاشتی alongside ئاشتیار and ignores rejected accounts)', async () => {
+  const ts = Date.now();
+  const baseWord = `تێست_ئاشتی_${ts}`;
+  const existingNick = `${baseWord}_زیاتر`;
+  const subNick = baseWord;
+  const rejNick = `ڕەتکراو_تێست_${ts}`;
+  const createdIds = [];
+  const ins = db.prepare(
+    "INSERT INTO users (username, full_name, password_hash, gender, role, status, created_at) VALUES (?, ?, 'hash', 'female', 'student', ?, ?)"
+  );
+
+  try {
+    const id1 = Number(ins.run(existingNick, `${baseWord} شێرزاد خەسرەو`, 'approved', ts).lastInsertRowid);
+    createdIds.push(id1);
+
+    const idRej = Number(ins.run(rejNick, 'تێست ڕەتکراو کەس', 'rejected', ts).lastInsertRowid);
+    createdIds.push(idRej);
+
+    // 1. Substring of another approved user's username/full_name must NOT match in exact registration lookup
+    assert.equal(users.findExactByUsernameForRegistration(subNick), null);
+    assert.ok(users.findExactByUsernameForRegistration(existingNick));
+    assert.equal(users.findExactByUsernameForRegistration(rejNick).status, 'rejected');
+
+    // 2. HTTP /api/auth/register/send-otp must NOT return duplicate-username (field: 'username') for subNick or rejNick
+    const resSub = await fetch(`${BASE_URL}/api/auth/register/send-otp`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ phone: '07501112233', username: subNick })
+    });
+    const dataSub = await resSub.json();
+    assert.notEqual(dataSub.field, 'username', `Substring nickname ${subNick} must not collide with ${existingNick}`);
+
+    const resRej = await fetch(`${BASE_URL}/api/auth/register/send-otp`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ phone: '07504445566', username: rejNick })
+    });
+    const dataRej = await resRej.json();
+    assert.notEqual(dataRej.field, 'username', 'Rejected account username must be reusable for new registration');
+
+    // 3. Exact duplicate of an approved account MUST still reject with 400 field: 'username'
+    const resDup = await fetch(`${BASE_URL}/api/auth/register/send-otp`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ phone: '07507778899', username: existingNick })
+    });
+    assert.equal(resDup.status, 400);
+    const dataDup = await resDup.json();
+    assert.equal(dataDup.field, 'username');
+  } finally {
+    for (const id of createdIds) {
       db.prepare('DELETE FROM users WHERE id = ?').run(id);
     }
   }

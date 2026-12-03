@@ -1052,6 +1052,34 @@ const users = {
 
     return null;
   },
+  findExactByUsernameForRegistration(username) {
+    if (!username) return null;
+    const clean = String(username).trim();
+    if (!clean) return null;
+
+    const exact = db.prepare('SELECT * FROM users WHERE username = ? COLLATE NOCASE LIMIT 1').get(clean);
+    if (exact) return exact;
+
+    const kuNormalize = (s) => (s || '')
+      .replace(/[\u064A\u0649\u06CC]/g, 'ی')
+      .replace(/[\u0643\u06A9]/g, 'ک')
+      .replace(/[\u06BE\u0647]/g, 'ه')
+      .replace(/[\u06D5]/g, 'ە')
+      .replace(/[\u0622\u0623\u0625]/g, 'ا')
+      .replace(/[\u200C\u200D\s]+/g, '')
+      .toLowerCase();
+
+    const cleanKu = kuNormalize(clean);
+    if (!cleanKu) return null;
+
+    const all = db.prepare('SELECT id, username FROM users').all();
+    for (const u of all) {
+      if (kuNormalize(u.username) === cleanKu) {
+        return this.findById(u.id);
+      }
+    }
+    return null;
+  },
   findById(id) {
     const stmt = db.prepare('SELECT * FROM users WHERE id = ?');
     return stmt.get(id);
