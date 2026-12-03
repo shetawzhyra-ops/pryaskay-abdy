@@ -2237,7 +2237,7 @@
 
       state.isManager = checkIsManager(state.user);
       $('examUserName').textContent = state.user.full_name || state.user.username || '';
-      $('examRoleTag').textContent = state.isManager ? 'بەڕێوەبەر' : 'قوتابی';
+      $('examRoleTag').textContent = state.isManager ? 'بەڕێوەبەر' : 'بەژداربوو';
       $('examUserPill').classList.remove('hidden');
 
       initSocket();

@@ -336,12 +336,12 @@ function renderRoleBadge(role, gender) {
     return `<span class="role-text-admin inline-flex items-center gap-1 font-black text-[11px] select-none" title="ئەدمین"><i class="fa-solid fa-shield-halved text-[9px]"></i> ئەدمین</span>`;
   } else if (role === 'new_student') {
     const badgeClass = isGirl ? 'badge-new-student-girl' : 'badge-new-student';
-    return `<span class="${badgeClass} px-2 py-0.5 rounded-md text-[10px] font-bold inline-flex items-center gap-1 shadow">🔰 قوتابی تازە</span>`;
+    return `<span class="${badgeClass} px-2 py-0.5 rounded-md text-[10px] font-bold inline-flex items-center gap-1 shadow">🔰 بەژداربووی تازە</span>`;
   } else if (role === 'guest') {
     return `<span class="badge-guest px-2 py-0.5 rounded-md text-[10px] font-bold inline-flex items-center gap-1 shadow">👁️ میوان (چاودێر)</span>`;
   } else {
     const badgeClass = isGirl ? 'badge-student-girl' : 'badge-student';
-    return `<span class="${badgeClass} px-2 py-0.5 rounded-md text-[10px] font-bold inline-flex items-center gap-1 shadow"><i class="fa-solid fa-graduation-cap text-[9px]"></i> قوتابی</span>`;
+    return `<span class="${badgeClass} px-2 py-0.5 rounded-md text-[10px] font-bold inline-flex items-center gap-1 shadow"><i class="fa-solid fa-graduation-cap text-[9px]"></i> بەژداربوو</span>`;
   }
 }
 
@@ -1418,13 +1418,13 @@ function updateUserUI() {
     roleBadgeElem.innerHTML = '<i class="fa-solid fa-shield-halved text-[9px]"></i> ئەدمین';
   } else if (currentUser.role === 'new_student') {
     roleBadgeElem.className = `${isGirl ? 'badge-new-student-girl' : 'badge-new-student'} text-[9px] px-1.5 py-0.2 rounded font-bold hidden sm:inline-block`;
-    roleBadgeElem.innerText = 'قوتابی تازە 🔰';
+    roleBadgeElem.innerText = 'بەژداربووی تازە 🔰';
   } else if (currentUser.role === 'guest') {
     roleBadgeElem.className = 'badge-guest text-[9px] px-1.5 py-0.2 rounded font-bold hidden sm:inline-block';
     roleBadgeElem.innerText = 'میوان 👁️';
   } else {
     roleBadgeElem.className = `${isGirl ? 'badge-student-girl' : 'badge-student'} text-[9px] px-1.5 py-0.2 rounded font-bold hidden sm:inline-block`;
-    roleBadgeElem.innerText = 'قوتابی 🎓';
+    roleBadgeElem.innerText = 'بەژداربوو 🎓';
   }
 
   const isStudentUser = currentUser.role === 'student' || currentUser.role === 'new_student';
@@ -8455,8 +8455,8 @@ async function openUserProfileModal(userId) {
         const item = document.createElement('div');
         item.className = 'prof-inset-tile p-2.5 rounded-xl flex items-center justify-between shadow-sm';
         const d = new Date(h.created_at).toLocaleDateString('ku-IQ') + ' ' + new Date(h.created_at).toLocaleTimeString('ku-IQ', { hour: '2-digit', minute: '2-digit' });
-        const oldR = h.old_role === 'student' ? 'قوتابی' : 'ئەدمین';
-        const newR = h.new_role === 'admin' ? 'ئەدمین 🛡️' : 'قوتابی 🎓';
+        const oldR = h.old_role === 'student' ? 'بەژداربوو' : 'ئەدمین';
+        const newR = h.new_role === 'admin' ? 'ئەدمین 🛡️' : 'بەژداربوو 🎓';
 
         item.innerHTML = `
           <div>
@@ -8650,9 +8650,9 @@ async function openUserProfileModal(userId) {
           <div class="flex items-center gap-1.5">
             <span class="text-[11px] text-slate-400 font-bold">پلە:</span>
             <select onchange="changeRole(${prof.id}, this.value); closeUserProfileModal();" class="bg-slate-900 border border-slate-700 text-xs text-white rounded-xl px-2.5 py-1.5 focus:outline-none focus:border-indigo-500 font-bold cursor-pointer">
-              <option value="student" ${prof.role === 'student' ? 'selected' : ''}>🎓 قوتابی</option>
+              <option value="student" ${prof.role === 'student' ? 'selected' : ''}>🎓 بەژداربوو</option>
               <option value="teacher" ${prof.role === 'teacher' ? 'selected' : ''}>👨‍🏫 مامۆستا</option>
-              <option value="new_student" ${prof.role === 'new_student' ? 'selected' : ''}>🔰 قوتابی تازە</option>
+              <option value="new_student" ${prof.role === 'new_student' ? 'selected' : ''}>🔰 بەژداربووی تازە</option>
               <option value="guest" ${prof.role === 'guest' ? 'selected' : ''}>👁️ میوان (چاودێر)</option>
               <option value="admin" ${prof.role === 'admin' ? 'selected' : ''}>🛡️ ئەدمین</option>
             </select>
@@ -10321,9 +10321,9 @@ async function deleteUserAccount(userId, fullName) {
 }
 
 async function changeRole(userId, newRole) {
-  let roleName = 'قوتابی';
+  let roleName = 'بەژداربوو';
   if (newRole === 'admin') roleName = 'ئەدمین';
-  if (newRole === 'new_student') roleName = 'قوتابی تازە 🔰';
+  if (newRole === 'new_student') roleName = 'بەژداربووی تازە 🔰';
   if (newRole === 'guest') roleName = 'میوان 👁️';
 
   if (!confirm(`ئایا دڵنیایت لە گۆڕینی پلەی ئەم بەکارهێنەرە بۆ (${roleName})؟`)) {
@@ -11192,13 +11192,13 @@ async function loadPendingUsersList() {
         </div>
 
         <div class="grid grid-cols-2 sm:flex sm:items-center gap-1.5 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-700/50 w-full sm:w-auto">
-          <button onclick="approveUser(${u.id}, 'student')" class="px-3 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl font-bold text-xs shadow transition flex items-center justify-center gap-1 active:scale-95" title="پەسەندکردن وەک قوتابی ئاسایی">
-            <i class="fa-solid fa-graduation-cap"></i> قوتابی 🎓
+          <button onclick="approveUser(${u.id}, 'student')" class="px-3 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl font-bold text-xs shadow transition flex items-center justify-center gap-1 active:scale-95" title="پەسەندکردن وەک بەژداربوو">
+            <i class="fa-solid fa-graduation-cap"></i> بەژداربوو 🎓
           </button>
           <button onclick="approveUser(${u.id}, 'teacher')" class="px-3 py-2 bg-purple-700 hover:bg-purple-600 text-white rounded-xl font-bold text-xs shadow transition flex items-center justify-center gap-1.5 active:scale-95" title="پەسەندکردن وەک مامۆستا">
             <i class="fa-solid fa-graduation-cap text-white text-[11px]"></i> <span>مامۆستا</span>
           </button>
-          <button onclick="approveUser(${u.id}, 'new_student')" class="px-2.5 py-2 bg-teal-600 hover:bg-teal-500 text-white rounded-xl font-bold text-xs shadow transition flex items-center justify-center gap-1 active:scale-95" title="پەسەندکردن وەک قوتابی تازە (١ چات لە ٢٤ کاتژمێردا)">
+          <button onclick="approveUser(${u.id}, 'new_student')" class="px-2.5 py-2 bg-teal-600 hover:bg-teal-500 text-white rounded-xl font-bold text-xs shadow transition flex items-center justify-center gap-1 active:scale-95" title="پەسەندکردن وەک بەژداربووی تازە (١ چات لە ٢٤ کاتژمێردا)">
             <span>تازە 🔰</span>
           </button>
           <button onclick="approveUser(${u.id}, 'guest')" class="px-2.5 py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-xl font-bold text-xs shadow transition flex items-center justify-center gap-1 active:scale-95" title="پەسەندکردن وەک میوان (تەنها چاودێر)">
@@ -11355,7 +11355,7 @@ function renderAllUsersList() {
             <div class="flex items-center gap-1 bg-slate-900 border border-slate-700 px-2 py-1 rounded-xl">
               <span class="text-[10px] text-slate-400 font-bold">پلە:</span>
               <select onchange="changeRole(${u.id}, this.value)" class="bg-transparent text-xs text-white font-bold focus:outline-none cursor-pointer">
-                <option value="student" class="bg-slate-900 text-sky-400" ${u.role === 'student' ? 'selected' : ''}>🎓 قوتابی</option>
+                <option value="student" class="bg-slate-900 text-sky-400" ${u.role === 'student' ? 'selected' : ''}>🎓 بەژداربوو</option>
                 <option value="teacher" class="bg-slate-900 text-purple-400" ${u.role === 'teacher' ? 'selected' : ''}>👨‍🏫 مامۆستا</option>
                 <option value="new_student" class="bg-slate-900 text-teal-400" ${u.role === 'new_student' ? 'selected' : ''}>🔰 تازە</option>
                 <option value="guest" class="bg-slate-900 text-slate-400" ${u.role === 'guest' ? 'selected' : ''}>👁️ میوان</option>
@@ -15650,7 +15650,7 @@ async function loadPrivateConversations() {
 
         const isCurrent = activePrivateOtherUser && activePrivateOtherUser.id === otherId;
         const activeBg = isCurrent ? 'bg-sky-600/20 border-sky-500/50' : 'bg-slate-900/60 hover:bg-slate-800/80 border-slate-800';
-        const roleLabel = otherRole === 'super_admin' ? 'ئەدمین' : (otherRole === 'teacher' ? 'مامۆستا' : 'قوتابی');
+        const roleLabel = otherRole === 'super_admin' ? 'ئەدمین' : (otherRole === 'teacher' ? 'مامۆستا' : 'بەژداربوو');
         const roleColor = otherRole === 'teacher' ? 'text-emerald-400' : (otherRole === 'super_admin' || otherRole === 'admin' ? 'text-purple-400' : 'text-sky-400');
         const lastTime = c.last_message_at ? new Date(c.last_message_at).toLocaleTimeString('ku-IQ', { hour: '2-digit', minute: '2-digit' }) : '';
         const unreadHtml = c.unread_count > 0 
@@ -15697,7 +15697,7 @@ async function loadPrivateConversations() {
 async function openPrivateChatWithUser(targetUserId, targetName, targetRole, targetGender) {
   const isMaleStudent = currentUser && currentUser.role !== 'super_admin' && currentUser.role !== 'teacher' && currentUser.gender === 'male';
   if (isMaleStudent && targetRole === 'teacher' && targetGender === 'female') {
-    alert('بەپێی ڕێنماییەکان، قوتابی کوڕ ناتوانێت پەیوەندی بە مامۆستای ئافرەتەوە بکات.');
+    alert('بەپێی ڕێنماییەکان، بەژداربووی کوڕ ناتوانێت پەیوەندی بە مامۆستای ئافرەتەوە بکات.');
     return;
   }
 
@@ -15730,7 +15730,7 @@ async function openPrivateChatWithUser(targetUserId, targetName, targetRole, tar
   const avatarEl = document.getElementById('privateChatTargetAvatar');
   if (nameEl) nameEl.innerHTML = getUserDisplayName({ username: targetName, full_name: targetName });
   if (roleEl) {
-    roleEl.innerText = targetRole === 'super_admin' ? 'ئەدمین' : (targetRole === 'teacher' ? 'مامۆستا' : 'قوتابی');
+    roleEl.innerText = targetRole === 'super_admin' ? 'ئەدمین' : (targetRole === 'teacher' ? 'مامۆستا' : 'بەژداربوو');
   }
   if (avatarEl) {
     avatarEl.innerHTML = getGenderAvatarHtml(targetGender, 'w-full h-full p-0.5');
@@ -17339,7 +17339,7 @@ function openLiveParticipantActionModal(userId) {
   if (unameEl) unameEl.innerText = p.username ? `@${p.username}` : '';
   const roleEl = document.getElementById('liveParticipantModalRole');
   if (roleEl) {
-    const roleLabel = (p.role === 'super_admin' || p.role === 'admin') ? 'ئەدمین' : (p.role === 'teacher' ? 'مامۆستا' : 'قوتابی');
+    const roleLabel = (p.role === 'super_admin' || p.role === 'admin') ? 'ئەدمین' : (p.role === 'teacher' ? 'مامۆستا' : 'بەژداربوو');
     roleEl.innerText = roleLabel;
   }
 
@@ -17573,7 +17573,7 @@ function handleLiveLessonStateUpdate(state) {
 
       listEl.innerHTML = sortedParticipants.map(p => {
         const isMe = currentUser && Number(p.userId) === Number(currentUser.id);
-        const roleLabel = (p.role === 'super_admin' || p.role === 'admin') ? 'ئەدمین' : (p.role === 'teacher' ? 'مامۆستا' : 'قوتابی');
+        const roleLabel = (p.role === 'super_admin' || p.role === 'admin') ? 'ئەدمین' : (p.role === 'teacher' ? 'مامۆستا' : 'بەژداربوو');
         const roleColor = (p.role === 'super_admin' || p.role === 'admin') 
           ? 'bg-indigo-600/30 text-indigo-300 border-indigo-500/40' 
           : (p.role === 'teacher' ? 'bg-amber-600/30 text-amber-300 border-amber-500/40' : 'bg-slate-800/80 text-slate-400 border-slate-700/60');
@@ -21131,7 +21131,7 @@ async function loadAiSecurityStats() {
                 </div>
                 ${inc.user_role ? `
                   <span class="px-2 py-0.5 rounded-md bg-slate-800/80 text-slate-300 text-[10px] font-bold border border-slate-700/60">
-                    ${inc.user_role === 'student' ? 'قوتابی' : inc.user_role === 'teacher' ? 'مامۆستا' : inc.user_role === 'admin' ? 'ئەدمین' : inc.user_role === 'super_admin' ? 'سوپەر ئەدمین' : inc.user_role}
+                    ${inc.user_role === 'student' ? 'بەژداربوو' : inc.user_role === 'teacher' ? 'مامۆستا' : inc.user_role === 'admin' ? 'ئەدمین' : inc.user_role === 'super_admin' ? 'سوپەر ئەدمین' : inc.user_role}
                   </span>
                 ` : ''}
               </div>
@@ -21251,7 +21251,7 @@ function openIncidentDetailsModal(id) {
       </div>
       <div class="text-left shrink-0">
         <span class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 text-xs font-bold border border-slate-700 block text-center">
-          ${inc.user_role === 'student' ? 'قوتابی' : inc.user_role === 'teacher' ? 'مامۆستا' : inc.user_role === 'admin' ? 'ئەدمین' : inc.user_role === 'super_admin' ? 'سوپەر ئەدمین' : (inc.user_role || 'ئەندام')}
+          ${inc.user_role === 'student' ? 'بەژداربوو' : inc.user_role === 'teacher' ? 'مامۆستا' : inc.user_role === 'admin' ? 'ئەدمین' : inc.user_role === 'super_admin' ? 'سوپەر ئەدمین' : (inc.user_role || 'ئەندام')}
         </span>
       </div>
     </div>

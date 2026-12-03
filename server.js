@@ -3826,6 +3826,8 @@ async function executeAdvisorAction(actionName, args, reqUser, ioInstance) {
           'admin': 'admin',
           'خوێندکار': 'student',
           'قوتابی': 'student',
+          'بەژداربوو': 'student',
+          'بەشداربوو': 'student',
           'student': 'student',
           'میوان': 'guest',
           'guest': 'guest'
@@ -5845,10 +5847,10 @@ app.post('/api/admin/role', authMiddleware, requireMemberManager, (req, res) => 
   
   io.emit('role_changed', { user_id, new_role: role });
 
-  let roleNameKurdish = 'قوتابی';
+  let roleNameKurdish = 'بەژداربوو';
   if (role === 'admin') roleNameKurdish = 'ئەدمین';
   if (role === 'teacher') roleNameKurdish = 'مامۆستا';
-  if (role === 'new_student') roleNameKurdish = 'قوتابی تازە';
+  if (role === 'new_student') roleNameKurdish = 'بەژداربووی تازە';
   if (role === 'guest') roleNameKurdish = 'میوان';
 
   res.json({ success: true, message: `پلەکەی بە سەرکەوتوویی کرا بە ${roleNameKurdish}` });
@@ -10122,7 +10124,7 @@ io.on('connection', (socket) => {
       if (freshUser.role === 'new_student') {
         const count24h = messages.getUserMessageCountLast24h(freshUser.id);
         if (count24h >= 1) {
-          socket.emit('error_message', '⚠️ وەک قوتابی تازە، لە شەو و ڕۆژێکدا (٢٤ کاتژمێر) تەنها بۆت هەیە یەک پەیام بنێریت!');
+          socket.emit('error_message', '⚠️ وەک بەژداربووی تازە، لە شەو و ڕۆژێکدا (٢٤ کاتژمێر) تەنها بۆت هەیە یەک پەیام بنێریت!');
           return;
         }
       }
