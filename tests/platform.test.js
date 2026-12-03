@@ -7,6 +7,7 @@ const { isAllowedUpload } = require('../middleware/uploads');
 const { normalizeKurdishArabic } = require('../lib/search');
 const { createBackupManager } = require('../lib/backup');
 const { validateRegistrationPayload, validateThreePartName } = require('../lib/registration');
+const { validateDreamProfilePayload } = require('../lib/dreamProfile');
 const { normalizePhoneNumber, createOTP, verifyOTP, isPhoneVerified, clearOTP } = require('../lib/otp');
 const { addComment, getComments, deleteComment } = require('../lib/comments');
 const { db, dbPath } = require('../db');
@@ -255,5 +256,75 @@ test('Public comments work for poems, articles, and dreams without polluting DB 
       headers: { 'x-client-id': testClientId }
     });
     assert.equal(delRes.status, 200);
+  }
+});
+
+test('Dream profile validator strictly enforces max 15 chars for name/city/profession, numeric age, marital status & gender', () => {
+  const validProfile = {
+    name: 'کاروان',
+    age: '٢٨',
+    marital_status: 'married',
+    city: 'هەولێر',
+    profession: 'مامۆستا',
+    gender: 'male'
+  };
+  const ok = validateDreamProfilePayload(validProfile);
+  assert.equal(ok.valid, true);
+  assert.equal(ok.data.age, 28);
+
+  // Reject > 15 chars
+  assert.equal(validateDreamProfilePayload({ ...validProfile, name: 'ناوێکی زۆر درێژتر لە پازدە پیت' }).field, 'name');
+  assert.equal(validateDreamProfilePayload({ ...validProfile, city: 'شارێکی زۆر درێژتر لە پازدە پیت' }).field, 'city');
+  assert.equal(validateDreamProfilePayload({ ...validProfile, profession: 'پیشەیەکی زۆر درێژتر لە پازدە پیت' }).field, 'profession');
+
+  // Reject non-numeric or invalid age
+  assert.equal(validateDreamProfilePayload({ ...validProfile, age: 'بیست' }).field, 'age');
+  assert.equal(validateDreamProfilePayload({ ...validProfile, age: '2' }).field, 'age');
+
+  // Reject missing marital status or gender
+  assert.equal(validateDreamProfilePayload({ ...validProfile, marital_status: '' }).field, 'marital_status');
+  assert.equal(validateDreamProfilePayload({ ...validProfile, gender: '' }).field, 'gender');
+});
+
+test('Dream API rejects incomplete profile and blocks dreamer text messages (voice-only required)', async () => {
+  const badRes = await fetch(`${BASE_URL}/api/dream/start`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name: 'کاروان', gender: 'male', isGuestTest: true })
+  });
+  assert.equal(badRes.status, 400);
+
+  const startRes = await fetch(`${BASE_URL}/api/dream/start`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      name: 'تێستی_خەون',
+      age: 29,
+      marital_status: 'single',
+      city: 'سلێمانی',
+      profession: 'قوتابی',
+      gender: 'male',
+      isGuestTest: true
+    })
+  });
+  assert.equal(startRes.status, 200);
+  const startData = await startRes.json();
+  assert.equal(startData.success, true);
+  assert.equal(startData.session.profileComplete, true);
+
+  try {
+    const msgRes = await fetch(`${BASE_URL}/api/dream/message`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-dream-token': startData.token
+      },
+      body: JSON.stringify({ content: 'سڵاو ئەمە دەقە' })
+    });
+    assert.equal(msgRes.status, 403);
+    const msgData = await msgRes.json();
+    assert.equal(msgData.voiceOnly, true);
+  } finally {
+    db.prepare('DELETE FROM dream_sessions WHERE id = ?').run(startData.session.id);
   }
 });

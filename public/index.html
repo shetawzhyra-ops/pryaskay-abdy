@@ -1545,7 +1545,7 @@ body.light-theme #mainMenuDrawerPanel .overflow-y-auto button:not(#drawerCreateG
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Reem+Kufi:wght@600;700&family=Amiri+Quran&family=Amiri:ital,wght@0,400;0,700;1,400&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Scheherazade+New:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/style.css?v=112.0&t=1797430000">
+<link rel="stylesheet" href="/css/style.css?v=113.0&t=1797500000">
 <style>
 /* Pre-render instant visibility rules: prevent landing page from flashing on refresh */
 html.in-app-mode #landingPage,
@@ -1808,7 +1808,7 @@ background: rgba(56, 189, 248, 0.85);
   <!-- Inside Application Modern Heritage / Manuscript Luxe Style -->
   <link id="appHeritageCss" rel="stylesheet" href="/css/app-heritage.css?v=15.0&t=1797450000">
   <!-- Inside Application Nocturnal Emerald-Obsidian Dark Mode -->
-  <link id="appDarkThemeCss" rel="stylesheet" href="/css/app-dark-theme.css?v=10.0&t=1796280000">
+  <link id="appDarkThemeCss" rel="stylesheet" href="/css/app-dark-theme.css?v=11.0&t=1797500000">
 </head>
 <body class="light-theme light-mode bg-slate-950 text-slate-100 min-h-screen flex flex-col antialiased selection:bg-amber-400 selection:text-slate-950 in-landing">
 <!-- ================= QURANIC AYAH INTRO SPLASH ================= -->
@@ -5599,8 +5599,8 @@ class="w-full bg-slate-800/90 border border-slate-700/70 rounded-xl pr-8 pl-3 py
 </div>
 </div>
 <!-- ================= MODAL: DREAM CONSULTATION ENTRY / ONBOARDING ================= -->
-<div id="dreamAuthModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md">
-<div class="bg-slate-900 border border-purple-500/40 rounded-3xl p-5 md:p-6 w-full max-w-md shadow-2xl relative text-right">
+<div id="dreamAuthModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/80 backdrop-blur-md">
+<div class="bg-slate-900 border border-purple-500/40 rounded-3xl p-5 md:p-6 w-full max-w-md max-h-[92vh] overflow-y-auto shadow-2xl relative text-right">
 <div class="flex items-center justify-between pb-3 border-b border-purple-500/20 mb-4">
 <div class="flex items-center gap-2">
 <div class="w-9 h-9 rounded-xl bg-[#080c1b] border border-amber-400/50 flex items-center justify-center text-lg shadow-md shrink-0">
@@ -5608,7 +5608,7 @@ class="w-full bg-slate-800/90 border border-slate-700/70 rounded-xl pr-8 pl-3 py
 </div>
 <div>
 <h3 class="font-black text-sm md:text-base text-white">بەشی لێکدانەوەی خەون</h3>
-<p class="text-[11px] text-purple-300">پەیوەندی ڕاستەوخۆ و تایبەت لەگەڵ بەڕێوەبەر</p>
+<p class="text-[11px] text-purple-300">پەیوەندی ڕاستەوخۆ و تایبەت لەگەڵ مامۆستا</p>
 </div>
 </div>
 <div class="flex items-center gap-1.5 shrink-0">
@@ -5617,34 +5617,76 @@ class="w-full bg-slate-800/90 border border-slate-700/70 rounded-xl pr-8 pl-3 py
 </button>
 </div>
 </div>
-<div class="space-y-4">
+<div class="space-y-3.5">
 <div class="p-3 rounded-2xl bg-purple-950/40 border border-purple-500/30 text-xs text-purple-200 leading-relaxed">
-ئەم بەشە بە تەواوی نهێنییە و جیاوازە لە گروپ چات. خەونەکەت تەنها لای بەڕێوەبەر نیشان دەدرێت و دەتوانیت بە دەق، دەنگ (ڤۆیس) یان پەیوەندی تەلەفۆنی ڕاستەوخۆ قسە بکەیت.
+ئەم بەشە بە تەواوی نهێنییە. سەرەتا زانیارییە پێویستەکان بە دروستی پڕ بکەرەوە؛ دوای داخڵبوون <b>تەنها بە نامەی دەنگی (ڤۆیس)</b> دەتوانیت خەونەکەت بۆ مامۆستا بنێریت.
 </div>
 <div id="dreamAuthStatusBadge" class="p-2.5 rounded-xl bg-emerald-950/40 border border-emerald-500/40 text-xs text-emerald-300 font-bold flex items-center gap-2">
 <span id="dreamAuthStatusDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
 <span id="dreamAuthStatusText">بەڕێوەبەر لە هێڵە و ئامادەیە بۆ وەڵامدانەوە 🟢</span>
 </div>
+<div id="dreamAuthFormError" class="hidden p-2.5 rounded-xl bg-rose-950/70 border border-rose-500/50 text-xs font-bold text-rose-200"></div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
 <div>
-<label class="block text-xs font-bold text-slate-300 mb-1.5">ناوی تۆ (ناوی خۆت یان خوازراو)</label>
-<input type="text" id="dreamerNameInput" required class="w-full px-3.5 py-2.5 bg-slate-800/80 border border-slate-700 rounded-xl text-sm focus:outline-none focus:border-purple-500 text-white">
+<div class="flex items-center justify-between mb-1">
+<label class="block text-xs font-bold text-slate-300">ناوی خۆت <span class="text-rose-500">*</span></label>
+<span class="text-[10px] text-amber-300 font-bold">زۆرترین ١٥ پیت</span>
+</div>
+<input type="text" id="dreamerNameInput" maxlength="15" oninput="clampDreamTextInput(this, 15)" required placeholder="تەنها ناوی خۆت (تا ١٥ پیت)" class="w-full px-3.5 py-2.5 bg-slate-800/80 border border-slate-700 rounded-xl text-sm focus:outline-none focus:border-purple-500 text-white">
 </div>
 <div>
-<label class="block text-xs font-bold text-slate-300 mb-1.5">ڕەگەز</label>
+<div class="flex items-center justify-between mb-1">
+<label class="block text-xs font-bold text-slate-300">تەمەن <span class="text-rose-500">*</span></label>
+<span class="text-[10px] text-amber-300 font-bold">تەنها ژمارە</span>
+</div>
+<input type="text" id="dreamerAgeInput" inputmode="numeric" maxlength="3" oninput="clampDreamAgeInput(this)" required placeholder="نموونە: 28" class="w-full px-3.5 py-2.5 bg-slate-800/80 border border-slate-700 rounded-xl text-sm focus:outline-none focus:border-purple-500 text-white">
+</div>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+<div>
+<div class="flex items-center justify-between mb-1">
+<label class="block text-xs font-bold text-slate-300">شار <span class="text-rose-500">*</span></label>
+<span class="text-[10px] text-amber-300 font-bold">زۆرترین ١٥ پیت</span>
+</div>
+<input type="text" id="dreamerCityInput" maxlength="15" oninput="clampDreamTextInput(this, 15)" required placeholder="نموونە: هەولێر" class="w-full px-3.5 py-2.5 bg-slate-800/80 border border-slate-700 rounded-xl text-sm focus:outline-none focus:border-purple-500 text-white">
+</div>
+<div>
+<div class="flex items-center justify-between mb-1">
+<label class="block text-xs font-bold text-slate-300">پیشە <span class="text-rose-500">*</span></label>
+<span class="text-[10px] text-amber-300 font-bold">زۆرترین ١٥ پیت</span>
+</div>
+<input type="text" id="dreamerProfessionInput" maxlength="15" oninput="clampDreamTextInput(this, 15)" required placeholder="نموونە: قوتابی، مامۆستا" class="w-full px-3.5 py-2.5 bg-slate-800/80 border border-slate-700 rounded-xl text-sm focus:outline-none focus:border-purple-500 text-white">
+</div>
+</div>
+<div>
+<label class="block text-xs font-bold text-slate-300 mb-1.5">باری خێزانی (هاوسەرگیری) <span class="text-rose-500">*</span></label>
 <div class="grid grid-cols-2 gap-2">
-<label class="flex items-center gap-2 p-2.5 rounded-xl border border-[#9c784e]/30 bg-[#fbf7f0] cursor-pointer hover:border-sky-600">
-<input type="radio" name="dreamerGenderRadio" value="male" checked class="text-sky-500 focus:ring-0">
-<img src="/images/avatar_male.svg?v=3.0" class="w-4 h-4 rounded-full inline-block" alt="">
-<span class="text-xs font-bold text-sky-400">نێر (کوڕ)</span>
+<label class="flex items-center justify-center gap-2 p-2.5 rounded-xl border border-[#9c784e]/35 bg-[#fbf7f0] cursor-pointer hover:border-amber-600 transition has-[:checked]:border-amber-600 has-[:checked]:ring-2 has-[:checked]:ring-amber-500/35">
+<input type="radio" name="dreamerMaritalRadio" value="married" class="accent-amber-600 focus:ring-0">
+<span class="text-xs font-bold text-[#361c0c]">💍 هاوسەرگیری کردووە</span>
 </label>
-<label class="flex items-center gap-2 p-2.5 rounded-xl border border-[#9c784e]/30 bg-[#fbf7f0] cursor-pointer hover:border-pink-600">
+<label class="flex items-center justify-center gap-2 p-2.5 rounded-xl border border-[#9c784e]/35 bg-[#fbf7f0] cursor-pointer hover:border-amber-600 transition has-[:checked]:border-amber-600 has-[:checked]:ring-2 has-[:checked]:ring-amber-500/35">
+<input type="radio" name="dreamerMaritalRadio" value="single" class="accent-amber-600 focus:ring-0">
+<span class="text-xs font-bold text-[#361c0c]">هاوسەرگیری نەکردووە</span>
+</label>
+</div>
+</div>
+<div>
+<label class="block text-xs font-bold text-slate-300 mb-1.5">ڕەگەز <span class="text-rose-500">*</span></label>
+<div class="grid grid-cols-2 gap-2">
+<label class="flex items-center justify-center gap-2 p-2.5 rounded-xl border border-[#9c784e]/30 bg-[#fbf7f0] cursor-pointer hover:border-sky-600 transition has-[:checked]:border-sky-600 has-[:checked]:ring-2 has-[:checked]:ring-sky-500/35">
+<input type="radio" name="dreamerGenderRadio" value="male" class="text-sky-500 focus:ring-0">
+<img src="/images/avatar_male.svg?v=3.0" class="w-4 h-4 rounded-full inline-block" alt="">
+<span class="text-xs font-bold text-sky-600">نێر (کوڕ)</span>
+</label>
+<label class="flex items-center justify-center gap-2 p-2.5 rounded-xl border border-[#9c784e]/30 bg-[#fbf7f0] cursor-pointer hover:border-pink-600 transition has-[:checked]:border-pink-600 has-[:checked]:ring-2 has-[:checked]:ring-pink-500/35">
 <input type="radio" name="dreamerGenderRadio" value="female" class="text-pink-500 focus:ring-0">
 <img src="/images/avatar_female.svg?v=3.0" class="w-4 h-4 rounded-full inline-block" alt="">
-<span class="text-xs font-bold text-pink-400">مێ (کچ - محاجبە)</span>
+<span class="text-xs font-bold text-pink-600">مێ (کچ - محاجبە)</span>
 </label>
 </div>
 </div>
-<button onclick="submitDreamerStart()" class="w-full py-3 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 text-white font-bold rounded-xl shadow-lg transition flex items-center justify-center gap-2">
+<button type="button" onclick="submitDreamerStart()" class="w-full py-3 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 text-white font-bold rounded-xl shadow-lg transition flex items-center justify-center gap-2 cursor-pointer">
 <span>دەستپێکردن و چوونە چاتی خەون</span>
 <i class="fa-solid fa-arrow-left"></i>
 </button>
@@ -5714,24 +5756,16 @@ class="w-full bg-slate-800/90 border border-slate-700/70 rounded-xl pr-8 pl-3 py
 </button>
 </div>
 </div>
-<!-- Input Bar -->
-<div class="p-2.5 sm:p-3 bg-[#eee0cc] border-t border-[#9c784e]/30 flex items-center gap-2 shrink-0">
-<!-- Voice Record Button -->
-<button id="dreamRecordVoiceBtn" onclick="toggleDreamVoiceRecording(false)" class="w-10 h-10 rounded-xl bg-[#fbf7f0] hover:bg-[#e4d4bd] text-[#b45309] border border-[#9c784e]/40 flex items-center justify-center text-sm transition active:scale-95 shrink-0 shadow-sm cursor-pointer" title="تۆمارکردنی ڤۆیس">
-<i class="fa-solid fa-microphone"></i>
+<!-- Input Bar (Strictly Voice Only for Dreamers) -->
+<div id="dreamerVoiceOnlyBar" class="p-3 bg-[#eee0cc] border-t border-[#9c784e]/35 flex flex-col items-center gap-1.5 shrink-0">
+<button type="button" id="dreamRecordVoiceBtn" onclick="toggleDreamVoiceRecording(false)" class="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-amber-500 via-amber-600 to-amber-700 hover:brightness-105 text-white font-black text-xs sm:text-sm flex items-center justify-center gap-2.5 transition active:scale-[0.99] shadow-lg shadow-amber-600/25 border border-amber-400/50 cursor-pointer" title="تۆمارکردنی نامەی دەنگی">
+<i class="fa-solid fa-microphone text-base animate-pulse"></i>
+<span>تۆمارکردنی نامەی دەنگی (خەونەکەت بە دەنگ بنێرە)</span>
 </button>
-<!-- Text Input -->
-<input 
-type="text" 
-id="dreamTextInput" 
-placeholder="خەونەکەت بە کورتی یان بە وردی بنووسە..." 
-class="flex-1 px-3.5 py-2.5 bg-[#ffffff] border border-[#9c784e]/35 rounded-xl text-xs md:text-sm text-[#361c0c] focus:outline-none focus:border-amber-500"
-onkeydown="if(event.key === 'Enter') sendDreamTextMessage(false)"
->
-<!-- Send Button -->
-<button onclick="sendDreamTextMessage(false)" class="w-10 h-10 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:brightness-105 text-white flex items-center justify-center text-sm shadow transition active:scale-95 shrink-0 cursor-pointer" title="ناردن">
-<i class="fa-solid fa-paper-plane"></i>
-</button>
+<p class="text-[11px] font-bold text-[#6b4829] flex items-center gap-1">
+<i class="fa-solid fa-circle-info text-amber-700 text-[10px]"></i>
+<span>ناردنی دەق ناچالاکە — تەنها بە نامەی دەنگی (ڤۆیس) دەتوانیت خەون بنێریت</span>
+</p>
 </div>
 </div>
 </div>
@@ -5824,6 +5858,7 @@ onkeydown="if(event.key === 'Enter') sendDreamTextMessage(false)"
 <span id="dreamAdminInterpretedCountNum" class="font-mono font-bold text-white">0</span>
 </span>
 </div>
+<div id="dreamAdminProfileMeta" class="hidden flex items-center gap-1.5 flex-wrap mt-1 text-[10px]"></div>
 <span id="dreamAdminChatStatus" class="text-[9px] md:text-[10px] text-slate-400 block truncate">کاتی دەستپێکردن</span>
 </div>
 </div>
@@ -8539,7 +8574,7 @@ class="w-full bg-slate-950/80 border border-slate-700 rounded-xl px-3 py-2 text-
 <!-- Shared Poem Media Helper -->
 <script src="/js/poem-media.js?v=2.0&t=1796510000"></script>
 <!-- Main Application Logic -->
-<script src="/js/app.js?v=153.0&t=1797420000"></script>
+<script src="/js/app.js?v=154.0&t=1797500000"></script>
 <!-- Store Compliance (Account Deletion, UGC Report & User Blocking) -->
 <script src="/js/compliance.js?v=1.0&t=1796090000"></script>
   <!-- PWA & Android App Installation Controller -->
@@ -8676,9 +8711,9 @@ class="w-full bg-slate-950/80 border border-slate-700 rounded-xl px-3 py-2 text-
     </div>
   </div>
 <div id="dreamDirectPromptModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/80 backdrop-blur-md animate-fade-in">
-<div class="w-full max-w-md bg-gradient-to-b from-[#f4e9d8] via-[#efe3d1] to-[#e4d4bd] border border-[#9c784e]/40 rounded-3xl p-6 sm:p-7 shadow-2xl relative text-right text-[#361c0c]">
+<div class="w-full max-w-md max-h-[92vh] overflow-y-auto bg-gradient-to-b from-[#f4e9d8] via-[#efe3d1] to-[#e4d4bd] border border-[#9c784e]/40 rounded-3xl p-5 sm:p-6 shadow-2xl relative text-right text-[#361c0c]">
 <!-- Top Modal Bar -->
-<div class="flex items-center justify-between pb-4 border-b border-[#9c784e]/25 mb-4 !bg-transparent">
+<div class="flex items-center justify-between pb-3.5 border-b border-[#9c784e]/25 mb-3.5 !bg-transparent">
 <div class="flex items-center gap-2.5">
 <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 text-white border border-amber-300/60 flex items-center justify-center text-lg shadow-md shrink-0">
 <span>🌙</span>
@@ -8693,31 +8728,102 @@ class="w-full bg-slate-950/80 border border-slate-700 rounded-xl px-3 py-2 text-
 </button>
 </div>
 <!-- Form Body -->
-<form onsubmit="handleDirectDreamSubmit(event)" class="space-y-4">
-<div class="p-3.5 rounded-2xl bg-[#fbf7f0] border border-[#9c784e]/30 border-r-4 border-r-amber-500 text-xs text-[#54371f] leading-relaxed font-medium shadow-sm">
-خەونەکەت بە تەواوی نهێنی و پارێزراو دەمێنێتەوە. تکایە ناوت و ڕەگەزەکەت دیاری بکە بۆ ئەوەی ڕاستەوخۆ دەست بە چات بکەیت.
+<form onsubmit="handleDirectDreamSubmit(event)" class="space-y-3.5">
+<div class="p-3 rounded-2xl bg-[#fbf7f0] border border-[#9c784e]/30 border-r-4 border-r-amber-500 text-xs text-[#54371f] leading-relaxed font-medium shadow-sm">
+خەونەکەت بە تەواوی نهێنی دەمێنێتەوە. سەرەتا هەموو زانیارییە پێویستەکان بنووسە؛ دوای داخڵبوون <b>تەنها بە نامەی دەنگی (ڤۆیس)</b> دەتوانیت خەونەکەت بۆ مامۆستا بنێریت.
 </div>
-<!-- Name Input -->
+<div id="directDreamFormError" class="hidden p-2.5 rounded-xl bg-rose-100 border border-rose-400 text-xs font-bold text-rose-800"></div>
+<!-- Name & Age -->
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
 <div>
-<label class="block text-xs font-bold text-[#361c0c] mb-1.5">
-ناوی تۆ (ناوی خۆت یان خوازراو):
-</label>
+<div class="flex items-center justify-between mb-1">
+<label class="block text-xs font-bold text-[#361c0c]">ناوی خۆت <span class="text-rose-600">*</span></label>
+<span class="text-[10px] font-bold text-[#9a3412]">زۆرترین ١٥ پیت</span>
+</div>
 <input 
 type="text" 
 id="directDreamerName" 
-placeholder="ناوت لێرە بنووسە..." 
+maxlength="15" 
+oninput="clampDreamTextInput(this, 15)" 
+placeholder="تەنها ناوی خۆت بنووسە..." 
 required 
 class="w-full px-3.5 py-2.5 bg-[#ffffff] border border-[#9c784e]/35 rounded-xl text-sm font-medium text-[#361c0c] placeholder-[#a16207]/70 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 shadow-sm transition"
 >
 </div>
-<!-- Gender Selection -->
+<div>
+<div class="flex items-center justify-between mb-1">
+<label class="block text-xs font-bold text-[#361c0c]">تەمەن <span class="text-rose-600">*</span></label>
+<span class="text-[10px] font-bold text-[#9a3412]">تەنها ژمارە</span>
+</div>
+<input 
+type="text" 
+id="directDreamerAge" 
+inputmode="numeric" 
+maxlength="3" 
+oninput="clampDreamAgeInput(this)" 
+placeholder="نموونە: 28" 
+required 
+class="w-full px-3.5 py-2.5 bg-[#ffffff] border border-[#9c784e]/35 rounded-xl text-sm font-medium text-[#361c0c] placeholder-[#a16207]/70 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 shadow-sm transition"
+>
+</div>
+</div>
+<!-- City & Profession -->
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+<div>
+<div class="flex items-center justify-between mb-1">
+<label class="block text-xs font-bold text-[#361c0c]">شار <span class="text-rose-600">*</span></label>
+<span class="text-[10px] font-bold text-[#9a3412]">زۆرترین ١٥ پیت</span>
+</div>
+<input 
+type="text" 
+id="directDreamerCity" 
+maxlength="15" 
+oninput="clampDreamTextInput(this, 15)" 
+placeholder="نموونە: هەولێر..." 
+required 
+class="w-full px-3.5 py-2.5 bg-[#ffffff] border border-[#9c784e]/35 rounded-xl text-sm font-medium text-[#361c0c] placeholder-[#a16207]/70 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 shadow-sm transition"
+>
+</div>
+<div>
+<div class="flex items-center justify-between mb-1">
+<label class="block text-xs font-bold text-[#361c0c]">پیشە <span class="text-rose-600">*</span></label>
+<span class="text-[10px] font-bold text-[#9a3412]">زۆرترین ١٥ پیت</span>
+</div>
+<input 
+type="text" 
+id="directDreamerProfession" 
+maxlength="15" 
+oninput="clampDreamTextInput(this, 15)" 
+placeholder="نموونە: قوتابی، مامۆستا..." 
+required 
+class="w-full px-3.5 py-2.5 bg-[#ffffff] border border-[#9c784e]/35 rounded-xl text-sm font-medium text-[#361c0c] placeholder-[#a16207]/70 focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 shadow-sm transition"
+>
+</div>
+</div>
+<!-- Marital Status Selection -->
 <div>
 <label class="block text-xs font-bold text-[#361c0c] mb-1.5">
-ڕەگەز دیاری بکە:
+ئایا هاوسەرگیریت کردووە؟ <span class="text-rose-600">*</span>
 </label>
 <div class="grid grid-cols-2 gap-2.5">
 <label class="flex items-center justify-center gap-2 p-2.5 rounded-xl border border-[#9c784e]/35 bg-[#fbf7f0] cursor-pointer hover:border-amber-600/60 transition-all has-[:checked]:bg-amber-500/15 has-[:checked]:border-amber-600 has-[:checked]:ring-2 has-[:checked]:ring-amber-500/25 shadow-sm">
-<input type="radio" name="directDreamerGender" value="male" checked class="accent-[#d97706] focus:ring-0">
+<input type="radio" name="directDreamerMarital" value="married" class="accent-[#d97706] focus:ring-0">
+<span class="text-xs font-bold text-[#361c0c]">💍 هاوسەرگیری کردووە</span>
+</label>
+<label class="flex items-center justify-center gap-2 p-2.5 rounded-xl border border-[#9c784e]/35 bg-[#fbf7f0] cursor-pointer hover:border-amber-600/60 transition-all has-[:checked]:bg-amber-500/15 has-[:checked]:border-amber-600 has-[:checked]:ring-2 has-[:checked]:ring-amber-500/25 shadow-sm">
+<input type="radio" name="directDreamerMarital" value="single" class="accent-[#d97706] focus:ring-0">
+<span class="text-xs font-bold text-[#361c0c]">هاوسەرگیری نەکردووە</span>
+</label>
+</div>
+</div>
+<!-- Gender Selection -->
+<div>
+<label class="block text-xs font-bold text-[#361c0c] mb-1.5">
+ڕەگەز دیاری بکە <span class="text-rose-600">*</span>
+</label>
+<div class="grid grid-cols-2 gap-2.5">
+<label class="flex items-center justify-center gap-2 p-2.5 rounded-xl border border-[#9c784e]/35 bg-[#fbf7f0] cursor-pointer hover:border-amber-600/60 transition-all has-[:checked]:bg-amber-500/15 has-[:checked]:border-amber-600 has-[:checked]:ring-2 has-[:checked]:ring-amber-500/25 shadow-sm">
+<input type="radio" name="directDreamerGender" value="male" class="accent-[#d97706] focus:ring-0">
 <img src="/images/avatar_male.svg?v=3.0" class="w-5 h-5 rounded-full inline-block" alt="">
 <span class="text-xs font-bold text-[#361c0c]">نێر (کوڕ)</span>
 </label>

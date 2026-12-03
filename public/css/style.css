@@ -13158,14 +13158,19 @@ html:not(.dark) :is(
   border-bottom: 1px solid rgba(156, 120, 78, 0.25) !important;
 }
 
-#dreamDirectPromptModal #directDreamerName {
+#dreamDirectPromptModal #directDreamerName,
+#dreamDirectPromptModal #directDreamerAge,
+#dreamDirectPromptModal #directDreamerCity,
+#dreamDirectPromptModal #directDreamerProfession {
   background: #ffffff !important;
   border-color: rgba(156, 120, 78, 0.35) !important;
   color: #361c0c !important;
 }
 
 #dreamDirectPromptModal #directDreamerName:focus,
-#dreamChatModal #dreamTextInput:focus {
+#dreamDirectPromptModal #directDreamerAge:focus,
+#dreamDirectPromptModal #directDreamerCity:focus,
+#dreamDirectPromptModal #directDreamerProfession:focus {
   outline: none !important;
   border-color: rgba(217, 119, 6, 0.85) !important;
   box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.20) !important;

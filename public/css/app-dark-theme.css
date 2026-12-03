@@ -693,6 +693,16 @@ html.dark #dreamChatModal #dreamMessagesContainer {
   background: #0e1713 !important;
 }
 
+html.dark #dreamChatModal #dreamerVoiceOnlyBar,
+html.dark #dreamChatModal #dreamVoiceRecordingBar {
+  background: rgba(14, 23, 18, 0.96) !important;
+  border-color: rgba(245, 158, 11, 0.24) !important;
+}
+
+html.dark #dreamChatModal #dreamerVoiceOnlyBar p {
+  color: #cbd5e1 !important;
+}
+
 html.dark #dreamAdminModal > div > div > aside,
 html.dark #dreamAdminModal #dreamAdminSessionsSidebar,
 html.dark #dreamSubmissionsSidebar,

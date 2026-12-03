@@ -6,6 +6,7 @@ const { createSearchEngine } = require('./lib/search');
 const { securityHeaders, createCorsOptions, authLimiter, publicWriteLimiter, apiGeneralLimiter } = require('./middleware/security');
 const { createUploadMiddleware } = require('./middleware/uploads');
 const { validateRegistrationPayload } = require('./lib/registration');
+const { validateDreamProfilePayload, isDreamProfileComplete } = require('./lib/dreamProfile');
 const { createOTP, verifyOTP, isPhoneVerified, clearOTP } = require('./lib/otp');
 const whatsappGateway = require('./lib/whatsapp');
 const { registerPublicPlatformRoutes } = require('./routes/publicContent');
@@ -9193,7 +9194,15 @@ function emitToDreamAdmins(event, payload) {
 // 1. Dreamer Start or Resume Session
 app.post('/api/dream/start', (req, res) => {
   try {
-    const { token, name, gender = 'male' } = req.body;
+    const {
+      token,
+      name,
+      gender,
+      age,
+      marital_status,
+      city,
+      profession
+    } = req.body || {};
 
     // Check if user is logged in
     let authedUser = null;
@@ -9214,32 +9223,66 @@ app.post('/api/dream/start', (req, res) => {
     if (token) {
       session = dreamSessions.findByToken(token);
     }
-    if (!session) {
-      // If student is logged in, their name must strictly be their account name!
-      const finalName = authedUser ? authedUser.full_name : (name || '').trim();
-      const finalGender = authedUser ? (authedUser.gender || gender) : gender;
 
-      if (!finalName) {
-        return res.status(400).json({ error: 'تکایە ناوت بنووسە' });
+    if (session && !isDreamProfileComplete(session)) {
+      const candidateGender = (authedUser && authedUser.gender) ? authedUser.gender : gender;
+      const check = validateDreamProfilePayload({
+        name,
+        gender: candidateGender,
+        age,
+        marital_status,
+        city,
+        profession
+      });
+      if (!check.valid) {
+        return res.status(400).json({ error: check.error, field: check.field, profileIncomplete: true });
       }
+      dreamSessions.updateProfile(session.id, check.data);
+      session = dreamSessions.findById(session.id);
+    }
+
+    if (!session) {
+      const candidateName = (name != null && String(name).trim())
+        ? String(name).trim()
+        : (authedUser ? String(authedUser.full_name || '').trim() : '');
+      const candidateGender = (authedUser && authedUser.gender) ? authedUser.gender : gender;
+
+      const check = validateDreamProfilePayload({
+        name: candidateName,
+        gender: candidateGender,
+        age,
+        marital_status,
+        city,
+        profession
+      });
+      if (!check.valid) {
+        return res.status(400).json({ error: check.error, field: check.field });
+      }
+
       const newToken = `dream_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
-      session = dreamSessions.create(newToken, finalName, finalGender === 'female' ? 'female' : 'male');
-      
-      // Add initial welcome system message with complete conditions and voice instructions
+      session = dreamSessions.create(newToken, check.data.name, check.data.gender, {
+        age: check.data.age,
+        marital_status: check.data.marital_status,
+        city: check.data.city,
+        profession: check.data.profession
+      });
+
+      const maritalLabel = check.data.marital_status === 'married' ? 'هاوسەرگیری کردووە' : 'هاوسەرگیری نەکردووە';
+      const genderLabel = check.data.gender === 'female' ? 'مێ' : 'نێر';
       const initialWelcome = `بەخێربێیت ${session.dreamer_name} بۆ بەشی لێکدانەوەی خەونەکان 🌙
 
-تکایە بۆ ئەوەی خەونەکەت بە جوانترین شێوە لێکبدرێتەوە، ئەم مەرج و زانیارییانەمان بۆ بنێرە:
-🎙️ ١. خەونەکەت بە نامەیەکی دەنگی (ڤۆیس) بە تەواوی باس بکە.
-👤 ٢. ناو و تەمەنت بڵێ.
-💍 ٣. ئایا هاوسەرگیریت کردووە یان نا؟
-💼 ٤. پیشە و ئیشت چییە؟
+📋 زانیارییە تۆمارکراوەکان:
+• ناو: ${session.dreamer_name} | ڕەگەز: ${genderLabel}
+• تەمەن: ${session.dreamer_age} ساڵ | باری خێزانی: ${maritalLabel}
+• شار: ${session.dreamer_city} | پیشە: ${session.dreamer_profession}
 
-📞 تێبینی: گەر ئێمە پەیوەندیمان کارا بوو (لەسەر هێڵ بووین)، دەتوانیت تەلەفۆن (تێل) ڕاستەوخۆ بکەیت.`;
+🎙️ ئاگاداری گرنگ: لەم بەشەدا ناردنی نامەی نووسین ناچالاکە؛ تکایە خەونەکەت تەنها بە نامەی دەنگی (ڤۆیس) تۆمار بکە و بینێرە بۆ مامۆستا.
+📞 تێبینی: گەر مامۆستا پەیوەندی کارا بوو (لەسەر هێڵ بوو)، دەتوانیت پەیوەندی دەنگیی ڕاستەوخۆ بکەیت.`;
 
       dreamMessages.create(
-        session.id, 
-        'system', 
-        'سیستەمی سیرین', 
+        session.id,
+        'system',
+        'سیستەمی سیرین',
         initialWelcome,
         'text'
       );
@@ -9249,6 +9292,10 @@ app.post('/api/dream/start', (req, res) => {
         id: session.id,
         dreamer_name: session.dreamer_name,
         dreamer_gender: session.dreamer_gender,
+        dreamer_age: session.dreamer_age,
+        dreamer_marital_status: session.dreamer_marital_status,
+        dreamer_city: session.dreamer_city,
+        dreamer_profession: session.dreamer_profession,
         created_at: session.created_at
       });
     }
@@ -9261,6 +9308,11 @@ app.post('/api/dream/start', (req, res) => {
         id: session.id,
         dreamer_name: session.dreamer_name,
         dreamer_gender: session.dreamer_gender,
+        dreamer_age: session.dreamer_age,
+        dreamer_marital_status: session.dreamer_marital_status,
+        dreamer_city: session.dreamer_city,
+        dreamer_profession: session.dreamer_profession,
+        profileComplete: isDreamProfileComplete(session),
         status: session.status
       },
       messages: msgs
@@ -9286,6 +9338,11 @@ app.get('/api/dream/session', (req, res) => {
         id: session.id,
         dreamer_name: session.dreamer_name,
         dreamer_gender: session.dreamer_gender,
+        dreamer_age: session.dreamer_age,
+        dreamer_marital_status: session.dreamer_marital_status,
+        dreamer_city: session.dreamer_city,
+        dreamer_profession: session.dreamer_profession,
+        profileComplete: isDreamProfileComplete(session),
         status: session.status
       },
       messages: msgs
@@ -9295,27 +9352,31 @@ app.get('/api/dream/session', (req, res) => {
   }
 });
 
-// 3. Send Message in Dream Chat (Dreamer or Super Admin ONLY)
+// 3. Send Message in Dream Chat (Staff text/voice; Dreamers strictly VOICE ONLY)
 app.post('/api/dream/message', async (req, res) => {
   try {
     const dreamToken = req.headers['x-dream-token'];
     const authHeader = req.headers['authorization'];
     const { sessionId, content } = req.body;
+
+    if (dreamToken) {
+      // Strictly reject text messages from dreamers — voice messages are mandatory
+      const session = dreamSessions.findByToken(dreamToken);
+      if (!session) return res.status(403).json({ error: 'ڕێگاپێدراو نییە' });
+      return res.status(403).json({
+        error: 'ناردنی نامەی نووسین قەدەغەیە؛ تکایە خەونەکەت تەنها بە نامەی دەنگی (ڤۆیس) بنێرە 🎙️',
+        voiceOnly: true
+      });
+    }
+
     if (!content || !content.trim()) return res.status(400).json({ error: 'پەیام بەتاڵە' });
 
     let senderType = '';
     let senderName = '';
     let targetSessionId = null;
 
-    if (dreamToken) {
-      // Sent by dreamer
-      const session = dreamSessions.findByToken(dreamToken);
-      if (!session) return res.status(403).json({ error: 'ڕێگاپێدراو نییە' });
-      targetSessionId = session.id;
-      senderType = 'dreamer';
-      senderName = session.dreamer_name;
-    } else if (authHeader) {
-      // Sent by logged in user
+    if (authHeader) {
+      // Sent by logged in staff user
       const token = authHeader.split(' ')[1];
       if (!token) return res.status(401).json({ error: 'تکایە سەرەتا بچۆ ژوورەوە' });
       const decoded = jwt.verify(token, JWT_SECRET);
@@ -9445,7 +9506,17 @@ app.post('/api/dream/upload-voice', upload.single('voice'), (req, res) => {
 
     if (dreamToken) {
       const session = dreamSessions.findByToken(dreamToken);
-      if (!session) return res.status(403).json({ error: 'ڕێگاپێدراو نییە' });
+      if (!session) {
+        try { if (req.file && fs.existsSync(req.file.path)) fs.unlinkSync(req.file.path); } catch (e) {}
+        return res.status(403).json({ error: 'ڕێگاپێدراو نییە' });
+      }
+      if (!isDreamProfileComplete(session)) {
+        try { if (req.file && fs.existsSync(req.file.path)) fs.unlinkSync(req.file.path); } catch (e) {}
+        return res.status(400).json({
+          error: 'تکایە سەرەتا تەواوی زانیارییە داواکراوەکان (ناو، تەمەن، باری خێزانی، شار، پیشە و ڕەگەز) پڕبکەرەوە.',
+          profileIncomplete: true
+        });
+      }
       targetSessionId = session.id;
       senderType = 'dreamer';
       senderName = session.dreamer_name;
@@ -9503,24 +9574,8 @@ app.post('/api/dream/upload-voice', upload.single('voice'), (req, res) => {
       }
     }
 
-    // Automated questionnaire if dreamer sends voice as first interaction
+    // No redundant questionnaire needed because profile is required before entering dream chat
     const autoMessages = [];
-    if (senderType === 'dreamer' && !dreamMessages.hasAutoQuestions(targetSessionId)) {
-      const autoQ = `بەخێربێیت بۆ بەشی لێکدانەوەی خەونەکان
-
-تکایە بۆ ئەوەی خەونەکەت بە جوانترین شێوە لێکبدرێتەوە، ئەم زانیارییانەمان بۆ بنێرە:
-🎙️ ١. خەونەکەت بە نامەیەکی دەنگی (ڤۆیس) بە تەواوی باس بکە.
-👤 ٢. ناو و تەمەنت بڵێ.
-💍 ٣. ئایا هاوسەرگیریت کردووە یان نا؟
-💼 ٤. پیشە و ئیشت چییە؟
-
-📞 تێبینی: گەر ئێمە پەیوەندیمان کارا بوو (لەسەر هێڵ بووین)، دەتوانیت تەلەفۆن (تێل) ڕاستەوخۆ بکەیت.`;
-      const qMsg = dreamMessages.create(targetSessionId, 'system', 'سیستەمی سیرین', autoQ, 'text');
-      autoMessages.push(qMsg);
-      io.to(`dream_${targetSessionId}`).emit('dream_new_message', qMsg);
-      emitToDreamAdmins('dream_admin_new_message', { sessionId: targetSessionId, message: qMsg });
-      emitToDreamAdmins('dream_session_updated', { sessionId: targetSessionId, lastMessage: 'پرسیارەکانی لێکدانەوەی خەون' });
-    }
 
     res.json({ success: true, message: msg, auto_messages: autoMessages });
   } catch (err) {

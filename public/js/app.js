@@ -12794,13 +12794,133 @@ function stopRingtone() {
 
 // --- DREAMER FLOW (بەشی بەشداربووی خەون) ---
 
-// 1. Open Dream Section from Auth Screen
+// 1. Dreamer Profile Strict Validation & Input Clamping Helpers
+window.__pendingIncompleteDreamToken = null;
+
+function clampDreamTextInput(el, maxLen = 15) {
+  if (!el) return;
+  const chars = Array.from(el.value || '');
+  if (chars.length > maxLen) {
+    el.value = chars.slice(0, maxLen).join('');
+  }
+}
+
+function clampDreamAgeInput(el) {
+  if (!el) return;
+  const norm = normalizeAuthDigits(el.value || '');
+  const digits = norm.replace(/\D/g, '').slice(0, 3);
+  if (el.value !== digits) {
+    el.value = digits;
+  }
+}
+
+function showDreamFormError(errEl, msg, focusEl) {
+  if (errEl) {
+    errEl.textContent = msg;
+    errEl.classList.remove('hidden');
+  } else {
+    alert(msg);
+  }
+  if (focusEl && typeof focusEl.focus === 'function') {
+    try { focusEl.focus(); } catch (e) {}
+  }
+}
+
+function hideDreamFormError(errEl) {
+  if (errEl) {
+    errEl.textContent = '';
+    errEl.classList.add('hidden');
+  }
+}
+
+function validateDreamShortFieldClient(rawVal, label, maxLen = 15) {
+  const val = String(rawVal || '').replace(/\s+/g, ' ').trim();
+  if (!val) return { valid: false, error: `تکایە ${label} بنووسە (ئیجبارییە).` };
+  if (Array.from(val).length > maxLen) return { valid: false, error: `${label} نابێت لە ${maxLen} پیت زیاتر بێت.` };
+  const compact = val.replace(/\s+/g, '');
+  const hasLetters = /[A-Za-z\u0600-\u06FF]/.test(val);
+  const isJunk = (compact.length >= 4 && /^(.)\1+$/.test(compact)) || /^[.\-_!?@#$%^&*+=~/\\0-9٠-٩۰-۹]+$/.test(compact);
+  if (val.length < 2 || !hasLetters || isJunk) {
+    return { valid: false, error: `تکایە ${label} بە دروستی و بە وشە بنووسە.` };
+  }
+  return { valid: true, value: val };
+}
+
+function collectAndValidateDreamForm({ nameId, ageId, cityId, professionId, maritalRadioName, genderRadioName, errorId }) {
+  const errEl = document.getElementById(errorId);
+  hideDreamFormError(errEl);
+
+  const nameEl = document.getElementById(nameId);
+  const ageEl = document.getElementById(ageId);
+  const cityEl = document.getElementById(cityId);
+  const profEl = document.getElementById(professionId);
+
+  const nameRes = validateDreamShortFieldClient(nameEl?.value, 'ناوی خۆت', 15);
+  if (!nameRes.valid) {
+    showDreamFormError(errEl, nameRes.error, nameEl);
+    return null;
+  }
+
+  const ageDigits = normalizeAuthDigits(ageEl?.value || '').replace(/\D/g, '');
+  const ageNum = parseInt(ageDigits, 10);
+  if (!ageDigits || !/^\d+$/.test(ageDigits) || !Number.isFinite(ageNum) || ageNum < 5 || ageNum > 120) {
+    showDreamFormError(errEl, 'تکایە تەمەنت تەنها بە ژمارە بنووسە (٥ تا ١٢٠).', ageEl);
+    return null;
+  }
+
+  const cityRes = validateDreamShortFieldClient(cityEl?.value, 'ناوی شار', 15);
+  if (!cityRes.valid) {
+    showDreamFormError(errEl, cityRes.error, cityEl);
+    return null;
+  }
+
+  const profRes = validateDreamShortFieldClient(profEl?.value, 'پیشە', 15);
+  if (!profRes.valid) {
+    showDreamFormError(errEl, profRes.error, profEl);
+    return null;
+  }
+
+  const maritalRadio = document.querySelector(`input[name="${maritalRadioName}"]:checked`);
+  const marital_status = maritalRadio ? maritalRadio.value : '';
+  if (marital_status !== 'married' && marital_status !== 'single') {
+    showDreamFormError(errEl, 'تکایە دیاری بکە هاوسەرگیریت کردووە یان نا.');
+    return null;
+  }
+
+  const genderRadio = document.querySelector(`input[name="${genderRadioName}"]:checked`);
+  const gender = genderRadio ? genderRadio.value : ((currentUser && currentUser.gender) ? currentUser.gender : '');
+  if (gender !== 'male' && gender !== 'female') {
+    showDreamFormError(errEl, 'تکایە ڕەگەزەکەت (نێر یان مێ) دیاری بکە.');
+    return null;
+  }
+
+  return {
+    name: nameRes.value,
+    age: ageNum,
+    marital_status,
+    city: cityRes.value,
+    profession: profRes.value,
+    gender
+  };
+}
+
+function formatDreamMaritalLabel(status) {
+  if (status === 'married') return 'هاوسەرگیری کردووە';
+  if (status === 'single') return 'هاوسەرگیری نەکردووە';
+  return '';
+}
+
+window.clampDreamTextInput = clampDreamTextInput;
+window.clampDreamAgeInput = clampDreamAgeInput;
+
+// 1b. Open Dream Section from Auth / Drawer Screen
 async function openDreamSection() {
   if (currentUser && (currentUser.role === 'super_admin' || currentUser.role === 'admin' || currentUser.role === 'teacher')) {
     alert('تەنها قوتابیان و بەشداربووان دەتوانن خەون بنێرن بۆ لێکدانەوە.');
     return;
   }
 
+  window.__pendingIncompleteDreamToken = null;
   const dreamToken = localStorage.getItem('seereen_dream_token');
   if (dreamToken) {
     try {
@@ -12809,10 +12929,14 @@ async function openDreamSection() {
       });
       if (res.ok) {
         const data = await res.json();
-        currentDreamSession = data.session;
-        openDreamChatModalWithSession(data.session, data.messages);
-        initDreamSocket(dreamToken);
-        return;
+        if (data.session && data.session.profileComplete) {
+          currentDreamSession = data.session;
+          openDreamChatModalWithSession(data.session, data.messages);
+          initDreamSocket(dreamToken);
+          return;
+        }
+        // Existing legacy session lacks required info -> require filling profile before chat
+        window.__pendingIncompleteDreamToken = dreamToken;
       } else {
         localStorage.removeItem('seereen_dream_token');
       }
@@ -12832,35 +12956,33 @@ function openDreamAuthModal() {
   fetchDreamAvailability();
   const modal = document.getElementById('dreamAuthModal');
   if (modal) modal.classList.remove('hidden');
-  const nameInput = document.getElementById('dreamerNameInput');
-  const nameLabel = nameInput ? nameInput.previousElementSibling : null;
+  hideDreamFormError(document.getElementById('dreamAuthFormError'));
 
-  if (currentUser && currentUser.full_name) {
-    if (nameInput) {
-      nameInput.value = currentUser.full_name;
-      nameInput.readOnly = true;
-      nameInput.classList.add('bg-slate-800/50', 'cursor-not-allowed', 'opacity-85');
+  const nameInput = document.getElementById('dreamerNameInput');
+  if (nameInput) {
+    if (currentUser && currentUser.full_name) {
+      const firstWord = String(currentUser.full_name).trim().split(/\s+/)[0] || '';
+      nameInput.value = Array.from(firstWord).slice(0, 15).join('');
     }
-    if (nameLabel) {
-      nameLabel.innerHTML = 'ناوی قوتابی (ناوە فەرمییەکەت <i class="fa-solid fa-lock text-purple-400 text-xs"></i>)';
-    }
-    if (currentUser.gender) {
-      const radio = document.querySelector(`input[name="dreamerGenderRadio"][value="${currentUser.gender}"]`);
-      if (radio) radio.checked = true;
-      const radios = document.querySelectorAll('input[name="dreamerGenderRadio"]');
-      radios.forEach(r => r.disabled = true);
-    }
-  } else {
-    if (nameInput) {
-      nameInput.readOnly = false;
-      nameInput.classList.remove('bg-slate-800/50', 'cursor-not-allowed', 'opacity-85');
-    }
-    if (nameLabel) {
-      nameLabel.innerText = 'ناوی تۆ (ناوی خۆت یان خوازراو)';
-    }
-    const radios = document.querySelectorAll('input[name="dreamerGenderRadio"]');
-    radios.forEach(r => r.disabled = false);
+    nameInput.readOnly = false;
+    nameInput.classList.remove('bg-slate-800/50', 'cursor-not-allowed', 'opacity-85');
   }
+
+  const genderRadios = document.querySelectorAll('input[name="dreamerGenderRadio"]');
+  if (currentUser && currentUser.gender) {
+    genderRadios.forEach((r) => {
+      r.checked = (r.value === currentUser.gender);
+      r.disabled = true;
+    });
+  } else {
+    genderRadios.forEach((r) => {
+      r.checked = false;
+      r.disabled = false;
+    });
+  }
+
+  const maritalRadios = document.querySelectorAll('input[name="dreamerMaritalRadio"]');
+  maritalRadios.forEach((r) => { r.checked = false; });
 }
 
 function closeDreamAuthModal() {
@@ -12874,36 +12996,44 @@ async function submitDreamerStart() {
     return;
   }
 
-  const nameInput = document.getElementById('dreamerNameInput');
-  const name = (currentUser && currentUser.full_name) ? currentUser.full_name : (nameInput ? nameInput.value : '').trim();
-  if (!name) {
-    alert('تکایە ناوت بنووسە');
-    return;
-  }
-  const genderRadio = document.querySelector('input[name="dreamerGenderRadio"]:checked');
-  const gender = (currentUser && currentUser.gender) ? currentUser.gender : (genderRadio ? genderRadio.value : 'male');
+  const payload = collectAndValidateDreamForm({
+    nameId: 'dreamerNameInput',
+    ageId: 'dreamerAgeInput',
+    cityId: 'dreamerCityInput',
+    professionId: 'dreamerProfessionInput',
+    maritalRadioName: 'dreamerMaritalRadio',
+    genderRadioName: 'dreamerGenderRadio',
+    errorId: 'dreamAuthFormError'
+  });
+  if (!payload) return;
 
   try {
     const headers = { 'Content-Type': 'application/json' };
     if (token) headers['Authorization'] = `Bearer ${token}`;
 
+    const reqBody = { ...payload };
+    if (window.__pendingIncompleteDreamToken) {
+      reqBody.token = window.__pendingIncompleteDreamToken;
+    }
+
     const res = await fetch('/api/dream/start', {
       method: 'POST',
       headers,
-      body: JSON.stringify({ name, gender })
+      body: JSON.stringify(reqBody)
     });
     const data = await res.json();
     if (!res.ok) {
-      alert(data.error || 'هەڵەیەک ڕوویدا');
+      showDreamFormError(document.getElementById('dreamAuthFormError'), data.error || 'هەڵەیەک ڕوویدا');
       return;
     }
+    window.__pendingIncompleteDreamToken = null;
     localStorage.setItem('seereen_dream_token', data.token);
     currentDreamSession = data.session;
     closeDreamAuthModal();
     openDreamChatModalWithSession(data.session, data.messages);
     initDreamSocket(data.token);
   } catch (err) {
-    alert('پەیوەندی لەگەڵ سێرڤەر ناتەواوە');
+    showDreamFormError(document.getElementById('dreamAuthFormError'), 'پەیوەندی لەگەڵ سێرڤەر ناتەواوە');
   }
 }
 
@@ -13199,27 +13329,23 @@ function scrollDreamMessagesToBottom(isAdminView = false) {
   }
 }
 
-// 2. Send Text Message
+// 2. Send Text Message (Strictly Staff Only — Dreamers are Voice-Only)
 async function sendDreamTextMessage(isAdmin = false) {
-  const input = isAdmin 
-    ? document.getElementById('dreamAdminTextInput') 
-    : document.getElementById('dreamTextInput');
+  if (!isAdmin) {
+    alert('ناردنی نامەی نووسین قەدەغەیە؛ تکایە خەونەکەت تەنها بە نامەی دەنگی (ڤۆیس) بنێرە 🎙️');
+    return;
+  }
+  const input = document.getElementById('dreamAdminTextInput');
   if (!input) return;
   const content = input.value.trim();
   if (!content) return;
 
-  const headers = { 'Content-Type': 'application/json' };
-  const body = { content };
-
-  if (isAdmin) {
-    if (!activeDreamAdminSessionId) return;
-    headers['Authorization'] = `Bearer ${token}`;
-    body.sessionId = activeDreamAdminSessionId;
-  } else {
-    const dToken = localStorage.getItem('seereen_dream_token');
-    if (!dToken) return;
-    headers['x-dream-token'] = dToken;
-  }
+  if (!activeDreamAdminSessionId) return;
+  const headers = {
+    'Content-Type': 'application/json',
+    'Authorization': `Bearer ${token}`
+  };
+  const body = { content, sessionId: activeDreamAdminSessionId };
 
   input.value = '';
 
@@ -13234,14 +13360,7 @@ async function sendDreamTextMessage(isAdmin = false) {
       alert(data.error || 'هەڵەیەک ڕوویدا');
       return;
     }
-    if (isAdmin) {
-      appendDreamMessage(data.message, true);
-    } else {
-      appendDreamMessage(data.message, false);
-      if (data.auto_messages && Array.isArray(data.auto_messages)) {
-        data.auto_messages.forEach(m => appendDreamMessage(m, false));
-      }
-    }
+    appendDreamMessage(data.message, true);
   } catch (err) {
     alert('پەیوەندی ناتەواوە');
   }
@@ -13635,6 +13754,15 @@ function renderDreamAdminSessionsCards() {
       ? `<span class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-bold inline-flex items-center gap-1"><i class="fa-solid fa-circle-check text-[8px]"></i> لێکدراوەتەوە</span>`
       : `<span class="text-[9px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 font-bold inline-flex items-center gap-1"><i class="fa-regular fa-clock text-[8px]"></i> لێکنەدراوە</span>`;
 
+    const metaParts = [];
+    if (s.dreamer_age) metaParts.push(`${escapeHtml(String(s.dreamer_age))} ساڵ`);
+    if (s.dreamer_marital_status) metaParts.push(formatDreamMaritalLabel(s.dreamer_marital_status));
+    if (s.dreamer_city) metaParts.push(escapeHtml(s.dreamer_city));
+    if (s.dreamer_profession) metaParts.push(escapeHtml(s.dreamer_profession));
+    const cardMetaHtml = metaParts.length > 0
+      ? `<div class="text-[10px] text-amber-200/85 font-semibold truncate mt-1">${metaParts.join(' • ')}</div>`
+      : '';
+
     card.innerHTML = `
       <div class="flex items-center justify-between mb-1">
         <div class="flex items-center gap-1.5 overflow-hidden">
@@ -13647,6 +13775,7 @@ function renderDreamAdminSessionsCards() {
           ${deleteBtnHtml}
         </div>
       </div>
+      ${cardMetaHtml}
       <div class="flex items-center justify-between gap-1 mt-1">
         <div class="text-[11px] text-slate-400 truncate pr-1 flex-1">
           ${escapeHtml(s.last_message_content || 'دانیشتنی نوێ')}
@@ -13760,6 +13889,21 @@ async function selectDreamSession(sessionId) {
 
     if (nameElem) nameElem.innerText = session.dreamer_name;
     if (genderElem) genderElem.innerHTML = getGenderAvatarHtml(session.dreamer_gender, 'w-5 h-5 inline-block');
+    const profileMetaEl = document.getElementById('dreamAdminProfileMeta');
+    if (profileMetaEl) {
+      const pills = [];
+      if (session.dreamer_age) pills.push(`<span class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-amber-200 font-bold">🎂 ${escapeHtml(String(session.dreamer_age))} ساڵ</span>`);
+      if (session.dreamer_marital_status) pills.push(`<span class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-purple-200 font-bold">💍 ${escapeHtml(formatDreamMaritalLabel(session.dreamer_marital_status))}</span>`);
+      if (session.dreamer_city) pills.push(`<span class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-sky-200 font-bold">🏙️ ${escapeHtml(session.dreamer_city)}</span>`);
+      if (session.dreamer_profession) pills.push(`<span class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-emerald-200 font-bold">💼 ${escapeHtml(session.dreamer_profession)}</span>`);
+      if (pills.length > 0) {
+        profileMetaEl.innerHTML = pills.join('');
+        profileMetaEl.classList.remove('hidden');
+      } else {
+        profileMetaEl.innerHTML = '';
+        profileMetaEl.classList.add('hidden');
+      }
+    }
     if (statusElem) {
       if (session.answered_by_name) {
         statusElem.innerHTML = `وەڵامدراوەتەوە لەلایەن: <strong class="text-emerald-400 font-bold">${escapeHtml(session.answered_by_name)}</strong>`;
@@ -26979,166 +27123,135 @@ function sharePoem(id) {
 
 
 
-function openDirectDreamPrompt() {
-
-  const modal = document.getElementById('dreamDirectPromptModal');
-
-  if (!modal) return;
-
-  modal.classList.remove('hidden');
-
-
-
-  const nameInput = document.getElementById('directDreamerName');
-
-  if (nameInput) {
-
-    const storedName = (currentUser && currentUser.full_name) 
-
-      ? currentUser.full_name 
-
-      : (localStorage.getItem('pryaska_last_dreamer_name') || '');
-
-    if (storedName) nameInput.value = storedName;
-
-    setTimeout(() => { nameInput.focus(); }, 120);
-
+async function openDirectDreamPrompt() {
+  const existingToken = localStorage.getItem('seereen_dream_token');
+  if (existingToken) {
+    try {
+      const res = await fetch('/api/dream/session', {
+        headers: { 'x-dream-token': existingToken }
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data.session && data.session.profileComplete) {
+          currentDreamSession = data.session;
+          openDreamChatModalWithSession(data.session, data.messages);
+          initDreamSocket(existingToken);
+          return;
+        }
+        window.__pendingIncompleteDreamToken = existingToken;
+      } else {
+        localStorage.removeItem('seereen_dream_token');
+      }
+    } catch (e) {}
   }
 
+  const modal = document.getElementById('dreamDirectPromptModal');
+  if (!modal) return;
+  modal.classList.remove('hidden');
+  hideDreamFormError(document.getElementById('directDreamFormError'));
 
+  const nameInput = document.getElementById('directDreamerName');
+  if (nameInput) {
+    const rawStored = (currentUser && currentUser.full_name)
+      ? String(currentUser.full_name).trim().split(/\s+/)[0]
+      : (localStorage.getItem('pryaska_last_dreamer_name') || '');
+    if (rawStored) nameInput.value = Array.from(rawStored).slice(0, 15).join('');
+    setTimeout(() => { nameInput.focus(); }, 120);
+  }
 
-  const storedGender = (currentUser && currentUser.gender) 
+  const storedAge = localStorage.getItem('pryaska_last_dreamer_age') || '';
+  const ageInput = document.getElementById('directDreamerAge');
+  if (ageInput && storedAge) ageInput.value = storedAge;
 
-    ? currentUser.gender 
+  const storedCity = localStorage.getItem('pryaska_last_dreamer_city') || '';
+  const cityInput = document.getElementById('directDreamerCity');
+  if (cityInput && storedCity) cityInput.value = Array.from(storedCity).slice(0, 15).join('');
 
-    : (localStorage.getItem('pryaska_last_dreamer_gender') || 'male');
+  const storedProf = localStorage.getItem('pryaska_last_dreamer_profession') || '';
+  const profInput = document.getElementById('directDreamerProfession');
+  if (profInput && storedProf) profInput.value = Array.from(storedProf).slice(0, 15).join('');
 
-  const radio = document.querySelector(`input[name="directDreamerGender"][value="${storedGender}"]`);
+  document.querySelectorAll('input[name="directDreamerMarital"]').forEach((r) => { r.checked = false; });
 
-  if (radio) radio.checked = true;
-
+  const genderRadios = document.querySelectorAll('input[name="directDreamerGender"]');
+  if (currentUser && currentUser.gender) {
+    genderRadios.forEach((r) => {
+      r.checked = (r.value === currentUser.gender);
+      r.disabled = true;
+    });
+  } else {
+    genderRadios.forEach((r) => {
+      r.checked = false;
+      r.disabled = false;
+    });
+  }
 }
-
-
 
 function closeDirectDreamPrompt() {
-
   const modal = document.getElementById('dreamDirectPromptModal');
-
   if (modal) modal.classList.add('hidden');
-
 }
 
-
-
 async function handleDirectDreamSubmit(e) {
-
   if (e) e.preventDefault();
 
-  const nameInput = document.getElementById('directDreamerName');
-
-  const name = nameInput ? nameInput.value.trim() : '';
-
-  if (!name) {
-
-    alert('تکایە ناوت بنووسە');
-
-    if (nameInput) nameInput.focus();
-
-    return;
-
-  }
-
-
-
-  const genderRadio = document.querySelector('input[name="directDreamerGender"]:checked');
-
-  const gender = genderRadio ? genderRadio.value : 'male';
-
-
+  const payload = collectAndValidateDreamForm({
+    nameId: 'directDreamerName',
+    ageId: 'directDreamerAge',
+    cityId: 'directDreamerCity',
+    professionId: 'directDreamerProfession',
+    maritalRadioName: 'directDreamerMarital',
+    genderRadioName: 'directDreamerGender',
+    errorId: 'directDreamFormError'
+  });
+  if (!payload) return;
 
   try {
-
-    localStorage.setItem('pryaska_last_dreamer_name', name);
-
-    localStorage.setItem('pryaska_last_dreamer_gender', gender);
-
+    localStorage.setItem('pryaska_last_dreamer_name', payload.name);
+    localStorage.setItem('pryaska_last_dreamer_age', String(payload.age));
+    localStorage.setItem('pryaska_last_dreamer_city', payload.city);
+    localStorage.setItem('pryaska_last_dreamer_profession', payload.profession);
   } catch (err) {}
 
-
-
   const btn = document.getElementById('btnSubmitDirectDream');
-
   if (btn) {
-
     btn.disabled = true;
-
     btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>داخڵبوون...</span>';
-
   }
 
-
-
   try {
+    const reqBody = { ...payload, isGuestTest: true };
+    if (window.__pendingIncompleteDreamToken) {
+      reqBody.token = window.__pendingIncompleteDreamToken;
+    }
 
     const res = await fetch('/api/dream/start', {
-
       method: 'POST',
-
       headers: { 'Content-Type': 'application/json' },
-
-      body: JSON.stringify({ name, gender, isGuestTest: true })
-
+      body: JSON.stringify(reqBody)
     });
 
     const data = await res.json();
-
     if (!res.ok) {
-
-      alert(data.error || 'هەڵەیەک ڕوویدا لە دروستکردنی چاتی خەون');
-
-      if (btn) {
-
-        btn.disabled = false;
-
-        btn.innerHTML = '<span>داخڵبوون بۆ چاتی خەون</span><i class="fa-solid fa-arrow-left text-xs"></i>';
-
-      }
-
+      showDreamFormError(document.getElementById('directDreamFormError'), data.error || 'هەڵەیەک ڕوویدا لە دروستکردنی چاتی خەون');
       return;
-
     }
 
-
-
+    window.__pendingIncompleteDreamToken = null;
     localStorage.setItem('seereen_dream_token', data.token);
-
     currentDreamSession = data.session;
-
     closeDirectDreamPrompt();
-
     openDreamChatModalWithSession(data.session, data.messages);
-
     initDreamSocket(data.token);
-
   } catch (err) {
-
     console.error('Error starting dream chat:', err);
-
-    alert('پەیوەندی لەگەڵ سێرڤەر ناتەواوە');
-
+    showDreamFormError(document.getElementById('directDreamFormError'), 'پەیوەندی لەگەڵ سێرڤەر ناتەواوە');
   } finally {
-
     if (btn) {
-
       btn.disabled = false;
-
       btn.innerHTML = '<span>داخڵبوون بۆ چاتی خەون</span><i class="fa-solid fa-arrow-left text-xs"></i>';
-
     }
-
   }
-
 }
 
 

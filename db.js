@@ -760,6 +760,10 @@ function initDb() {
   try { db.exec("ALTER TABLE dream_sessions ADD COLUMN is_interpreted INTEGER NOT NULL DEFAULT 0"); } catch (e) {}
   try { db.exec("ALTER TABLE dream_sessions ADD COLUMN interpreted_count INTEGER NOT NULL DEFAULT 0"); } catch (e) {}
   try { db.exec("UPDATE dream_sessions SET interpreted_count = 1 WHERE is_interpreted = 1 AND interpreted_count = 0"); } catch (e) {}
+  try { db.exec("ALTER TABLE dream_sessions ADD COLUMN dreamer_age INTEGER DEFAULT NULL"); } catch (e) {}
+  try { db.exec("ALTER TABLE dream_sessions ADD COLUMN dreamer_marital_status TEXT DEFAULT NULL"); } catch (e) {}
+  try { db.exec("ALTER TABLE dream_sessions ADD COLUMN dreamer_city TEXT DEFAULT NULL"); } catch (e) {}
+  try { db.exec("ALTER TABLE dream_sessions ADD COLUMN dreamer_profession TEXT DEFAULT NULL"); } catch (e) {}
   try { db.exec("ALTER TABLE library_books ADD COLUMN cover_image TEXT DEFAULT ''"); } catch (e) {}
   try { db.exec("ALTER TABLE library_books ADD COLUMN author_image TEXT DEFAULT ''"); } catch (e) {}
   try { db.exec("ALTER TABLE recorded_lessons ADD COLUMN teacher_name TEXT DEFAULT ''"); } catch (e) {}
@@ -1984,14 +1988,39 @@ const library = {
 };
 
 const dreamSessions = {
-  create(token, name, gender = 'male') {
+  create(token, name, gender = 'male', profile = {}) {
     const now = Date.now();
+    const ageVal = profile && profile.age != null ? Number(profile.age) : null;
+    const maritalVal = profile && profile.marital_status ? String(profile.marital_status) : null;
+    const cityVal = profile && profile.city ? String(profile.city) : null;
+    const profVal = profile && profile.profession ? String(profile.profession) : null;
     const stmt = db.prepare(`
-      INSERT INTO dream_sessions (dreamer_token, dreamer_name, dreamer_gender, status, created_at, last_activity)
-      VALUES (?, ?, ?, 'open', ?, ?)
+      INSERT INTO dream_sessions (
+        dreamer_token, dreamer_name, dreamer_gender,
+        dreamer_age, dreamer_marital_status, dreamer_city, dreamer_profession,
+        status, created_at, last_activity
+      )
+      VALUES (?, ?, ?, ?, ?, ?, ?, 'open', ?, ?)
     `);
-    const res = stmt.run(token, name, gender, now, now);
+    const res = stmt.run(token, name, gender, ageVal, maritalVal, cityVal, profVal, now, now);
     return this.findById(res.lastInsertRowid);
+  },
+  updateProfile(sessionId, profile = {}) {
+    const stmt = db.prepare(`
+      UPDATE dream_sessions
+      SET dreamer_name = ?, dreamer_gender = ?, dreamer_age = ?, dreamer_marital_status = ?, dreamer_city = ?, dreamer_profession = ?, last_activity = ?
+      WHERE id = ?
+    `);
+    return stmt.run(
+      profile.name,
+      profile.gender,
+      Number(profile.age),
+      profile.marital_status,
+      profile.city,
+      profile.profession,
+      Date.now(),
+      sessionId
+    );
   },
   findByToken(token) {
     if (!token) return null;
