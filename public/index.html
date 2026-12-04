@@ -1545,7 +1545,7 @@ body.light-theme #mainMenuDrawerPanel .overflow-y-auto button:not(#drawerCreateG
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Reem+Kufi:wght@600;700&family=Amiri+Quran&family=Amiri:ital,wght@0,400;0,700;1,400&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Scheherazade+New:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/style.css?v=113.0&t=1797500000">
+<link rel="stylesheet" href="/css/style.css?v=114.0&t=1798100000">
 <style>
 /* Pre-render instant visibility rules: prevent landing page from flashing on refresh */
 html.in-app-mode #landingPage,
@@ -1806,9 +1806,9 @@ background: rgba(56, 189, 248, 0.85);
 <!-- Experimental Modern Heritage Landing Style (Non-color-changing, clean revertable) -->
   <link id="landingHeritageTestCss" rel="stylesheet" href="/css/landing-heritage-test.css?v=21.0&t=1798000000">
   <!-- Inside Application Modern Heritage / Manuscript Luxe Style -->
-  <link id="appHeritageCss" rel="stylesheet" href="/css/app-heritage.css?v=20.0&t=1797960000">
+  <link id="appHeritageCss" rel="stylesheet" href="/css/app-heritage.css?v=21.0&t=1798100000">
   <!-- Inside Application Nocturnal Emerald-Obsidian Dark Mode -->
-  <link id="appDarkThemeCss" rel="stylesheet" href="/css/app-dark-theme.css?v=12.0&t=1797950000">
+  <link id="appDarkThemeCss" rel="stylesheet" href="/css/app-dark-theme.css?v=13.0&t=1798100000">
 </head>
 <body class="light-theme light-mode bg-slate-950 text-slate-100 min-h-screen flex flex-col antialiased selection:bg-amber-400 selection:text-slate-950 in-landing">
 <!-- ================= QURANIC AYAH INTRO SPLASH ================= -->
@@ -2798,8 +2798,8 @@ Change language here • تغيير لغة الموقع من هنا
 <img src="/images/logo.jpg?v=1796050000" alt="پریاسکەی ئازادی موعەبیر" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl object-cover border border-amber-400/60 shadow-md shadow-amber-500/25 ring-1 ring-amber-400/35 bg-white transition-transform duration-300 group-hover:scale-105">
 <span class="logo-mini-shimmer" aria-hidden="true"></span>
 </div>
-<div class="shrink-0 leading-tight hidden xs:block">
-<h2 class="font-black text-xs sm:text-sm text-transparent bg-clip-text bg-gradient-to-l from-white via-amber-100 to-[#fcd34d] truncate max-w-[90px] sm:max-w-none">پریاسکەی عەبدی</h2>
+<div id="headerBrandBlock" class="shrink-0 leading-tight">
+<h2 class="font-black text-xs sm:text-sm text-transparent bg-clip-text bg-gradient-to-l from-white via-amber-100 to-[#fcd34d] truncate max-w-[115px] sm:max-w-none">پریاسکەی عەبدی</h2>
 <p class="text-[9px] sm:text-[10px] text-amber-300/80 flex items-center gap-1 font-bold mt-0.5">
 <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shadow-sm shadow-emerald-400"></span>
 <span id="onlineCountText">١ لە هێڵە</span>
@@ -2821,7 +2821,7 @@ Change language here • تغيير لغة الموقع من هنا
 <div class="flex items-center gap-1 sm:gap-2 min-w-0 shrink">
 <!-- Live Lesson ("وانە") Button - Only Visible When Inside A Classroom -->
 <button id="liveLessonNavBtn" onclick="openLiveLessonModal()" class="hidden relative p-1.5 sm:px-2.5 sm:py-1.5 hover:bg-rose-500/15 text-rose-300 hover:text-rose-200 font-black text-xs rounded-full transition items-center gap-1 shrink-0 active:scale-95" style="display: none;" title="ژووری وانەی ڕاستەوخۆ (وانە)">
-<span id="liveLessonPulseDot" class="w-2 h-2 rounded-full bg-rose-950 border border-rose-900/60 shrink-0"></span>
+<span id="liveLessonPulseDot" class="hidden w-2 h-2 rounded-full bg-rose-500 border border-rose-300/60 shrink-0"></span>
 <i class="fa-solid fa-microphone-lines text-rose-400 text-xs sm:text-sm"></i>
 <span class="hidden sm:inline font-bold text-xs">وانە</span>
 <span id="liveLessonActiveBadge" class="hidden px-1.5 py-0.2 bg-rose-600 text-white text-[9px] font-black rounded-md animate-pulse">ڕاستەوخۆ</span>
@@ -2833,7 +2833,7 @@ Change language here • تغيير لغة الموقع من هنا
 </button>
 <!-- Dream Interpretation Quick Nav Button (Right Next to Dark Mode) -->
 <button id="dreamAdminNavBtn" onclick="openDreamAdminModal()" class="hidden relative p-1.5 sm:px-2.5 sm:py-1.5 rounded-full transition items-center gap-1.5 shrink-0 z-10 active:scale-95 cursor-pointer" title="بەشی لێکدانەوەی خەونەکان">
-  <i class="fa-solid fa-cloud-moon text-amber-600 text-xs sm:text-sm"></i>
+  <i class="fa-solid fa-wand-magic-sparkles text-amber-600 text-xs sm:text-sm"></i>
   <span class="hidden lg:inline font-bold text-xs">لێکدانەوەی خەونەکان</span>
   <span id="dreamUnreadBadge" class="hidden absolute -top-1 -left-1 lg:static px-1.5 py-0.5 bg-rose-600 text-white text-[10px] leading-none font-black rounded-full animate-pulse min-w-[17px] h-[17px] items-center justify-center shadow-md">0</span>
 </button>
@@ -2843,8 +2843,8 @@ Change language here • تغيير لغة الموقع من هنا
   <span id="themeToggleText" class="hidden lg:inline font-bold text-xs">دۆخی تاریک</span>
 </button>
 <!-- Main / Landing Page Button -->
-<button id="topExecutiveHubBtn" onclick="goToHomePage()" class="flex p-1.5 sm:px-2.5 sm:py-1.5 hover:bg-cyan-500/15 text-cyan-400 hover:text-cyan-200 font-bold text-xs rounded-full transition items-center gap-1.5 active:scale-95 shrink-0 z-10 cursor-pointer" title="پەڕەی سەرەکی">
-<i class="fa-solid fa-house text-cyan-400 text-xs sm:text-sm"></i>
+<button id="topExecutiveHubBtn" onclick="goToHomePage()" class="flex p-1.5 sm:px-2.5 sm:py-1.5 hover:bg-emerald-500/15 text-[#2d6245] hover:text-[#1b432e] font-bold text-xs rounded-full transition items-center gap-1.5 active:scale-95 shrink-0 z-10 cursor-pointer" title="پەڕەی سەرەکی">
+<i class="fa-solid fa-house text-xs sm:text-sm"></i>
 <span class="hidden lg:inline font-bold text-xs">پەڕەی سەرەکی</span>
 </button>
 <!-- Current User Pill (Responsive & Compact on Mobile) -->
@@ -3348,8 +3348,8 @@ English
 </div>
 </div>
 <!-- Action Controls (Search + Create Room for Admin) -->
-<div class="flex items-center gap-2 w-full sm:w-auto">
-<div class="relative flex-1 sm:w-64">
+<div id="classroomsControlsRow" class="flex items-center justify-end gap-2 w-full sm:w-auto">
+<div id="classroomsSearchWrapper" class="relative flex-1 sm:w-64">
 <i class="fa-solid fa-magnifying-glass absolute right-3 top-2.5 text-xs text-slate-400 pointer-events-none"></i>
 <input 
 type="search" 
@@ -3367,7 +3367,7 @@ class="hidden px-3 py-1.5 bg-gradient-to-r from-amber-500 to-amber-600 hover:fro
 title="دروستکردنی پریاسکەی نوێ"
               >
                 <i class="fa-solid fa-plus text-xs"></i>
-                <span class="hidden sm:inline">پریاسکەی نوێ</span>
+                <span class="inline font-bold">پریاسکەی نوێ</span>
               </button>
 </div>
 </div>
@@ -3385,7 +3385,11 @@ title="دروستکردنی پریاسکەی نوێ"
 <main id="classroomChatStage" class="hidden flex-1 flex flex-col h-full bg-slate-950 overflow-hidden relative">
 <!-- TOP 3 PODIUM WIDGET (COLLAPSIBLE - TAPPING 'پێشەنگەکان' OPENS/CLOSES) -->
 <div id="topPodiumWidget" class="shrink-0 bg-slate-900/90 border-b border-slate-800/80 px-2.5 sm:px-4 py-1.5 z-10">
-<div class="max-w-4xl mx-auto flex items-center gap-2 overflow-x-auto no-scrollbar">
+<div class="max-w-4xl mx-auto flex items-center justify-between gap-2 overflow-x-auto no-scrollbar">
+<div id="podiumActiveRoomBadge" class="md:hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] font-black shrink-0 max-w-[185px] truncate">
+<i id="podiumActiveRoomIcon" class="fa-solid fa-school text-[11px] shrink-0"></i>
+<span id="podiumActiveRoomName" class="truncate">پریاسکە</span>
+</div>
 <button type="button" id="togglePodiumBtn" onclick="togglePodiumDropdown()" class="flex items-center gap-1.5 text-xs font-black text-amber-400 hover:text-amber-300 transition cursor-pointer select-none px-2.5 py-1 rounded-xl bg-amber-500/10 border border-amber-500/30 active:scale-95 shrink-0" title="پەنجە بنێ بۆ بینینی ناوی پێشەنگەکان 🏆">
 <i class="fa-solid fa-trophy text-amber-400 text-xs"></i>
 <span id="topPodiumBtnText">پێشەنگەکان</span>
@@ -3551,7 +3555,7 @@ title="دروستکردنی پریاسکەی نوێ"
 <div id="chatLockAdminActions" class="hidden items-center gap-2">
 <button onclick="unlockChatBySuperAdmin()" class="px-3 py-1 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-black shadow-md border border-emerald-400/40 transition flex items-center gap-1 active:scale-95" title="کردنەوەی چات بۆ هەمووان (@کلیل)">
 <i class="fa-solid fa-key"></i>
-<span>کردنەوەی چات بۆ هەمووان (@کلیل 🗝️)</span>
+<span>کردنەوەی چات</span>
 </button>
 </div>
 </div>
@@ -3637,7 +3641,7 @@ title="دروستکردنی پریاسکەی نوێ"
 
 
 
-                placeholder="" 
+                placeholder="پەیامەکەت بنووسە..." 
 
 
 
@@ -3653,7 +3657,7 @@ title="دروستکردنی پریاسکەی نوێ"
 
 
 
-                class="w-full px-3.5 py-2.5 bg-slate-800/90 border border-slate-700/80 rounded-2xl text-xs md:text-sm focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400/50 text-white placeholder-transparent transition leading-relaxed resize-none overflow-y-hidden no-scrollbar block"
+                class="w-full px-3.5 py-2.5 bg-slate-800/90 border border-slate-700/80 rounded-2xl text-xs md:text-sm focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400/50 text-white transition leading-relaxed resize-none overflow-y-hidden no-scrollbar block"
 
 
 
@@ -5176,7 +5180,7 @@ class="w-full pr-9 pl-8 py-2 bg-slate-800/90 border border-slate-700/80 rounded-
 </div>
 </div>
 <!-- Message Textarea (Auto-expanding) -->
-<textarea id="customGroupTextInput" rows="1" placeholder="" class="flex-1 min-w-0 bg-slate-800/90 border border-slate-700/80 focus:border-amber-400 focus:ring-1 focus:ring-amber-400/50 rounded-2xl px-3 py-2.5 text-xs sm:text-sm text-slate-100 placeholder-transparent focus:outline-none resize-none overflow-y-hidden max-h-32 transition leading-relaxed no-scrollbar" style="min-height: 40px; max-height: 120px; height: 40px;" oninput="autoResizeChatInput(this)" onkeydown="handleCustomGroupInputKeyDown(event, this)"></textarea>
+<textarea id="customGroupTextInput" rows="1" placeholder="پەیامەکەت بنووسە..." class="flex-1 min-w-0 bg-slate-800/90 border border-slate-700/80 focus:border-amber-400 focus:ring-1 focus:ring-amber-400/50 rounded-2xl px-3 py-2.5 text-xs sm:text-sm text-slate-100 focus:outline-none resize-none overflow-y-hidden max-h-32 transition leading-relaxed no-scrollbar" style="min-height: 40px; max-height: 120px; height: 40px;" oninput="autoResizeChatInput(this)" onkeydown="handleCustomGroupInputKeyDown(event, this)"></textarea>
 <!-- Send Button -->
 <button type="submit" id="customGroupSendBtn" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-r from-sky-600 via-sky-500 to-indigo-600 hover:brightness-110 text-slate-950 flex items-center justify-center text-sm shrink-0 transition shadow-md shadow-[#f59e0b]/20 active:scale-95 font-black" title="ناردن">
 <i class="fa-solid fa-paper-plane text-xs sm:text-sm -rotate-90"></i>
@@ -8551,7 +8555,7 @@ class="w-full bg-slate-950/80 border border-slate-700 rounded-xl px-3 py-2 text-
 <!-- Shared Poem Media Helper -->
 <script src="/js/poem-media.js?v=4.0&t=1797900000"></script>
 <!-- Main Application Logic -->
-<script src="/js/app.js?v=164.0&t=1797980000"></script>
+<script src="/js/app.js?v=165.0&t=1798100000"></script>
 <!-- Store Compliance (Account Deletion, UGC Report & User Blocking) -->
 <script src="/js/compliance.js?v=1.0&t=1796090000"></script>
   <!-- PWA & Android App Installation Controller -->

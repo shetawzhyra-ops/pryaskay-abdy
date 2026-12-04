@@ -1647,7 +1647,7 @@ function updateUserUI() {
   if (!currentUser.muted_until || currentUser.muted_until <= Date.now()) {
     messageInput.disabled = false;
     sendBtn.disabled = false;
-    messageInput.placeholder = "";
+    messageInput.placeholder = (typeof currentChatLockMode !== 'undefined' && currentChatLockMode === 'staff_only') ? 'پەیام بنووسە...' : 'پەیامەکەت بنووسە...';
   }
 }
 
@@ -1687,14 +1687,17 @@ function handleLogout() {
 function togglePodiumDropdown() {
   const content = document.getElementById('podiumDropdownContent');
   const arrow = document.getElementById('podiumToggleArrow');
+  const roomBadge = document.getElementById('podiumActiveRoomBadge');
   if (!content) return;
   const isHidden = content.classList.contains('hidden');
   if (isHidden) {
     content.classList.remove('hidden');
+    if (roomBadge) roomBadge.classList.add('!hidden');
     if (arrow) arrow.className = 'fa-solid fa-chevron-up text-[10px] text-amber-400/80 transition-transform duration-200';
     loadPodiumWidget();
   } else {
     content.classList.add('hidden');
+    if (roomBadge) roomBadge.classList.remove('!hidden');
     if (arrow) arrow.className = 'fa-solid fa-chevron-down text-[10px] text-amber-400/80 transition-transform duration-200';
   }
 }
@@ -3342,6 +3345,12 @@ function renderClassrooms() {
   const container = document.getElementById('classroomsGridContainer');
   if (!container) return;
 
+  const searchWrapper = document.getElementById('classroomsSearchWrapper');
+  if (searchWrapper) {
+    const showSearch = cachedClassrooms.length > 4 || Boolean(classroomsSearchQuery);
+    searchWrapper.classList.toggle('hidden', !showSearch);
+  }
+
   let filtered = cachedClassrooms.slice();
   if (classroomsSearchQuery) {
     const q = classroomsSearchQuery.toLowerCase();
@@ -3370,7 +3379,7 @@ function renderClassrooms() {
     const isDefault = c.id === 1;
 
     return `
-      <div onclick="if (!event.target.closest('button')) enterClassroom(${c.id})" class="classroom-lobby-card relative ${isLive ? 'is-live' : ''} transition duration-200 group cursor-pointer">
+      <div onclick="if (!event.target.closest('button')) enterClassroom(${c.id})" class="classroom-lobby-card relative ${isLive ? 'is-live' : ''} ${isDefault ? 'is-default-room' : ''} transition duration-200 group cursor-pointer">
         <!-- Right Side: Icon + Room Details -->
         <div class="pryaska-card-body min-w-0">
           <!-- Room Icon -->
@@ -3379,28 +3388,30 @@ function renderClassrooms() {
           </div>
 
           <!-- Room Details -->
-          <div class="min-w-0 flex-1 overflow-hidden leading-tight space-y-1 text-right">
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <h3 class="font-black text-sm sm:text-base transition-colors truncate max-w-full">
-                ${escapeHtml(c.name)}
-              </h3>
-              ${isDefault ? '<span class="text-[9px] px-1.5 py-0.2 rounded bg-amber-400/20 text-amber-300 border border-amber-400/30 font-bold shrink-0">سەرەکی</span>' : ''}
-              ${hasUnread ? `<span class="w-2 h-2 rounded-full bg-sky-400 animate-pulse shrink-0" title="نامەی نوێ"></span>` : ''}
-              ${isLive ? `<span class="px-1.5 py-0.2 rounded-md bg-rose-600/90 text-white text-[9px] font-black shrink-0 animate-pulse flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-white"></span>لایڤ</span>` : ''}
+          <div class="min-w-0 flex-1 leading-tight space-y-1 text-right">
+            <div class="flex items-center justify-between gap-1.5 min-w-0">
+              <div class="flex items-center gap-1.5 min-w-0 flex-1">
+                <h3 class="font-black text-sm sm:text-base transition-colors truncate min-w-0">
+                  ${escapeHtml(c.name)}
+                </h3>
+                ${hasUnread ? `<span class="w-2 h-2 rounded-full bg-sky-400 animate-pulse shrink-0" title="نامەی نوێ"></span>` : ''}
+                ${isLive ? `<span class="px-1.5 py-0.5 rounded-md bg-rose-600/90 text-white text-[9px] font-black shrink-0 animate-pulse flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-white"></span>لایڤ</span>` : ''}
+              </div>
+              ${isDefault ? '<span class="text-[9px] px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/30 font-bold shrink-0">سەرەکی</span>' : ''}
             </div>
 
-            <div class="flex items-center gap-1 text-[10px] sm:text-[11px] text-slate-400 min-w-0 overflow-hidden">
-              <span class="text-amber-300/80 font-bold flex items-center gap-1 min-w-0 shrink overflow-hidden">
-                <i class="fa-solid fa-chalkboard-user text-[9px] shrink-0"></i>
-                <span class="truncate">${escapeHtml(c.teacher_name || 'دەستەی بەڕێوەبەرایەتی')}</span>
-              </span>
-              <span class="text-slate-500 shrink-0">•</span>
-              <span class="truncate min-w-0 flex-1 text-slate-400/80">${escapeHtml(c.description || 'ژووری گفتوگۆ')}</span>
+            <div class="pryaska-card-teacher flex items-center gap-1.5 text-[10.5px] sm:text-[11px] font-bold">
+              <i class="fa-solid fa-chalkboard-user text-[10px] shrink-0"></i>
+              <span class="truncate">${escapeHtml(c.teacher_name || 'دەستەی بەڕێوەبەرایەتی')}</span>
             </div>
+
+            <p class="pryaska-card-desc text-[11px] sm:text-xs leading-relaxed line-clamp-2">
+              ${escapeHtml(c.description || 'ژووری گفتوگۆ و وانەی پەروەردەیی')}
+            </p>
           </div>
         </div>
 
-        <!-- Left Side: Compact Action Strip -->
+        <!-- Left Side: Action Strip -->
         <div class="pryaska-card-actions shrink-0">
           ${isLive ? `
             <button type="button" onclick="enterClassroomAndOpenLive(${c.id})" class="px-2.5 py-1 bg-rose-600 hover:bg-rose-500 text-white font-black text-[10px] rounded-xl transition shadow active:scale-95 cursor-pointer shrink-0 animate-pulse flex items-center gap-1">
@@ -3410,7 +3421,7 @@ function renderClassrooms() {
           ` : ''}
 
           ${isStaff && !isDefault ? `
-            <div class="flex items-center gap-1 opacity-85 group-hover:opacity-100 transition">
+            <div class="pryaska-admin-actions flex items-center gap-1 opacity-90 group-hover:opacity-100 transition">
               <button type="button" onclick="openCreateClassroomModal(${c.id})" class="p-1.5 rounded-lg text-slate-400 hover:text-amber-300 hover:bg-slate-800 transition text-[11px] cursor-pointer" title="دەستکاری">
                 <i class="fa-solid fa-pen"></i>
               </button>
@@ -3457,6 +3468,10 @@ function enterClassroom(roomId) {
   const badge = document.getElementById('headerActiveRoomBadge');
   const badgeName = document.getElementById('headerActiveRoomName');
   const badgeIcon = document.getElementById('headerActiveRoomIcon');
+  const podiumBadgeName = document.getElementById('podiumActiveRoomName');
+  const podiumBadgeIcon = document.getElementById('podiumActiveRoomIcon');
+
+  document.body.classList.add('in-classroom-chat');
 
   if (lobbyView) {
     lobbyView.classList.add('hidden');
@@ -3478,6 +3493,8 @@ function enterClassroom(roomId) {
   }
   if (badgeName) badgeName.innerText = room.name;
   if (badgeIcon) badgeIcon.className = `fa-solid ${room.icon || 'fa-school'} text-amber-400 text-xs shrink-0`;
+  if (podiumBadgeName) podiumBadgeName.innerText = room.name;
+  if (podiumBadgeIcon) podiumBadgeIcon.className = `fa-solid ${room.icon || 'fa-school'} text-[11px] shrink-0`;
 
   // Live Lesson ("وانە") button visible only inside a classroom
   const liveNav = document.getElementById('liveLessonNavBtn');
@@ -3508,6 +3525,7 @@ function returnToClassroomsLobby() {
 
   currentClassroomId = null;
   sessionStorage.removeItem('ferga_active_room_id');
+  document.body.classList.remove('in-classroom-chat');
 
   const lobbyView = document.getElementById('classroomsLobbyView');
   const chatStage = document.getElementById('classroomChatStage');
@@ -3907,12 +3925,8 @@ function appendMessage(msg, scroll = true) {
     if (msg.content && msg.content.includes('بەخێرهات')) {
       return;
     }
-    msgElem.className = 'chat-msg-item flex justify-center my-2 select-none';
-    msgElem.innerHTML = `
-      <div class="px-4 py-2 rounded-2xl bg-slate-900 border border-slate-700/80 text-xs text-slate-200 font-medium text-right shadow-md max-w-xl leading-relaxed whitespace-pre-line">
-        ${escapeHtml(msg.content)}
-      </div>
-    `;
+    msgElem.className = 'chat-msg-item flex justify-center my-1.5 select-none';
+    msgElem.innerHTML = `<div class="chat-system-pill px-3.5 py-1 rounded-full bg-slate-900 border border-slate-700/80 text-[11px] sm:text-xs text-slate-200 font-bold text-center shadow-sm max-w-[92%] sm:max-w-lg leading-snug">${escapeHtml(msg.content).trim()}</div>`;
     container.appendChild(msgElem);
     if (scroll && !isUserScrolledUp) scrollToBottom();
     return;
@@ -7521,7 +7535,7 @@ function checkNightCurfewState() {
       messageInput.disabled = false;
       sendBtn.disabled = false;
       sendBtn.classList.remove('opacity-50', 'cursor-not-allowed');
-      messageInput.placeholder = "";
+      messageInput.placeholder = (typeof currentChatLockMode !== 'undefined' && currentChatLockMode === 'staff_only') ? 'پەیام بنووسە...' : 'پەیامەکەت بنووسە...';
     }
   }
 }
@@ -17080,13 +17094,13 @@ function handleLiveLessonStateUpdate(state) {
   const mobNavBtn = document.getElementById('mobileLiveLessonBtn');
 
   if (state.isActive) {
-    if (deskDot) deskDot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping ring-2 ring-rose-400';
-    if (mobDot) mobDot.className = 'w-2 h-2 rounded-full bg-rose-500 animate-ping ring-2 ring-rose-400';
+    if (deskDot) deskDot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping ring-2 ring-rose-400 shrink-0';
+    if (mobDot) mobDot.className = 'w-2 h-2 rounded-full bg-rose-500 animate-ping ring-2 ring-rose-400 shrink-0';
     if (deskNavBtn) {
-      deskNavBtn.className = 'relative px-2.5 py-1.5 md:px-3 md:py-1.5 bg-rose-950/90 border-2 border-rose-500 text-white font-black text-xs rounded-xl shadow-lg shadow-rose-900/60 flex items-center gap-1.5 shrink-0 transition animate-pulse';
+      deskNavBtn.className = 'is-live-active relative px-2.5 py-1.5 md:px-3 md:py-1.5 bg-rose-950/90 border-2 border-rose-500 text-white font-black text-xs rounded-xl shadow-lg shadow-rose-900/60 flex items-center gap-1.5 shrink-0 transition animate-pulse';
     }
     if (mobNavBtn) {
-      mobNavBtn.className = 'relative px-3 py-1.5 rounded-xl bg-rose-950/90 border-2 border-rose-500 text-xs font-black text-white flex items-center gap-1.5 shrink-0 shadow-lg shadow-rose-900/60 active:scale-95 animate-pulse';
+      mobNavBtn.className = 'is-live-active relative px-3 py-1.5 rounded-xl bg-rose-950/90 border-2 border-rose-500 text-xs font-black text-white flex items-center gap-1.5 shrink-0 shadow-lg shadow-rose-900/60 active:scale-95 animate-pulse';
     }
     if (activeBadge) activeBadge.classList.remove('hidden');
     if (modalBadge) modalBadge.classList.remove('hidden');
@@ -17122,13 +17136,13 @@ function handleLiveLessonStateUpdate(state) {
     }
   } else {
 
-    if (deskDot) deskDot.className = 'w-2.5 h-2.5 rounded-full bg-rose-950 border border-rose-900/60';
-    if (mobDot) mobDot.className = 'w-2 h-2 rounded-full bg-rose-950 border border-rose-900/60';
+    if (deskDot) deskDot.className = 'hidden w-2.5 h-2.5 rounded-full bg-rose-500 shrink-0';
+    if (mobDot) mobDot.className = 'hidden w-2 h-2 rounded-full bg-rose-500 shrink-0';
     if (deskNavBtn) {
-      deskNavBtn.className = 'relative px-2.5 py-1.5 md:px-3 md:py-1.5 bg-slate-900 border border-slate-800 text-slate-400 font-black text-xs rounded-xl transition flex items-center gap-1.5 shrink-0 shadow-sm opacity-80';
+      deskNavBtn.className = 'relative px-2.5 py-1.5 md:px-3 md:py-1.5 bg-slate-900 border border-slate-800 text-slate-400 font-black text-xs rounded-xl transition flex items-center gap-1.5 shrink-0 shadow-sm opacity-90';
     }
     if (mobNavBtn) {
-      mobNavBtn.className = 'relative px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs font-black text-slate-400 flex items-center gap-1.5 shrink-0 shadow-sm active:scale-95 opacity-80';
+      mobNavBtn.className = 'relative px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs font-black text-slate-400 flex items-center gap-1.5 shrink-0 shadow-sm active:scale-95 opacity-90';
     }
     if (activeBadge) activeBadge.classList.add('hidden');
     if (modalBadge) modalBadge.classList.add('hidden');
@@ -24781,6 +24795,7 @@ function goToHomePage() {
 function showLandingPage() {
   localStorage.setItem('ferga_view', 'landing');
   document.documentElement.classList.remove('in-app-mode');
+  document.body.classList.remove('in-classroom-chat');
   const landing = document.getElementById('landingPage');
   if (landing) {
     landing.classList.remove('hidden');

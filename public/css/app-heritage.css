@@ -43,9 +43,15 @@
   -webkit-text-fill-color: #361c0c !important;
   color: #361c0c !important;
   font-family: 'Amiri', 'Noto Naskh Arabic', serif !important;
-  font-size: 1.08rem !important;
+  font-size: clamp(0.88rem, 2.7vw, 1.08rem) !important;
   font-weight: 700 !important;
   text-shadow: 0 1px 0 rgba(255, 250, 240, 0.72) !important;
+}
+
+@media (max-width: 639px) {
+  body.in-classroom-chat #mainApp > header #headerBrandBlock {
+    display: none !important;
+  }
 }
 
 #mainApp > header #onlineCountText {
@@ -122,7 +128,7 @@
 }
 
 #mainApp > header #topExecutiveHubBtn i {
-  color: #0284c7 !important;
+  color: #2d6245 !important;
   font-size: 1.08rem !important;
   line-height: 1 !important;
   transition: color 0.2s ease !important;
@@ -156,28 +162,28 @@
 #mainApp > header #dreamAdminNavBtn #dreamUnreadBadge {
   background: linear-gradient(135deg, #e11d48 0%, #be123c 100%) !important;
   color: #ffffff !important;
-  border: 2px solid #fff8eb !important;
-  box-shadow: 0 3px 9px rgba(190, 18, 60, 0.45) !important;
-  top: -6px !important;
-  left: -6px !important;
-  min-width: 19px !important;
-  height: 19px !important;
-  font-size: 10px !important;
+  border: 1.5px solid #fff8eb !important;
+  box-shadow: 0 2px 7px rgba(190, 18, 60, 0.4) !important;
+  top: -4px !important;
+  left: -4px !important;
+  min-width: 17px !important;
+  height: 17px !important;
+  font-size: 9.5px !important;
   z-index: 25 !important;
 }
 
 #mainApp > header #mainMenuBadgeDot {
-  top: 3px !important;
-  right: 3px !important;
-  width: 9px !important;
-  height: 9px !important;
+  top: 2px !important;
+  right: 2px !important;
+  width: 8px !important;
+  height: 8px !important;
   border: 1.5px solid #fff8eb !important;
 }
 
-/* Live Lesson Nav Pill (Warm Heritage Crimson-Ivory when inside classroom) */
+/* Live Lesson Nav Pill (Clean Heritage Idle / Pulsing Crimson When Live) */
 #mainApp > header #liveLessonNavBtn {
-  background: linear-gradient(155deg, #fff5f5 0%, #f9dedc 100%) !important;
-  border: 1px solid rgba(190, 18, 60, 0.36) !important;
+  background: linear-gradient(155deg, rgba(252, 248, 240, 0.99) 0%, rgba(235, 221, 198, 0.96) 100%) !important;
+  border: 1px solid rgba(156, 120, 78, 0.44) !important;
   color: #9f1239 !important;
   border-radius: 0.85rem !important;
   min-height: 40px !important;
@@ -185,8 +191,18 @@
   padding: 0.4rem 0.68rem !important;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.85),
-    0 4px 10px -3px rgba(159, 18, 57, 0.16) !important;
+    0 4px 10px -3px rgba(42, 24, 10, 0.14) !important;
   transition: transform 0.18s ease, box-shadow 0.2s ease, background 0.2s ease !important;
+}
+
+#mainApp > header #liveLessonNavBtn.is-live-active {
+  background: linear-gradient(155deg, #fff1f2 0%, #ffe4e6 100%) !important;
+  border-color: rgba(225, 29, 72, 0.55) !important;
+  box-shadow: 0 4px 12px -2px rgba(225, 29, 72, 0.28) !important;
+}
+
+#mainApp > header #liveLessonNavBtn:not(.is-live-active) #liveLessonPulseDot {
+  display: none !important;
 }
 
 #mainApp > header #liveLessonNavBtn:hover {
@@ -418,21 +434,21 @@ body.light-mode #classroomsLobbyView > div:first-child {
   padding: 1rem 1.25rem !important;
 }
 
-/* Jewel Graduation Cap Emblem in Lobby Header */
+/* Sufi Sage Graduation Cap Emblem in Lobby Header */
 #classroomsLobbyView > div:first-child .w-9.h-9 {
   width: 2.85rem !important;
   height: 2.85rem !important;
   border-radius: 0.95rem !important;
-  background: linear-gradient(145deg, #fbbf24 0%, #f59e0b 55%, #d97706 100%) !important;
-  border: 1px solid rgba(254, 243, 199, 0.65) !important;
-  color: #241206 !important;
+  background: linear-gradient(145deg, #2d6245 0%, #1b432e 100%) !important;
+  border: 1px solid rgba(254, 243, 199, 0.35) !important;
+  color: #fbf7f0 !important;
   box-shadow:
-    0 8px 18px -4px rgba(180, 83, 9, 0.34),
-    inset 0 1px 1px rgba(255, 255, 255, 0.72) !important;
+    0 8px 18px -4px rgba(27, 67, 46, 0.28),
+    inset 0 1px 1px rgba(255, 255, 255, 0.28) !important;
 }
 
 #classroomsLobbyView > div:first-child .w-9.h-9 i {
-  color: #241206 !important;
+  color: #fbf7f0 !important;
 }
 
 #classroomsLobbyView > div:first-child h2 {
@@ -471,37 +487,37 @@ body.light-mode #classroomsLobbyView > div:first-child {
 }
 
 #createClassroomBtn {
-  background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 55%, #d97706 100%) !important;
-  color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
-  border: 1px solid rgba(180, 83, 9, 0.48) !important;
+  background: linear-gradient(135deg, #2d6245 0%, #1b432e 100%) !important;
+  color: #fbf7f0 !important;
+  -webkit-text-fill-color: #fbf7f0 !important;
+  border: 1px solid rgba(254, 243, 199, 0.28) !important;
   border-radius: 0.85rem !important;
-  padding: 0.52rem 0.95rem !important;
+  padding: 0.5rem 0.95rem !important;
   box-shadow:
-    inset 0 1px 0 rgba(255, 250, 230, 0.65),
-    0 6px 16px -4px rgba(180, 83, 9, 0.38) !important;
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 6px 16px -4px rgba(27, 67, 46, 0.35) !important;
   transition: all 0.22s ease !important;
 }
 
 #createClassroomBtn *,
 #createClassroomBtn span,
 #createClassroomBtn i {
-  color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
+  color: #fbf7f0 !important;
+  -webkit-text-fill-color: #fbf7f0 !important;
 }
 
 #createClassroomBtn:hover {
   transform: translateY(-1.5px) !important;
-  filter: brightness(1.05) !important;
+  filter: brightness(1.07) !important;
   box-shadow:
-    inset 0 1px 0 rgba(255, 250, 230, 0.8),
-    0 10px 22px -4px rgba(180, 83, 9, 0.45) !important;
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 10px 22px -4px rgba(27, 67, 46, 0.42) !important;
 }
 
-/* Classrooms Cards Grid — Compact Warm Parchment Rectangles */
+/* Classrooms Cards Grid — Spacious Manuscript Cards with Sufi Sage Accents */
 #classroomsGridContainer {
-  gap: 0.85rem !important;
-  padding-top: 0.35rem !important;
+  gap: 0.9rem !important;
+  padding-top: 0.45rem !important;
 }
 
 #classroomsLobbyView #classroomsGridContainer > div.classroom-lobby-card,
@@ -514,16 +530,16 @@ body.light-mode .classroom-lobby-card {
   align-items: center !important;
   justify-content: space-between !important;
   text-align: right !important;
-  gap: 0.75rem !important;
-  padding: 0.85rem 1rem !important;
+  gap: 0.8rem !important;
+  padding: 1rem 1.05rem !important;
   margin-top: 0 !important;
-  min-height: 0 !important;
-  border-radius: 1rem !important;
-  background: linear-gradient(166deg, rgba(246, 236, 220, 0.98) 0%, rgba(232, 216, 193, 0.97) 100%) !important;
+  min-height: 86px !important;
+  border-radius: 1.15rem !important;
+  background: linear-gradient(166deg, rgba(250, 244, 234, 0.99) 0%, rgba(235, 221, 199, 0.97) 100%) !important;
   border: 1px solid rgba(156, 120, 78, 0.38) !important;
   box-shadow:
-    0 8px 20px -8px rgba(42, 24, 10, 0.16),
-    inset 0 1px 0 rgba(255, 255, 255, 0.75) !important;
+    0 10px 24px -8px rgba(42, 24, 10, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8) !important;
   transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s ease, border-color 0.22s ease !important;
   position: relative !important;
   overflow: hidden !important;
@@ -555,22 +571,22 @@ body.light-mode .classroom-lobby-card {
   min-width: 0 !important;
 }
 
-/* Jewel Golden Icon Tile */
+/* Sufi Sage Room Icon Tile */
 .classroom-lobby-card .pryaska-card-icon {
-  width: 2.55rem !important;
-  height: 2.55rem !important;
-  border-radius: 0.85rem !important;
-  background: linear-gradient(145deg, #fbbf24 0%, #f59e0b 55%, #d97706 100%) !important;
-  border: 1px solid rgba(254, 243, 199, 0.75) !important;
-  color: #241206 !important;
-  font-size: 1rem !important;
+  width: 2.85rem !important;
+  height: 2.85rem !important;
+  border-radius: 0.9rem !important;
+  background: linear-gradient(145deg, #2d6245 0%, #1b432e 100%) !important;
+  border: 1px solid rgba(254, 243, 199, 0.32) !important;
+  color: #fbf7f0 !important;
+  font-size: 1.05rem !important;
   box-shadow:
-    0 6px 12px -4px rgba(180, 83, 9, 0.32),
-    inset 0 1px 1px rgba(255, 255, 255, 0.75) !important;
+    0 6px 14px -4px rgba(27, 67, 46, 0.32),
+    inset 0 1px 1px rgba(255, 255, 255, 0.25) !important;
 }
 
 .classroom-lobby-card .pryaska-card-icon i {
-  color: #241206 !important;
+  color: #fbf7f0 !important;
 }
 
 .classroom-lobby-card.is-live {
@@ -599,13 +615,23 @@ body.light-mode .classroom-lobby-card {
 }
 
 .classroom-lobby-card .text-amber-300,
-.classroom-lobby-card .text-amber-300\/80 {
-  color: #85430e !important;
+.classroom-lobby-card .text-amber-300\/80,
+.classroom-lobby-card .pryaska-card-teacher {
+  color: #2d6245 !important;
+}
+
+.classroom-lobby-card .pryaska-card-teacher i {
+  color: #2d6245 !important;
 }
 
 .classroom-lobby-card .text-slate-400,
-.classroom-lobby-card .text-slate-400\/80 {
+.classroom-lobby-card .text-slate-400\/80,
+.classroom-lobby-card .pryaska-card-desc {
   color: #54371f !important;
+}
+
+.classroom-lobby-card.is-default-room {
+  border-color: rgba(45, 98, 69, 0.42) !important;
 }
 
 /* "سەرەکی" Pill inside Main Classroom Card */
@@ -630,36 +656,43 @@ body.light-mode .classroom-lobby-card {
   flex-shrink: 0 !important;
 }
 
-/* Circular Antique Gold Enter Arrow */
+/* Circular Sufi Sage Enter Arrow */
 .classroom-lobby-card .pryaska-enter-arrow {
-  width: 1.95rem !important;
-  height: 1.95rem !important;
+  width: 2rem !important;
+  height: 2rem !important;
   border-radius: 9999px !important;
-  background: linear-gradient(135deg, rgba(245, 158, 11, 0.22) 0%, rgba(217, 119, 6, 0.14) 100%) !important;
-  border: 1px solid rgba(180, 83, 9, 0.36) !important;
-  color: #78350f !important;
+  background: rgba(134, 184, 156, 0.26) !important;
+  border: 1px solid rgba(45, 98, 69, 0.35) !important;
+  color: #1b432e !important;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55) !important;
 }
 
 .classroom-lobby-card:hover .pryaska-enter-arrow {
-  background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 60%, #d97706 100%) !important;
-  border-color: rgba(180, 83, 9, 0.58) !important;
-  color: #2b1406 !important;
-  box-shadow: 0 4px 10px -2px rgba(180, 83, 9, 0.35) !important;
+  background: linear-gradient(135deg, #2d6245 0%, #1b432e 100%) !important;
+  border-color: rgba(27, 67, 46, 0.65) !important;
+  color: #fbf7f0 !important;
+  box-shadow: 0 4px 10px -2px rgba(27, 67, 46, 0.35) !important;
 }
 
 /* Admin Edit / Delete Mini Buttons on Classroom Card */
+.classroom-lobby-card .pryaska-admin-actions {
+  background: rgba(251, 247, 240, 0.72) !important;
+  border: 1px solid rgba(156, 120, 78, 0.25) !important;
+  border-radius: 0.7rem !important;
+  padding: 0.14rem !important;
+}
+
 .classroom-lobby-card button[onclick*="openCreateClassroomModal"],
 .classroom-lobby-card button[onclick*="deleteClassroom"] {
-  width: 1.85rem !important;
-  height: 1.85rem !important;
+  width: 1.7rem !important;
+  height: 1.7rem !important;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-  border-radius: 0.55rem !important;
-  background: rgba(251, 247, 240, 0.88) !important;
-  border: 1px solid rgba(156, 120, 78, 0.28) !important;
-  color: #785336 !important;
+  border-radius: 0.5rem !important;
+  background: transparent !important;
+  border: none !important;
+  color: #6f4d30 !important;
 }
 
 .classroom-lobby-card button[onclick*="openCreateClassroomModal"]:hover {
@@ -884,11 +917,28 @@ html:not(.dark) #mainApp #chatMessagesArea,
   background-repeat: repeat, no-repeat, no-repeat !important;
 }
 
-/* Top Podium Ribbon inside Classroom Chat */
+/* Top Podium Ribbon & Mobile Active Room Badge inside Classroom Chat */
 #topPodiumWidget {
   background: linear-gradient(180deg, rgba(243, 232, 215, 0.97) 0%, rgba(233, 219, 197, 0.96) 100%) !important;
   border-bottom: 1px solid rgba(156, 120, 78, 0.34) !important;
   box-shadow: 0 6px 16px -8px rgba(42, 24, 10, 0.14) !important;
+}
+
+#podiumActiveRoomBadge {
+  background: rgba(134, 184, 156, 0.22) !important;
+  border: 1px solid rgba(45, 98, 69, 0.32) !important;
+  color: #1b432e !important;
+}
+
+#podiumActiveRoomBadge i {
+  color: #2d6245 !important;
+}
+
+.chat-msg-item .chat-system-pill {
+  background: rgba(251, 247, 240, 0.96) !important;
+  border: 1px solid rgba(156, 120, 78, 0.30) !important;
+  color: #54371f !important;
+  box-shadow: 0 3px 10px -4px rgba(42, 24, 10, 0.14) !important;
 }
 
 #togglePodiumBtn {
@@ -937,11 +987,28 @@ html:not(.dark) #mainApp #chatMessagesArea,
   color: #361c0c !important;
 }
 
-/* Chat Lock Banner (Warm Heritage Rose Parchment) */
+/* Chat Lock Banner (Distinguishes Staff-Only Amber vs Total-Lock Rose) */
 #chatLockBanner {
   background: linear-gradient(90deg, #fdf2f2 0%, #fae4e4 100%) !important;
-  border-top: 1px solid rgba(190, 18, 60, 0.32) !important;
+  border-top: 1px solid rgba(190, 18, 60, 0.28) !important;
   color: #9f1239 !important;
+  padding-top: 0.42rem !important;
+  padding-bottom: 0.42rem !important;
+}
+
+#chatLockBanner.bg-amber-950\/80 {
+  background: linear-gradient(90deg, #fdf7ea 0%, #f5e6c8 100%) !important;
+  border-top: 1px solid rgba(180, 83, 9, 0.28) !important;
+  color: #78350f !important;
+}
+
+#chatLockBanner #chatLockAdminActions button {
+  background: linear-gradient(135deg, #2d6245 0%, #1b432e 100%) !important;
+  border: 1px solid rgba(27, 67, 46, 0.5) !important;
+  color: #fbf7f0 !important;
+  font-size: 11px !important;
+  padding: 0.28rem 0.65rem !important;
+  border-radius: 0.7rem !important;
 }
 
 /* Own Chat Bubbles (Warm Royal Amber replacing cold Indigo) */
@@ -1026,6 +1093,11 @@ div[id^="alarm-card-"] > *,
   box-shadow: inset 0 1px 3px rgba(54, 28, 12, 0.05) !important;
 }
 
+#chatInputBar #messageInput::placeholder {
+  color: #7c5c3e !important;
+  opacity: 0.82 !important;
+}
+
 #chatInputBar #messageInput:focus {
   border-color: rgba(217, 119, 6, 0.85) !important;
   box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.18) !important;
@@ -1045,17 +1117,23 @@ div[id^="alarm-card-"] > *,
 #chatInputBar #publicChatToolsBtn {
   background: linear-gradient(145deg, #fdfaf4, #e7d6be) !important;
   border: 1px solid rgba(156, 120, 78, 0.36) !important;
-  color: #85430e !important;
+  color: #2d6245 !important;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72) !important;
 }
 
 #publicChatToolsMenu,
 #customGroupToolsMenu {
+  bottom: calc(100% + 10px) !important;
   background: linear-gradient(170deg, #faf3e8 0%, #eee0cb 100%) !important;
   border: 1px solid rgba(156, 120, 78, 0.42) !important;
   box-shadow:
     0 20px 44px -10px rgba(34, 22, 10, 0.26),
     inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
+}
+
+#publicChatToolsMenu.hidden,
+#customGroupToolsMenu.hidden {
+  display: none !important;
 }
 
 #publicChatToolsMenu button,

@@ -12788,9 +12788,9 @@ body.light-theme #mainMenuDrawerPanel .overflow-y-auto button:not(#drawerCreateG
 /* ================= MOBILE VIEW ================= */
 @media (max-width: 640px) {
 
-  /* 2. Chat Floating Tools Menu on Mobile: Horizontal Icon Row */
-  #publicChatToolsMenu,
-  #customGroupToolsMenu {
+  /* 2. Chat Floating Tools Menu on Mobile: Horizontal Icon Row (only when opened) */
+  #publicChatToolsMenu:not(.hidden),
+  #customGroupToolsMenu:not(.hidden) {
     min-width: unset !important;
     width: auto !important;
     display: flex !important;
@@ -12798,6 +12798,10 @@ body.light-theme #mainMenuDrawerPanel .overflow-y-auto button:not(#drawerCreateG
     gap: 0.4rem !important;
     padding: 0.4rem !important;
     border-radius: 1.25rem !important;
+  }
+  #publicChatToolsMenu.hidden,
+  #customGroupToolsMenu.hidden {
+    display: none !important;
   }
   #publicChatToolsMenu button,
   #customGroupToolsMenu button {

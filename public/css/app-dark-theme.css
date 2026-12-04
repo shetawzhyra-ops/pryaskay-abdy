@@ -1022,3 +1022,56 @@ html.dark #dreamAdminModalHeader #dreamAdminCloseBtn:hover {
   border-color: rgba(248, 113, 113, 0.45) !important;
   color: #fecaca !important;
 }
+
+/* Mobile Header & Classroom Card Compatibility (Dark Mode) */
+html.dark #mainApp > header #topExecutiveHubBtn i {
+  color: #fbbf24 !important;
+}
+
+html.dark #mainApp > header #liveLessonNavBtn:not(.is-live-active) {
+  background: linear-gradient(145deg, rgba(24, 39, 31, 0.96) 0%, rgba(16, 27, 21, 0.96) 100%) !important;
+  border-color: rgba(245, 158, 11, 0.34) !important;
+  color: #fda4af !important;
+}
+
+html.dark .classroom-lobby-card .pryaska-card-icon {
+  background: linear-gradient(145deg, #2d6245 0%, #1b432e 100%) !important;
+  border-color: rgba(134, 184, 156, 0.35) !important;
+  color: #fbf7f0 !important;
+}
+
+html.dark .classroom-lobby-card .pryaska-card-teacher,
+html.dark .classroom-lobby-card .pryaska-card-teacher i {
+  color: #86efac !important;
+}
+
+html.dark .classroom-lobby-card .pryaska-card-desc {
+  color: #cbd5e1 !important;
+}
+
+html.dark .classroom-lobby-card .pryaska-admin-actions {
+  background: rgba(16, 27, 21, 0.9) !important;
+  border-color: rgba(245, 158, 11, 0.28) !important;
+}
+
+html.dark #podiumActiveRoomBadge {
+  background: rgba(26, 44, 34, 0.94) !important;
+  border-color: rgba(245, 158, 11, 0.34) !important;
+  color: #fde68a !important;
+}
+
+html.dark #podiumActiveRoomBadge i {
+  color: #fbbf24 !important;
+}
+
+html.dark .chat-msg-item .chat-system-pill {
+  background: rgba(20, 34, 26, 0.95) !important;
+  border-color: rgba(245, 158, 11, 0.28) !important;
+  color: #fef3c7 !important;
+}
+
+html.dark #chatLockBanner.bg-amber-950\/80 {
+  background: rgba(45, 30, 12, 0.94) !important;
+  border-color: rgba(245, 158, 11, 0.38) !important;
+  color: #fde68a !important;
+}
