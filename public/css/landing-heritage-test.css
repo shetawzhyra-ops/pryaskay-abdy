@@ -1259,7 +1259,12 @@ body.dark-mode #landingPage footer.landing-footer p {
   box-sizing: border-box !important;
 }
 
-#landingHeader #btnLandingThemeToggle,
+#landingHeader #btnLandingThemeToggle {
+  width: 2.35rem !important;
+  min-width: 2.35rem !important;
+  padding: 0 !important;
+}
+
 #landingHeader #btnDialectDropdown {
   min-width: 2.35rem !important;
   padding: 0 0.75rem !important;
