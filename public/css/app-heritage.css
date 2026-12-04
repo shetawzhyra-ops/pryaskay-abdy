@@ -1649,8 +1649,10 @@ div[id$="Modal"] select:focus {
 
 [dir="rtl"] .dream-bubble-mine p,
 [dir="rtl"] .dream-bubble-mine .dream-msg-body,
-[dir="rtl"] .dream-bubble-mine .dream-msg-meta > span,
-[dir="rtl"] .dream-bubble-mine .dream-msg-meta > div {
+[dir="rtl"] .dream-bubble-mine .dream-msg-meta,
+[dir="rtl"] .dream-bubble-mine .dream-msg-meta span,
+[dir="rtl"] .dream-bubble-mine .dream-msg-meta > div,
+[dir="rtl"] .dream-bubble-mine .dream-msg-meta > span > i {
   color: #ffffff !important;
 }
 
