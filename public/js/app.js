@@ -12925,8 +12925,8 @@ function appendDreamMessage(msg, isAdminView = false) {
   let senderNameHtml = '';
 
   const badgePillBase = isMine
-    ? 'bg-white/20 text-white border border-white/30 px-1.5 py-0.5 rounded-md text-[10px] font-bold inline-flex items-center gap-1 select-none'
-    : 'bg-[#efe3d1] dark:bg-slate-800 text-[#78350f] dark:text-amber-300 border border-[#9c784e]/30 dark:border-slate-700 px-1.5 py-0.5 rounded-md text-[10px] font-bold inline-flex items-center gap-1 select-none';
+    ? 'dream-badge-pill bg-white/20 text-white border border-white/30 px-1.5 py-0.5 rounded-md text-[10px] font-bold inline-flex items-center gap-1 select-none'
+    : 'dream-badge-pill bg-[#efe3d1] dark:bg-slate-800 text-[#78350f] dark:text-amber-300 border border-[#9c784e]/30 dark:border-slate-700 px-1.5 py-0.5 rounded-md text-[10px] font-bold inline-flex items-center gap-1 select-none';
 
   if (isAdminView) {
     // Admin & Teacher View: show real names and badges so staff know who handled what

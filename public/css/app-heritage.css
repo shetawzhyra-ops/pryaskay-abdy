@@ -1647,13 +1647,17 @@ div[id$="Modal"] select:focus {
   color: #ffffff !important;
 }
 
-[dir="rtl"] .dream-bubble-mine p,
-[dir="rtl"] .dream-bubble-mine .dream-msg-body,
-[dir="rtl"] .dream-bubble-mine .dream-msg-meta,
-[dir="rtl"] .dream-bubble-mine .dream-msg-meta span,
-[dir="rtl"] .dream-bubble-mine .dream-msg-meta > div,
-[dir="rtl"] .dream-bubble-mine .dream-msg-meta > span > i {
+html[dir="rtl"] :is(#dreamAdminMessagesContainer, #dreamMessagesContainer) .dream-bubble-mine p,
+html[dir="rtl"] :is(#dreamAdminMessagesContainer, #dreamMessagesContainer) .dream-bubble-mine .dream-msg-body,
+html[dir="rtl"] :is(#dreamAdminMessagesContainer, #dreamMessagesContainer) .dream-bubble-mine .dream-msg-meta,
+html[dir="rtl"] :is(#dreamAdminMessagesContainer, #dreamMessagesContainer) .dream-bubble-mine .dream-msg-meta * {
   color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+html[dir="rtl"] :is(#dreamAdminMessagesContainer, #dreamMessagesContainer) .dream-bubble-mine .dream-badge-pill {
+  background: rgba(255, 255, 255, 0.22) !important;
+  border: 1px solid rgba(255, 255, 255, 0.40) !important;
 }
 
 [dir="rtl"] .dream-bubble-other {
