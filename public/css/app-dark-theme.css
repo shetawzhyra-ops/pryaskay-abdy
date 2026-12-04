@@ -606,10 +606,30 @@ html.dark #mainMenuDrawerPanel .drawer-tool-title {
   color: #fff8eb !important;
 }
 
-html.dark #mainMenuDrawerPanel .drawer-tool-icon-box {
-  background: rgba(245, 158, 11, 0.14) !important;
-  border-color: rgba(245, 158, 11, 0.30) !important;
+html.dark #mainMenuDrawerPanel .drawer-tool-icon-box,
+html.dark #mainMenuDrawerPanel #drawerHeaderIconBox {
+  background: rgba(245, 158, 11, 0.16) !important;
+  border-color: rgba(245, 158, 11, 0.34) !important;
   color: #fbbf24 !important;
+}
+
+html.dark #mainMenuDrawerPanel .drawer-tool-icon-box i,
+html.dark #mainMenuDrawerPanel #drawerHeaderIconBox i {
+  color: #fbbf24 !important;
+}
+
+html.dark #mainMenuDrawerPanel #drawerProfileCta,
+html.dark #mainMenuDrawerPanel #drawerCreateGroupBtn {
+  background: linear-gradient(135deg, #2d6245 0%, #1b432e 100%) !important;
+  border-color: rgba(16, 185, 129, 0.45) !important;
+  color: #ffffff !important;
+}
+
+html.dark #mainMenuDrawerPanel #drawerProfileCta span,
+html.dark #mainMenuDrawerPanel #drawerProfileCta i,
+html.dark #mainMenuDrawerPanel #drawerCreateGroupBtn span,
+html.dark #mainMenuDrawerPanel #drawerCreateGroupBtn i {
+  color: #ffffff !important;
 }
 
 html.dark #mainMenuDrawerPanel .drawer-tool-badge,

@@ -11463,8 +11463,8 @@ function applyTheme(theme) {
   const drawerIcon = document.getElementById('drawerThemeIcon');
   const drawerText = document.getElementById('drawerThemeText');
   const drawerBadge = document.getElementById('drawerThemeBadge');
-  if (drawerIcon) drawerIcon.className = (theme === 'light') ? 'fa-solid fa-moon text-amber-600 text-sm w-5 text-center' : 'fa-solid fa-sun text-amber-400 text-sm w-5 text-center';
-  if (drawerText) drawerText.innerText = (theme === 'light') ? 'گۆڕین بۆ دۆخی تاریک 🌙' : 'گۆڕین بۆ دۆخی ڕووناک ☀️';
+  if (drawerIcon) drawerIcon.className = (theme === 'light') ? 'fa-solid fa-moon text-sm w-5 text-center' : 'fa-solid fa-sun text-sm w-5 text-center';
+  if (drawerText) drawerText.innerText = (theme === 'light') ? 'گۆڕین بۆ دۆخی تاریک' : 'گۆڕین بۆ دۆخی ڕووناک';
   if (drawerBadge) drawerBadge.innerText = (theme === 'light') ? 'ڕووناک' : 'تاریک';
 }
 
@@ -22054,7 +22054,7 @@ function renderDrawerCustomGroups() {
 
   if (userCustomGroupsCache.length === 0 && isSuperAdmin) {
     list.innerHTML = `
-      <p class="text-[11px] text-[#6e4e2e] dark:text-[#a7bfae] py-1 px-2">هیچ گروپ چاتێک نییە؛ کلیک لە دوگمەی سەرەوە بکە بۆ دروستکردن.</p>
+      <p class="text-[11px] text-[#6e4e2e] dark:text-[#a7bfae] py-0.5 px-1">هێشتا هیچ گروپێکی تایبەت دروست نەکراوە</p>
     `;
     return;
   }
@@ -22064,9 +22064,9 @@ function renderDrawerCustomGroups() {
     return `
       <button type="button" 
         onclick="closeMainMenuDrawer(); openCustomGroupChatModal(${g.id});" 
-        class="drawer-tool-btn group ${hasUnread ? '!border-emerald-500/50 shadow-md shadow-emerald-500/20' : ''}">
-        <div class="flex items-center gap-3 sm:gap-4 min-w-0">
-          <div class="drawer-tool-icon-box ${hasUnread ? '!bg-emerald-500/20 !border-emerald-400/40 text-emerald-300' : '!bg-indigo-500/15 !border-indigo-400/35 text-indigo-400'}">
+        class="drawer-tool-btn group ${hasUnread ? '!border-emerald-500/60 shadow-sm' : ''}">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="drawer-tool-icon-box">
             ${hasUnread 
               ? `<span class="radiant-dot"></span>` 
               : `<i class="fa-solid fa-users"></i>`
@@ -22075,8 +22075,8 @@ function renderDrawerCustomGroups() {
           <span class="drawer-tool-title truncate">${escapeHtml(g.name)}</span>
         </div>
         <div class="flex items-center gap-2 shrink-0">
-          <span class="drawer-tool-badge !text-slate-300 font-mono">${g.member_count || 0} ئەندام</span>
-          ${hasUnread ? `<span class="px-2 py-0.5 rounded-lg bg-emerald-500/20 text-emerald-300 text-xs font-bold animate-pulse border border-emerald-500/30">قسە کراوە</span>` : ''}
+          <span class="drawer-tool-badge font-mono">${g.member_count || 0} ئەندام</span>
+          ${hasUnread ? `<span class="px-2 py-0.5 rounded-lg bg-emerald-600 text-white text-[10px] font-black animate-pulse">نوێ</span>` : ''}
         </div>
       </button>
     `;
