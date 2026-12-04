@@ -240,6 +240,71 @@
       body.dark-theme .pm-audio-times {
         color: #cbd5e1;
       }
+      /* Compact Bubble Voice Player (Dream Chat & Admin Dashboard) */
+      .pm-audio-card.is-bubble {
+        padding: 0.55rem 0.68rem;
+        border-radius: 14px;
+        min-width: 220px;
+        max-width: 310px;
+        width: 100%;
+        background: rgba(254, 250, 242, 0.97) !important;
+        border: 1px solid rgba(156, 120, 78, 0.34) !important;
+        box-shadow: 0 4px 12px -4px rgba(54, 28, 12, 0.16);
+        color: #361c0c !important;
+      }
+      html.dark .pm-audio-card.is-bubble,
+      body.dark-theme .pm-audio-card.is-bubble {
+        background: rgba(18, 33, 25, 0.96) !important;
+        border-color: rgba(251, 191, 36, 0.28) !important;
+        color: #f8fafc !important;
+      }
+      .pm-audio-card.is-bubble::before {
+        display: none;
+      }
+      .pm-audio-card.is-bubble .pm-audio-top {
+        margin-bottom: 0.42rem;
+        gap: 0.35rem;
+      }
+      .pm-audio-card.is-bubble .pm-audio-badge {
+        font-size: 0.72rem;
+        gap: 0.35rem;
+        color: #78350f !important;
+      }
+      html.dark .pm-audio-card.is-bubble .pm-audio-badge,
+      body.dark-theme .pm-audio-card.is-bubble .pm-audio-badge {
+        color: #fcd34d !important;
+      }
+      .pm-audio-card.is-bubble .pm-audio-badge-icon {
+        width: 24px;
+        height: 24px;
+        border-radius: 8px;
+        font-size: 0.72rem;
+      }
+      .pm-audio-card.is-bubble .pm-audio-pill-btn {
+        padding: 0.15rem 0.48rem;
+        font-size: 0.68rem;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+      }
+      .pm-audio-card.is-bubble .pm-audio-deck {
+        padding: 0.44rem 0.56rem;
+        border-radius: 12px;
+        gap: 0.55rem;
+      }
+      .pm-audio-card.is-bubble .pm-audio-play-btn {
+        width: 34px;
+        height: 34px;
+        font-size: 0.82rem;
+      }
+      .pm-audio-card.is-bubble .pm-audio-bars {
+        height: 12px;
+        gap: 2px;
+      }
+      .pm-audio-card.is-bubble .pm-audio-times {
+        font-size: 0.66rem;
+      }
     `;
     document.head.appendChild(style);
   }
@@ -426,6 +491,68 @@
       `);
     }
     return parts.join('');
+  };
+
+  function parseAudioDurationSeconds(textOrSec) {
+    if (typeof textOrSec === 'number' && Number.isFinite(textOrSec) && textOrSec > 0) {
+      return Math.floor(textOrSec);
+    }
+    const raw = String(textOrSec || '').trim();
+    const mmss = raw.match(/(\d{1,3}):(\d{2})/);
+    if (mmss) {
+      return (Number(mmss[1]) * 60) + Number(mmss[2]);
+    }
+    const num = Number(raw);
+    return Number.isFinite(num) && num > 0 ? Math.floor(num) : 0;
+  }
+
+  /**
+   * Renders a compact, theme-aware audio player card for chat bubbles (Dream Chat & Admin).
+   */
+  window.renderCompactVoicePlayerHtml = function renderCompactVoicePlayerHtml(audioUrl, opts = {}) {
+    if (!audioUrl) return '';
+    ensurePoemAudioStyles();
+    bindPoemAudioDelegation();
+    const initDur = parseAudioDurationSeconds(opts.durationSec || opts.label || 0);
+    const label = opts.label ? String(opts.label).trim() : 'نامەی دەنگی';
+    const cleanLabel = label.replace(/\s*\(\d{1,3}:\d{2}\)\s*$/, '').trim() || 'نامەی دەنگی';
+    const barHeights = [40, 75, 55, 95, 65, 100, 50, 80, 60, 90, 45, 70, 85, 55];
+    const barsHtml = barHeights.map((h) => `<span class="pm-audio-bar" style="height:${h}%"></span>`).join('');
+    const downloadBtn = opts.downloadUrl
+      ? `<a href="${esc(opts.downloadUrl)}" download="${esc(opts.downloadFilename || 'dream_voice')}" class="pm-audio-pill-btn" title="داگرتنی ئەم دەنگە"><i class="fa-solid fa-download"></i></a>`
+      : '';
+
+    return `
+      <div class="pm-audio-card is-bubble my-1">
+        <audio src="${esc(audioUrl)}" preload="metadata" playsinline data-pm-audio="1" data-init-dur="${initDur}" class="hidden"></audio>
+        <div class="pm-audio-top">
+          <div class="pm-audio-badge">
+            <span class="pm-audio-badge-icon"><i class="fa-solid fa-microphone-lines"></i></span>
+            <span>${esc(cleanLabel)}</span>
+          </div>
+          <div class="pm-audio-tools">
+            <button type="button" class="pm-audio-pill-btn" data-pm-speed="1" title="خێرایی خوێندنەوە" dir="ltr">1x</button>
+            <button type="button" class="pm-audio-pill-btn" data-pm-mute="1" title="کپکردن / دەنگ">
+              <i class="fa-solid fa-volume-high"></i>
+            </button>
+            ${downloadBtn}
+          </div>
+        </div>
+        <div class="pm-audio-deck" dir="ltr">
+          <button type="button" class="pm-audio-play-btn" data-pm-play="1" title="لێدان / وەستان">
+            <i class="fa-solid fa-play" data-pm-play-icon="1"></i>
+          </button>
+          <div class="pm-audio-timeline-wrap">
+            <div class="pm-audio-bars" aria-hidden="true">${barsHtml}</div>
+            <input type="range" class="pm-audio-range" min="0" max="${initDur > 0 ? initDur : 100}" value="0" step="0.1" data-pm-range="1" aria-label="کاتی دەنگ">
+            <div class="pm-audio-times">
+              <span data-pm-cur="1">00:00</span>
+              <span data-pm-dur="1">${initDur > 0 ? fmtAudioSec(initDur) : '00:00'}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
   };
 
   window.createPoemMediaController = function createPoemMediaController(prefix, hostId, opts = {}) {

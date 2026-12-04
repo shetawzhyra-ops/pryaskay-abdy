@@ -1629,6 +1629,52 @@ div[id$="Modal"] select:focus {
   color: #b91c1c !important;
 }
 
+/* Dream Chat & Admin Bubbles, RTL Tails, Contrast & Responsive Labels */
+.dream-hdr-label {
+  display: inline;
+  white-space: nowrap;
+}
+@media (max-width: 639px) {
+  .dream-hdr-label {
+    display: none;
+  }
+}
+
+[dir="rtl"] .dream-bubble-mine {
+  border-bottom-left-radius: 0.25rem !important;
+  border-bottom-right-radius: 1rem !important;
+  background: linear-gradient(135deg, #d97706 0%, #b45309 100%) !important;
+  color: #ffffff !important;
+}
+
+[dir="rtl"] .dream-bubble-mine p,
+[dir="rtl"] .dream-bubble-mine .dream-msg-body,
+[dir="rtl"] .dream-bubble-mine .dream-msg-meta > span,
+[dir="rtl"] .dream-bubble-mine .dream-msg-meta > div {
+  color: #ffffff !important;
+}
+
+[dir="rtl"] .dream-bubble-other {
+  border-bottom-right-radius: 0.25rem !important;
+  border-bottom-left-radius: 1rem !important;
+}
+
+html:not(.dark) [dir="rtl"] .dream-bubble-other {
+  background: #fbf7f0 !important;
+  border-color: rgba(156, 120, 78, 0.32) !important;
+  color: #361c0c !important;
+}
+
+html:not(.dark) #dreamAdminModal #dreamAdminInputBar {
+  background: rgba(235, 219, 198, 0.98) !important;
+  border-top: 1px solid rgba(156, 120, 78, 0.30) !important;
+}
+
+html:not(.dark) #dreamAdminModal #dreamAdminChatArea > div:first-child {
+  background: rgba(247, 240, 228, 0.96) !important;
+  border-bottom: 1px solid rgba(156, 120, 78, 0.28) !important;
+}
+
 /* Native Mobile / Capacitor iOS & Android Safe-Area Insets */
 @supports (padding-top: env(safe-area-inset-top)) {
   #mainApp > header,

@@ -1806,7 +1806,7 @@ background: rgba(56, 189, 248, 0.85);
 <!-- Experimental Modern Heritage Landing Style (Non-color-changing, clean revertable) -->
   <link id="landingHeritageTestCss" rel="stylesheet" href="/css/landing-heritage-test.css?v=18.0&t=1796280000">
   <!-- Inside Application Modern Heritage / Manuscript Luxe Style -->
-  <link id="appHeritageCss" rel="stylesheet" href="/css/app-heritage.css?v=15.0&t=1797450000">
+  <link id="appHeritageCss" rel="stylesheet" href="/css/app-heritage.css?v=16.0&t=1797900000">
   <!-- Inside Application Nocturnal Emerald-Obsidian Dark Mode -->
   <link id="appDarkThemeCss" rel="stylesheet" href="/css/app-dark-theme.css?v=11.0&t=1797500000">
 </head>
@@ -5635,30 +5635,30 @@ class="w-full bg-slate-800/90 border border-slate-700/70 rounded-xl pr-8 pl-3 py
 <div id="dreamChatModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-0 md:p-4 bg-slate-950/90 backdrop-blur-md">
 <div class="bg-gradient-to-b from-[#f4e9d8] via-[#efe3d1] to-[#e4d4bd] border-0 md:border md:border-[#9c784e]/40 rounded-none md:rounded-3xl w-full max-w-2xl h-full md:h-[92vh] flex flex-col shadow-2xl overflow-hidden relative">
 <!-- Top Header -->
-<div class="px-4 py-3 bg-[#eee0cc]/95 border-b border-[#9c784e]/30 flex items-center justify-between shrink-0">
-<div class="flex items-center gap-2.5">
-<div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 border border-amber-300/60 flex items-center justify-center text-xl shadow shrink-0">
-<span>🌙</span>
+<div class="px-4 py-3 bg-[#eee0cc]/95 border-b border-[#9c784e]/30 flex items-center justify-between gap-3 shrink-0">
+<div class="flex items-center gap-2.5 min-w-0">
+<div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-amber-700 border border-amber-400/60 flex items-center justify-center text-white text-base shadow shrink-0">
+<i class="fa-solid fa-moon"></i>
 </div>
-<div class="text-right">
+<div class="text-right min-w-0">
 <h3 class="font-black text-sm md:text-base text-[#361c0c] flex items-center gap-1.5">
 <span>لێکدانەوەی خەون</span>
 <span class="text-[10px] text-[#78350f] font-bold bg-[#e4d4bd] px-2 py-0.5 rounded-md border border-[#9c784e]/35">تایبەت</span>
 </h3>
-<p class="text-[11px] text-[#54371f] flex items-center gap-1.5">
-<span id="dreamAdminStatusDot" class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
-<span id="dreamAdminStatusText" class="font-bold text-[#2d6245]">پەیوەندی کارایە</span>
+<p class="text-[11px] text-[#54371f] flex items-center gap-1.5 mt-0.5">
+<span id="dreamAdminStatusDot" class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
+<span id="dreamAdminStatusText" class="font-bold text-emerald-700">پەیوەندی کارایە</span>
 </p>
 </div>
 </div>
-<div class="flex items-center gap-2">
+<div class="flex items-center gap-2 shrink-0">
 <!-- Call Button (Phone) -->
-<button id="dreamerCallBtn" onclick="startDreamCallFromDreamer()" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl shadow transition flex items-center gap-1.5 active:scale-95" title="پەیوەندی تەلەفۆنی ڕاستەوخۆ">
+<button id="dreamerCallBtn" onclick="startDreamCallFromDreamer()" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl shadow-sm transition inline-flex items-center gap-1.5 active:scale-95 cursor-pointer" title="پەیوەندی تەلەفۆنی ڕاستەوخۆ">
 <i class="fa-solid fa-phone"></i>
-<span class="hidden sm:inline">تەلەفۆن</span>
+<span>تەلەفۆن</span>
 </button>
 <!-- Close / Exit Button -->
-<button onclick="closeDreamChatModal()" class="p-2 text-[#54371f] hover:text-[#361c0c] bg-[#fbf7f0] hover:bg-[#e4d4bd] rounded-xl border border-[#9c784e]/35 transition cursor-pointer" title="داخستن">
+<button onclick="closeDreamChatModal()" class="w-9 h-9 inline-flex items-center justify-center text-[#54371f] hover:text-[#361c0c] bg-[#fbf7f0] hover:bg-[#e4d4bd] rounded-xl border border-[#9c784e]/35 transition cursor-pointer" title="داخستن">
 <i class="fa-solid fa-xmark"></i>
 </button>
 </div>
@@ -5695,14 +5695,14 @@ class="w-full bg-slate-800/90 border border-slate-700/70 rounded-xl pr-8 pl-3 py
 </div>
 </div>
 <!-- Input Bar (Strictly Voice Only for Dreamers) -->
-<div id="dreamerVoiceOnlyBar" class="p-3 bg-[#eee0cc] border-t border-[#9c784e]/35 flex flex-col items-center gap-1.5 shrink-0">
-<button type="button" id="dreamRecordVoiceBtn" onclick="toggleDreamVoiceRecording(false)" class="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-amber-500 via-amber-600 to-amber-700 hover:brightness-105 text-white font-black text-xs sm:text-sm flex items-center justify-center gap-2.5 transition active:scale-[0.99] shadow-lg shadow-amber-600/25 border border-amber-400/50 cursor-pointer" title="تۆمارکردنی نامەی دەنگی">
-<i class="fa-solid fa-microphone text-base animate-pulse"></i>
-<span>تۆمارکردنی نامەی دەنگی (خەونەکەت بە دەنگ بنێرە)</span>
+<div id="dreamerVoiceOnlyBar" class="px-4 py-2.5 bg-[#eee0cc] border-t border-[#9c784e]/35 flex flex-col items-center gap-1.5 shrink-0">
+<button type="button" id="dreamRecordVoiceBtn" onclick="toggleDreamVoiceRecording(false)" class="w-full max-w-md py-2.5 px-5 rounded-xl bg-gradient-to-r from-amber-600 to-amber-700 hover:brightness-105 text-white font-black text-xs sm:text-sm flex items-center justify-center gap-2 transition active:scale-[0.98] shadow-md border border-amber-500/40 cursor-pointer" title="تۆمارکردنی نامەی دەنگی">
+<i class="fa-solid fa-microphone text-sm"></i>
+<span>تۆمارکردنی نامەی دەنگی</span>
 </button>
-<p class="text-[11px] font-bold text-[#6b4829] flex items-center gap-1">
+<p class="text-[11px] font-semibold text-[#6b4829] flex items-center gap-1.5">
 <i class="fa-solid fa-circle-info text-amber-700 text-[10px]"></i>
-<span>ناردنی دەق ناچالاکە — تەنها بە نامەی دەنگی (ڤۆیس) دەتوانیت خەون بنێریت</span>
+<span>تەنها بە نامەی دەنگی (ڤۆیس) دەتوانیت خەون بنێریت</span>
 </p>
 </div>
 </div>
@@ -5712,18 +5712,19 @@ class="w-full bg-slate-800/90 border border-slate-700/70 rounded-xl pr-8 pl-3 py
 <div class="bg-slate-900 border-0 md:border md:border-purple-500/40 rounded-none md:rounded-3xl w-full max-w-5xl h-full md:h-[92vh] flex flex-col shadow-2xl overflow-hidden relative">
 <!-- Header -->
 <div id="dreamAdminModalHeader" class="px-3.5 md:px-5 py-2.5 bg-slate-950 border-b border-purple-500/30 flex items-center justify-between gap-2.5 shrink-0">
-<div class="flex items-center shrink-0">
+<div class="flex items-center gap-2.5 min-w-0 shrink-0">
 <img src="/images/logo.jpg?v=1796050000" alt="پریاسکەی عەبدی" class="w-9 h-9 md:w-10 md:h-10 rounded-xl object-cover border border-amber-400/50 shadow-sm shrink-0">
+<span class="font-black text-sm md:text-base text-[#361c0c] dark:text-amber-100 truncate">بەڕێوەبردنی خەونەکان</span>
 </div>
 <div class="flex items-center gap-1.5 sm:gap-2 shrink-0 flex-wrap justify-end">
 <!-- Download All Audio (Super Admin Only) -->
-<button id="dreamDownloadAllAudioBtn" onclick="downloadAllAudioZip()" class="hidden h-9 px-2.5 sm:px-3 rounded-xl text-[11px] font-black transition inline-flex items-center justify-center gap-1.5 bg-amber-500/15 text-amber-700 border border-amber-500/35 hover:bg-amber-500 hover:text-white cursor-pointer" title="داگرتنی تەواوی فایلە دەنگییەکان بە شێوازی ZIP">
+<button id="dreamDownloadAllAudioBtn" onclick="downloadAllAudioZip()" class="hidden h-9 px-2.5 sm:px-3 rounded-xl text-[11px] font-black transition inline-flex items-center justify-center gap-1.5 bg-amber-500/15 text-amber-800 border border-amber-500/35 hover:bg-amber-600 hover:text-white cursor-pointer" title="داگرتنی تەواوی فایلە دەنگییەکان بە شێوازی ZIP">
 <i class="fa-solid fa-file-zipper text-xs"></i>
-<span class="hidden sm:inline">ZIP</span>
+<span class="dream-hdr-label">ZIP</span>
 </button>
 <!-- Availability Toggle (Super Admin Only) -->
 <div id="dreamAvailabilityToggleWrapper" class="flex items-center">
-<button id="dreamAvailabilityToggleBtn" onclick="toggleDreamAvailability()" class="h-9 px-3 rounded-xl text-[11px] font-black transition inline-flex items-center justify-center gap-1.5 bg-emerald-600/20 text-emerald-700 border border-emerald-500/35 cursor-pointer">
+<button id="dreamAvailabilityToggleBtn" onclick="toggleDreamAvailability()" class="h-9 px-3 rounded-xl text-[11px] font-black transition inline-flex items-center justify-center gap-1.5 bg-emerald-600/20 text-emerald-800 border border-emerald-500/35 cursor-pointer">
 <span id="dreamAvailabilityDot" class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
 <span id="dreamAvailabilityLabel">کارایە</span>
 </button>
@@ -5731,7 +5732,7 @@ class="w-full bg-slate-800/90 border border-slate-700/70 rounded-xl pr-8 pl-3 py
 <!-- Go to Public Dream Posts Link -->
 <a id="dreamPublicPostsLinkBtn" href="/dreams" target="_blank" class="h-9 px-2.5 sm:px-3 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-600/30 text-xs font-black transition inline-flex items-center justify-center gap-1.5 active:scale-95 shadow-sm" title="بینینی پەڕەی خەونە لێکدراوە بڵاوکراوەکان">
 <i class="fa-solid fa-layer-group text-xs"></i>
-<span class="text-[11px] font-black hidden sm:inline">پۆستە بڵاوکراوەکان</span>
+<span class="dream-hdr-label text-[11px] font-black">پۆستە بڵاوکراوەکان</span>
 </a>
 <!-- Return to Menu Button -->
 <button id="dreamAdminCloseBtn" onclick="closeDreamAdminModal()" class="w-9 h-9 inline-flex items-center justify-center text-slate-400 hover:text-white bg-slate-800 rounded-xl border border-slate-700 transition shrink-0 cursor-pointer" title="داخستن">
@@ -5743,26 +5744,26 @@ class="w-full bg-slate-800/90 border border-slate-700/70 rounded-xl pr-8 pl-3 py
 <div class="flex-1 flex overflow-hidden flex-col md:flex-row">
 <!-- Sessions List (Right Sidebar) -->
 <div id="dreamAdminSessionsSidebar" class="w-full md:w-80 bg-slate-950/60 border-l border-slate-800 flex flex-col shrink-0 h-full">
-<div class="p-2.5 border-b border-slate-800 flex flex-col gap-2">
+<div class="p-2.5 border-b border-[#9c784e]/25 flex flex-col gap-2">
 <div class="flex items-center justify-between">
-<h4 class="text-xs font-black text-slate-300">لیستی خەون بینەکان</h4>
-<span id="dreamSessionsCountBadge" class="text-[10px] bg-purple-500/20 text-purple-300 font-mono px-2 py-0.5 rounded-full">0</span>
+<h4 class="text-xs font-black text-[#361c0c] dark:text-slate-200">لیستی خەون بینەکان</h4>
+<span id="dreamSessionsCountBadge" class="text-[10px] bg-amber-600/15 text-amber-900 dark:text-amber-300 border border-amber-500/30 font-bold px-2 py-0.5 rounded-full">0</span>
 </div>
 <!-- TABS: All vs Uninterpreted vs Interpreted -->
-<div class="flex items-center gap-1 bg-slate-900 p-1 rounded-xl border border-slate-800 text-xs font-bold">
-<button id="dreamTabAllBtn" onclick="switchDreamSessionsTab('all')" class="flex-1 py-1 rounded-lg text-white bg-purple-600 shadow transition flex items-center justify-center gap-1 text-[11px]">
+<div class="flex items-center gap-1 bg-slate-900 p-1 rounded-xl border border-[#9c784e]/25 text-xs font-bold">
+<button id="dreamTabAllBtn" onclick="switchDreamSessionsTab('all')" class="flex-1 py-1.5 rounded-lg text-white bg-gradient-to-r from-amber-600 to-amber-700 shadow-sm transition flex items-center justify-center gap-1 text-[11px] font-black cursor-pointer">
 <span>هەموو</span>
-<span id="dreamCountAll" class="text-[10px] bg-white/20 px-1.5 py-0.2 rounded-full">0</span>
+<span id="dreamCountAll" class="text-[10px] bg-white/25 px-1.5 py-0.2 rounded-full">0</span>
 </button>
-<button id="dreamTabUninterpretedBtn" onclick="switchDreamSessionsTab('uninterpreted')" class="flex-1 py-1 rounded-lg text-slate-400 hover:text-amber-300 transition flex items-center justify-center gap-1 text-[11px]">
-<i class="fa-regular fa-clock text-amber-400 text-[10px]"></i>
+<button id="dreamTabUninterpretedBtn" onclick="switchDreamSessionsTab('uninterpreted')" class="flex-1 py-1.5 rounded-lg text-[#54371f] dark:text-slate-300 hover:text-amber-800 transition flex items-center justify-center gap-1 text-[11px] font-bold cursor-pointer">
+<i class="fa-regular fa-clock text-amber-600 dark:text-amber-400 text-[10px]"></i>
 <span>لێکنەدراوەکان</span>
-<span id="dreamCountUninterpreted" class="text-[10px] bg-amber-400/20 text-amber-300 px-1.5 py-0.2 rounded-full">0</span>
+<span id="dreamCountUninterpreted" class="text-[10px] bg-amber-500/20 text-amber-900 dark:text-amber-300 px-1.5 py-0.2 rounded-full">0</span>
 </button>
-<button id="dreamTabInterpretedBtn" onclick="switchDreamSessionsTab('interpreted')" class="flex-1 py-1 rounded-lg text-slate-400 hover:text-emerald-300 transition flex items-center justify-center gap-1 text-[11px]">
-<i class="fa-solid fa-circle-check text-emerald-400 text-[10px]"></i>
+<button id="dreamTabInterpretedBtn" onclick="switchDreamSessionsTab('interpreted')" class="flex-1 py-1.5 rounded-lg text-[#54371f] dark:text-slate-300 hover:text-emerald-800 transition flex items-center justify-center gap-1 text-[11px] font-bold cursor-pointer">
+<i class="fa-solid fa-circle-check text-emerald-700 dark:text-emerald-400 text-[10px]"></i>
 <span>لێکدراوەکان</span>
-<span id="dreamCountInterpreted" class="text-[10px] bg-emerald-400/20 text-emerald-300 px-1.5 py-0.2 rounded-full">0</span>
+<span id="dreamCountInterpreted" class="text-[10px] bg-emerald-500/20 text-emerald-900 dark:text-emerald-300 px-1.5 py-0.2 rounded-full">0</span>
 </button>
 </div>
 </div>
@@ -5802,9 +5803,9 @@ class="w-full bg-slate-800/90 border border-slate-700/70 rounded-xl pr-8 pl-3 py
 </div>
 <div class="flex items-center gap-1 md:gap-1.5 shrink-0">
 <!-- Interpret Toggle Button (لێکدراوەتەوە / لێکنەدراوەتەوە) -->
-<button id="dreamAdminInterpretBtn" onclick="toggleActiveDreamInterpret()" class="px-2 py-1.5 text-slate-400 hover:text-emerald-400 bg-slate-800 rounded-xl border border-slate-700 transition shrink-0 flex items-center gap-1 text-xs" title="دیاریکردن وەک لێکدراوەتەوە">
+<button id="dreamAdminInterpretBtn" onclick="toggleActiveDreamInterpret()" class="px-2.5 py-1.5 text-[#54371f] bg-[#fbf7f0] rounded-xl border border-[#9c784e]/35 transition shrink-0 inline-flex items-center gap-1.5 text-xs font-bold cursor-pointer" title="دیاریکردن وەک لێکدراوەتەوە">
 <i id="dreamAdminInterpretIcon" class="fa-regular fa-circle-check text-xs"></i>
-<span id="dreamAdminInterpretLabel" class="text-[10px] hidden sm:inline">لێکدراوەتەوە</span>
+<span id="dreamAdminInterpretLabel" class="dream-hdr-label text-[10px]">لێکدراوەتەوە</span>
 </button>
 <!-- Star / Favorite Button -->
 <button id="dreamAdminFavBtn" onclick="toggleActiveDreamFavorite()" class="p-1.5 md:p-2 text-slate-400 hover:text-amber-400 bg-slate-800 rounded-xl border border-slate-700 transition shrink-0" title="کردن بە دڵخواز ⭐">
@@ -5843,18 +5844,18 @@ class="w-full bg-slate-800/90 border border-slate-700/70 rounded-xl pr-8 pl-3 py
 </div>
 </div>
 <!-- Admin Input Bar (Super Admin Only) -->
-<div id="dreamAdminInputBar" class="p-3 bg-slate-900 border-t border-slate-800 flex items-center gap-2 shrink-0">
-<button id="dreamAdminMicBtn" onclick="toggleDreamVoiceRecording(true)" class="w-10 h-10 rounded-xl bg-purple-600/20 hover:bg-purple-600/40 text-purple-300 border border-purple-500/40 flex items-center justify-center text-sm transition active:scale-95 shrink-0" title="تۆمارکردنی ڤۆیس">
+<div id="dreamAdminInputBar" class="p-3 bg-[#eee0cc] dark:bg-slate-900 border-t border-[#9c784e]/30 dark:border-slate-800 flex items-center gap-2 shrink-0">
+<button id="dreamAdminMicBtn" onclick="toggleDreamVoiceRecording(true)" class="w-10 h-10 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-800 dark:text-amber-300 border border-amber-500/40 flex items-center justify-center text-sm transition active:scale-95 shrink-0 cursor-pointer" title="تۆمارکردنی ڤۆیس">
 <i class="fa-solid fa-microphone"></i>
 </button>
 <input 
 type="text" 
 id="dreamAdminTextInput" 
 placeholder="وەڵامی خەونەکە بنووسە..." 
-class="flex-1 px-3.5 py-2.5 bg-[#ffffff] border border-[#9c784e]/35 rounded-xl text-xs md:text-sm text-[#361c0c] focus:outline-none focus:border-amber-500"
+class="flex-1 px-3.5 py-2.5 bg-[#ffffff] border border-[#9c784e]/35 rounded-xl text-xs md:text-sm text-[#361c0c] focus:outline-none focus:border-amber-600"
 onkeydown="if(event.key === 'Enter') sendDreamTextMessage(true)"
 >
-<button onclick="sendDreamTextMessage(true)" class="w-10 h-10 rounded-xl bg-purple-600 hover:bg-purple-500 text-white flex items-center justify-center text-sm shadow transition active:scale-95 shrink-0" title="ناردن">
+<button onclick="sendDreamTextMessage(true)" class="w-10 h-10 rounded-xl bg-gradient-to-r from-amber-600 to-amber-700 hover:brightness-105 text-white flex items-center justify-center text-sm shadow-sm transition active:scale-95 shrink-0 cursor-pointer" title="ناردن">
 <i class="fa-solid fa-paper-plane"></i>
 </button>
 </div>
@@ -8510,9 +8511,9 @@ class="w-full bg-slate-950/80 border border-slate-700 rounded-xl px-3 py-2 text-
 <!-- Shared Palettes & Themes -->
 <script src="/js/palettes.js?v=99.0&t=1795930000"></script>
 <!-- Shared Poem Media Helper -->
-<script src="/js/poem-media.js?v=2.0&t=1796510000"></script>
+<script src="/js/poem-media.js?v=4.0&t=1797900000"></script>
 <!-- Main Application Logic -->
-<script src="/js/app.js?v=159.0&t=1797800000"></script>
+<script src="/js/app.js?v=160.0&t=1797900000"></script>
 <!-- Store Compliance (Account Deletion, UGC Report & User Blocking) -->
 <script src="/js/compliance.js?v=1.0&t=1796090000"></script>
   <!-- PWA & Android App Installation Controller -->

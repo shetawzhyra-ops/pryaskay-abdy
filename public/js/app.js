@@ -2867,22 +2867,7 @@ function initSocket() {
         }
         if (typeof renderDreamAdminSessionsCards === 'function') renderDreamAdminSessionsCards();
         if (activeDreamAdminSessionId === data.sessionId) {
-          const interpBtn = document.getElementById('dreamAdminInterpretBtn');
-          const interpIcon = document.getElementById('dreamAdminInterpretIcon');
-          const interpLabel = document.getElementById('dreamAdminInterpretLabel');
-          if (interpBtn && interpIcon) {
-            if (data.is_interpreted) {
-              interpBtn.className = 'px-2 py-1.5 text-emerald-300 bg-emerald-950/70 border border-emerald-500 rounded-xl transition shrink-0 flex items-center gap-1 text-xs shadow-sm';
-              interpIcon.className = 'fa-solid fa-circle-check text-xs text-emerald-400';
-              if (interpLabel) interpLabel.innerText = 'لێکدراوەتەوە ✅';
-              interpBtn.title = 'لێکدانەوە تەواوکراوە (کلیک بکە بۆ گۆڕین)';
-            } else {
-              interpBtn.className = 'px-2 py-1.5 text-slate-400 hover:text-emerald-400 bg-slate-800 rounded-xl border border-slate-700 transition shrink-0 flex items-center gap-1 text-xs';
-              interpIcon.className = 'fa-regular fa-circle-check text-xs';
-              if (interpLabel) interpLabel.innerText = 'لێکنەدراوە ⏳';
-              interpBtn.title = 'لێکنەدراوەتەوە (کلیک بکە بۆ تەواوکردن)';
-            }
-          }
+          syncDreamInterpretButton(!!data.is_interpreted);
           const countBadge = document.getElementById('dreamAdminInterpretedCountBadge');
           const countNum = document.getElementById('dreamAdminInterpretedCountNum');
           if (countBadge && countNum && data.total_interpreted != null) {
@@ -12796,6 +12781,35 @@ function getDreamTeacherAlias(senderName) {
   return alias;
 }
 
+function formatDreamChatTime(ts) {
+  if (!ts) return '';
+  const d = new Date(ts);
+  if (Number.isNaN(d.getTime())) return '';
+  let hours = d.getHours();
+  const minutes = String(d.getMinutes()).padStart(2, '0');
+  const suffix = hours >= 12 ? 'د.ن' : 'پ.ن';
+  hours = hours % 12 || 12;
+  return `${hours}:${minutes} ${suffix}`;
+}
+
+function syncDreamInterpretButton(isInterpreted) {
+  const interpBtn = document.getElementById('dreamAdminInterpretBtn');
+  const interpIcon = document.getElementById('dreamAdminInterpretIcon');
+  const interpLabel = document.getElementById('dreamAdminInterpretLabel');
+  if (!interpBtn || !interpIcon) return;
+  if (isInterpreted) {
+    interpBtn.className = 'px-2.5 py-1.5 text-emerald-800 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-950/70 border border-emerald-400 dark:border-emerald-500 rounded-xl transition shrink-0 inline-flex items-center gap-1.5 text-xs font-bold shadow-sm cursor-pointer';
+    interpIcon.className = 'fa-solid fa-circle-check text-xs text-emerald-700 dark:text-emerald-400';
+    if (interpLabel) interpLabel.innerText = 'لێکدراوەتەوە';
+    interpBtn.title = 'لێکدانەوە تەواوکراوە (کلیک بکە بۆ گۆڕین)';
+  } else {
+    interpBtn.className = 'px-2.5 py-1.5 text-[#54371f] dark:text-slate-300 hover:text-emerald-800 dark:hover:text-emerald-400 bg-[#fbf7f0] dark:bg-slate-800 rounded-xl border border-[#9c784e]/35 dark:border-slate-700 transition shrink-0 inline-flex items-center gap-1.5 text-xs font-bold cursor-pointer';
+    interpIcon.className = 'fa-regular fa-circle-check text-xs';
+    if (interpLabel) interpLabel.innerText = 'لێکنەدراوە';
+    interpBtn.title = 'لێکنەدراوەتەوە (کلیک بکە بۆ تەواوکردن)';
+  }
+}
+
 function appendDreamMessage(msg, isAdminView = false) {
   if (!msg) return;
   // If dreamer view and message is secret recording -> DO NOT DISPLAY!
@@ -12827,43 +12841,45 @@ function appendDreamMessage(msg, isAdminView = false) {
   const isInterpreterSender = msg.sender_type === 'dream_interpreter';
   const isStaffSender = isSuperAdminSender || isTeacherSender || isInterpreterSender;
   const isSystem = msg.sender_type === 'system';
-  const dateStr = new Date(msg.created_at).toLocaleTimeString('ku-IQ', { hour: '2-digit', minute: '2-digit' });
+  const dateStr = formatDreamChatTime(msg.created_at);
 
   if (isSystem) {
     if (msg.type === 'call_record') {
       // Secret Call Recording (Only visible to Admin & Teacher)
-      const downloadRecordBtn = (currentUser && currentUser.role === 'super_admin') ? `
-        <a href="${msg.attachment_url}" download="call_record_${msg.id || Date.now()}" class="px-2 py-1 bg-amber-500/20 hover:bg-amber-500 text-amber-300 hover:text-slate-950 text-[10px] font-bold rounded-lg border border-amber-500/40 flex items-center gap-1 shrink-0 transition" title="داگرتنی ئەم تۆمارە">
-          <i class="fa-solid fa-download"></i> داگرتن
-        </a>
-      ` : '';
-      const deleteRecordBtn = (currentUser && currentUser.role === 'super_admin') ? `
-        <button onclick="deleteSingleDreamMessage(${msg.id})" class="px-2 py-1 bg-rose-600/20 hover:bg-rose-600 text-rose-300 hover:text-white text-[10px] font-bold rounded-lg border border-rose-500/40 flex items-center gap-1 shrink-0 transition" title="سڕینەوەی ئەم تۆمارە">
+      const isSuperAdminRec = Boolean(currentUser && currentUser.role === 'super_admin');
+      const deleteRecordBtn = isSuperAdminRec ? `
+        <button onclick="deleteSingleDreamMessage(${msg.id})" class="px-2 py-1 bg-rose-100 hover:bg-rose-600 text-rose-700 hover:text-white dark:bg-rose-600/20 dark:text-rose-300 text-[10px] font-bold rounded-lg border border-rose-300 dark:border-rose-500/40 flex items-center gap-1 shrink-0 transition cursor-pointer" title="سڕینەوەی ئەم تۆمارە">
           <i class="fa-solid fa-trash-can"></i>
         </button>
       ` : '';
+      const callPlayerHtml = typeof window.renderCompactVoicePlayerHtml === 'function'
+        ? window.renderCompactVoicePlayerHtml(msg.attachment_url, {
+            label: msg.content || 'تۆماری پەیوەندی تەلەفۆنی',
+            downloadUrl: isSuperAdminRec ? msg.attachment_url : '',
+            downloadFilename: `call_record_${msg.id || Date.now()}`
+          })
+        : `<audio controls class="w-full h-9 rounded-xl my-1" src="${msg.attachment_url}"></audio>`;
       msgElem.className = 'w-full my-2.5';
       msgElem.innerHTML = `
-        <div class="p-3.5 rounded-2xl bg-purple-950/40 border-2 border-purple-500/60 shadow-lg text-right">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-black text-purple-300 flex items-center gap-1.5">
-              <i class="fa-solid fa-phone-volume text-emerald-400"></i>
+        <div class="dream-call-record-card p-3.5 rounded-2xl bg-[#fbf7f0] dark:bg-purple-950/40 border-2 border-[#b45309]/35 dark:border-purple-500/60 shadow-sm text-right">
+          <div class="flex items-center justify-between gap-2 mb-2 flex-wrap">
+            <span class="text-xs font-black text-[#361c0c] dark:text-purple-300 flex items-center gap-1.5">
+              <i class="fa-solid fa-phone-volume text-emerald-700 dark:text-emerald-400"></i>
               <span>${escapeHtml(msg.content)}</span>
             </span>
             <div class="flex items-center gap-1.5">
-              ${downloadRecordBtn}
               ${deleteRecordBtn}
-              <span class="text-[10px] bg-purple-500/20 text-purple-200 px-2 py-0.5 rounded font-mono font-bold">بەڵگەی کوالتی و ئەمنییەت 🔒</span>
+              <span class="text-[10px] bg-amber-100 dark:bg-purple-500/20 text-amber-900 dark:text-purple-200 px-2 py-0.5 rounded font-bold border border-amber-300/70 dark:border-transparent">تۆماری پارێزراو 🔒</span>
             </div>
           </div>
-          <audio controls class="w-full h-9 rounded-xl my-1" src="${msg.attachment_url}"></audio>
-          <p class="text-[10px] text-amber-300 mt-1 font-medium">⚠️ تێبینی: ئەم تۆمارە تەنها بۆ بەڕێوەبەرە و لای خەون بین ناخرێتەڕوو.</p>
+          ${callPlayerHtml}
+          <p class="text-[10px] text-[#78350f] dark:text-amber-300 mt-1.5 font-semibold">⚠️ تێبینی: ئەم تۆمارە تەنها بۆ بەڕێوەبەرە و لای خەون بین ناخرێتەڕوو.</p>
         </div>
       `;
     } else {
-      msgElem.className = 'flex justify-center my-2';
+      msgElem.className = 'flex justify-center my-1.5';
       msgElem.innerHTML = `
-        <div class="px-3.5 py-2 rounded-xl bg-[#efe3d1] border border-[#9c784e]/35 text-[11px] text-[#54371f] text-center max-w-md whitespace-pre-line leading-relaxed shadow-sm font-medium">
+        <div class="dream-system-notice px-3.5 py-2.5 rounded-2xl bg-[#efe3d1]/95 dark:bg-slate-800/80 border border-[#9c784e]/35 dark:border-slate-700 text-[11px] text-[#452811] dark:text-slate-200 text-center max-w-lg whitespace-pre-line leading-relaxed shadow-sm font-medium">
           ${escapeHtml(msg.content)}
         </div>
       `;
@@ -12885,65 +12901,75 @@ function appendDreamMessage(msg, isAdminView = false) {
 
   let bodyContent = '';
   if (msg.type === 'voice' && msg.attachment_url) {
-    const downloadDreamVoiceBtn = (currentUser && currentUser.role === 'super_admin') ? `
-      <a href="${msg.attachment_url}" download="dream_voice_${msg.id || Date.now()}" class="px-2 py-1 bg-slate-900 hover:bg-slate-700 text-amber-300 text-[10px] font-bold rounded-lg border border-slate-700 flex items-center gap-1 shrink-0 shadow-sm transition" title="داگرتنی ئەم دەنگە">
-        <i class="fa-solid fa-download"></i> داگرتن
-      </a>
-    ` : '';
-    bodyContent = `
-      <div class="space-y-1">
-        <div class="flex items-center gap-2">
+    const canDownload = Boolean(currentUser && currentUser.role === 'super_admin');
+    if (typeof window.renderCompactVoicePlayerHtml === 'function') {
+      bodyContent = window.renderCompactVoicePlayerHtml(msg.attachment_url, {
+        label: msg.content || 'نامەی دەنگی',
+        durationSec: msg.audio_duration || 0,
+        downloadUrl: canDownload ? msg.attachment_url : '',
+        downloadFilename: `dream_voice_${msg.id || Date.now()}`
+      });
+    } else {
+      bodyContent = `
+        <div class="space-y-1">
           <audio controls class="max-w-xs h-9 rounded-lg" src="${msg.attachment_url}"></audio>
-          ${downloadDreamVoiceBtn}
+          <span class="text-[10px] block">${escapeHtml(msg.content || 'پەیامی دەنگی')}</span>
         </div>
-        <span class="text-[10px] text-slate-400 block">${escapeHtml(msg.content || 'پەیامی دەنگی')}</span>
-      </div>
-    `;
+      `;
+    }
   } else {
-    bodyContent = `<p class="text-xs md:text-sm leading-relaxed whitespace-pre-wrap ${isSuperAdminSender ? 'msg-text-super-admin' : ''}">${escapeHtml(msg.content)}</p>`;
+    bodyContent = `<p class="dream-msg-body text-xs md:text-sm leading-relaxed whitespace-pre-wrap ${isSuperAdminSender ? 'msg-text-super-admin' : ''}">${escapeHtml(msg.content)}</p>`;
   }
 
   let senderBadge = '';
   let senderNameHtml = '';
 
+  const badgePillBase = isMine
+    ? 'bg-white/20 text-white border border-white/30 px-1.5 py-0.5 rounded-md text-[10px] font-bold inline-flex items-center gap-1 select-none'
+    : 'bg-[#efe3d1] dark:bg-slate-800 text-[#78350f] dark:text-amber-300 border border-[#9c784e]/30 dark:border-slate-700 px-1.5 py-0.5 rounded-md text-[10px] font-bold inline-flex items-center gap-1 select-none';
+
   if (isAdminView) {
     // Admin & Teacher View: show real names and badges so staff know who handled what
     if (isSuperAdminSender) {
-      senderBadge = '';
-      senderNameHtml = `<span class="user-name-super-admin font-black">${escapeHtml(msg.sender_name)}</span>`;
+      senderBadge = `<span class="${badgePillBase}"><i class="fa-solid fa-crown text-[9px]"></i> بەڕێوەبەر</span>`;
+      senderNameHtml = `<span class="font-black ${isMine ? 'text-white' : 'text-[#361c0c] dark:text-amber-200'}">${escapeHtml(msg.sender_name)}</span>`;
     } else if (isTeacherSender) {
-      senderBadge = '<span class="role-text-teacher font-black text-[10px] inline-flex items-center gap-1 mr-1.5 select-none" title="مامۆستا"><i class="fa-solid fa-graduation-cap text-[9px]"></i> مامۆستا</span>';
-      senderNameHtml = `<span class="text-amber-300 font-black">${escapeHtml(msg.sender_name)}</span>`;
+      senderBadge = `<span class="${badgePillBase}" title="مامۆستا"><i class="fa-solid fa-graduation-cap text-[9px]"></i> مامۆستا</span>`;
+      senderNameHtml = `<span class="font-black ${isMine ? 'text-white' : 'text-[#92400e] dark:text-amber-300'}">${escapeHtml(msg.sender_name)}</span>`;
     } else if (isInterpreterSender) {
-      senderBadge = '<span class="text-purple-400 font-black text-[10px] inline-flex items-center gap-1 mr-1.5 select-none" title="لێکدەرەوەی خەون (باجی مۆر)"><i class="fa-solid fa-moon text-[9px]"></i> لێکدەرەوە</span>';
-      senderNameHtml = `<span class="text-purple-300 font-black">${escapeHtml(msg.sender_name)}</span>`;
+      senderBadge = `<span class="${badgePillBase}" title="لێکدەرەوەی خەون"><i class="fa-solid fa-moon text-[9px]"></i> لێکدەرەوە</span>`;
+      senderNameHtml = `<span class="font-black ${isMine ? 'text-white' : 'text-purple-800 dark:text-purple-300'}">${escapeHtml(msg.sender_name)}</span>`;
     } else {
-      senderBadge = '<span class="text-[9px] font-bold text-purple-300 mr-1.5">خەون بین</span>';
-      senderNameHtml = `<span>${escapeHtml(msg.sender_name)}</span>`;
+      senderBadge = `<span class="${badgePillBase}">خەون بین</span>`;
+      senderNameHtml = `<span class="font-bold ${isMine ? 'text-white' : 'text-[#361c0c] dark:text-slate-100'}">${escapeHtml(msg.sender_name)}</span>`;
     }
   } else {
-    // Dreamer View: Mask teacher identity as مامۆستا ١, مامۆستا ٢, etc.
+    // Dreamer View: Mask teacher identity as مامۆستا ١, مامۆستا ٢, etc. without duplicating 'مامۆستا'
     if (isStaffSender) {
       const alias = getDreamTeacherAlias(msg.sender_name);
-      senderBadge = '<span class="role-text-teacher font-black text-[10px] inline-flex items-center gap-1 mr-1.5 select-none" title="مامۆستا"><i class="fa-solid fa-graduation-cap text-[9px]"></i> مامۆستا</span>';
-      senderNameHtml = `<span class="${isMine ? 'text-white' : 'text-[#b45309]'} font-black">${escapeHtml(alias)}</span>`;
+      senderBadge = `<span class="${badgePillBase}" title="مامۆستا"><i class="fa-solid fa-graduation-cap text-[9px]"></i></span>`;
+      senderNameHtml = `<span class="font-black ${isMine ? 'text-white' : 'text-[#b45309] dark:text-amber-300'}">${escapeHtml(alias)}</span>`;
     } else {
-      senderBadge = `<span class="text-[9px] font-bold ${isMine ? 'text-white/90' : 'text-[#78350f]'} mr-1.5">خەون بین</span>`;
-      senderNameHtml = `<span>${escapeHtml(msg.sender_name)}</span>`;
+      senderBadge = `<span class="${badgePillBase}">خەون بین</span>`;
+      senderNameHtml = `<span class="font-bold ${isMine ? 'text-white' : 'text-[#361c0c] dark:text-slate-100'}">${escapeHtml(msg.sender_name)}</span>`;
     }
   }
 
   const deleteMsgBtnHtml = (isAdminView && currentUser && currentUser.role === 'super_admin' && msg.id) ? `
-    <button onclick="deleteSingleDreamMessage(${msg.id})" class="text-rose-400 hover:text-rose-300 p-0.5 text-[10px] rounded hover:bg-slate-700/60 transition ml-1" title="سڕینەوەی ئەم نامەیە">
+    <button onclick="deleteSingleDreamMessage(${msg.id})" class="${isMine ? 'text-white/85 hover:text-white hover:bg-white/15' : 'text-rose-600 hover:text-rose-700 hover:bg-rose-100/70'} p-1 text-[10px] rounded transition" title="سڕینەوەی ئەم نامەیە">
       <i class="fa-solid fa-trash-can"></i>
     </button>
   ` : '';
 
+  const bubbleClasses = isMine
+    ? 'dream-bubble-mine bg-gradient-to-br from-amber-500 to-amber-600 text-white'
+    : 'dream-bubble-other bg-[#fbf7f0] dark:bg-slate-800 text-[#361c0c] dark:text-slate-100 border border-[#9c784e]/30 dark:border-slate-700';
+
   msgElem.innerHTML = `
-    <div class="max-w-[85%] rounded-2xl p-3 shadow-md ${isMine ? 'bg-gradient-to-br from-amber-500 to-amber-600 text-white rounded-br-none' : 'bg-[#fbf7f0] text-[#361c0c] rounded-bl-none border border-[#9c784e]/30'}">
-      <div class="flex items-center justify-between gap-3 text-[10px] mb-1 opacity-80">
-        <span class="font-bold flex items-center">${senderBadge} ${senderNameHtml}</span>
-        <div class="flex items-center gap-1 font-mono text-[9px]">
+    <div class="max-w-[85%] rounded-2xl p-3 shadow-md ${bubbleClasses}">
+      <div class="dream-msg-meta flex items-center justify-between gap-3 text-[10px] mb-1.5">
+        <span class="font-bold inline-flex items-center gap-1.5 min-w-0">${senderBadge}${senderNameHtml}</span>
+        <div class="flex items-center gap-1.5 font-semibold text-[10px] shrink-0 ${isMine ? 'text-white/90' : 'text-[#6b4829] dark:text-slate-400'}">
           <span>${dateStr}</span>
           ${deleteMsgBtnHtml}
         </div>
@@ -13289,16 +13315,16 @@ function switchDreamSessionsTab(tab) {
   const tabUninterpBtn = document.getElementById('dreamTabUninterpretedBtn');
   const tabInterpBtn = document.getElementById('dreamTabInterpretedBtn');
 
-  if (tabAllBtn) tabAllBtn.className = 'flex-1 py-1 rounded-lg text-slate-400 hover:text-white transition flex items-center justify-center gap-1 text-[11px]';
-  if (tabUninterpBtn) tabUninterpBtn.className = 'flex-1 py-1 rounded-lg text-slate-400 hover:text-amber-300 transition flex items-center justify-center gap-1 text-[11px]';
-  if (tabInterpBtn) tabInterpBtn.className = 'flex-1 py-1 rounded-lg text-slate-400 hover:text-emerald-300 transition flex items-center justify-center gap-1 text-[11px]';
+  if (tabAllBtn) tabAllBtn.className = 'flex-1 py-1.5 rounded-lg text-[#54371f] dark:text-slate-300 hover:bg-[#e4d4bd]/60 transition flex items-center justify-center gap-1 text-[11px] font-bold cursor-pointer';
+  if (tabUninterpBtn) tabUninterpBtn.className = 'flex-1 py-1.5 rounded-lg text-[#54371f] dark:text-slate-300 hover:text-amber-800 transition flex items-center justify-center gap-1 text-[11px] font-bold cursor-pointer';
+  if (tabInterpBtn) tabInterpBtn.className = 'flex-1 py-1.5 rounded-lg text-[#54371f] dark:text-slate-300 hover:text-emerald-800 transition flex items-center justify-center gap-1 text-[11px] font-bold cursor-pointer';
 
   if (tab === 'all') {
-    if (tabAllBtn) tabAllBtn.className = 'flex-1 py-1 rounded-lg text-white bg-purple-600 shadow transition flex items-center justify-center gap-1 text-[11px]';
+    if (tabAllBtn) tabAllBtn.className = 'flex-1 py-1.5 rounded-lg text-white bg-gradient-to-r from-amber-600 to-amber-700 shadow-sm transition flex items-center justify-center gap-1 text-[11px] font-black cursor-pointer';
   } else if (tab === 'uninterpreted') {
-    if (tabUninterpBtn) tabUninterpBtn.className = 'flex-1 py-1 rounded-lg text-slate-950 font-black bg-amber-400 shadow transition flex items-center justify-center gap-1 text-[11px]';
+    if (tabUninterpBtn) tabUninterpBtn.className = 'flex-1 py-1.5 rounded-lg text-white bg-amber-600 shadow-sm transition flex items-center justify-center gap-1 text-[11px] font-black cursor-pointer';
   } else if (tab === 'interpreted') {
-    if (tabInterpBtn) tabInterpBtn.className = 'flex-1 py-1 rounded-lg text-slate-950 font-black bg-emerald-400 shadow transition flex items-center justify-center gap-1 text-[11px]';
+    if (tabInterpBtn) tabInterpBtn.className = 'flex-1 py-1.5 rounded-lg text-white bg-emerald-600 shadow-sm transition flex items-center justify-center gap-1 text-[11px] font-black cursor-pointer';
   }
   renderDreamAdminSessionsCards();
 }
@@ -13336,16 +13362,16 @@ function renderDreamAdminSessionsCards() {
   if (listToRender.length === 0) {
     if (dreamSessionsActiveTab === 'uninterpreted') {
       listContainer.innerHTML = `
-        <div class="text-center py-10 text-slate-500 text-xs px-3">
-          <i class="fa-solid fa-star text-2xl text-amber-400/40 mb-2 block"></i>
+        <div class="text-center py-10 text-[#6b4829] dark:text-slate-400 text-xs px-3 font-medium">
+          <i class="fa-solid fa-star text-2xl text-amber-600/50 mb-2 block"></i>
           هیچ خەونێک لە لیستی لێکنەدراوەکان نییە.<br>
-          <span class="text-[11px] text-slate-400 mt-1 block">لە بەشی (هەموو) کلیک لە ئەستێرەی ⭐ هەر خەونێک بکە تا بێتە ئەم لیستە.</span>
+          <span class="text-[11px] text-[#785336] dark:text-slate-400 mt-1 block">لە بەشی (هەموو) کلیک لە ئەستێرەی ⭐ هەر خەونێک بکە تا بێتە ئەم لیستە.</span>
         </div>
       `;
     } else {
       listContainer.innerHTML = `
-        <div class="text-center py-10 text-slate-500 text-xs px-3">
-          <i class="fa-solid fa-moon text-2xl text-purple-500/40 mb-2 block"></i>
+        <div class="text-center py-10 text-[#6b4829] dark:text-slate-400 text-xs px-3 font-medium">
+          <i class="fa-solid fa-moon text-2xl text-amber-600/50 mb-2 block"></i>
           هیچ خەونێک لەم بەشەدا نییە.
         </div>
       `;
@@ -13359,13 +13385,13 @@ function renderDreamAdminSessionsCards() {
     const card = document.createElement('div');
     const isSelected = activeDreamAdminSessionId === s.id;
     const genderEmoji = getGenderEmoji(s.dreamer_gender);
-    const timeStr = new Date(s.last_activity).toLocaleTimeString('ku-IQ', { hour: '2-digit', minute: '2-digit' });
+    const timeStr = formatDreamChatTime(s.last_activity);
     const isFav = !!s.is_favorite;
     const hasVoice = Boolean(s.has_voice && s.has_voice > 0);
 
     const voiceBadgeHtml = hasVoice 
-      ? `<span class="px-2 py-0.5 rounded-lg bg-emerald-500 text-slate-950 font-black text-[10px] inline-flex items-center gap-1 shadow animate-pulse"><i class="fa-solid fa-microphone text-[10px]"></i> 🎙️ ڤۆیسی هەیە</span>`
-      : `<span class="px-1.5 py-0.5 rounded-md bg-slate-800 text-slate-500 border border-slate-700/60 font-bold text-[9px] inline-flex items-center gap-1">بێ دەنگ</span>`;
+      ? `<span class="px-2 py-0.5 rounded-lg bg-emerald-600 text-white font-bold text-[10px] inline-flex items-center gap-1 shadow-sm"><i class="fa-solid fa-microphone text-[9px]"></i> ڤۆیسی هەیە</span>`
+      : `<span class="px-1.5 py-0.5 rounded-md bg-[#e8dac5] dark:bg-slate-800 text-[#6b4829] dark:text-slate-400 border border-[#9c784e]/25 dark:border-slate-700/60 font-bold text-[9px] inline-flex items-center gap-1">بێ دەنگ</span>`;
 
     let cardBgClass = isSelected 
       ? 'bg-purple-950/70 border-purple-500 shadow-md ring-1 ring-purple-500/50' 
@@ -13377,20 +13403,20 @@ function renderDreamAdminSessionsCards() {
 
     const canFavorite = canUserManageDreams(currentUser);
     const starBtnHtml = canFavorite ? `
-      <button onclick="event.stopPropagation(); toggleDreamFavorite(${s.id})" class="p-1 text-xs rounded hover:bg-slate-700/60 transition ${isFav ? 'text-amber-400' : 'text-slate-500 hover:text-amber-400'}" title="${isFav ? 'لابردنی ئەستێرە (دەرکردن لە لیستی لێکنەدراوەکان)' : 'دانانی ئەستێرە ⭐ (خستنە لیستی لێکنەدراوەکان)'}">
+      <button onclick="event.stopPropagation(); toggleDreamFavorite(${s.id})" class="p-1 text-xs rounded hover:bg-[#e4d4bd]/70 dark:hover:bg-slate-700/60 transition ${isFav ? 'text-amber-600 dark:text-amber-400' : 'text-[#8c6846] dark:text-slate-500 hover:text-amber-600'}" title="${isFav ? 'لابردنی ئەستێرە (دەرکردن لە لیستی لێکنەدراوەکان)' : 'دانانی ئەستێرە ⭐ (خستنە لیستی لێکنەدراوەکان)'}">
         <i class="${isFav ? 'fa-solid' : 'fa-regular'} fa-star"></i>
       </button>
-    ` : (isFav ? '<span class="text-amber-400 text-xs">⭐</span>' : '');
+    ` : (isFav ? '<span class="text-amber-500 text-xs">⭐</span>' : '');
 
     const deleteBtnHtml = isSuperAdmin ? `
-      <button onclick="event.stopPropagation(); deleteDreamSession(${s.id})" class="opacity-70 group-hover:opacity-100 p-1 text-slate-500 hover:text-rose-400 text-xs rounded hover:bg-slate-700/60 transition" title="سڕینەوەی ئەم چاتە 🗑️">
+      <button onclick="event.stopPropagation(); deleteDreamSession(${s.id})" class="opacity-75 group-hover:opacity-100 p-1 text-[#8c6846] dark:text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 text-xs rounded hover:bg-rose-100/70 dark:hover:bg-slate-700/60 transition" title="سڕینەوەی ئەم چاتە 🗑️">
         <i class="fa-solid fa-trash-can"></i>
       </button>
     ` : '';
 
     const interpBadge = s.is_interpreted
-      ? `<span class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-bold inline-flex items-center gap-1"><i class="fa-solid fa-circle-check text-[8px]"></i> لێکدراوەتەوە</span>`
-      : `<span class="text-[9px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 font-bold inline-flex items-center gap-1"><i class="fa-regular fa-clock text-[8px]"></i> لێکنەدراوە</span>`;
+      ? `<span class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-500/20 text-emerald-900 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-500/30 font-bold inline-flex items-center gap-1"><i class="fa-solid fa-circle-check text-[8px]"></i> لێکدراوەتەوە</span>`
+      : `<span class="text-[9px] px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-500/20 text-amber-900 dark:text-amber-300 border border-amber-300 dark:border-amber-500/30 font-bold inline-flex items-center gap-1"><i class="fa-regular fa-clock text-[8px]"></i> لێکنەدراوە</span>`;
 
     const metaParts = [];
     if (s.dreamer_age) metaParts.push(`${escapeHtml(String(s.dreamer_age))} ساڵ`);
@@ -13398,24 +13424,24 @@ function renderDreamAdminSessionsCards() {
     if (s.dreamer_city) metaParts.push(escapeHtml(s.dreamer_city));
     if (s.dreamer_profession) metaParts.push(escapeHtml(s.dreamer_profession));
     const cardMetaHtml = metaParts.length > 0
-      ? `<div class="text-[10px] text-amber-200/85 font-semibold truncate mt-1">${metaParts.join(' • ')}</div>`
+      ? `<div class="dream-session-meta text-[10px] text-[#6b4829] dark:text-amber-200/85 font-semibold truncate mt-1">${metaParts.join(' • ')}</div>`
       : '';
 
     card.innerHTML = `
       <div class="flex items-center justify-between mb-1">
         <div class="flex items-center gap-1.5 overflow-hidden">
           <span>${genderEmoji}</span>
-          <span class="font-bold text-xs truncate ${s.dreamer_gender === 'female' ? 'text-pink-400' : 'text-sky-400'}">${escapeHtml(s.dreamer_name)}</span>
+          <span class="font-bold text-xs truncate ${s.dreamer_gender === 'female' ? 'text-pink-700 dark:text-pink-400' : 'text-sky-700 dark:text-sky-400'}">${escapeHtml(s.dreamer_name)}</span>
         </div>
         <div class="flex items-center gap-1 shrink-0">
-          <span class="text-[10px] text-slate-500 font-mono">${timeStr}</span>
+          <span class="text-[10px] text-[#6b4829] dark:text-slate-400 font-semibold">${timeStr}</span>
           ${starBtnHtml}
           ${deleteBtnHtml}
         </div>
       </div>
       ${cardMetaHtml}
-      <div class="flex items-center justify-between gap-1 mt-1">
-        <div class="text-[11px] text-slate-400 truncate pr-1 flex-1">
+      <div class="flex items-center justify-between gap-1.5 mt-1.5">
+        <div class="text-[11px] text-[#54371f] dark:text-slate-300 truncate pr-0.5 flex-1">
           ${escapeHtml(s.last_message_content || 'دانیشتنی نوێ')}
         </div>
         <div class="shrink-0 flex items-center gap-1">
@@ -13423,18 +13449,18 @@ function renderDreamAdminSessionsCards() {
           ${interpBadge}
         </div>
       </div>
-      <div class="mt-2 pt-1.5 border-t border-slate-800/80 flex items-center justify-between text-[10px]">
+      <div class="mt-2 pt-1.5 border-t border-[#9c784e]/20 dark:border-slate-800/80 flex items-center justify-between text-[10px]">
         ${s.answered_by_name ? `
           <div class="inline-flex items-center gap-1.5 min-w-0">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"></span>
-            <span class="text-slate-400 text-[10px] truncate">وەڵامدراوەتەوە لەلایەن: <strong class="text-emerald-400 font-bold">${escapeHtml(s.answered_by_name)}</strong></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400 shrink-0"></span>
+            <span class="text-[#54371f] dark:text-slate-300 text-[10px] truncate">وەڵامدراوەتەوە لەلایەن: <strong class="text-emerald-800 dark:text-emerald-400 font-bold">${escapeHtml(s.answered_by_name)}</strong></span>
           </div>
-          <span class="text-[9px] px-1.5 py-0.5 rounded ${s.answered_by_role === 'teacher' ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30' : s.answered_by_role === 'dream_interpreter' ? 'bg-purple-500/20 text-purple-300 border border-purple-500/30' : 'bg-rose-500/20 text-rose-300 border border-rose-500/30'} shrink-0 font-bold">
-            ${s.answered_by_role === 'teacher' ? 'مامۆستا' : s.answered_by_role === 'dream_interpreter' ? 'لێکدەرەوە (باجی مۆر)' : 'ئەدمین'}
+          <span class="text-[9px] px-1.5 py-0.5 rounded font-bold border ${s.answered_by_role === 'teacher' ? 'bg-amber-100 text-amber-900 border-amber-300 dark:bg-amber-500/20 dark:text-amber-300' : s.answered_by_role === 'dream_interpreter' ? 'bg-purple-100 text-purple-900 border-purple-300 dark:bg-purple-500/20 dark:text-purple-300' : 'bg-rose-100 text-rose-800 border-rose-300 dark:bg-rose-500/20 dark:text-rose-300'} shrink-0">
+            ${s.answered_by_role === 'teacher' ? 'مامۆستا' : s.answered_by_role === 'dream_interpreter' ? 'لێکدەرەوە' : 'ئەدمین'}
           </span>
         ` : `
-          <div class="inline-flex items-center gap-1.5 text-amber-400/90 font-medium">
-            <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse shrink-0"></span>
+          <div class="inline-flex items-center gap-1.5 text-amber-800 dark:text-amber-300 font-semibold">
+            <span class="w-1.5 h-1.5 rounded-full bg-amber-600 dark:bg-amber-400 animate-pulse shrink-0"></span>
             <span class="text-[10px]">چاوەڕوانی وەڵامە ⏳</span>
           </div>
         `}
@@ -13527,11 +13553,12 @@ async function selectDreamSession(sessionId) {
     if (genderElem) genderElem.innerHTML = getGenderAvatarHtml(session.dreamer_gender, 'w-5 h-5 inline-block');
     const profileMetaEl = document.getElementById('dreamAdminProfileMeta');
     if (profileMetaEl) {
+      const pillCls = 'px-2 py-0.5 rounded-lg bg-[#efe3d1] dark:bg-slate-800 border border-[#9c784e]/30 dark:border-slate-700 text-[#361c0c] dark:text-amber-200 font-bold';
       const pills = [];
-      if (session.dreamer_age) pills.push(`<span class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-amber-200 font-bold">🎂 ${escapeHtml(String(session.dreamer_age))} ساڵ</span>`);
-      if (session.dreamer_marital_status) pills.push(`<span class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-purple-200 font-bold">💍 ${escapeHtml(formatDreamMaritalLabel(session.dreamer_marital_status))}</span>`);
-      if (session.dreamer_city) pills.push(`<span class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-sky-200 font-bold">🏙️ ${escapeHtml(session.dreamer_city)}</span>`);
-      if (session.dreamer_profession) pills.push(`<span class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-emerald-200 font-bold">💼 ${escapeHtml(session.dreamer_profession)}</span>`);
+      if (session.dreamer_age) pills.push(`<span class="${pillCls}">🎂 ${escapeHtml(String(session.dreamer_age))} ساڵ</span>`);
+      if (session.dreamer_marital_status) pills.push(`<span class="${pillCls}">💍 ${escapeHtml(formatDreamMaritalLabel(session.dreamer_marital_status))}</span>`);
+      if (session.dreamer_city) pills.push(`<span class="${pillCls}">🏙️ ${escapeHtml(session.dreamer_city)}</span>`);
+      if (session.dreamer_profession) pills.push(`<span class="${pillCls}">💼 ${escapeHtml(session.dreamer_profession)}</span>`);
       if (pills.length > 0) {
         profileMetaEl.innerHTML = pills.join('');
         profileMetaEl.classList.remove('hidden');
@@ -13542,9 +13569,9 @@ async function selectDreamSession(sessionId) {
     }
     if (statusElem) {
       if (session.answered_by_name) {
-        statusElem.innerHTML = `وەڵامدراوەتەوە لەلایەن: <strong class="text-emerald-400 font-bold">${escapeHtml(session.answered_by_name)}</strong>`;
+        statusElem.innerHTML = `<span class="text-[#54371f] dark:text-slate-300 font-semibold">وەڵامدراوەتەوە لەلایەن:</span> <strong class="text-emerald-700 dark:text-emerald-400 font-black">${escapeHtml(session.answered_by_name)}</strong>`;
       } else {
-        statusElem.innerHTML = `<span class="text-amber-400 font-medium">چاوەڕوانی وەڵامە ⏳</span>`;
+        statusElem.innerHTML = `<span class="text-amber-800 dark:text-amber-300 font-bold">چاوەڕوانی وەڵامە ⏳</span>`;
       }
     }
 
@@ -13572,22 +13599,7 @@ async function selectDreamSession(sessionId) {
       }
     }
 
-    const interpBtn = document.getElementById('dreamAdminInterpretBtn');
-    const interpIcon = document.getElementById('dreamAdminInterpretIcon');
-    const interpLabel = document.getElementById('dreamAdminInterpretLabel');
-    if (interpBtn && interpIcon) {
-      if (session.is_interpreted) {
-        interpBtn.className = 'px-2 py-1.5 text-emerald-300 bg-emerald-950/70 border border-emerald-500 rounded-xl transition shrink-0 flex items-center gap-1 text-xs shadow-sm';
-        interpIcon.className = 'fa-solid fa-circle-check text-xs text-emerald-400';
-        if (interpLabel) interpLabel.innerText = 'لێکدراوەتەوە ✅';
-        interpBtn.title = 'لێکدانەوە تەواوکراوە (کلیک بکە بۆ گۆڕین)';
-      } else {
-        interpBtn.className = 'px-2 py-1.5 text-slate-400 hover:text-emerald-400 bg-slate-800 rounded-xl border border-slate-700 transition shrink-0 flex items-center gap-1 text-xs';
-        interpIcon.className = 'fa-regular fa-circle-check text-xs';
-        if (interpLabel) interpLabel.innerText = 'لێکنەدراوە ⏳';
-        interpBtn.title = 'لێکنەدراوەتەوە (کلیک بکە بۆ تەواوکردن)';
-      }
-    }
+    syncDreamInterpretButton(!!session.is_interpreted);
 
     const container = document.getElementById('dreamAdminMessagesContainer');
     if (container) {
@@ -13664,22 +13676,7 @@ async function toggleActiveDreamInterpret() {
       if (data.total_interpreted != null) session.total_interpreted = data.total_interpreted;
       if (data.interpreted_count != null) session.interpreted_count = data.interpreted_count;
     }
-    const interpBtn = document.getElementById('dreamAdminInterpretBtn');
-    const interpIcon = document.getElementById('dreamAdminInterpretIcon');
-    const interpLabel = document.getElementById('dreamAdminInterpretLabel');
-    if (interpBtn && interpIcon) {
-      if (data.is_interpreted) {
-        interpBtn.className = 'px-2 py-1.5 text-emerald-300 bg-emerald-950/70 border border-emerald-500 rounded-xl transition shrink-0 flex items-center gap-1 text-xs shadow-sm';
-        interpIcon.className = 'fa-solid fa-circle-check text-xs text-emerald-400';
-        if (interpLabel) interpLabel.innerText = 'لێکدراوەتەوە ✅';
-        interpBtn.title = 'لێکدانەوە تەواوکراوە (کلیک بکە بۆ گۆڕین)';
-      } else {
-        interpBtn.className = 'px-2 py-1.5 text-slate-400 hover:text-emerald-400 bg-slate-800 rounded-xl border border-slate-700 transition shrink-0 flex items-center gap-1 text-xs';
-        interpIcon.className = 'fa-regular fa-circle-check text-xs';
-        if (interpLabel) interpLabel.innerText = 'لێکنەدراوە ⏳';
-        interpBtn.title = 'لێکنەدراوەتەوە (کلیک بکە بۆ تەواوکردن)';
-      }
-    }
+    syncDreamInterpretButton(!!data.is_interpreted);
     const countBadge = document.getElementById('dreamAdminInterpretedCountBadge');
     const countNum = document.getElementById('dreamAdminInterpretedCountNum');
     if (countBadge && countNum && data.total_interpreted != null) {
@@ -14633,13 +14630,13 @@ function updateDreamAvailabilityUI(data) {
   const authText = document.getElementById('dreamAuthStatusText');
   if (authBadge && authDot && authText) {
     if (status === 'online') {
-      authBadge.className = 'p-2.5 rounded-xl bg-emerald-950/40 border border-emerald-500/40 text-xs text-emerald-300 font-bold flex items-center gap-2';
-      authDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse';
-      authText.innerText = 'پەیوەندی کارایە ✨ دەتوانیت پەیوەندی تەلەفۆنی بکەیت یان بنووسیت';
+      authBadge.className = 'p-2.5 rounded-xl bg-emerald-100/80 dark:bg-emerald-950/40 border border-emerald-400/60 dark:border-emerald-500/40 text-xs text-emerald-900 dark:text-emerald-300 font-bold flex items-center gap-2';
+      authDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-600 dark:bg-emerald-400 animate-pulse shrink-0';
+      authText.innerText = 'پەیوەندی کارایە ✨ دەتوانیت پەیوەندی تەلەفۆنی بکەیت یان خەونەکەت بە دەنگ بنێریت';
     } else {
-      authBadge.className = 'p-2.5 rounded-xl bg-rose-950/40 border border-rose-500/40 text-xs text-rose-300 font-bold flex items-center gap-2';
-      authDot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500';
-      authText.innerText = 'چالاک نییە 🔴 - لە ئێستادا پەیوەندی تەلەفۆن ناگیرێت، بەڵام دەتوانیت لە چات بنووسیت یان بە دەنگ خەونەکەت باس بکەیت';
+      authBadge.className = 'p-2.5 rounded-xl bg-rose-100/80 dark:bg-rose-950/40 border border-rose-300 dark:border-rose-500/40 text-xs text-rose-800 dark:text-rose-300 font-bold flex items-center gap-2';
+      authDot.className = 'w-2.5 h-2.5 rounded-full bg-rose-600 dark:bg-rose-500 shrink-0';
+      authText.innerText = 'چالاک نییە — لە ئێستادا پەیوەندی تەلەفۆن ناگیرێت، بەڵام دەتوانیت بە دەنگ خەونەکەت بنێریت';
     }
   }
 
@@ -14667,21 +14664,21 @@ function updateDreamAvailabilityUI(data) {
   if (dreamChatStatusText && dreamChatStatusDot) {
     if (status === 'online') {
       dreamChatStatusText.innerText = 'پەیوەندی کارایە';
-      dreamChatStatusText.className = 'font-bold text-emerald-400';
-      dreamChatStatusDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse';
+      dreamChatStatusText.className = 'font-bold text-emerald-700 dark:text-emerald-400';
+      dreamChatStatusDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shrink-0';
     } else {
-      dreamChatStatusText.innerText = 'چالاک نییە 🔴';
-      dreamChatStatusText.className = 'font-bold text-rose-400';
-      dreamChatStatusDot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500';
+      dreamChatStatusText.innerText = 'چالاک نییە';
+      dreamChatStatusText.className = 'font-bold text-rose-700 dark:text-rose-400';
+      dreamChatStatusDot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500 shrink-0';
     }
   }
 
   if (dreamerCallBtn) {
     if (status === 'online') {
-      dreamerCallBtn.className = 'px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl shadow transition flex items-center gap-1.5 active:scale-95 cursor-pointer opacity-100';
+      dreamerCallBtn.className = 'px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl shadow-sm transition inline-flex items-center gap-1.5 active:scale-95 cursor-pointer opacity-100';
       dreamerCallBtn.title = 'پەیوەندی تەلەفۆنی ڕاستەوخۆ';
     } else {
-      dreamerCallBtn.className = 'px-3 py-1.5 bg-slate-800 text-slate-400 border border-rose-500/40 font-bold text-xs rounded-xl shadow transition flex items-center gap-1.5 cursor-not-allowed opacity-60';
+      dreamerCallBtn.className = 'px-3 py-1.5 bg-[#e6d7c1] dark:bg-slate-800 text-[#6b4829] dark:text-slate-400 border border-[#9c784e]/35 dark:border-rose-500/40 font-bold text-xs rounded-xl shadow-sm transition inline-flex items-center gap-1.5 cursor-not-allowed opacity-80';
       dreamerCallBtn.title = 'تەلەفۆن ڕاگیراوە چونکە دۆخی ستاف چالاک نییە';
     }
   }
