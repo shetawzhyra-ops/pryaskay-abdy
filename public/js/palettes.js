@@ -1606,11 +1606,9 @@ function applyLandingBgPaletteToDoc(colorId, doc) {
     'background: ' + palette.hex + ' !important;' +
     'background-image: ' + bgImg + ' !important;' +
     'background-attachment: fixed !important;' +
-  '}' +
-  '.landing-grid-pattern {' +
-    'background-image: linear-gradient(to right, ' + palette.grid + ' 1px, transparent 1px), linear-gradient(to bottom, ' + palette.grid + ' 1px, transparent 1px) !important;' +
-  '}' +
-  '#dreamsHeader, .landing-navbar-premium {' +
+  '}';
+  if (isLight) {
+    css += '#dreamsHeader, .landing-navbar-premium {' +
     'background: rgba(236, 222, 202, 0.95) !important;' +
     'backdrop-filter: blur(24px) saturate(180%) !important;' +
     '-webkit-backdrop-filter: blur(24px) saturate(180%) !important;' +
@@ -1625,7 +1623,16 @@ function applyLandingBgPaletteToDoc(colorId, doc) {
     ' [id^="alarm-card-"] span.text-\\[9px\\], [id^="alarm-timer-box-"] span.text-\\[9px\\] { color: #78350f !important; }';
 
     css += ' .chat-msg-item, .chat-msg-item[data-poll-id], .chat-msg-item[data-alarm-id], .chat-msg-item[data-question-id], [id^="poll-msg-slot-"], [id^="cg-poll-msg-slot-"] { background: transparent !important; border: none !important; box-shadow: none !important; }';
-    css += ' #mainMenuDrawerPanel { background: ' + palette.bg + ' !important; color: ' + palette.textColor + ' !important; } .drawer-tool-btn { background: rgba(247, 240, 228, 0.96) !important; border: 1px solid rgba(156, 120, 78, 0.28) !important; color: #361c0c !important; } .drawer-tool-title { color: #361c0c !important; } #publicChatToolsMenu, #customGroupToolsMenu { background: ' + palette.bg + ' !important; color: ' + palette.textColor + ' !important; }';
+    css += ' .drawer-tool-btn { background: rgba(247, 240, 228, 0.96) !important; border: 1px solid rgba(156, 120, 78, 0.28) !important; color: #361c0c !important; } .drawer-tool-title { color: #361c0c !important; } #publicChatToolsMenu, #customGroupToolsMenu { background: ' + palette.bg + ' !important; color: ' + palette.textColor + ' !important; }';
+  } else {
+    css += '#dreamsHeader, #faqHeader, #poemsHeader, #articlesHeader, .landing-navbar-premium {' +
+      'background: rgba(12, 21, 16, 0.94) !important;' +
+      'backdrop-filter: blur(24px) saturate(160%) !important;' +
+      '-webkit-backdrop-filter: blur(24px) saturate(160%) !important;' +
+      'border-bottom: 1px solid rgba(245, 158, 11, 0.24) !important;' +
+      'box-shadow: 0 8px 24px -6px rgba(0, 0, 0, 0.55) !important;' +
+    '}';
+  }
   styleTag.innerHTML = css;
 }
 
@@ -1749,4 +1756,9 @@ function applyActiveSavedTheme(doc) {
 
 if (typeof document !== 'undefined') {
   try { applyActiveSavedTheme(document); } catch (e) {}
+  try {
+    document.addEventListener('DOMContentLoaded', function() {
+      try { applyActiveSavedTheme(document); } catch (e) {}
+    });
+  } catch (e) {}
 }

@@ -724,6 +724,29 @@ html body #landingPage #landingQuranHero #heroSubtitle.quran-hero-subtitle {
   color: #92400e !important;
 }
 
+html.dark #announcementsSection #emptyPostSlot,
+body.dark-theme #announcementsSection #emptyPostSlot {
+  background: linear-gradient(166deg, rgba(20, 34, 26, 0.95) 0%, rgba(13, 23, 18, 0.96) 100%) !important;
+  border-color: rgba(245, 158, 11, 0.42) !important;
+}
+
+html.dark #announcementsSection #emptyPostSlot #postSlotTitle,
+body.dark-theme #announcementsSection #emptyPostSlot #postSlotTitle {
+  color: #fef3c7 !important;
+}
+
+html.dark #announcementsSection #emptyPostSlot #postSlotDesc,
+body.dark-theme #announcementsSection #emptyPostSlot #postSlotDesc {
+  color: #a7bfae !important;
+}
+
+html.dark #announcementsSection #emptyPostSlot span,
+html.dark #announcementsSection #emptyPostSlot i,
+body.dark-theme #announcementsSection #emptyPostSlot span,
+body.dark-theme #announcementsSection #emptyPostSlot i {
+  color: #fbbf24 !important;
+}
+
 /* Warm Amber Progress Bar & Dots (eliminating cyan/blue) */
 #announcementsSection .ann-progress-track {
   background: rgba(156, 120, 78, 0.14) !important;

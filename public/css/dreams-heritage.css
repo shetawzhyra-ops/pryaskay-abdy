@@ -7,9 +7,9 @@
  * ============================================================================
  */
 
-/* 1. VELVETY SAGE CANVAS DEPTH + SUBTLE MANUSCRIPT GRID */
-html,
-body {
+/* 1. VELVETY SAGE CANVAS DEPTH + SUBTLE MANUSCRIPT GRID (Light Mode) */
+html:not(.dark),
+html:not(.dark) body {
   background-color: #86b89c !important;
   background-image:
     radial-gradient(ellipse 85% 55% at 50% 14%, rgba(255, 252, 240, 0.09) 0%, transparent 65%),
@@ -27,7 +27,7 @@ body {
 }
 
 /* 2. CLEAN MANUSCRIPT TOP NAVBAR (#dreamsHeader) */
-#dreamsHeader {
+html:not(.dark) #dreamsHeader {
   background: rgba(238, 224, 204, 0.95) !important;
   backdrop-filter: blur(22px) saturate(160%) !important;
   -webkit-backdrop-filter: blur(22px) saturate(160%) !important;

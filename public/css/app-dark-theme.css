@@ -394,17 +394,22 @@ html.dark #nightCurfewBanner span {
 html.dark #chatSearchInput,
 html.dark #chatInputBar input,
 html.dark #chatInputBar textarea,
+html.dark #chatInputBar #messageInput,
 html.dark #messageInput,
+html.dark #customGroupInputBar #customGroupTextInput,
 html.dark #customGroupTextInput {
   background: #16241c !important;
+  background-color: #16241c !important;
   border-color: rgba(245, 158, 11, 0.34) !important;
   color: #fff8eb !important;
 }
 
+html.dark #chatInputBar #messageInput::placeholder,
 html.dark #messageInput::placeholder,
 html.dark #customGroupTextInput::placeholder,
 html.dark #chatSearchInput::placeholder {
-  color: #86a394 !important;
+  color: #94b8a6 !important;
+  opacity: 0.9 !important;
 }
 
 html.dark #chatInputBar,
@@ -440,7 +445,33 @@ html.dark [id^="reaction-picker-"] {
 
 html.dark #publicChatToolsMenu button,
 html.dark #customGroupToolsMenu button {
+  background: rgba(24, 39, 30, 0.96) !important;
+  border: 1px solid rgba(245, 158, 11, 0.28) !important;
   color: #fef3c7 !important;
+}
+
+html.dark #publicChatToolsMenu button:hover,
+html.dark #customGroupToolsMenu button:hover {
+  background: rgba(34, 56, 44, 0.98) !important;
+  border-color: rgba(251, 191, 36, 0.55) !important;
+  color: #ffffff !important;
+}
+
+html.dark #publicChatToolsMenu button span,
+html.dark #customGroupToolsMenu button span {
+  color: #fef3c7 !important;
+}
+
+html.dark #publicChatToolsMenu button > div:first-child,
+html.dark #customGroupToolsMenu button > div:first-child {
+  background: linear-gradient(145deg, #2d6245 0%, #1b432e 100%) !important;
+  border: 1px solid rgba(134, 184, 156, 0.35) !important;
+  color: #fbf7f0 !important;
+}
+
+html.dark #publicChatToolsMenu button > div:first-child i,
+html.dark #customGroupToolsMenu button > div:first-child i {
+  color: #fbbf24 !important;
 }
 
 /* Others' & Teacher Chat Bubbles */
@@ -582,40 +613,63 @@ html.dark #mainMenuDrawerPanel button[onclick="closeMainMenuDrawer()"] {
   color: #fef3c7 !important;
 }
 
+html.dark #mainMenuDrawerPanel #drawerGeneralHeader,
+html.dark #mainMenuDrawerPanel #drawerStaffHeader {
+  color: #fde68a !important;
+  border-bottom: 1px solid rgba(245, 158, 11, 0.24) !important;
+}
+
+html.dark #mainMenuDrawerPanel #drawerGeneralHeader i,
+html.dark #mainMenuDrawerPanel #drawerStaffHeader i,
+html.dark #mainMenuDrawerPanel #drawerCustomGroupsSection > div:first-child i {
+  color: #fbbf24 !important;
+}
+
 html.dark #mainMenuDrawerPanel .drawer-tool-btn,
+html.dark #mainMenuDrawerPanel .drawer-tools-grid > button,
 html.dark #mainMenuDrawerPanel #drawerDreamAdminBtn,
 html.dark #mainMenuDrawerPanel #drawerDreamPostsManageBtn,
+html.dark #mainMenuDrawerPanel #drawerAzadAddPoemBtn,
 html.dark #mainMenuDrawerPanel #drawerArticlesAdminBtn,
-html.dark #mainMenuDrawerPanel .overflow-y-auto button:not(#drawerCreateGroupBtn):not([onclick*="logout"]):not([onclick*="Logout"]) {
-  background: rgba(22, 36, 28, 0.94) !important;
+html.dark #mainMenuDrawerPanel .overflow-y-auto button:not(#drawerCreateGroupBtn):not([onclick*="handleLogout"]):not([onclick*="Logout"]):not([id^="langBtn_"]):not([id^="fontBtn_"]) {
+  background: rgba(20, 34, 26, 0.96) !important;
   background-image: none !important;
-  border: 1px solid rgba(245, 158, 11, 0.26) !important;
+  border: 1px solid rgba(245, 158, 11, 0.28) !important;
   color: #fff8eb !important;
+  box-shadow: 0 4px 12px -4px rgba(0, 0, 0, 0.45) !important;
 }
 
 html.dark #mainMenuDrawerPanel .drawer-tool-btn:hover,
+html.dark #mainMenuDrawerPanel .drawer-tools-grid > button:hover,
 html.dark #mainMenuDrawerPanel #drawerDreamAdminBtn:hover,
 html.dark #mainMenuDrawerPanel #drawerDreamPostsManageBtn:hover,
-html.dark #mainMenuDrawerPanel #drawerArticlesAdminBtn:hover {
-  background: rgba(30, 48, 38, 0.98) !important;
+html.dark #mainMenuDrawerPanel #drawerAzadAddPoemBtn:hover,
+html.dark #mainMenuDrawerPanel #drawerArticlesAdminBtn:hover,
+html.dark #mainMenuDrawerPanel .overflow-y-auto button:not(#drawerCreateGroupBtn):not([onclick*="handleLogout"]):not([onclick*="Logout"]):not([id^="langBtn_"]):not([id^="fontBtn_"]):hover {
+  background: rgba(28, 46, 36, 0.99) !important;
   background-image: none !important;
-  border-color: rgba(245, 158, 11, 0.55) !important;
+  border-color: rgba(251, 191, 36, 0.55) !important;
 }
 
 html.dark #mainMenuDrawerPanel .drawer-tool-title {
   color: #fff8eb !important;
 }
 
+html.dark #mainMenuDrawerPanel .drawer-tile-chevron,
+html.dark #mainMenuDrawerPanel .fa-chevron-left {
+  color: #a7bfae !important;
+}
+
 html.dark #mainMenuDrawerPanel .drawer-tool-icon-box,
 html.dark #mainMenuDrawerPanel #drawerHeaderIconBox {
-  background: rgba(245, 158, 11, 0.16) !important;
-  border-color: rgba(245, 158, 11, 0.34) !important;
-  color: #fbbf24 !important;
+  background: linear-gradient(145deg, #2d6245 0%, #1b432e 100%) !important;
+  border: 1px solid rgba(134, 184, 156, 0.35) !important;
+  color: #fbf7f0 !important;
 }
 
 html.dark #mainMenuDrawerPanel .drawer-tool-icon-box i,
 html.dark #mainMenuDrawerPanel #drawerHeaderIconBox i {
-  color: #fbbf24 !important;
+  color: #fbf7f0 !important;
 }
 
 html.dark #mainMenuDrawerPanel #drawerProfileCta,
@@ -1074,4 +1128,249 @@ html.dark #chatLockBanner.bg-amber-950\/80 {
   background: rgba(45, 30, 12, 0.94) !important;
   border-color: rgba(245, 158, 11, 0.38) !important;
   color: #fde68a !important;
+}
+
+/* ============================================================================
+ * 10. COMPLETE DARK MODE OVERRIDES: DREAM ADMIN, DREAM INTAKE, SUBPAGES & DRAWER
+ * ============================================================================ */
+html.dark #drawerSettingsSection,
+html.dark #drawerSettingsList,
+html.dark #drawerSettingsSection > div,
+html.dark #drawerSettingsList > div {
+  background: rgba(14, 24, 18, 0.96) !important;
+  border-color: rgba(245, 158, 11, 0.24) !important;
+  color: #fff8eb !important;
+}
+
+html.dark #mainMenuDrawerPanel #drawerProfileCta .fa-chevron-left,
+html.dark #mainMenuDrawerPanel #drawerCreateGroupBtn .fa-chevron-left {
+  color: #ffffff !important;
+}
+
+/* Dream Admin Header & Availability Button */
+html.dark #dreamAdminModalHeader span,
+html.dark #dreamAdminModalHeader h3 {
+  color: #fff8eb !important;
+  -webkit-text-fill-color: #fff8eb !important;
+}
+
+html.dark #dreamAdminModalHeader #dreamAvailabilityToggleBtn {
+  background: rgba(22, 36, 28, 0.95) !important;
+  border: 1px solid rgba(245, 158, 11, 0.32) !important;
+  color: #fde68a !important;
+}
+
+html.dark #dreamAdminModalHeader #dreamAvailabilityToggleBtn span {
+  color: inherit !important;
+}
+
+/* Dream Admin Sessions Sidebar, Filter Bar, Cards & Meta */
+html.dark #dreamAdminSessionsSidebar h4,
+html.dark #dreamAdminSessionsSidebar .text-\[\#361c0c\] {
+  color: #fff8eb !important;
+}
+
+html.dark #dreamAdminSessionsSidebar .bg-slate-900 {
+  background: rgba(12, 21, 16, 0.96) !important;
+  border-color: rgba(245, 158, 11, 0.24) !important;
+}
+
+html.dark #dreamAdminSessionsSidebar #dreamTabUninterpretedBtn,
+html.dark #dreamAdminSessionsSidebar #dreamTabInterpretedBtn {
+  color: #e2e8f0 !important;
+}
+
+html.dark #dreamAdminSessionsSidebar #dreamTabUninterpretedBtn:hover,
+html.dark #dreamAdminSessionsSidebar #dreamTabInterpretedBtn:hover {
+  color: #fde68a !important;
+}
+
+html.dark #dreamAdminSessionsSidebar #dreamCountUninterpreted {
+  background: rgba(245, 158, 11, 0.22) !important;
+  color: #fde68a !important;
+}
+
+html.dark #dreamAdminSessionsSidebar #dreamCountInterpreted {
+  background: rgba(16, 185, 129, 0.22) !important;
+  color: #6ee7b7 !important;
+}
+
+html.dark #dreamSessionsList > div .dream-session-meta,
+html.dark #dreamSessionsList > div .text-\[\#6b4829\],
+html.dark #dreamSessionsList > div .text-\[\#54371f\] {
+  color: #cbd5e1 !important;
+}
+
+html.dark #dreamSessionsList > div .text-emerald-800 {
+  color: #6ee7b7 !important;
+}
+
+html.dark #dreamSessionsList > div .bg-\[\#e8dac5\] {
+  background: rgba(30, 48, 38, 0.9) !important;
+  color: #cbd5e1 !important;
+  border-color: rgba(134, 184, 156, 0.25) !important;
+}
+
+html.dark #dreamSessionsList > div .bg-emerald-100 {
+  background: rgba(16, 185, 129, 0.18) !important;
+  color: #6ee7b7 !important;
+  border-color: rgba(16, 185, 129, 0.35) !important;
+}
+
+html.dark #dreamSessionsList > div .bg-amber-100 {
+  background: rgba(245, 158, 11, 0.18) !important;
+  color: #fde68a !important;
+  border-color: rgba(245, 158, 11, 0.35) !important;
+}
+
+html.dark #dreamSessionsList > div .bg-purple-100 {
+  background: rgba(168, 85, 247, 0.18) !important;
+  color: #e9d5ff !important;
+  border-color: rgba(168, 85, 247, 0.35) !important;
+}
+
+html.dark #dreamSessionsList > div .bg-rose-100 {
+  background: rgba(244, 63, 94, 0.18) !important;
+  color: #fecdd3 !important;
+  border-color: rgba(244, 63, 94, 0.35) !important;
+}
+
+/* Dream Admin Conversation Header Strip, Meta Pills, & Reply Input */
+html.dark #dreamAdminChatArea > div:first-child {
+  background: rgba(14, 23, 18, 0.98) !important;
+  border-bottom: 1px solid rgba(245, 158, 11, 0.24) !important;
+}
+
+html.dark #dreamAdminChatArea #dreamAdminChatName {
+  color: #fff8eb !important;
+}
+
+html.dark #dreamAdminChatArea #dreamAdminProfileMeta > span {
+  background: rgba(24, 39, 31, 0.95) !important;
+  border-color: rgba(245, 158, 11, 0.32) !important;
+  color: #fde68a !important;
+}
+
+html.dark #dreamAdminChatArea #dreamAdminChatStatus span {
+  color: #cbd5e1 !important;
+}
+
+html.dark #dreamAdminChatArea #dreamAdminChatStatus strong {
+  color: #6ee7b7 !important;
+}
+
+html.dark #dreamAdminInterpretBtn {
+  background: rgba(24, 39, 31, 0.95) !important;
+  border-color: rgba(245, 158, 11, 0.34) !important;
+  color: #fef3c7 !important;
+}
+
+html.dark #dreamAdminModal #dreamAdminInputBar {
+  background: rgba(14, 23, 18, 0.98) !important;
+  border-top: 1px solid rgba(245, 158, 11, 0.24) !important;
+}
+
+html.dark #dreamAdminModal #dreamAdminTextInput,
+html.dark #dreamAdminTextInput {
+  background: #16241c !important;
+  border-color: rgba(245, 158, 11, 0.34) !important;
+  color: #fff8eb !important;
+}
+
+html.dark #dreamAdminModal #dreamAdminTextInput::placeholder {
+  color: #94b8a6 !important;
+  opacity: 0.9 !important;
+}
+
+/* Dream Intake Modals (#dreamDirectPromptModal & #dreamAuthModal) */
+html.dark #dreamDirectPromptModal input:not([type="radio"]):not([type="checkbox"]),
+html.dark #dreamAuthModal input:not([type="radio"]):not([type="checkbox"]) {
+  background: #16241c !important;
+  background-color: #16241c !important;
+  border-color: rgba(245, 158, 11, 0.34) !important;
+  color: #fff8eb !important;
+}
+
+html.dark #dreamDirectPromptModal input::placeholder,
+html.dark #dreamAuthModal input::placeholder {
+  color: #94b8a6 !important;
+  opacity: 0.85 !important;
+}
+
+html.dark #dreamDirectPromptModal label,
+html.dark #dreamAuthModal label {
+  color: #fef3c7 !important;
+}
+
+html.dark :is(#dreamDirectPromptModal, #dreamAuthModal) label:has(input[type="radio"]) {
+  background: rgba(22, 36, 28, 0.96) !important;
+  border-color: rgba(245, 158, 11, 0.28) !important;
+  color: #fff8eb !important;
+}
+
+html.dark :is(#dreamDirectPromptModal, #dreamAuthModal) label:has(input[type="radio"]:checked) {
+  background: rgba(45, 98, 69, 0.45) !important;
+  border-color: rgba(251, 191, 36, 0.72) !important;
+}
+
+html.dark :is(#dreamDirectPromptModal, #dreamAuthModal) label:has(input[type="radio"]) span {
+  color: #fef3c7 !important;
+}
+
+/* Public Subpages (/faq, /poems, /articles, /dreams) Dark Mode */
+html.dark,
+html.dark body.dark-theme,
+html.dark body.dark-mode {
+  background-color: #0b1410 !important;
+  color: #fff8eb !important;
+}
+
+html.dark :is(#faqHeader, #poemsHeader, #articlesHeader, #dreamsHeader) {
+  background: rgba(12, 21, 16, 0.94) !important;
+  border-bottom: 1px solid rgba(245, 158, 11, 0.24) !important;
+  box-shadow: 0 8px 24px -6px rgba(0, 0, 0, 0.55) !important;
+}
+
+html.dark :is(#faqHeader, #poemsHeader, #articlesHeader, #dreamsHeader) .brand-title,
+html.dark :is(#faqHeader, #poemsHeader, #articlesHeader, #dreamsHeader) .landing-brand-word {
+  color: #fef3c7 !important;
+  -webkit-text-fill-color: #fef3c7 !important;
+}
+
+html.dark :is(#faqHeader, #poemsHeader, #articlesHeader, #dreamsHeader) :is(#btnBackToHome, #btnDialectDropdown, #dialectDropdownBtn) {
+  background: rgba(24, 39, 31, 0.95) !important;
+  border: 1px solid rgba(245, 158, 11, 0.34) !important;
+  color: #fef3c7 !important;
+}
+
+html.dark :is(#faqHeader, #poemsHeader, #articlesHeader, #dreamsHeader) :is(#btnBackToHome i, #btnDialectDropdown i, #dialectDropdownBtn i) {
+  color: #fbbf24 !important;
+}
+
+html.dark main :is(.glass-card, .faq-card, .poem-card, .article-card, .dream-post-card, .modal-content) {
+  background: linear-gradient(166deg, rgba(20, 34, 26, 0.97) 0%, rgba(12, 21, 16, 0.98) 100%) !important;
+  border-color: rgba(245, 158, 11, 0.28) !important;
+  color: #fff8eb !important;
+  box-shadow: 0 18px 42px -12px rgba(0, 0, 0, 0.55) !important;
+}
+
+html.dark main :is(h1, h2, h3, h4, .faq-title, .poem-title, .article-title) {
+  color: #fef3c7 !important;
+}
+
+html.dark main :is(p, .faq-body-text, .poem-verse-text, .article-content, .article-body-text) {
+  color: #dbe7df !important;
+}
+
+html.dark main input[type="search"],
+html.dark main input[type="text"],
+html.dark main textarea,
+html.dark main select {
+  background: #16241c !important;
+  border-color: rgba(245, 158, 11, 0.32) !important;
+  color: #fff8eb !important;
+}
+
+html.dark main input::placeholder {
+  color: #94b8a6 !important;
 }

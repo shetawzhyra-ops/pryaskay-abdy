@@ -1086,14 +1086,14 @@ div[id^="alarm-card-"] > *,
   box-shadow: 0 -8px 24px -10px rgba(42, 24, 10, 0.14) !important;
 }
 
-#chatInputBar #messageInput {
+html:not(.dark) #chatInputBar #messageInput {
   background: #ffffff !important;
   border: 1px solid rgba(156, 120, 78, 0.36) !important;
   color: #361c0c !important;
   box-shadow: inset 0 1px 3px rgba(54, 28, 12, 0.05) !important;
 }
 
-#chatInputBar #messageInput::placeholder {
+html:not(.dark) #chatInputBar #messageInput::placeholder {
   color: #7c5c3e !important;
   opacity: 0.82 !important;
 }
@@ -1136,13 +1136,13 @@ div[id^="alarm-card-"] > *,
   display: none !important;
 }
 
-#publicChatToolsMenu button,
-#customGroupToolsMenu button {
+html:not(.dark) #publicChatToolsMenu button,
+html:not(.dark) #customGroupToolsMenu button {
   color: #361c0c !important;
 }
 
-#publicChatToolsMenu button:hover,
-#customGroupToolsMenu button:hover {
+html:not(.dark) #publicChatToolsMenu button:hover,
+html:not(.dark) #customGroupToolsMenu button:hover {
   background: rgba(245, 158, 11, 0.15) !important;
   color: #2b1406 !important;
 }
@@ -1261,14 +1261,14 @@ body.light-theme #drawerCustomGroupsSection #drawerCustomGroupsList p {
   color: #ffffff !important;
 }
 
-#mainMenuDrawerPanel #drawerGeneralHeader,
-#mainMenuDrawerPanel #drawerStaffHeader {
+html:not(.dark) #mainMenuDrawerPanel #drawerGeneralHeader,
+html:not(.dark) #mainMenuDrawerPanel #drawerStaffHeader {
   color: #361c0c !important;
 }
 
-#mainMenuDrawerPanel #drawerGeneralHeader i,
-#mainMenuDrawerPanel #drawerStaffHeader i,
-#mainMenuDrawerPanel #drawerCustomGroupsSection > div:first-child i {
+html:not(.dark) #mainMenuDrawerPanel #drawerGeneralHeader i,
+html:not(.dark) #mainMenuDrawerPanel #drawerStaffHeader i,
+html:not(.dark) #mainMenuDrawerPanel #drawerCustomGroupsSection > div:first-child i {
   color: #2d6245 !important;
 }
 
@@ -1330,9 +1330,9 @@ body.light-theme #drawerUserRoleBadge {
   flex-shrink: 0 !important;
 }
 
-/* Crisp Ivory Tile Cards + Unified Sufi Sage Green Icon Boxes */
-#mainMenuDrawerPanel .drawer-tool-btn,
-#mainMenuDrawerPanel .overflow-y-auto button:not(#drawerCreateGroupBtn):not([onclick*="handleLogout"]):not([onclick*="Logout"]):not([id^="langBtn_"]):not([id^="fontBtn_"]):not([onclick="toggleDrawerLangPicker()"]):not([onclick="toggleDrawerFontPicker()"]) {
+/* Crisp Ivory Tile Cards + Unified Sufi Sage Green Icon Boxes (Light Mode Only) */
+html:not(.dark) body #mainMenuDrawerPanel .drawer-tool-btn,
+html:not(.dark) body #mainMenuDrawerPanel .overflow-y-auto button:not(#drawerCreateGroupBtn):not([onclick*="handleLogout"]):not([onclick*="Logout"]):not([id^="langBtn_"]):not([id^="fontBtn_"]):not([onclick="toggleDrawerLangPicker()"]):not([onclick="toggleDrawerFontPicker()"]) {
   background: #fdfbf7 !important;
   background-image: none !important;
   border: 1px solid rgba(156, 120, 78, 0.26) !important;
@@ -1342,11 +1342,11 @@ body.light-theme #drawerUserRoleBadge {
   transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, background 0.18s ease !important;
 }
 
-#mainMenuDrawerPanel .drawer-tool-btn:hover,
-#mainMenuDrawerPanel #drawerDreamAdminBtn:hover,
-#mainMenuDrawerPanel #drawerDreamPostsManageBtn:hover,
-#mainMenuDrawerPanel #drawerAzadAddPoemBtn:hover,
-#mainMenuDrawerPanel #drawerArticlesAdminBtn:hover {
+html:not(.dark) body #mainMenuDrawerPanel .drawer-tool-btn:hover,
+html:not(.dark) body #mainMenuDrawerPanel #drawerDreamAdminBtn:hover,
+html:not(.dark) body #mainMenuDrawerPanel #drawerDreamPostsManageBtn:hover,
+html:not(.dark) body #mainMenuDrawerPanel #drawerAzadAddPoemBtn:hover,
+html:not(.dark) body #mainMenuDrawerPanel #drawerArticlesAdminBtn:hover {
   transform: translateY(-2px) !important;
   border-color: rgba(45, 98, 69, 0.50) !important;
   background: #ffffff !important;
@@ -1379,7 +1379,7 @@ html:not(.dark) body #mainMenuDrawerPanel .overflow-y-auto button:not([onclick*=
   transform: scale(1.06);
 }
 
-#mainMenuDrawerPanel .drawer-tool-title {
+html:not(.dark) #mainMenuDrawerPanel .drawer-tool-title {
   color: #361c0c !important;
   font-weight: 800 !important;
   font-size: 0.85rem !important;
@@ -1389,7 +1389,7 @@ html:not(.dark) body #mainMenuDrawerPanel .overflow-y-auto button:not([onclick*=
   width: 100% !important;
 }
 
-#mainMenuDrawerPanel .drawer-tool-badge {
+html:not(.dark) #mainMenuDrawerPanel .drawer-tool-badge {
   background: #efe3d1 !important;
   border: 1px solid rgba(156, 120, 78, 0.28) !important;
   color: #54371f !important;
@@ -1399,8 +1399,8 @@ html:not(.dark) body #mainMenuDrawerPanel .overflow-y-auto button:not([onclick*=
   border-radius: 999px !important;
 }
 
-#mainMenuDrawerPanel .drawer-tile-chevron,
-#mainMenuDrawerPanel .fa-chevron-left {
+html:not(.dark) #mainMenuDrawerPanel .drawer-tile-chevron,
+html:not(.dark) #mainMenuDrawerPanel .fa-chevron-left {
   color: #785336 !important;
 }
 
@@ -1408,8 +1408,8 @@ html:not(.dark) body #mainMenuDrawerPanel .overflow-y-auto button:not([onclick*=
   color: #ffffff !important;
 }
 
-#drawerSettingsSection,
-#drawerSettingsList {
+html:not(.dark) #drawerSettingsSection,
+html:not(.dark) #drawerSettingsList {
   background: rgba(247, 239, 227, 0.85) !important;
   border-color: rgba(156, 120, 78, 0.28) !important;
 }
@@ -1754,8 +1754,8 @@ div[id$="Modal"] select:focus {
   }
 }
 
-/* Dream Management Top Header (#dreamAdminModalHeader) — Clean Single-Row Manuscript Polish */
-#dreamAdminModalHeader {
+/* Dream Management Top Header (#dreamAdminModalHeader) — Light Mode */
+html:not(.dark) #dreamAdminModalHeader {
   min-height: 58px !important;
   padding: 0.6rem 0.9rem !important;
   background: linear-gradient(165deg, rgba(244, 234, 219, 0.99) 0%, rgba(232, 217, 195, 0.98) 100%) !important;
@@ -1772,30 +1772,30 @@ div[id$="Modal"] select:focus {
   box-shadow: 0 1px 3px rgba(54, 28, 12, 0.08) !important;
 }
 
-#dreamAdminModalHeader #dreamDownloadAllAudioBtn {
+html:not(.dark) #dreamAdminModalHeader #dreamDownloadAllAudioBtn {
   background: rgba(247, 240, 228, 0.96) !important;
   border: 1px solid rgba(180, 83, 9, 0.32) !important;
   color: #92400e !important;
 }
 
-#dreamAdminModalHeader #dreamPublicPostsLinkBtn {
+html:not(.dark) #dreamAdminModalHeader #dreamPublicPostsLinkBtn {
   background: rgba(247, 240, 228, 0.96) !important;
   border: 1px solid rgba(156, 120, 78, 0.34) !important;
   color: #361c0c !important;
 }
 
-#dreamAdminModalHeader #dreamPublicPostsLinkBtn i {
+html:not(.dark) #dreamAdminModalHeader #dreamPublicPostsLinkBtn i {
   color: #b45309 !important;
 }
 
-#dreamAdminModalHeader #dreamAdminCloseBtn {
+html:not(.dark) #dreamAdminModalHeader #dreamAdminCloseBtn {
   width: 2.25rem !important;
   background: rgba(247, 240, 228, 0.96) !important;
   border: 1px solid rgba(156, 120, 78, 0.34) !important;
   color: #54371f !important;
 }
 
-#dreamAdminModalHeader #dreamAdminCloseBtn:hover {
+html:not(.dark) #dreamAdminModalHeader #dreamAdminCloseBtn:hover {
   background: rgba(220, 38, 38, 0.12) !important;
   border-color: rgba(220, 38, 38, 0.35) !important;
   color: #b91c1c !important;

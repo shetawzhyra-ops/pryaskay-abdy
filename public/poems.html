@@ -2,7 +2,7 @@
 <html lang="ckb" dir="rtl">
 <head>
   <meta charset="UTF-8">
-  <script>try{sessionStorage.setItem('has_visited_section','true');document.documentElement.classList.remove('dark');}catch(e){}</script>
+  <script>try{sessionStorage.setItem('has_visited_section','true');var _t=localStorage.getItem('seereen_theme');if(_t==='dark'||localStorage.getItem('ferga_light_mode')==='0'){document.documentElement.classList.add('dark','dark-theme','dark-mode');}else{document.documentElement.classList.remove('dark','dark-theme','dark-mode');}}catch(e){}</script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="manifest" href="/manifest.json">
   <link rel="icon" type="image/png" sizes="192x192" href="/images/icon-192.png?v=6">
@@ -31,7 +31,7 @@
   <!-- Custom Stylesheet -->
   <link rel="stylesheet" href="/css/style.css?v=98.0&t=1795490000">
   <!-- Shared Palettes -->
-  <script src="/js/palettes.js?v=92.0&t=1795420000"></script>
+  <script src="/js/palettes.js?v=100.0&t=1798200000"></script>
   <script src="/js/public-font-scale.js?v=2.0&t=1797350000"></script>
   <script>
     if (typeof applyActiveSavedTheme === 'function') {
@@ -39,7 +39,7 @@
     }
   </script>
   <style>
-    #poemsHeader {
+    html:not(.dark) #poemsHeader {
       position: fixed !important;
       top: 0 !important;
       left: 0 !important;
@@ -54,10 +54,10 @@
       font-feature-settings: "liga" 1, "calt" 1;
       text-wrap: balance;
     }
-    html, body {
+    html:not(.dark), html:not(.dark) body {
       background-color: #86b89c !important;
     }
-    .brand-title {
+    html:not(.dark) .brand-title {
       background: none !important;
       -webkit-background-clip: unset !important;
       -webkit-text-fill-color: #361c0c !important;
@@ -65,24 +65,24 @@
       text-shadow: none !important;
       filter: none !important;
     }
-    #btnBackToHome, #btnDialectDropdown {
+    html:not(.dark) #btnBackToHome, html:not(.dark) #btnDialectDropdown {
       background: rgba(228, 212, 189, 0.96) !important;
       border: 1px solid rgba(156, 120, 78, 0.35) !important;
       color: #361c0c !important;
     }
-    #btnBackToHome i, #btnDialectDropdown i {
+    html:not(.dark) #btnBackToHome i, html:not(.dark) #btnDialectDropdown i {
       color: #85430e !important;
     }
-    .glass-card, .poem-card, .article-card, .modal-content {
+    html:not(.dark) .glass-card, html:not(.dark) .poem-card, html:not(.dark) .article-card, html:not(.dark) .modal-content {
       background: linear-gradient(166deg, rgba(244, 233, 216, 0.99) 0%, rgba(229, 212, 188, 0.97) 100%) !important;
       border: 1px solid rgba(156, 120, 78, 0.36) !important;
       box-shadow: 0 18px 42px -12px rgba(42, 24, 10, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.72) !important;
       color: #54371f !important;
     }
-    h1, h2, h3, h4, .poem-title, .article-title {
+    html:not(.dark) h1, html:not(.dark) h2, html:not(.dark) h3, html:not(.dark) h4, html:not(.dark) .poem-title, html:not(.dark) .article-title {
       color: #361c0c !important;
     }
-    p, .poem-verse-text, .article-content {
+    html:not(.dark) p, html:not(.dark) .poem-verse-text, html:not(.dark) .article-content {
       color: #54371f !important;
     }
     @media (max-width: 639px) {
@@ -124,6 +124,7 @@
       }
     }
   </style>
+  <link rel="stylesheet" href="/css/app-dark-theme.css?v=14.0&t=1798200000">
 </head>
 <body class="light-theme light-mode in-landing text-[#361c0c] font-kurdish min-h-screen flex flex-col antialiased selection:bg-amber-400 selection:text-[#2b1406]">
 
