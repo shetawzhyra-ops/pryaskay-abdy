@@ -1374,3 +1374,117 @@ html.dark main select {
 html.dark main input::placeholder {
   color: #94b8a6 !important;
 }
+
+/* ============================================================================
+ * 11. REMAINING EDGE-CASE FIXES: DREAM NOTICE/BUTTONS, INTAKE INPUTS, POEMS/DREAMS/FOOTER
+ * ============================================================================ */
+html.dark .dream-system-notice,
+html.dark #dreamAdminMessagesContainer .dream-system-notice {
+  background: rgba(20, 34, 26, 0.96) !important;
+  border-color: rgba(245, 158, 11, 0.28) !important;
+  color: #e2e8f0 !important;
+}
+
+html.dark #dreamAdminFavBtn,
+html.dark #dreamAdminDeleteBtn,
+html.dark #dreamAdminChatArea > div:first-child button:not(#adminStartCallBtn) {
+  background: rgba(24, 39, 31, 0.96) !important;
+  border-color: rgba(245, 158, 11, 0.34) !important;
+  color: #fde68a !important;
+}
+
+html.dark #dreamSessionsList > div .text-stone-800,
+html.dark #dreamSessionsList > div .font-bold.text-xs {
+  color: #fff8eb !important;
+}
+
+html.dark #dreamSessionsList > div .text-pink-700 {
+  color: #f9a8d4 !important;
+}
+
+html.dark #dreamSessionsList > div .text-sky-700 {
+  color: #7dd3fc !important;
+}
+
+/* Override (2,0,0) ID selectors from style.css on Dream Intake inputs */
+html.dark #dreamDirectPromptModal #directDreamerName,
+html.dark #dreamDirectPromptModal #directDreamerAge,
+html.dark #dreamDirectPromptModal #directDreamerCity,
+html.dark #dreamDirectPromptModal #directDreamerProfession,
+html.dark #dreamAuthModal #dreamerNameInput,
+html.dark #dreamAuthModal #dreamerAgeInput,
+html.dark #dreamAuthModal #dreamerCityInput,
+html.dark #dreamAuthModal #dreamerProfessionInput {
+  background: #16241c !important;
+  background-color: #16241c !important;
+  border-color: rgba(245, 158, 11, 0.34) !important;
+  color: #fff8eb !important;
+}
+
+/* Subpages (/dreams, /poems, /faq, /articles): Inner Boxes, Hero, Badges & Footer */
+html.dark #dreamsHeroCard,
+html.dark main .glass-card {
+  background: linear-gradient(166deg, rgba(20, 34, 26, 0.97) 0%, rgba(12, 21, 16, 0.98) 100%) !important;
+  border-color: rgba(245, 158, 11, 0.28) !important;
+  color: #fff8eb !important;
+}
+
+html.dark #dreamsPageTitle,
+html.dark #poemsPageTitle,
+html.dark #faqPageTitle,
+html.dark #articlesPageTitle,
+html.dark #dreamsHeader .logo-text-animated,
+html.dark #dreamsHeader .landing-brand-word {
+  color: #fef3c7 !important;
+  -webkit-text-fill-color: #fef3c7 !important;
+  text-shadow: 0 2px 12px rgba(245, 158, 11, 0.25) !important;
+}
+
+html.dark #dreamsPageSubtitle,
+html.dark #poemsPageSubtitle,
+html.dark #faqPageSubtitle {
+  color: #cbd5e1 !important;
+}
+
+html.dark :is(#dreamsCountBadge, #dreamsExpertBadgePill, #poemsCountBadge, #faqCountBadge, #articlesCountBadge) {
+  background: rgba(24, 39, 31, 0.96) !important;
+  border-color: rgba(245, 158, 11, 0.34) !important;
+  color: #fde68a !important;
+}
+
+html.dark main :is(#poemsFeed, #faqFeed, #articlesFeed, #dreamPostsFeed) :is(.bg-\[\#fbf7f0\]\/90, .bg-\[\#fbf7f0\], [class*="fbf7f0"], .fb-post-dream-box, .fb-post-interpretation-box, .fb-post-text-box) {
+  background: rgba(14, 24, 18, 0.94) !important;
+  border-color: rgba(245, 158, 11, 0.24) !important;
+  color: #f1f5f9 !important;
+}
+
+html.dark main :is(.poem-verse-text, .faq-body-text, .article-body-text, .fb-post-text) {
+  color: #e2ece6 !important;
+}
+
+html.dark main :is(.text-\[\#361c0c\], .text-\[\#54371f\], .text-\[\#785336\], .fb-post-title) {
+  color: #fef3c7 !important;
+}
+
+html.dark main :is(#dreamsBottomReturnBtn, a[href="/"], .btn-share-post) {
+  background: rgba(24, 39, 31, 0.96) !important;
+  border-color: rgba(245, 158, 11, 0.32) !important;
+  color: #fef3c7 !important;
+}
+
+html.dark footer,
+html.dark body > footer {
+  background: rgba(11, 20, 15, 0.98) !important;
+  border-top: 1px solid rgba(245, 158, 11, 0.24) !important;
+  color: #cbd5e1 !important;
+}
+
+html.dark footer span,
+html.dark footer p,
+html.dark footer a {
+  color: #e2e8f0 !important;
+}
+
+html.dark footer a:hover {
+  color: #fbbf24 !important;
+}

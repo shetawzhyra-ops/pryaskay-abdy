@@ -135,8 +135,8 @@ html:not(.dark) #dreamsHeader {
   padding: 0.1rem 0.2rem !important;
 }
 
-#dreamsHeader .logo-text-animated,
-#dreamsHeader .landing-brand-word {
+html:not(.dark) #dreamsHeader .logo-text-animated,
+html:not(.dark) #dreamsHeader .landing-brand-word {
   display: inline-block !important;
   animation: dreamsPryaskaEmergence 7.6s cubic-bezier(0.22, 1, 0.36, 1) infinite !important;
   transform-origin: right center !important;
@@ -177,8 +177,8 @@ html:not(.dark) #dreamsHeader {
   will-change: transform, opacity, background-position, filter !important;
 }
 
-#dreamsHeader .landing-emblem-box,
-#dreamsHeader a[title*="سەرەکی"] > div:first-child {
+html:not(.dark) #dreamsHeader .landing-emblem-box,
+html:not(.dark) #dreamsHeader a[title*="سەرەکی"] > div:first-child {
   background: linear-gradient(145deg, #fdf6ec 0%, #e4d4bd 100%) !important;
   border: 1.5px solid rgba(180, 83, 9, 0.42) !important;
   box-shadow:
@@ -191,8 +191,8 @@ html:not(.dark) #dreamsHeader {
   background: transparent !important;
 }
 
-#dreamsHeader #btnBackToHome,
-#dreamsHeader #btnDialectDropdown {
+html:not(.dark) #dreamsHeader #btnBackToHome,
+html:not(.dark) #dreamsHeader #btnDialectDropdown {
   background: rgba(235, 219, 198, 0.88) !important;
   border: 1px solid rgba(156, 120, 78, 0.36) !important;
   color: #361c0c !important;
@@ -202,15 +202,15 @@ html:not(.dark) #dreamsHeader {
   transition: all 0.2s ease !important;
 }
 
-#dreamsHeader #btnBackToHome:hover,
-#dreamsHeader #btnDialectDropdown:hover {
+html:not(.dark) #dreamsHeader #btnBackToHome:hover,
+html:not(.dark) #dreamsHeader #btnDialectDropdown:hover {
   background: rgba(226, 206, 180, 0.98) !important;
   border-color: rgba(180, 83, 9, 0.5) !important;
   transform: translateY(-1px);
 }
 
 /* 3. HERO STAGE — ROYAL MANUSCRIPT DOUBLE-FRAME FOLIO */
-#dreamsHeroCard {
+html:not(.dark) #dreamsHeroCard {
   background: linear-gradient(168deg, rgba(244, 233, 216, 0.99) 0%, rgba(230, 213, 190, 0.98) 100%) !important;
   border: 1px solid rgba(156, 120, 78, 0.42) !important;
   border-radius: 1.75rem !important;
@@ -277,7 +277,7 @@ html:not(.dark) #dreamsHeader {
   transform: scale(1.04);
 }
 
-#dreamsPageTitle {
+html:not(.dark) #dreamsPageTitle {
   font-family: 'Amiri', 'Noto Naskh Arabic', serif !important;
   font-size: clamp(1.8rem, 3.4vw, 2.45rem) !important;
   line-height: 1.45 !important;
@@ -306,14 +306,14 @@ html:not(.dark) #dreamsHeader {
   );
 }
 
-#dreamsPageSubtitle {
+html:not(.dark) #dreamsPageSubtitle {
   font-family: 'Noto Naskh Arabic', 'Amiri', serif !important;
   color: #54371f !important;
   line-height: 1.9 !important;
 }
 
-#dreamsCountBadge,
-#dreamsExpertBadgePill {
+html:not(.dark) #dreamsCountBadge,
+html:not(.dark) #dreamsExpertBadgePill {
   background: linear-gradient(145deg, rgba(244, 233, 216, 0.98), rgba(226, 208, 184, 0.95)) !important;
   border: 1px solid rgba(156, 120, 78, 0.36) !important;
   color: #361c0c !important;
@@ -323,7 +323,7 @@ html:not(.dark) #dreamsHeader {
 }
 
 /* 4. DREAM POST CARDS — ARCHITECTURAL MANUSCRIPT DOUBLE-FRAME FOLIOS */
-#dreamPostsFeed .fb-post-card {
+html:not(.dark) #dreamPostsFeed .fb-post-card {
   position: relative !important;
   border-radius: 1.55rem !important;
   background: linear-gradient(166deg, rgba(244, 233, 216, 0.99) 0%, rgba(229, 212, 188, 0.97) 100%) !important;
@@ -367,7 +367,7 @@ html:not(.dark) #dreamsHeader {
   z-index: 2;
 }
 
-#dreamPostsFeed .fb-post-title {
+html:not(.dark) #dreamPostsFeed .fb-post-title {
   font-family: 'Amiri', 'Noto Naskh Arabic', serif !important;
   font-size: clamp(1.18rem, 2vw, 1.42rem) !important;
   line-height: 1.6 !important;
@@ -375,9 +375,9 @@ html:not(.dark) #dreamsHeader {
 }
 
 /* Refined Dream & Interpretation Boxes inside Card */
-#dreamPostsFeed .fb-post-dream-box,
-#dreamPostsFeed .fb-post-interpretation-box,
-#dreamPostsFeed .fb-post-text-box {
+html:not(.dark) #dreamPostsFeed .fb-post-dream-box,
+html:not(.dark) #dreamPostsFeed .fb-post-interpretation-box,
+html:not(.dark) #dreamPostsFeed .fb-post-text-box {
   background: linear-gradient(180deg, rgba(253, 249, 242, 0.97) 0%, rgba(247, 240, 228, 0.95) 100%) !important;
   border-color: rgba(156, 120, 78, 0.24) !important;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72), 0 4px 12px -4px rgba(42, 24, 10, 0.06) !important;
@@ -397,7 +397,7 @@ html:not(.dark) #dreamsHeader {
   border-top-color: rgba(156, 120, 78, 0.22) !important;
 }
 
-#dreamPostsFeed .btn-share-post {
+html:not(.dark) #dreamPostsFeed .btn-share-post {
   background: linear-gradient(145deg, rgba(244, 233, 216, 0.96), rgba(226, 208, 184, 0.94)) !important;
   border: 1px solid rgba(156, 120, 78, 0.34) !important;
   color: #361c0c !important;
@@ -405,19 +405,19 @@ html:not(.dark) #dreamsHeader {
   transition: all 0.2s ease !important;
 }
 
-#dreamPostsFeed .btn-share-post:hover {
+html:not(.dark) #dreamPostsFeed .btn-share-post:hover {
   background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%) !important;
   border-color: rgba(180, 83, 9, 0.5) !important;
   color: #2b1406 !important;
   transform: translateY(-1px) !important;
 }
 
-#dreamPostsFeed .btn-share-post:hover i {
+html:not(.dark) #dreamPostsFeed .btn-share-post:hover i {
   color: #2b1406 !important;
 }
 
 /* 5. BOTTOM RETURN PILL & MANUSCRIPT FOOTER */
-#dreamsBottomReturnBtn {
+html:not(.dark) #dreamsBottomReturnBtn {
   background: linear-gradient(145deg, rgba(244, 233, 216, 0.98), rgba(228, 211, 188, 0.96)) !important;
   border: 1px solid rgba(156, 120, 78, 0.38) !important;
   border-radius: 1.1rem !important;
@@ -428,7 +428,7 @@ html:not(.dark) #dreamsHeader {
   transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
 }
 
-#dreamsBottomReturnBtn:hover {
+html:not(.dark) #dreamsBottomReturnBtn:hover {
   border-color: rgba(180, 83, 9, 0.55) !important;
   transform: translateY(-2px) !important;
   box-shadow:
@@ -436,7 +436,7 @@ html:not(.dark) #dreamsHeader {
     inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
 }
 
-footer {
+html:not(.dark) footer {
   background: rgba(238, 224, 204, 0.96) !important;
   border-top: 1px solid rgba(156, 120, 78, 0.34) !important;
   box-shadow: inset 0 1px 0 rgba(255, 251, 244, 0.6) !important;
