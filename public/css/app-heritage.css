@@ -1275,7 +1275,8 @@ body.light-theme #drawerUserRoleBadge {
   box-shadow: 0 8px 20px -6px rgba(27, 67, 46, 0.16) !important;
 }
 
-#mainMenuDrawerPanel .drawer-tool-icon-box {
+html:not(.dark) body #mainMenuDrawerPanel .drawer-tool-icon-box,
+html:not(.dark) body #mainMenuDrawerPanel .overflow-y-auto .drawer-tool-icon-box {
   width: 2.35rem !important;
   height: 2.35rem !important;
   border-radius: 0.78rem !important;
@@ -1286,12 +1287,16 @@ body.light-theme #drawerUserRoleBadge {
   box-shadow: 0 4px 10px -3px rgba(27, 67, 46, 0.35) !important;
 }
 
-#mainMenuDrawerPanel .drawer-tool-icon-box i {
+html:not(.dark) body #mainMenuDrawerPanel .drawer-tool-icon-box i,
+html:not(.dark) body #mainMenuDrawerPanel .overflow-y-auto .drawer-tool-icon-box i,
+body.light-theme #mainMenuDrawerPanel .drawer-tool-icon-box i,
+body.light-mode #mainMenuDrawerPanel .drawer-tool-icon-box i {
   color: #ffffff !important;
   transition: transform 0.18s ease !important;
 }
 
-#mainMenuDrawerPanel .drawer-tool-btn:hover .drawer-tool-icon-box i {
+html:not(.dark) body #mainMenuDrawerPanel .drawer-tool-btn:hover .drawer-tool-icon-box i,
+html:not(.dark) body #mainMenuDrawerPanel .overflow-y-auto button:not([onclick*="handleLogout"]):hover .drawer-tool-icon-box i {
   color: #ffffff !important;
   transform: scale(1.06);
 }
