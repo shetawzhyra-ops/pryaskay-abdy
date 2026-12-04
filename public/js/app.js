@@ -25062,8 +25062,13 @@ function populateAnnouncementData() {
     }
   };
 
+  const navGroup = document.getElementById('annNavArrowsGroup');
+  const progressTrack = document.getElementById('annProgressTrack');
+
   if (!list || list.length === 0) {
     if (counter) counter.textContent = '0 / 0';
+    if (navGroup) navGroup.classList.add('hidden');
+    if (progressTrack) progressTrack.classList.add('hidden');
     if (tagEl) tagEl.textContent = 'فێرگە';
     if (dateEl) dateEl.textContent = 'ئەمڕۆ';
     if (titleEl) titleEl.textContent = 'هیچ بڵاوکراوەیەک لە ئێستادا بەردەست نییە';
@@ -25072,6 +25077,15 @@ function populateAnnouncementData() {
     if (dotsEl) dotsEl.innerHTML = '';
     hideActiveMedia();
     return;
+  }
+
+  if (navGroup) {
+    if (list.length <= 1) navGroup.classList.add('hidden');
+    else navGroup.classList.remove('hidden');
+  }
+  if (progressTrack) {
+    if (list.length <= 1) progressTrack.classList.add('hidden');
+    else progressTrack.classList.remove('hidden');
   }
 
   if (currentAnnouncementIndex >= list.length) currentAnnouncementIndex = 0;
@@ -25083,11 +25097,17 @@ function populateAnnouncementData() {
   if (tagEl) tagEl.textContent = current.tag || 'نوێ';
   if (dateEl) {
     if (current.created_at) {
-      const diffMs = Date.now() - new Date(current.created_at).getTime();
+      const createdDate = new Date(current.created_at);
+      const diffMs = Date.now() - createdDate.getTime();
       const diffHrs = Math.floor(diffMs / (1000 * 60 * 60));
       if (diffHrs < 1) dateEl.textContent = 'کەمێک پێش ئێستا';
       else if (diffHrs < 24) dateEl.textContent = `پێش ${diffHrs} کاتژمێر`;
-      else dateEl.textContent = new Date(current.created_at).toLocaleDateString('ku');
+      else {
+        const y = createdDate.getFullYear();
+        const m = createdDate.getMonth() + 1;
+        const d = createdDate.getDate();
+        dateEl.textContent = `${y}/${m}/${d}`;
+      }
     } else {
       dateEl.textContent = 'ئەمڕۆ';
     }
@@ -25115,9 +25135,13 @@ function populateAnnouncementData() {
   }
 
   if (dotsEl) {
-    dotsEl.innerHTML = list.map((_, idx) => `
-      <span class="ann-dot ${idx === currentAnnouncementIndex ? 'active' : ''}" onclick="goToAnnouncement(${idx})" title="بڵاوکراوەی ${idx + 1}"></span>
-    `).join('');
+    if (list.length <= 1) {
+      dotsEl.innerHTML = '';
+    } else {
+      dotsEl.innerHTML = list.map((_, idx) => `
+        <span class="ann-dot ${idx === currentAnnouncementIndex ? 'active' : ''}" onclick="goToAnnouncement(${idx})" title="بڵاوکراوەی ${idx + 1}"></span>
+      `).join('');
+    }
   }
 }
 

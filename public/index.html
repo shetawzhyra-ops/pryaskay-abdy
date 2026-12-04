@@ -1535,7 +1535,7 @@ body.light-theme #mainMenuDrawerPanel .overflow-y-auto button:not(#drawerCreateG
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="pryaska">
-  <script src="/js/public-font-scale.js?v=2.0&t=1797350000"></script>
+  <script src="/js/public-font-scale.js?v=3.0&t=1797980000"></script>
 <!-- Tailwind CSS CDN -->
 <link rel="stylesheet" href="/css/tailwind.built.css?v=2.0">
 <!-- FontAwesome Icons -->
@@ -1804,7 +1804,7 @@ background: rgba(56, 189, 248, 0.85);
 }
 </style>
 <!-- Experimental Modern Heritage Landing Style (Non-color-changing, clean revertable) -->
-  <link id="landingHeritageTestCss" rel="stylesheet" href="/css/landing-heritage-test.css?v=18.0&t=1796280000">
+  <link id="landingHeritageTestCss" rel="stylesheet" href="/css/landing-heritage-test.css?v=19.0&t=1797980000">
   <!-- Inside Application Modern Heritage / Manuscript Luxe Style -->
   <link id="appHeritageCss" rel="stylesheet" href="/css/app-heritage.css?v=20.0&t=1797960000">
   <!-- Inside Application Nocturnal Emerald-Obsidian Dark Mode -->
@@ -2106,11 +2106,11 @@ data-dialect="hawrami"
 </div>
 </header>
 <!-- Main Content Container for Landing -->
-<main class="relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 sm:px-8 py-4 sm:py-6 space-y-6 sm:space-y-8 pt-20 sm:pt-24">
+<main class="relative z-10 flex-1 max-w-7xl w-full mx-auto px-3 sm:px-8 py-3 sm:py-5 space-y-4 sm:space-y-6 pt-[4.25rem] sm:pt-20">
 <!-- Quran.com-Inspired Frameless Top Hero Stage (No Boxed Card) -->
-<section id="landingQuranHero" class="landing-quran-hero relative z-20 max-w-3xl mx-auto pt-2 pb-1 sm:pt-4 sm:pb-3 text-center">
+<section id="landingQuranHero" class="landing-quran-hero relative z-20 max-w-4xl mx-auto pt-1 pb-0.5 sm:pt-3 sm:pb-2 text-center">
 <!-- Ornate Calligraphic Centerpiece (Directly on canvas, no box) -->
-<div class="quran-hero-calligraphy-wrap select-none space-y-0.5 mb-3.5 sm:mb-4">
+<div class="quran-hero-calligraphy-wrap select-none space-y-0.5 mb-2.5 sm:mb-3.5">
 <h2 id="heroTitle" class="quran-hero-main-title">
 پریاسکەی ئازادی موعەبیر
 </h2>
@@ -2122,10 +2122,10 @@ data-dialect="hawrami"
 <div id="heroInlineSearchContainer" class="max-w-2xl mx-auto relative">
 <div 
 onclick="const inp=document.getElementById('heroInlineSearchInput'); if(inp && document.activeElement!==inp) inp.focus();" 
-class="quran-hero-search-bar w-full rounded-full px-4 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-3 cursor-text transition-all duration-200 group"
+class="quran-hero-search-bar w-full rounded-full px-3.5 sm:px-6 py-2 sm:py-2.5 flex items-center justify-between gap-2.5 sm:gap-3 cursor-text transition-all duration-200 group"
 >
-<div class="flex items-center gap-3 min-w-0 flex-1">
-<i class="fa-solid fa-magnifying-glass quran-hero-search-icon text-base sm:text-lg shrink-0 transition-transform group-hover:scale-110"></i>
+<div class="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
+<i class="fa-solid fa-magnifying-glass quran-hero-search-icon text-sm sm:text-lg shrink-0 transition-transform group-hover:scale-110"></i>
 <input 
 id="heroInlineSearchInput" 
 type="text" 
@@ -2148,40 +2148,40 @@ title="پاککردنەوەی نووسین"
 </div>
 <div id="heroInlineSearchResults" class="quran-hero-search-dropdown hidden"></div>
 </div>
-<!-- Quick Action Pill Buttons Under Search Bar (Quran.com "قائمة السور / الأكثر شيوعًا" Style) -->
-<div class="mt-4 sm:mt-5 flex flex-wrap items-center justify-center gap-2 sm:gap-2.5">
+<!-- Quick Action Pill Buttons Under Search Bar (Symmetric 1+2+2 on Mobile, Single Row of 5 on Desktop) -->
+<div class="quran-hero-pills-row mt-3 sm:mt-4">
 <button 
 type="button" 
 onclick="openDirectDreamPrompt()" 
-class="quran-hero-pill-primary px-4 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-black inline-flex items-center gap-2 cursor-pointer transition-all active:scale-95"
+class="quran-hero-pill-primary px-4 py-2 sm:py-2 rounded-full text-xs sm:text-[13px] font-black inline-flex items-center justify-center gap-1.5 cursor-pointer transition-all active:scale-95 whitespace-nowrap"
 >
 <i class="fa-solid fa-moon text-xs"></i>
 <span>خەونەکەت بنێرە</span>
 </button>
 <a 
 href="/dreams" 
-class="quran-hero-pill-outline px-4 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-bold inline-flex items-center gap-2 cursor-pointer transition-all no-underline active:scale-95"
+class="quran-hero-pill-outline px-3 sm:px-4 py-2 rounded-full text-xs sm:text-[13px] font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-all no-underline active:scale-95 whitespace-nowrap"
 >
 <i class="fa-solid fa-wand-magic-sparkles text-xs"></i>
 <span>خەونە لێکدراوەکان</span>
 </a>
 <a 
 href="/poems" 
-class="quran-hero-pill-outline px-4 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-bold inline-flex items-center gap-2 cursor-pointer transition-all no-underline active:scale-95"
+class="quran-hero-pill-outline px-3 sm:px-4 py-2 rounded-full text-xs sm:text-[13px] font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-all no-underline active:scale-95 whitespace-nowrap"
 >
 <i class="fa-solid fa-feather-pointed text-xs"></i>
 <span>پریاسکەی عەبدی</span>
 </a>
 <a 
 href="/articles" 
-class="quran-hero-pill-outline px-4 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-bold inline-flex items-center gap-2 cursor-pointer transition-all no-underline active:scale-95"
+class="quran-hero-pill-outline px-3 sm:px-4 py-2 rounded-full text-xs sm:text-[13px] font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-all no-underline active:scale-95 whitespace-nowrap"
 >
 <i class="fa-solid fa-pen-nib text-xs"></i>
 <span>پریاسکەی وتار</span>
 </a>
 <a 
 href="/faq" 
-class="quran-hero-pill-outline px-4 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-bold inline-flex items-center gap-2 cursor-pointer transition-all no-underline active:scale-95"
+class="quran-hero-pill-outline px-3 sm:px-4 py-2 rounded-full text-xs sm:text-[13px] font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-all no-underline active:scale-95 whitespace-nowrap"
 >
 <i class="fa-solid fa-circle-question text-xs"></i>
 <span>وەڵامی پرسیارە باوەکان</span>
@@ -2189,13 +2189,30 @@ class="quran-hero-pill-outline px-4 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs 
 </div>
 </section>
 <!-- Reserved Space for Posts, Publications & Announcements (بۆشایی بڵاوکراوە و ئاگادارییەکان) -->
-<section id="announcementsSection" class="space-y-4">
-<!-- Outer-Site Accessible Font Size Controls (+ / -) directly above 📢 icon -->
-<div id="publicFontControlBar" class="flex items-center justify-start -mb-1">
+<section id="announcementsSection" class="space-y-3">
+<!-- Section Header with Integrated Font Scale & Sequential Carousel Controls -->
+<div class="landing-section-header flex flex-col sm:flex-row sm:items-center justify-between pb-3 gap-2.5">
+<div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+<div class="landing-section-icon-badge landing-badge-sapphire shrink-0">
+<i class="fa-solid fa-bullhorn text-xs"></i>
+</div>
+<div class="min-w-0">
+<h3 id="postsHeaderTitle" class="text-base sm:text-xl font-black text-white flex items-center gap-2 truncate">
+<span>بڵاوکراوە و ئاگادارییەکان</span>
+</h3>
+<span id="postsHeaderSubtitle" class="text-[11px] sm:text-xs text-slate-400 font-medium hidden md:inline-block mt-0.5">
+نوێترین بابەت، ڕێنمایی و ئاگادارییەکانی فێرگە
+</span>
+</div>
+</div>
+<!-- Carousel Controls, Font Control Pill & Admin Actions -->
+<div class="flex items-center justify-between sm:justify-end gap-2 flex-wrap w-full sm:w-auto">
+<!-- Outer-Site Accessible Font Size Controls (+ / -) integrated cleanly in header -->
+<div id="publicFontControlBar" class="flex items-center">
 <div class="pfc-pill" role="group" aria-label="کۆنترۆڵی قەبارەی نووسین">
 <span class="pfc-label select-none">
 <i class="fa-solid fa-text-height pfc-icon"></i>
-<span>قەبارەی نووسین</span>
+<span class="pfc-label-text">قەبارە</span>
 </span>
 <div class="pfc-divider"></div>
 <button type="button" id="btnPublicFontIncrease" onclick="adjustPublicFontScale(1)" class="pfc-btn pfc-btn-plus" title="گەورەکردنی نووسین" aria-label="گەورەکردنی نووسین">
@@ -2209,29 +2226,12 @@ class="quran-hero-pill-outline px-4 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs 
 </button>
 </div>
 </div>
-<!-- Section Header with Sequential Carousel Controls -->
-<div class="landing-section-header flex items-center justify-between pb-3.5 flex-wrap gap-2.5">
-<div class="flex items-center gap-3">
-<div class="landing-section-icon-badge landing-badge-sapphire">
-<i class="fa-solid fa-bullhorn text-xs"></i>
-</div>
-<div>
-<h3 id="postsHeaderTitle" class="text-lg sm:text-xl font-black text-white flex items-center gap-2">
-<span>بڵاوکراوە و ئاگادارییەکان</span>
-</h3>
-<span id="postsHeaderSubtitle" class="text-xs text-slate-400 font-medium hidden md:inline-block mt-0.5">
-نوێترین بابەت، ڕێنمایی و ئاگادارییەکانی فێرگە
+<div class="flex items-center gap-2 shrink-0">
+<!-- Counter Badge & Prev / Next Arrows (hidden when <= 1 announcement) -->
+<div id="annNavArrowsGroup" class="flex items-center gap-1.5">
+<span id="annCounter" class="landing-counter-pill text-xs font-latin px-2.5 py-1 rounded-full font-bold" title="ژمارەی بڵاوکراوەکان">
+1 / 1
 </span>
-</div>
-</div>
-<!-- Carousel Controls & Admin Actions -->
-<div class="flex items-center gap-2.5">
-<!-- Counter Badge -->
-<span id="annCounter" class="landing-counter-pill text-xs font-latin px-3 py-1 rounded-full font-bold" title="ژمارەی بڵاوکراوەکان">
-3 / 3
-</span>
-<!-- Prev / Next Navigation Arrows -->
-<div class="flex items-center gap-1.5">
 <button 
 id="btnPrevAnn" 
 type="button" 
@@ -2256,7 +2256,7 @@ title="بڵاوکراوەی دواتر"
 id="btnAdminAddAnn" style="display:none;" 
 type="button" 
 onclick="openAnnouncementModal(false)"
-class="hidden btn-primary-gradient px-3.5 py-1.5 text-xs font-bold gap-1.5 shadow-md cursor-pointer"
+class="hidden btn-primary-gradient px-3 sm:px-3.5 py-1.5 text-xs font-bold gap-1.5 shadow-md cursor-pointer rounded-xl"
 title="زیادکردنی بڵاوکراوەی نوێ"
 >
 <i class="fa-solid fa-plus text-[10px]"></i>
@@ -2264,26 +2264,27 @@ title="زیادکردنی بڵاوکراوەی نوێ"
 </button>
 </div>
 </div>
+</div>
 <!-- Sequential Display Area: Shows announcements one by one -->
 <div id="announcementsContainer" class="relative">
 <!-- Active Announcement Card rendered via JS -->
-<div id="announcementActiveCard" class="glass-card post-card landing-ann-card p-6 sm:p-7 transition-all duration-300 relative group flex flex-col justify-between overflow-hidden">
+<div id="announcementActiveCard" class="glass-card post-card landing-ann-card p-4 sm:p-5 transition-all duration-300 relative group flex flex-col justify-between overflow-hidden">
 <!-- Sleek Top Progress Timer Bar -->
-<div class="ann-progress-track absolute top-0 left-0 right-0 h-[3px] bg-white/5 overflow-hidden z-20">
+<div id="annProgressTrack" class="ann-progress-track absolute top-0 left-0 right-0 h-[3px] bg-white/5 overflow-hidden z-20">
 <div id="annProgressBar" class="ann-progress-bar h-full bg-gradient-to-r from-cyan-400 via-amber-400 to-amber-500 w-0"></div>
 </div>
 <!-- Animated Inner Content Wrapper -->
-<div id="annCardContentWrapper" class="ann-content-wrapper flex flex-col justify-between flex-1 space-y-4">
-<div class="space-y-3">
+<div id="annCardContentWrapper" class="ann-content-wrapper flex flex-col justify-between flex-1 space-y-2.5 sm:space-y-3">
+<div class="space-y-2.5">
 <div class="flex items-center justify-between text-xs gap-2">
-<span class="landing-ann-tag inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-bold text-[11px]">
+<span class="landing-ann-tag inline-flex items-center gap-1.5 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full font-bold text-[11px]">
 <i class="fa-solid fa-thumbtack text-[9px]"></i>
 <span id="annActiveTag">جێگیرکراو</span>
 </span>
 <span class="text-[11px] text-slate-400 font-latin flex items-center gap-1.5" id="annActiveDate">پێش 5 کاتژمێر</span>
 </div>
-<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 sm:gap-6">
-<div class="flex-1 min-w-0 space-y-2.5">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-5">
+<div class="flex-1 min-w-0 space-y-1.5">
 <h4 id="annActiveTitle" class="text-base sm:text-xl font-black text-white transition-colors leading-snug">
 بەخێربێن بۆ فێرگە – دەستپێکی گەشتێکی زانستی
 </h4>
@@ -2292,15 +2293,15 @@ title="زیادکردنی بڵاوکراوەی نوێ"
 </p>
 </div>
 <!-- Media Showcase Slot (Left side in RTL) -->
-<div id="annActiveMediaContainer" class="hidden w-full sm:w-48 md:w-56 lg:w-64 shrink-0">
-<div class="relative rounded-2xl overflow-hidden border border-[#9c784e]/35 bg-[#f7efe3]/85 shadow-md p-1.5 flex items-center justify-center">
-<img id="annActiveImage" src="" alt="وێنەی بڵاوکراوە" onclick="openAnnMediaLightbox(this.src)" class="hidden w-full max-h-52 sm:max-h-40 object-contain rounded-xl cursor-pointer transition-transform duration-300 hover:scale-[1.03]" loading="lazy" />
+<div id="annActiveMediaContainer" class="hidden w-full sm:w-52 md:w-60 shrink-0">
+<div class="relative rounded-2xl overflow-hidden border border-[#9c784e]/30 bg-[#f7efe3]/85 shadow-sm p-1 flex items-center justify-center">
+<img id="annActiveImage" src="" alt="وێنەی بڵاوکراوە" onclick="openAnnMediaLightbox(this.src)" class="hidden w-full max-h-52 sm:max-h-40 object-cover rounded-xl cursor-pointer transition-transform duration-300 hover:scale-[1.03]" loading="lazy" />
 <video id="annActiveVideo" src="" controls autoplay muted loop playsinline onplay="pauseAnnouncementTimer()" onended="restartAnnouncementAutoTimer()" class="hidden w-full max-h-52 sm:max-h-40 rounded-xl object-contain bg-black/5"></video>
 </div>
 </div>
 </div>
 </div>
-<div class="mt-2 pt-3.5 border-t border-white/10 flex items-center justify-between text-xs text-slate-400 flex-wrap gap-2">
+<div class="mt-1 pt-2.5 border-t border-white/10 flex items-center justify-between text-xs text-slate-400 flex-wrap gap-2">
 <span class="landing-ann-author flex items-center gap-2 font-bold">
 <i class="fa-solid fa-shield-halved text-xs"></i>
 <span id="annActiveAuthor">سەرپەرشتیاری پریاسکەی عەبدی</span>
@@ -8551,7 +8552,7 @@ class="w-full bg-slate-950/80 border border-slate-700 rounded-xl px-3 py-2 text-
 <!-- Shared Poem Media Helper -->
 <script src="/js/poem-media.js?v=4.0&t=1797900000"></script>
 <!-- Main Application Logic -->
-<script src="/js/app.js?v=163.0&t=1797960000"></script>
+<script src="/js/app.js?v=164.0&t=1797980000"></script>
 <!-- Store Compliance (Account Deletion, UGC Report & User Blocking) -->
 <script src="/js/compliance.js?v=1.0&t=1796090000"></script>
   <!-- PWA & Android App Installation Controller -->

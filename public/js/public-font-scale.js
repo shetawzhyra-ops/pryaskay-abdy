@@ -112,23 +112,26 @@
         }
       }
 
-      /* Self-contained px styling for the +/- Font Control Pill above Announcements */
+      /* Self-contained px styling for the +/- Font Control Pill in Announcements Header */
       #publicFontControlBar {
-        font-size: 13px !important;
+        font-size: 12px !important;
         line-height: 1 !important;
       }
       #publicFontControlBar .pfc-pill {
         display: inline-flex;
         align-items: center;
-        gap: 6px;
-        padding: 5px 8px;
-        border-radius: 16px;
+        gap: 5px;
+        padding: 4px 7px;
+        border-radius: 12px;
         background: linear-gradient(166deg, rgba(244, 233, 216, 0.96) 0%, rgba(231, 216, 194, 0.95) 100%);
         border: 1px solid rgba(156, 120, 78, 0.36);
-        box-shadow: 0 8px 20px -8px rgba(34, 22, 10, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.78);
-        backdrop-filter: blur(10px);
-        -webkit-backdrop-filter: blur(10px);
+        box-shadow: 0 4px 12px -4px rgba(34, 22, 10, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.78);
         max-width: 100%;
+      }
+      @media (max-width: 639px) {
+        #publicFontControlBar .pfc-label-text {
+          display: none;
+        }
       }
       html.dark #publicFontControlBar .pfc-pill,
       body.dark-theme #publicFontControlBar .pfc-pill {
