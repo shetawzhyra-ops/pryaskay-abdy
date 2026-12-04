@@ -690,9 +690,38 @@ html body #landingPage #landingQuranHero #heroSubtitle.quran-hero-subtitle {
 }
 
 #announcementsSection #annActiveContent {
-  font-family: 'Amiri', 'Noto Naskh Arabic', serif !important;
-  font-size: 1.05rem !important;
-  line-height: 1.9 !important;
+  font-family: 'Noto Naskh Arabic', 'Amiri', serif !important;
+  font-size: 0.98rem !important;
+  line-height: 1.85 !important;
+}
+
+#announcementsSection #annActiveMediaContainer {
+  width: 100%;
+}
+
+@media (min-width: 640px) {
+  #announcementsSection #annActiveMediaContainer {
+    width: 13.5rem !important;
+    max-width: 13.5rem !important;
+    flex-shrink: 0 !important;
+  }
+}
+
+@media (min-width: 768px) {
+  #announcementsSection #annActiveMediaContainer {
+    width: 15.5rem !important;
+    max-width: 15.5rem !important;
+  }
+}
+
+#announcementsSection #emptyPostSlot {
+  border-color: rgba(180, 83, 9, 0.35) !important;
+  background: rgba(251, 247, 240, 0.90) !important;
+}
+
+#announcementsSection #emptyPostSlot span,
+#announcementsSection #emptyPostSlot i {
+  color: #92400e !important;
 }
 
 /* Warm Amber Progress Bar & Dots (eliminating cyan/blue) */
