@@ -464,9 +464,9 @@ html.dark #customGroupToolsMenu button span {
 
 html.dark #publicChatToolsMenu button > div:first-child,
 html.dark #customGroupToolsMenu button > div:first-child {
-  background: linear-gradient(145deg, #2d6245 0%, #1b432e 100%) !important;
-  border: 1px solid rgba(134, 184, 156, 0.35) !important;
-  color: #fbf7f0 !important;
+  background: linear-gradient(145deg, #74aa8c 0%, #588e70 100%) !important;
+  border: 1px solid rgba(134, 184, 156, 0.45) !important;
+  color: #ffffff !important;
 }
 
 html.dark #publicChatToolsMenu button > div:first-child i,
@@ -662,9 +662,9 @@ html.dark #mainMenuDrawerPanel .fa-chevron-left {
 
 html.dark #mainMenuDrawerPanel .drawer-tool-icon-box,
 html.dark #mainMenuDrawerPanel #drawerHeaderIconBox {
-  background: linear-gradient(145deg, #2d6245 0%, #1b432e 100%) !important;
-  border: 1px solid rgba(134, 184, 156, 0.35) !important;
-  color: #fbf7f0 !important;
+  background: linear-gradient(145deg, #74aa8c 0%, #588e70 100%) !important;
+  border: 1px solid rgba(134, 184, 156, 0.45) !important;
+  color: #ffffff !important;
 }
 
 html.dark #mainMenuDrawerPanel .drawer-tool-icon-box i,
@@ -674,8 +674,8 @@ html.dark #mainMenuDrawerPanel #drawerHeaderIconBox i {
 
 html.dark #mainMenuDrawerPanel #drawerProfileCta,
 html.dark #mainMenuDrawerPanel #drawerCreateGroupBtn {
-  background: linear-gradient(135deg, #2d6245 0%, #1b432e 100%) !important;
-  border-color: rgba(16, 185, 129, 0.45) !important;
+  background: linear-gradient(135deg, #74aa8c 0%, #588e70 100%) !important;
+  border-color: rgba(134, 184, 156, 0.45) !important;
   color: #ffffff !important;
 }
 
@@ -1089,9 +1089,9 @@ html.dark #mainApp > header #liveLessonNavBtn:not(.is-live-active) {
 }
 
 html.dark .classroom-lobby-card .pryaska-card-icon {
-  background: linear-gradient(145deg, #2d6245 0%, #1b432e 100%) !important;
-  border-color: rgba(134, 184, 156, 0.35) !important;
-  color: #fbf7f0 !important;
+  background: linear-gradient(145deg, #74aa8c 0%, #588e70 100%) !important;
+  border-color: rgba(134, 184, 156, 0.45) !important;
+  color: #ffffff !important;
 }
 
 html.dark .classroom-lobby-card .pryaska-card-teacher,
