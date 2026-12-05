@@ -12949,7 +12949,7 @@ function appendDreamMessage(msg, isAdminView = false) {
   if (isAdminView) {
     // Admin & Teacher View: show real names and badges so staff know who handled what
     if (isSuperAdminSender) {
-      senderBadge = `<span class="${badgePillBase}"><i class="fa-solid fa-crown text-[9px]"></i> بەڕێوەبەر</span>`;
+      senderBadge = `<span class="${badgePillBase}">بەڕێوەبەر</span>`;
       senderNameHtml = `<span class="font-black ${isMine ? 'text-white' : 'text-[#361c0c] dark:text-amber-200'}">${escapeHtml(msg.sender_name)}</span>`;
     } else if (isTeacherSender) {
       senderBadge = `<span class="${badgePillBase}" title="مامۆستا"><i class="fa-solid fa-graduation-cap text-[9px]"></i> مامۆستا</span>`;
