@@ -90,6 +90,34 @@
       border-color: #d97706 !important;
       box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.35), 0 18px 42px -12px rgba(42, 24, 10, 0.25) !important;
     }
+    .faq-index-item {
+      background: linear-gradient(166deg, rgba(247, 238, 224, 0.98) 0%, rgba(235, 220, 198, 0.96) 100%);
+      border: 1px solid rgba(156, 120, 78, 0.34);
+      box-shadow: 0 8px 22px -10px rgba(42, 24, 10, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.72);
+      transition: border-color 0.22s ease, box-shadow 0.22s ease, transform 0.18s ease;
+    }
+    .faq-index-item:hover {
+      border-color: rgba(217, 119, 6, 0.55);
+      box-shadow: 0 12px 28px -10px rgba(42, 24, 10, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    }
+    .faq-index-item.is-open {
+      border-color: rgba(217, 119, 6, 0.72);
+      box-shadow: 0 16px 36px -12px rgba(180, 83, 9, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.82);
+    }
+    .faq-num-pill {
+      background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+      color: #ffffff;
+      border: 1px solid rgba(254, 243, 199, 0.45);
+      box-shadow: 0 4px 10px -3px rgba(180, 83, 9, 0.38);
+      white-space: nowrap;
+    }
+    .faq-index-item.is-open .faq-chevron {
+      transform: rotate(180deg);
+      color: #b45309;
+    }
+    .faq-chevron {
+      transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), color 0.2s ease;
+    }
     @media (max-width: 639px) {
       #faqHeader .max-w-6xl {
         padding-left: 0.65rem !important;
@@ -129,7 +157,7 @@
       }
     }
   </style>
-  <link rel="stylesheet" href="/css/app-dark-theme.css?v=16.0&t=1798400000">
+  <link rel="stylesheet" href="/css/app-dark-theme.css?v=19.0&t=1799000000">
 </head>
 <body class="light-theme light-mode in-landing text-[#361c0c] font-kurdish min-h-screen flex flex-col antialiased selection:bg-amber-400 selection:text-[#2b1406]">
 
@@ -258,11 +286,21 @@
         </p>
 
         <!-- Stats & Action Bar -->
-        <div class="pt-2 flex items-center justify-center gap-3 flex-wrap">
-          <span id="faqCountBadge" class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#e4d4bd] border border-[#9c784e]/35 text-[#361c0c] text-xs font-bold shadow-sm">
+        <div class="pt-2 flex items-center justify-center gap-2.5 flex-wrap">
+          <span id="faqCountBadge" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#e4d4bd] border border-[#9c784e]/35 text-[#361c0c] text-xs font-bold shadow-sm">
             <i class="fa-solid fa-book-open text-[#b45309] text-[11px]"></i>
             <span id="faqCountText">0 بابەت بڵاوکراوەتەوە</span>
           </span>
+          <button
+            type="button"
+            id="faqSortOrderBtn"
+            onclick="toggleFaqSortOrder()"
+            class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#f4e9d8] hover:bg-[#e4d4bd] border border-[#9c784e]/35 text-[#361c0c] text-xs font-bold shadow-sm transition cursor-pointer active:scale-95"
+            title="گۆڕینی ڕیزبەندی ژمارەی پرسیارەکان"
+          >
+            <i class="fa-solid fa-arrow-down-1-9 text-[#b45309] text-[11px]" id="faqSortOrderIcon"></i>
+            <span id="faqSortOrderLabel">پرسیاری ١ بەرەو سەرەوە</span>
+          </button>
         </div>
 
         <!-- Direct Publish Action Inside FAQ Section (Shown for Staff/Admin) -->
@@ -294,9 +332,9 @@
       </div>
     </section>
 
-    <!-- FAQ Feed Section (NO COMMENTS WIDGET BY DESIGN) -->
-    <section id="faqFeedContainer" class="space-y-6">
-      <div id="faqFeed" class="max-w-3xl mx-auto space-y-6">
+    <!-- FAQ Feed Section (Accordion Index List - NO COMMENTS WIDGET BY DESIGN) -->
+    <section id="faqFeedContainer" class="space-y-4">
+      <div id="faqFeed" class="max-w-3xl mx-auto space-y-2.5 sm:space-y-3">
         <div class="glass-card p-10 text-center text-[#54371f] animate-pulse space-y-3 rounded-3xl">
           <i class="fa-solid fa-spinner fa-spin text-2xl text-[#b45309]"></i>
           <p class="text-sm font-bold">پرسیارە باوەکان باردەکرێن...</p>
@@ -532,8 +570,7 @@
   <!-- Shared Media Helper -->
   <script src="/js/poem-media.js?v=3.0&t=1796800000"></script>
   <!-- Dedicated FAQ Script -->
-  <script src="/js/faq.js?v=5.0&t=1797800000"></script>
-  <script src="/js/post-readmore.js?v=2.0&t=1797410000" defer></script>
+  <script src="/js/faq.js?v=6.0&t=1799000000"></script>
   <script src="/js/post-views.js?v=2.0&t=1797250000" defer></script>
   <!-- PWA & Android App Installation Controller -->
   <script src="/js/pwa-install.js?v=5.0&t=1795550000"></script>

@@ -10,6 +10,8 @@
   let allFaqs = [];
   let currentUser = null;
   let currentDialect = localStorage.getItem('pryaska_dialect') || 'sorani';
+  let faqSortOrder = 'asc'; // 'asc' -> پرسیاری ١ بەرەو سەرەوە, 'desc' -> نوێترین سەرەتا
+  const expandedFaqIds = new Set();
 
   const DIALECTS = {
     sorani: {
@@ -17,22 +19,104 @@
       back: 'گەڕانەوە بۆ سەرەکی',
       title: 'وەڵامی پرسیارە باوەکان',
       subtitle: 'وەڵامی ڕوون و زانستی بۆ گرنگترین پرسیارە دووبارەبووەکان دەربارەی تەعبیری خەون، شەرع و ڕێنماییەکانی پریاسکەی عەبدی.',
-      countSuffix: 'بابەت بڵاوکراوەتەوە'
+      countSuffix: 'پرسیار',
+      qPrefix: 'پرسیاری'
     },
     kurmanji: {
       label: 'شێوەزار: کرمانجی',
       back: 'ڤەگەڕیان بۆ سەرەکی',
       title: 'بەرسڤێن پرسیارێن بەربەلاڤ',
       subtitle: 'بەرسڤێن زانستی و شەرعی بۆ گرنگترین پرسیارێن دووبارەبووی ل دۆر تەعبیرا خەونان و ڕێنمایێن پریاسکەیا عەبدی.',
-      countSuffix: 'بابەت هاتینە بەلاڤکرن'
+      countSuffix: 'پرسیار',
+      qPrefix: 'پرسیارا'
     },
     hawrami: {
       label: 'شێوەزار: هەورامی',
       back: 'گێڵایۆ پەی سەرەکی',
       title: 'جەوابوو پەرسە باوەکا',
       subtitle: 'جەوابی زانستی و ڕۆشن پەی گرنگتەرین پەرسە دووبارەبییەکا دەربارەو تەعبیرو خەونی و ڕێنماییەکاو پریاسکەو عەبدی.',
-      countSuffix: 'بابەتێ وەڵاوە کریاینە'
+      countSuffix: 'پەرسێ',
+      qPrefix: 'پەرسەو'
     }
+  };
+
+  function toKurdishDigits(num) {
+    const digits = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+    return String(num).replace(/\d/g, d => digits[Number(d)]);
+  }
+
+  function toAsciiDigits(str) {
+    return String(str || '')
+      .replace(/[٠-٩]/g, d => String(d.charCodeAt(0) - 0x0660))
+      .replace(/[۰-۹]/g, d => String(d.charCodeAt(0) - 0x06F0));
+  }
+
+  function formatCleanFaqTitle(rawTitle) {
+    const raw = String(rawTitle || '').trim();
+    if (!raw) return '';
+    // Strip legacy manual numbering prefixes like "پرسیار۲۲ ..." or "پرسیاری ۱..." for display
+    const stripped = raw
+      .replace(/^[\s"'«»]*پرسیار(?:ی)?\s*[٠-٩۰-۹0-9]+\s*[\.\-:،…]*\s*/u, '')
+      .trim();
+    return stripped || raw;
+  }
+
+  function buildFaqNumberMap() {
+    const chrono = [...allFaqs].sort((a, b) => {
+      const ca = Number(a.created_at || 0);
+      const cb = Number(b.created_at || 0);
+      if (ca !== cb) return ca - cb;
+      return Number(a.id || 0) - Number(b.id || 0);
+    });
+    const map = new Map();
+    chrono.forEach((f, idx) => map.set(Number(f.id), idx + 1));
+    return map;
+  }
+
+  function sortFaqsForDisplay(list) {
+    return [...(list || [])].sort((a, b) => {
+      const ca = Number(a.created_at || 0);
+      const cb = Number(b.created_at || 0);
+      const diff = faqSortOrder === 'asc' ? (ca - cb) : (cb - ca);
+      if (diff !== 0) return diff;
+      return faqSortOrder === 'asc' ? (Number(a.id) - Number(b.id)) : (Number(b.id) - Number(a.id));
+    });
+  }
+
+  function syncSortOrderButtonUi() {
+    const iconEl = document.getElementById('faqSortOrderIcon');
+    const labelEl = document.getElementById('faqSortOrderLabel');
+    if (faqSortOrder === 'asc') {
+      if (iconEl) iconEl.className = 'fa-solid fa-arrow-down-1-9 text-[#b45309] text-[11px]';
+      if (labelEl) labelEl.innerText = 'پرسیاری ١ بەرەو سەرەوە';
+    } else {
+      if (iconEl) iconEl.className = 'fa-solid fa-arrow-down-9-1 text-[#b45309] text-[11px]';
+      if (labelEl) labelEl.innerText = 'نوێترین سەرەتا';
+    }
+  }
+
+  window.toggleFaqSortOrder = function() {
+    faqSortOrder = faqSortOrder === 'asc' ? 'desc' : 'asc';
+    syncSortOrderButtonUi();
+    const searchVal = document.getElementById('faqSearchInput')?.value || '';
+    if (searchVal.trim()) window.filterFaqs(searchVal);
+    else renderFaqs(allFaqs);
+  };
+
+  window.toggleFaqItem = function(id) {
+    const numId = Number(id);
+    if (!numId) return;
+    if (expandedFaqIds.has(numId)) expandedFaqIds.delete(numId);
+    else expandedFaqIds.add(numId);
+
+    const card = document.getElementById(`faqCard_${numId}`);
+    const panel = document.getElementById(`faqPanel_${numId}`);
+    const trigger = document.getElementById(`faqTrigger_${numId}`);
+    const isOpen = expandedFaqIds.has(numId);
+
+    if (card) card.classList.toggle('is-open', isOpen);
+    if (panel) panel.classList.toggle('hidden', !isOpen);
+    if (trigger) trigger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
   };
 
   function escapeHtml(str) {
@@ -101,6 +185,10 @@
       const params = new URLSearchParams(window.location.search);
       const targetId = Number(params.get('id'));
       if (!targetId) return;
+      if (!expandedFaqIds.has(targetId)) {
+        expandedFaqIds.add(targetId);
+        renderFaqs(allFaqs);
+      }
       const card = document.getElementById(`faqCard_${targetId}`);
       if (card) {
         setTimeout(() => {
@@ -159,17 +247,26 @@
 
     if (!list || list.length === 0) {
       container.innerHTML = `
-        <div class="glass-card p-12 text-center text-[#54371f] rounded-3xl space-y-3">
+        <div class="glass-card p-10 text-center text-[#54371f] rounded-3xl space-y-3">
           <i class="fa-solid fa-circle-question text-3xl text-amber-500/60 block"></i>
-          <p class="font-bold text-sm">هێشتا هیچ وەڵامێک لە پرسیارە باوەکاندا بڵاونەکراوەتەوە</p>
+          <p class="font-bold text-sm">هیچ پرسیارێک نەدۆزرایەوە</p>
         </div>
       `;
       return;
     }
 
     const canManage = canManageFaq(currentUser);
+    const numMap = buildFaqNumberMap();
+    const sorted = sortFaqsForDisplay(list);
+    const dConf = DIALECTS[currentDialect] || DIALECTS.sorani;
+    const qWord = dConf.qPrefix || 'پرسیاری';
 
-    container.innerHTML = list.map(faq => {
+    container.innerHTML = sorted.map((faq, idx) => {
+      const qNum = numMap.get(Number(faq.id)) || (idx + 1);
+      const qNumLabel = `${qWord} ${toKurdishDigits(qNum)}`;
+      const cleanTitle = formatCleanFaqTitle(faq.title);
+      const isOpen = expandedFaqIds.has(Number(faq.id));
+
       const d = new Date(faq.created_at || Date.now());
       const dateStr = d.toLocaleDateString('ckb-IQ', {
         year: 'numeric',
@@ -180,67 +277,90 @@
       const editBtn = canManage ? `
         <button
           type="button"
-          onclick="openEditFaqModal(${faq.id})"
-          class="text-[#785336] hover:text-[#b45309] p-1.5 rounded-lg transition-colors cursor-pointer"
+          onclick="event.stopPropagation(); openEditFaqModal(${faq.id})"
+          class="w-7 h-7 rounded-lg bg-amber-500/10 hover:bg-amber-500/25 text-[#785336] hover:text-[#b45309] inline-flex items-center justify-center transition-colors cursor-pointer shrink-0"
           title="دەستکاریکردنی وەڵام"
         >
-          <i class="fa-solid fa-pen-to-square text-xs"></i>
+          <i class="fa-solid fa-pen-to-square text-[11px]"></i>
         </button>
       ` : '';
 
       const deleteBtn = canManage ? `
         <button
           type="button"
-          onclick="deleteFaq(${faq.id})"
-          class="text-[#785336] hover:text-rose-700 p-1.5 rounded-lg transition-colors cursor-pointer"
+          onclick="event.stopPropagation(); deleteFaq(${faq.id})"
+          class="w-7 h-7 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-[#785336] hover:text-rose-700 inline-flex items-center justify-center transition-colors cursor-pointer shrink-0"
           title="سڕینەوەی پۆست"
         >
-          <i class="fa-solid fa-trash-can text-xs"></i>
+          <i class="fa-solid fa-trash-can text-[11px]"></i>
         </button>
       ` : '';
 
       const mediaHtml = renderFaqMediaHtml(faq);
+      const hasAudio = Boolean(faq.audio_url);
+      const hasVisualMedia = Boolean(faq.image_url || faq.video_url);
+      const mediaHintIcons = `
+        ${hasAudio ? '<span class="text-[#b45309] text-[10px]" title="فایلی دەنگی تێدایە"><i class="fa-solid fa-volume-high"></i></span>' : ''}
+        ${hasVisualMedia ? '<span class="text-[#b45309] text-[10px]" title="وێنە یان ڤیدیۆی تێدایە"><i class="fa-regular fa-image"></i></span>' : ''}
+      `;
+
       const hasContent = Boolean(faq.content && String(faq.content).trim());
       const safeAlign = normalizeFaqAlign(faq.text_align);
       const alignClass = safeAlign === 'center' ? 'text-center' : (safeAlign === 'left' ? 'text-left' : 'text-right');
       const contentHtml = hasContent ? `
-          <div class="my-4 p-5 sm:p-6 rounded-2xl bg-[#fbf7f0]/90 border border-[#9c784e]/25 shadow-inner">
-            <div style="text-align: ${safeAlign};" class="faq-body-text ${alignClass} font-serif text-base sm:text-lg text-[#361c0c] leading-[2.1] whitespace-pre-line select-text font-medium">${escapeHtml(String(faq.content).trim())}</div>
+          <div class="p-4 sm:p-5 rounded-2xl bg-[#fbf7f0]/90 border border-[#9c784e]/25 shadow-inner">
+            <div style="text-align: ${safeAlign};" class="faq-body-text ${alignClass} font-serif text-sm sm:text-base text-[#361c0c] leading-[2.05] whitespace-pre-line select-text font-medium">${escapeHtml(String(faq.content).trim())}</div>
           </div>` : '';
 
       return `
-        <article id="faqCard_${faq.id}" data-faq-id="${faq.id}" data-view-entity="faq:${faq.id}" class="glass-card rounded-3xl p-5 sm:p-8 border border-[#9c784e]/35 shadow-xl hover:shadow-2xl hover:border-amber-600/50 transition-all duration-300 relative overflow-hidden group">
-          <!-- Card Header -->
-          <div class="flex items-start justify-between gap-3 pb-3.5 mb-4 border-b border-[#9c784e]/25">
-            <div class="flex items-start gap-2.5 min-w-0">
-              <span class="w-7 h-7 rounded-xl bg-amber-500/15 border border-amber-600/30 text-[#b45309] flex items-center justify-center text-xs shrink-0 mt-0.5">
-                <i class="fa-solid fa-question"></i>
+        <article id="faqCard_${faq.id}" data-faq-id="${faq.id}" data-view-entity="faq:${faq.id}" class="faq-index-item ${isOpen ? 'is-open' : ''} rounded-2xl overflow-hidden relative group">
+          <!-- Compact Index Title Row (Only Number Badge + Question Title Visible When Collapsed) -->
+          <div
+            id="faqTrigger_${faq.id}"
+            role="button"
+            tabindex="0"
+            aria-expanded="${isOpen ? 'true' : 'false'}"
+            onclick="toggleFaqItem(${faq.id})"
+            onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleFaqItem(${faq.id});}"
+            class="faq-index-trigger w-full px-3.5 sm:px-5 py-3 sm:py-3.5 flex items-center justify-between gap-2.5 sm:gap-3 cursor-pointer select-none text-right"
+          >
+            <div class="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
+              <span class="faq-num-pill px-2.5 sm:px-3 py-1 rounded-xl text-[11px] sm:text-xs font-black tracking-wide shrink-0">
+                ${escapeHtml(qNumLabel)}
               </span>
-              <div class="min-w-0">
-                <h2 class="text-lg sm:text-xl font-bold text-[#361c0c] tracking-tight leading-snug">
-                  ${escapeHtml(faq.title)}
-                </h2>
-                ${faq.author ? `<span class="text-[11px] font-bold text-[#78350f] inline-flex items-center gap-1 mt-1"><i class="fa-solid fa-user-check text-[10px] text-[#b45309]"></i> ${escapeHtml(faq.author)}</span>` : ''}
-              </div>
+              <h2 class="faq-row-title font-bold text-sm sm:text-[15.5px] text-[#361c0c] leading-snug break-words min-w-0">
+                ${escapeHtml(cleanTitle)}
+              </h2>
             </div>
+
             <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-              <span class="text-[11px] text-[#785336] font-bold flex items-center gap-1">
-                <i class="fa-regular fa-calendar-days text-[10px] text-[#b45309]"></i>
-                <span>${dateStr}</span>
-              </span>
+              ${mediaHintIcons}
               ${editBtn}
               ${deleteBtn}
+              <span class="w-7 h-7 rounded-lg bg-[#e4d4bd]/70 border border-[#9c784e]/25 text-[#78350f] inline-flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-chevron-down faq-chevron text-[10px]"></i>
+              </span>
             </div>
           </div>
 
-          ${contentHtml}
-          ${mediaHtml}
+          <!-- Collapsible Answer Body Panel -->
+          <div id="faqPanel_${faq.id}" class="faq-answer-drawer ${isOpen ? '' : 'hidden'} px-3.5 sm:px-5 pb-4 pt-1 border-t border-[#9c784e]/20 space-y-3">
+            <!-- Author & Date Meta Strip -->
+            <div class="flex items-center justify-between gap-2 flex-wrap pt-2 text-[11px] text-[#785336] font-bold">
+              ${faq.author ? `<span class="inline-flex items-center gap-1 text-[#78350f]"><i class="fa-solid fa-user-check text-[10px] text-[#b45309]"></i> ${escapeHtml(faq.author)}</span>` : '<span></span>'}
+              <span class="inline-flex items-center gap-1">
+                <i class="fa-regular fa-calendar-days text-[10px] text-[#b45309]"></i>
+                <span>${dateStr}</span>
+              </span>
+            </div>
 
-          <!-- Card Footer: Views, Share & Like (Comments intentionally disabled) -->
-          <div class="pt-3 border-t border-[#9c784e]/25 flex items-center justify-end gap-3 flex-wrap text-xs">
-            <div class="flex items-center gap-2 flex-wrap">
+            ${contentHtml}
+            ${mediaHtml}
+
+            <!-- Card Footer: Views, Share & Like -->
+            <div class="pt-2.5 border-t border-[#9c784e]/20 flex items-center justify-between gap-2 flex-wrap text-xs">
               <span
-                class="px-3 py-1.5 rounded-xl bg-[#fbf7f0]/90 border border-[#9c784e]/30 text-[#54371f] font-bold flex items-center gap-1.5 shadow-sm"
+                class="px-2.5 py-1 rounded-xl bg-[#fbf7f0]/90 border border-[#9c784e]/30 text-[#54371f] font-bold flex items-center gap-1.5 shadow-sm"
                 title="ژمارەی بینەرانی ڕاستەقینە"
               >
                 <i class="fa-regular fa-eye text-[11px] text-[#b45309]"></i>
@@ -248,24 +368,28 @@
                 <span>بینەر</span>
               </span>
 
-              <button
-                onclick="shareFaq(${faq.id})"
-                class="px-3.5 py-1.5 rounded-xl bg-[#e4d4bd]/85 hover:bg-[#d9c4a6] border border-[#9c784e]/30 text-[#361c0c] font-bold transition-all active:scale-95 flex items-center gap-1.5 cursor-pointer shadow-sm"
-                title="هاوبەشکردن یان لەبەرگرتنەوەی وەڵامەکە"
-              >
-                <i class="fa-solid fa-share-nodes text-[11px] text-[#b45309]"></i>
-                <span>هاوبەشکردن</span>
-              </button>
+              <div class="flex items-center gap-2">
+                <button
+                  type="button"
+                  onclick="shareFaq(${faq.id})"
+                  class="px-3 py-1 rounded-xl bg-[#e4d4bd]/85 hover:bg-[#d9c4a6] border border-[#9c784e]/30 text-[#361c0c] font-bold transition-all active:scale-95 flex items-center gap-1.5 cursor-pointer shadow-sm"
+                  title="هاوبەشکردن یان لەبەرگرتنەوەی وەڵامەکە"
+                >
+                  <i class="fa-solid fa-share-nodes text-[11px] text-[#b45309]"></i>
+                  <span>هاوبەشکردن</span>
+                </button>
 
-              <button
-                onclick="reactToFaq(${faq.id})"
-                id="btnLikeFaq_${faq.id}"
-                class="px-3.5 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-700 font-bold transition-all active:scale-95 flex items-center gap-1.5 cursor-pointer shadow-sm group"
-                title="بەدڵمە"
-              >
-                <i class="fa-solid fa-heart text-[12px] group-hover:scale-125 transition-transform text-rose-600"></i>
-                <span id="faqLikes_${faq.id}" class="font-latin text-xs">${faq.likes || 0}</span>
-              </button>
+                <button
+                  type="button"
+                  onclick="reactToFaq(${faq.id})"
+                  id="btnLikeFaq_${faq.id}"
+                  class="px-3 py-1 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-700 font-bold transition-all active:scale-95 flex items-center gap-1.5 cursor-pointer shadow-sm group"
+                  title="بەدڵمە"
+                >
+                  <i class="fa-solid fa-heart text-[12px] group-hover:scale-125 transition-transform text-rose-600"></i>
+                  <span id="faqLikes_${faq.id}" class="font-latin text-xs">${faq.likes || 0}</span>
+                </button>
+              </div>
             </div>
           </div>
         </article>
@@ -274,16 +398,18 @@
   }
 
   window.filterFaqs = function(q) {
-    const clean = (q || '').trim().toLowerCase();
+    const clean = toAsciiDigits((q || '').trim().toLowerCase());
     if (!clean) {
       renderFaqs(allFaqs);
       return;
     }
+    const numMap = buildFaqNumberMap();
     const filtered = allFaqs.filter(f => {
-      const t = (f.title || '').toLowerCase();
-      const c = (f.content || '').toLowerCase();
+      const qNum = String(numMap.get(Number(f.id)) || '');
+      const t = toAsciiDigits((f.title || '').toLowerCase());
+      const c = toAsciiDigits((f.content || '').toLowerCase());
       const a = (f.author || '').toLowerCase();
-      return t.includes(clean) || c.includes(clean) || a.includes(clean);
+      return t.includes(clean) || c.includes(clean) || a.includes(clean) || qNum === clean || (`پرسیاری ${qNum}`).includes(clean);
     });
     renderFaqs(filtered);
   };
@@ -531,6 +657,7 @@
     if (subtitle) subtitle.innerText = d.subtitle;
 
     updateFaqCount(allFaqs.length);
+    if (allFaqs.length > 0) renderFaqs(allFaqs);
   };
 
   document.addEventListener('click', (e) => {
