@@ -1505,9 +1505,43 @@ html.dark #dreamAdminSearchInput:focus {
   box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.15) !important;
 }
 
+html.dark #dreamAdminSearchClearBtn {
+  background: rgba(251, 191, 36, 0.20) !important;
+  border: 1px solid rgba(251, 191, 36, 0.40) !important;
+  color: #fde68a !important;
+}
+
+html.dark #dreamAdminSearchClearBtn:hover {
+  background: rgba(251, 191, 36, 0.36) !important;
+  color: #ffffff !important;
+}
+
+html.dark #dreamAdminSearchStatus,
+html.dark #dreamAdminSearchStatusText {
+  color: #fde68a !important;
+}
+
+html.dark #dreamAdminSearchStatus button {
+  color: #fbbf24 !important;
+  font-weight: 800 !important;
+}
+
 html.dark #dreamAdminMatchNavBar {
   background: rgba(14, 28, 21, 0.97) !important;
   border-bottom-color: rgba(251, 191, 36, 0.25) !important;
+}
+
+html.dark #dreamAdminMatchNavBar button {
+  color: #fde68a !important;
+}
+
+html.dark .dream-search-snippet-meta,
+html.dark .dream-search-snippet-meta * {
+  color: #fde68a !important;
+}
+
+html.dark .dream-search-snippet-body {
+  color: #f8fafc !important;
 }
 
 html.dark mark.dream-search-mark {

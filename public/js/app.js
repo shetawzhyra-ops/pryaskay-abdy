@@ -13320,6 +13320,7 @@ function backToDreamAdminSessions() {
   const sidebar = document.getElementById('dreamAdminSessionsSidebar');
   const chatArea = document.getElementById('dreamAdminChatArea');
   const emptyPrompt = document.getElementById('dreamAdminEmptyPrompt');
+  activeDreamAdminSessionId = null;
   if (sidebar) sidebar.classList.remove('hidden');
   if (chatArea) chatArea.classList.add('hidden');
   if (emptyPrompt) emptyPrompt.classList.remove('hidden');
@@ -13602,7 +13603,11 @@ function clearDreamAdminSearch() {
 }
 
 function jumpToDreamSearchResult(sessionId, messageId) {
-  if (Number(activeDreamAdminSessionId) === Number(sessionId)) {
+  const chatArea = document.getElementById('dreamAdminChatArea');
+  const emptyPrompt = document.getElementById('dreamAdminEmptyPrompt');
+  const isChatVisible = chatArea && !chatArea.classList.contains('hidden');
+  if (isChatVisible && Number(activeDreamAdminSessionId) === Number(sessionId)) {
+    if (emptyPrompt) emptyPrompt.classList.add('hidden');
     if (window.innerWidth < 768) {
       const sidebar = document.getElementById('dreamAdminSessionsSidebar');
       if (sidebar) sidebar.classList.add('hidden');
@@ -13756,11 +13761,11 @@ function renderDreamAdminSessionsCards() {
       ? `<div class="mt-2 space-y-1">${s.matched_messages.slice(0, 2).map(m => {
           const who = m.sender_type === 'dreamer' ? 'خەون بین' : (m.sender_name || 'ستاف');
           return `<button type="button" onclick="event.stopPropagation(); jumpToDreamSearchResult(${s.id}, ${m.id})" class="dream-search-snippet-btn">
-            <div class="text-[9px] font-black text-amber-800 dark:text-amber-300 mb-0.5 flex items-center justify-between gap-1">
+            <div class="dream-search-snippet-meta text-[9px] font-black text-amber-800 dark:text-amber-300 mb-0.5 flex items-center justify-between gap-1">
               <span><i class="fa-regular fa-comment-dots ml-1"></i>${escapeHtml(who)}</span>
-              <span class="opacity-75 text-[8px]">کردنەوە ←</span>
+              <span class="opacity-85 text-[8px]">کردنەوە ←</span>
             </div>
-            <div class="text-[11px] text-[#361c0c] dark:text-slate-100 leading-snug line-clamp-2">${highlightDreamSearchHtml(m.snippet || m.content || '', dreamAdminSearchQuery)}</div>
+            <div class="dream-search-snippet-body text-[11px] text-[#361c0c] dark:text-slate-100 leading-snug line-clamp-2">${highlightDreamSearchHtml(m.snippet || m.content || '', dreamAdminSearchQuery)}</div>
           </button>`;
         }).join('')}</div>`
       : '';

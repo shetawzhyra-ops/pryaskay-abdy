@@ -1894,9 +1894,17 @@ mark.dream-search-mark {
   background: rgba(245, 158, 11, 0.34);
   color: #361c0c;
   -webkit-text-fill-color: #361c0c;
-  border-radius: 4px;
-  padding: 0 3px;
+  border-radius: 3px;
+  padding: 0 1px;
   font-weight: 800;
+}
+
+.dream-search-snippet-meta {
+  color: #92400e;
+}
+
+.dream-search-snippet-body {
+  color: #361c0c;
 }
 
 html[dir="rtl"] :is(#dreamAdminMessagesContainer, #dreamMessagesContainer) .dream-bubble-mine mark.dream-search-mark {
