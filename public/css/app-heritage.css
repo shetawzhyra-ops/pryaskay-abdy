@@ -1287,20 +1287,13 @@ body.light-theme #drawerUserRoleBadge {
   display: none !important;
 }
 
-/* 2-Column Modern Heritage Grid inside Main Menu Drawer */
+/* 2-Column Modern Heritage Grid inside Main Menu Drawer (Always 2-by-2 on Mobile & Desktop) */
 #mainMenuDrawerPanel .drawer-tools-grid {
   display: grid !important;
-  grid-template-columns: minmax(0, 1fr) !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   gap: 0.6rem !important;
   width: 100% !important;
   margin-bottom: 0.25rem !important;
-}
-
-@media (min-width: 380px) {
-  #mainMenuDrawerPanel .drawer-tools-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    gap: 0.65rem !important;
-  }
 }
 
 #mainMenuDrawerPanel .drawer-tools-grid > .drawer-tool-btn,
@@ -1309,10 +1302,42 @@ body.light-theme #drawerUserRoleBadge {
   flex-direction: column !important;
   align-items: stretch !important;
   justify-content: space-between !important;
-  gap: 0.65rem !important;
-  min-height: 92px !important;
-  padding: 0.82rem 0.9rem !important;
+  gap: 0.55rem !important;
+  min-height: 88px !important;
+  padding: 0.78rem 0.85rem !important;
   text-align: right !important;
+}
+
+@media (max-width: 420px) {
+  #mainMenuDrawerPanel .drawer-tools-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 0.48rem !important;
+  }
+
+  #mainMenuDrawerPanel .drawer-tools-grid > .drawer-tool-btn,
+  #mainMenuDrawerPanel .drawer-tools-grid > button {
+    min-height: 78px !important;
+    padding: 0.62rem 0.68rem !important;
+    gap: 0.45rem !important;
+  }
+
+  html:not(.dark) body #mainMenuDrawerPanel .drawer-tools-grid .drawer-tool-icon-box,
+  html.dark #mainMenuDrawerPanel .drawer-tools-grid .drawer-tool-icon-box {
+    width: 2rem !important;
+    height: 2rem !important;
+    font-size: 0.88rem !important;
+    border-radius: 0.68rem !important;
+  }
+
+  #mainMenuDrawerPanel .drawer-tools-grid .drawer-tool-title {
+    font-size: 0.78rem !important;
+    line-height: 1.32 !important;
+  }
+
+  #mainMenuDrawerPanel .drawer-tools-grid .drawer-tool-badge {
+    font-size: 0.62rem !important;
+    padding: 0.14rem 0.42rem !important;
+  }
 }
 
 #mainMenuDrawerPanel .drawer-tile-top {
