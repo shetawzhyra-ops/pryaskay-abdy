@@ -12891,9 +12891,9 @@ function appendDreamMessage(msg, isAdminView = false) {
         </div>
       `;
     } else {
-      msgElem.className = 'flex justify-center my-1.5';
+      msgElem.className = 'flex justify-center my-1.5 w-full min-w-0';
       msgElem.innerHTML = `
-        <div class="dream-system-notice px-3.5 py-2.5 rounded-2xl bg-[#efe3d1]/95 dark:bg-slate-800/80 border border-[#9c784e]/35 dark:border-slate-700 text-[11px] text-[#452811] dark:text-slate-200 text-center max-w-lg whitespace-pre-line leading-relaxed shadow-sm font-medium">
+        <div class="dream-system-notice px-3.5 py-2.5 rounded-2xl bg-[#efe3d1]/95 dark:bg-slate-800/80 border border-[#9c784e]/35 dark:border-slate-700 text-[11px] text-[#452811] dark:text-slate-200 text-center max-w-lg w-full sm:w-auto min-w-0 break-words whitespace-pre-line leading-relaxed shadow-sm font-medium">
           ${escapeHtml(msg.content)}
         </div>
       `;
@@ -12911,7 +12911,7 @@ function appendDreamMessage(msg, isAdminView = false) {
     isMine = isDreamerSender;
   }
 
-  msgElem.className = `flex ${isMine ? 'justify-end' : 'justify-start'} my-2`;
+  msgElem.className = `flex ${isMine ? 'justify-end' : 'justify-start'} my-2 w-full min-w-0`;
 
   let bodyContent = '';
   if (msg.type === 'voice' && msg.attachment_url) {
@@ -12984,7 +12984,7 @@ function appendDreamMessage(msg, isAdminView = false) {
     : 'dream-bubble-other bg-[#fbf7f0] dark:bg-slate-800 text-[#361c0c] dark:text-slate-100 border border-[#9c784e]/30 dark:border-slate-700';
 
   msgElem.innerHTML = `
-    <div class="max-w-[85%] rounded-2xl p-3 shadow-md ${bubbleClasses}">
+    <div class="max-w-[92%] sm:max-w-[85%] min-w-0 overflow-hidden break-words rounded-2xl p-2.5 sm:p-3 shadow-md ${bubbleClasses}">
       <div class="dream-msg-meta flex items-center justify-between gap-3 text-[10px] mb-1.5">
         <span class="font-bold inline-flex items-center gap-1.5 min-w-0">${senderBadge}${senderNameHtml}</span>
         <div class="flex items-center gap-1.5 font-semibold text-[10px] shrink-0 ${isMine ? 'text-white/90' : 'text-[#6b4829] dark:text-slate-400'}">
@@ -13011,6 +13011,13 @@ function scrollDreamMessagesToBottom(isAdminView = false) {
   }
 }
 
+function autoResizeDreamAdminInput(el) {
+  if (!el) return;
+  el.style.height = 'auto';
+  const nextHeight = Math.min(el.scrollHeight || 40, 112);
+  el.style.height = `${Math.max(40, nextHeight)}px`;
+}
+
 // 2. Send Text Message (Strictly Staff Only — Dreamers are Voice-Only)
 async function sendDreamTextMessage(isAdmin = false) {
   if (!isAdmin) {
@@ -13030,6 +13037,7 @@ async function sendDreamTextMessage(isAdmin = false) {
   const body = { content, sessionId: activeDreamAdminSessionId };
 
   input.value = '';
+  input.style.height = 'auto';
 
   try {
     const res = await fetch('/api/dream/message', {

@@ -1806,7 +1806,7 @@ background: rgba(56, 189, 248, 0.85);
 <!-- Experimental Modern Heritage Landing Style (Non-color-changing, clean revertable) -->
   <link id="landingHeritageTestCss" rel="stylesheet" href="/css/landing-heritage-test.css?v=22.0&t=1798200000">
   <!-- Inside Application Modern Heritage / Manuscript Luxe Style -->
-  <link id="appHeritageCss" rel="stylesheet" href="/css/app-heritage.css?v=26.0&t=1798700000">
+  <link id="appHeritageCss" rel="stylesheet" href="/css/app-heritage.css?v=27.0&t=1798800000">
   <!-- Inside Application Nocturnal Emerald-Obsidian Dark Mode -->
   <link id="appDarkThemeCss" rel="stylesheet" href="/css/app-dark-theme.css?v=18.0&t=1798700000">
 </head>
@@ -5751,7 +5751,7 @@ class="w-full bg-slate-800/90 border border-slate-700/70 rounded-xl pr-8 pl-3 py
 </div>
 <!-- ================= MODAL: DREAM MANAGEMENT DASHBOARD (SUPER ADMIN & TEACHER) ================= -->
 <div id="dreamAdminModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-0 md:p-4 bg-slate-950/90 backdrop-blur-md">
-<div class="bg-slate-900 border-0 md:border md:border-purple-500/40 rounded-none md:rounded-3xl w-full max-w-5xl h-full md:h-[92vh] flex flex-col shadow-2xl overflow-hidden relative">
+<div class="bg-slate-900 border-0 md:border md:border-purple-500/40 rounded-none md:rounded-3xl w-full max-w-5xl h-full md:h-[92vh] flex flex-col shadow-2xl overflow-hidden max-w-full relative">
 <!-- Header -->
 <div id="dreamAdminModalHeader" class="px-3.5 md:px-5 py-2.5 bg-slate-950 border-b border-purple-500/30 flex items-center justify-between gap-2.5 shrink-0">
 <div class="flex items-center gap-2.5 min-w-0 shrink-0">
@@ -5783,7 +5783,7 @@ class="w-full bg-slate-800/90 border border-slate-700/70 rounded-xl pr-8 pl-3 py
 </div>
 </div>
 <!-- Split View Body -->
-<div class="flex-1 flex overflow-hidden flex-col md:flex-row">
+<div class="flex-1 min-w-0 w-full flex overflow-hidden flex-col md:flex-row">
 <!-- Sessions List (Right Sidebar) -->
 <div id="dreamAdminSessionsSidebar" class="w-full md:w-80 bg-slate-950/60 border-l border-slate-800 flex flex-col shrink-0 h-full">
 <div class="p-2.5 border-b border-[#9c784e]/25 flex flex-col gap-2">
@@ -5829,51 +5829,51 @@ class="w-full bg-slate-800/90 border border-slate-700/70 rounded-xl pr-8 pl-3 py
 </div>
 </div>
 <!-- Active Chat & Call Area (Left) -->
-<div class="flex-1 flex flex-col bg-slate-900/50 overflow-hidden relative">
+<div class="flex-1 min-w-0 w-full max-w-full flex flex-col bg-slate-900/50 overflow-hidden relative">
 <div id="dreamAdminEmptyPrompt" class="flex-1 flex flex-col items-center justify-center text-slate-500 p-6 text-center">
 <i class="fa-solid fa-moon text-5xl mb-3 text-purple-400/40"></i>
 <h4 class="font-bold text-sm text-slate-300">تکایە خەون بینێک لە لیستەکە هەڵبژێرە</h4>
 <p class="text-xs text-slate-500 mt-1 max-w-sm">دەتوانیت نامەکانی بخوێنیتەوە، بە دەنگ یان بە دەق وەڵامی بدەیتەوە، و تەلەفۆنی بۆ بکەیت.</p>
 </div>
-<div id="dreamAdminChatArea" class="hidden flex-1 flex flex-col h-full overflow-hidden">
+<div id="dreamAdminChatArea" class="hidden flex-1 min-w-0 w-full max-w-full flex flex-col h-full overflow-hidden">
 <!-- Chat Active Header -->
-<div class="px-2.5 md:px-3.5 py-2 md:py-2.5 bg-slate-950/80 border-b border-slate-800 flex items-center justify-between gap-2 shrink-0">
-<div class="flex items-center gap-2 min-w-0 flex-1">
-<button onclick="backToDreamAdminSessions()" class="md:hidden p-1.5 text-slate-400 hover:text-white bg-slate-800 rounded-lg text-xs shrink-0" title="گەڕانەوە بۆ لیستی خەونەکان">
+<div id="dreamAdminChatHeader" class="px-2.5 md:px-3.5 py-2 md:py-2.5 bg-slate-950/80 border-b border-slate-800 flex flex-col md:flex-row md:items-center md:justify-between gap-2 w-full min-w-0 shrink-0">
+<div class="flex items-start gap-2 min-w-0 w-full md:flex-1">
+<button id="dreamAdminBackBtn" onclick="backToDreamAdminSessions()" class="md:hidden w-8 h-8 inline-flex items-center justify-center text-[#54371f] dark:text-slate-200 hover:text-amber-800 bg-[#fbf7f0] dark:bg-slate-800 border border-[#9c784e]/35 dark:border-slate-700 rounded-xl text-xs shrink-0 cursor-pointer shadow-sm" title="گەڕانەوە بۆ لیستی خەونەکان">
 <i class="fa-solid fa-arrow-right"></i>
 </button>
-<span id="dreamAdminChatGender" class="w-6 h-6 shrink-0 inline-flex items-center justify-center">
+<span id="dreamAdminChatGender" class="w-7 h-7 shrink-0 inline-flex items-center justify-center mt-0.5">
 <img src="/images/avatar_male.svg?v=3.0" alt="Avatar" class="w-full h-full object-cover rounded-full pointer-events-none select-none" draggable="false">
 </span>
 <div class="min-w-0 flex-1">
-<div class="flex items-center gap-2 flex-wrap">
-<h4 id="dreamAdminChatName" class="font-black text-xs md:text-sm text-white truncate">ناوی خەون بین</h4>
+<div class="flex items-center gap-1.5 flex-wrap">
+<h4 id="dreamAdminChatName" class="font-black text-xs md:text-sm text-white truncate max-w-full">ناوی خەون بین</h4>
 <span id="dreamAdminInterpretedCountBadge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 items-center gap-1 shadow-sm shrink-0" title="ژمارەی ئەو خەونانەی بۆ ئەم کەسە لێکدراونەتەوە">
 <i class="fa-solid fa-moon text-[9px] text-emerald-400"></i>
 <span>خەونی لێکدراوە:</span>
 <span id="dreamAdminInterpretedCountNum" class="font-mono font-bold text-white">0</span>
 </span>
 </div>
-<div id="dreamAdminProfileMeta" class="hidden flex items-center gap-1.5 flex-wrap mt-1 text-[10px]"></div>
-<span id="dreamAdminChatStatus" class="text-[9px] md:text-[10px] text-slate-400 block truncate">کاتی دەستپێکردن</span>
+<div id="dreamAdminProfileMeta" class="hidden flex items-center gap-1 flex-wrap mt-1 text-[10px]"></div>
+<span id="dreamAdminChatStatus" class="text-[10px] text-slate-400 block truncate mt-0.5">کاتی دەستپێکردن</span>
 </div>
 </div>
-<div class="flex items-center gap-1 md:gap-1.5 shrink-0">
+<div class="flex items-center gap-1.5 flex-wrap justify-end w-full md:w-auto md:shrink-0 pt-1.5 md:pt-0 border-t border-[#9c784e]/20 dark:border-slate-800/80 md:border-t-0">
 <!-- Interpret Toggle Button (لێکدراوەتەوە / لێکنەدراوەتەوە) -->
-<button id="dreamAdminInterpretBtn" onclick="toggleActiveDreamInterpret()" class="px-2.5 py-1.5 text-[#54371f] bg-[#fbf7f0] rounded-xl border border-[#9c784e]/35 transition shrink-0 inline-flex items-center gap-1.5 text-xs font-bold cursor-pointer" title="دیاریکردن وەک لێکدراوەتەوە">
+<button id="dreamAdminInterpretBtn" onclick="toggleActiveDreamInterpret()" class="h-8 px-2.5 text-[#54371f] bg-[#fbf7f0] rounded-xl border border-[#9c784e]/35 transition shrink-0 inline-flex items-center gap-1 text-[11px] font-bold cursor-pointer" title="دیاریکردن وەک لێکدراوەتەوە">
 <i id="dreamAdminInterpretIcon" class="fa-regular fa-circle-check text-xs"></i>
 <span id="dreamAdminInterpretLabel" class="dream-hdr-label text-[10px]">لێکدراوەتەوە</span>
 </button>
 <!-- Star / Favorite Button -->
-<button id="dreamAdminFavBtn" onclick="toggleActiveDreamFavorite()" class="p-1.5 md:p-2 text-slate-400 hover:text-amber-400 bg-slate-800 rounded-xl border border-slate-700 transition shrink-0" title="کردن بە دڵخواز ⭐">
-<i id="dreamAdminFavIcon" class="fa-regular fa-star text-xs md:text-sm"></i>
+<button id="dreamAdminFavBtn" onclick="toggleActiveDreamFavorite()" class="w-8 h-8 inline-flex items-center justify-center text-slate-400 hover:text-amber-400 bg-slate-800 rounded-xl border border-slate-700 transition shrink-0 cursor-pointer" title="کردن بە دڵخواز ⭐">
+<i id="dreamAdminFavIcon" class="fa-regular fa-star text-xs"></i>
 </button>
 <!-- Delete Session Button -->
-<button id="dreamAdminDeleteBtn" onclick="deleteActiveDreamSession()" class="p-1.5 md:p-2 text-slate-400 hover:text-rose-400 bg-slate-800 rounded-xl border border-slate-700 transition shrink-0" title="سڕینەوەی ئەم چاتە 🗑️">
-<i class="fa-solid fa-trash-can text-xs md:text-sm"></i>
+<button id="dreamAdminDeleteBtn" onclick="deleteActiveDreamSession()" class="w-8 h-8 inline-flex items-center justify-center text-slate-400 hover:text-rose-400 bg-slate-800 rounded-xl border border-slate-700 transition shrink-0 cursor-pointer" title="سڕینەوەی ئەم چاتە 🗑️">
+<i class="fa-solid fa-trash-can text-xs"></i>
 </button>
 <!-- Admin Call Button -->
-<button id="adminStartCallBtn" onclick="startDreamCallFromAdmin()" class="px-2.5 md:px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl shadow transition flex items-center gap-1 active:scale-95 shrink-0" title="پەیوەندی تەلەفۆنی لەگەڵ ئەم خەون بینە">
+<button id="adminStartCallBtn" onclick="startDreamCallFromAdmin()" class="h-8 px-2.5 md:px-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl shadow transition inline-flex items-center gap-1 active:scale-95 shrink-0 cursor-pointer" title="پەیوەندی تەلەفۆنی لەگەڵ ئەم خەون بینە">
 <i class="fa-solid fa-phone text-[10px]"></i>
 <span>تەلەفۆن</span>
 </button>
@@ -5898,7 +5898,7 @@ class="w-full bg-slate-800/90 border border-slate-700/70 rounded-xl pr-8 pl-3 py
 </div>
 </div>
 <!-- Messages Container -->
-<div id="dreamAdminMessagesContainer" class="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-950/30">
+<div id="dreamAdminMessagesContainer" class="flex-1 min-w-0 w-full overflow-y-auto overflow-x-hidden px-2.5 py-3 sm:p-4 space-y-3 bg-slate-950/30">
 <!-- Rendered messages & secret call recordings -->
 </div>
 <!-- Admin Voice Recording Bar -->
@@ -5918,19 +5918,19 @@ class="w-full bg-slate-800/90 border border-slate-700/70 rounded-xl pr-8 pl-3 py
 </button>
 </div>
 </div>
-<!-- Admin Input Bar (Super Admin Only) -->
-<div id="dreamAdminInputBar" class="p-3 bg-[#eee0cc] dark:bg-slate-900 border-t border-[#9c784e]/30 dark:border-slate-800 flex items-center gap-2 shrink-0">
-<button id="dreamAdminMicBtn" onclick="toggleDreamVoiceRecording(true)" class="w-10 h-10 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-800 dark:text-amber-300 border border-amber-500/40 flex items-center justify-center text-sm transition active:scale-95 shrink-0 cursor-pointer" title="تۆمارکردنی ڤۆیس">
+<!-- Admin Input Bar (Super Admin Only - Send Strictly via Paper-Plane Button, Enter Inserts New Line) -->
+<div id="dreamAdminInputBar" class="p-2 sm:p-3 bg-[#eee0cc] dark:bg-slate-900 border-t border-[#9c784e]/30 dark:border-slate-800 flex items-end gap-1.5 sm:gap-2 w-full min-w-0 box-border shrink-0">
+<button id="dreamAdminMicBtn" type="button" onclick="toggleDreamVoiceRecording(true)" class="w-10 h-10 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-800 dark:text-amber-300 border border-amber-500/40 flex items-center justify-center text-sm transition active:scale-95 shrink-0 cursor-pointer" title="تۆمارکردنی ڤۆیس">
 <i class="fa-solid fa-microphone"></i>
 </button>
-<input 
-type="text" 
+<textarea 
 id="dreamAdminTextInput" 
+rows="1"
+oninput="autoResizeDreamAdminInput(this)"
 placeholder="وەڵامی خەونەکە بنووسە..." 
-class="flex-1 px-3.5 py-2.5 bg-[#ffffff] border border-[#9c784e]/35 rounded-xl text-xs md:text-sm text-[#361c0c] focus:outline-none focus:border-amber-600"
-onkeydown="if(event.key === 'Enter') sendDreamTextMessage(true)"
->
-<button onclick="sendDreamTextMessage(true)" class="w-10 h-10 rounded-xl bg-gradient-to-r from-amber-600 to-amber-700 hover:brightness-105 text-white flex items-center justify-center text-sm shadow-sm transition active:scale-95 shrink-0 cursor-pointer" title="ناردن">
+class="flex-1 min-w-0 w-full px-3 py-2 bg-[#ffffff] border border-[#9c784e]/35 rounded-xl text-xs md:text-sm text-[#361c0c] focus:outline-none focus:border-amber-600 resize-none leading-relaxed max-h-28 overflow-y-auto"
+></textarea>
+<button id="dreamAdminSendBtn" type="button" onclick="sendDreamTextMessage(true)" class="w-10 h-10 rounded-xl bg-gradient-to-r from-amber-600 to-amber-700 hover:brightness-105 text-white flex items-center justify-center text-sm shadow-sm transition active:scale-95 shrink-0 cursor-pointer" title="ناردنی وەڵام">
 <i class="fa-solid fa-paper-plane"></i>
 </button>
 </div>
@@ -8586,9 +8586,9 @@ class="w-full bg-slate-950/80 border border-slate-700 rounded-xl px-3 py-2 text-
 <!-- Shared Palettes & Themes -->
 <script src="/js/palettes.js?v=100.0&t=1798200000"></script>
 <!-- Shared Poem Media Helper -->
-<script src="/js/poem-media.js?v=4.0&t=1797900000"></script>
+<script src="/js/poem-media.js?v=5.0&t=1798800000"></script>
 <!-- Main Application Logic -->
-<script src="/js/app.js?v=167.0&t=1798700000"></script>
+<script src="/js/app.js?v=168.0&t=1798800000"></script>
 <!-- Store Compliance (Account Deletion, UGC Report & User Blocking) -->
 <script src="/js/compliance.js?v=1.0&t=1796090000"></script>
   <!-- PWA & Android App Installation Controller -->

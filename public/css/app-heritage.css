@@ -1940,6 +1940,45 @@ html[dir="rtl"] :is(#dreamAdminMessagesContainer, #dreamMessagesContainer) .drea
   animation: dreamMsgPulseGlow 1.15s ease-out 2;
 }
 
+/* Dream Admin Chat Area Mobile Fitting & Light Mode Back Button */
+html:not(.dark) #dreamAdminBackBtn {
+  background: #fbf7f0 !important;
+  border-color: rgba(156, 120, 78, 0.38) !important;
+  color: #361c0c !important;
+}
+
+#dreamAdminChatArea,
+#dreamAdminChatHeader,
+#dreamAdminMessagesContainer,
+#dreamAdminInputBar {
+  max-width: 100% !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+}
+
+#dreamAdminMessagesContainer > div {
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+
+@media (max-width: 767px) {
+  #dreamAdminModal > div {
+    width: 100vw !important;
+    max-width: 100vw !important;
+    overflow-x: hidden !important;
+  }
+  #dreamAdminModalHeader {
+    padding: 0.45rem 0.55rem !important;
+    gap: 0.35rem !important;
+  }
+  #dreamAdminModalHeader .dream-hdr-label {
+    display: none !important;
+  }
+  #dreamAdminInputBar {
+    padding-bottom: max(0.65rem, env(safe-area-inset-bottom)) !important;
+  }
+}
+
 /* Native Mobile / Capacitor iOS & Android Safe-Area Insets */
 @supports (padding-top: env(safe-area-inset-top)) {
   #mainApp > header,

@@ -242,15 +242,35 @@
       }
       /* Compact Bubble Voice Player (Dream Chat & Admin Dashboard) */
       .pm-audio-card.is-bubble {
-        padding: 0.55rem 0.68rem;
+        padding: 0.55rem 0.65rem;
         border-radius: 14px;
-        min-width: 220px;
-        max-width: 310px;
-        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+        width: min(100%, 310px);
+        box-sizing: border-box;
         background: rgba(254, 250, 242, 0.97) !important;
         border: 1px solid rgba(156, 120, 78, 0.34) !important;
         box-shadow: 0 4px 12px -4px rgba(54, 28, 12, 0.16);
         color: #361c0c !important;
+      }
+      @media (max-width: 480px) {
+        .pm-audio-card.is-bubble {
+          width: 100%;
+          padding: 0.45rem 0.52rem;
+        }
+        .pm-audio-card.is-bubble .pm-audio-deck {
+          padding: 0.36rem 0.45rem;
+          gap: 0.45rem;
+        }
+        .pm-audio-card.is-bubble .pm-audio-play-btn {
+          width: 34px;
+          height: 34px;
+          font-size: 0.82rem;
+        }
+        .pm-audio-card.is-bubble .pm-audio-bars {
+          overflow: hidden;
+          gap: 1.5px;
+        }
       }
       html.dark .pm-audio-card.is-bubble,
       body.dark-theme .pm-audio-card.is-bubble {
