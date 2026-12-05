@@ -1878,6 +1878,60 @@ html:not(.dark) #dreamAdminModal #dreamAdminChatArea > div:first-child {
   border-bottom: 1px solid rgba(156, 120, 78, 0.28) !important;
 }
 
+/* Dream Admin Deep Message Search UI & Highlights (Light Heritage Mode) */
+html:not(.dark) #dreamAdminSearchInput {
+  background: #fbf7f0 !important;
+  border-color: rgba(156, 120, 78, 0.38) !important;
+  color: #361c0c !important;
+}
+
+html:not(.dark) #dreamAdminSearchInput:focus {
+  border-color: #d97706 !important;
+  box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.14) !important;
+}
+
+mark.dream-search-mark {
+  background: rgba(245, 158, 11, 0.34);
+  color: #361c0c;
+  -webkit-text-fill-color: #361c0c;
+  border-radius: 4px;
+  padding: 0 3px;
+  font-weight: 800;
+}
+
+html[dir="rtl"] :is(#dreamAdminMessagesContainer, #dreamMessagesContainer) .dream-bubble-mine mark.dream-search-mark {
+  background: #fef3c7 !important;
+  color: #78350f !important;
+  -webkit-text-fill-color: #78350f !important;
+}
+
+.dream-search-snippet-btn {
+  display: block;
+  width: 100%;
+  text-align: right;
+  background: rgba(217, 119, 6, 0.08);
+  border: 1px solid rgba(180, 83, 9, 0.22);
+  border-radius: 0.65rem;
+  padding: 0.35rem 0.5rem;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.dream-search-snippet-btn:hover {
+  background: rgba(217, 119, 6, 0.16);
+  border-color: rgba(180, 83, 9, 0.42);
+}
+
+@keyframes dreamMsgPulseGlow {
+  0% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.85); }
+  50% { box-shadow: 0 0 0 6px rgba(245, 158, 11, 0.22); }
+  100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+}
+
+.dream-msg-highlight-pulse > div {
+  border-color: #f59e0b !important;
+  animation: dreamMsgPulseGlow 1.15s ease-out 2;
+}
+
 /* Native Mobile / Capacitor iOS & Android Safe-Area Insets */
 @supports (padding-top: env(safe-area-inset-top)) {
   #mainApp > header,

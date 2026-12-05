@@ -11,7 +11,7 @@ const { validateDreamProfilePayload } = require('../lib/dreamProfile');
 const { normalizePhoneNumber, createOTP, verifyOTP, isPhoneVerified, clearOTP } = require('../lib/otp');
 const { addComment, getComments, deleteComment } = require('../lib/comments');
 const jwt = require('jsonwebtoken');
-const { db, dbPath, initDb, users } = require('../db');
+const { db, dbPath, initDb, users, dreamSessions, dreamMessages } = require('../db');
 
 const BASE_URL = process.env.TEST_BASE_URL || 'http://127.0.0.1:3000';
 
@@ -644,6 +644,92 @@ test('FAQ, Poems, and Dreams publishing/editing/deleting/uploading are strictly 
     }
     for (const id of createdUserIds) {
       db.prepare('DELETE FROM users WHERE id = ?').run(id);
+    }
+  }
+});
+
+test('Dream admin deep search finds normalized Kurdish/Arabic text inside earlier dream messages and respects access control', async () => {
+  initDb();
+  const ts = Date.now();
+  const createdUserIds = [];
+  const createdSessionIds = [];
+  const ins = db.prepare(
+    "INSERT INTO users (username, full_name, password_hash, gender, role, status, created_at) VALUES (?, ?, 'hash', 'male', ?, 'approved', ?)"
+  );
+  try {
+    let azadUser = db.prepare("SELECT * FROM users WHERE lower(trim(username)) = 'azad' OR id = 6 LIMIT 1").get();
+    if (!azadUser) {
+      const azadId = Number(ins.run('azad', 'ئازادی موعەبیر', 'super_admin', ts).lastInsertRowid);
+      createdUserIds.push(azadId);
+      azadUser = db.prepare('SELECT * FROM users WHERE id = ?').get(azadId);
+    }
+
+    const studentId = Number(ins.run(`student_search_${ts}`, 'ئاسایی تاقیکردنەوە', 'student', ts).lastInsertRowid);
+    createdUserIds.push(studentId);
+    const student = db.prepare('SELECT * FROM users WHERE id = ?').get(studentId);
+
+    const jwtSecret = process.env.JWT_SECRET || 'seereen_group_chat_super_secret_key_2026';
+    const azadToken = jwt.sign({ id: azadUser.id, username: azadUser.username, role: azadUser.role }, jwtSecret, { expiresIn: '1h' });
+    const studentToken = jwt.sign({ id: student.id, username: student.username, role: student.role }, jwtSecret, { expiresIn: '1h' });
+
+    const session = dreamSessions.create(`tok_${ts}`, `سۆران_${ts}`, 'male', {
+      age: 29,
+      city: 'سلێمانی',
+      profession: 'مامۆستا'
+    });
+    const sid = Number(session.id);
+    createdSessionIds.push(sid);
+
+    const deepDreamMsg = dreamMessages.create(
+      sid,
+      'dreamer',
+      `سۆران_${ts}`,
+      `خەونێکی سەیرم بینی کە ئاوی شین و مارێکی سپی لە حەوشەکەدا بوو ${ts}`,
+      'text'
+    );
+    dreamMessages.create(
+      sid,
+      'teacher',
+      'ئازادی موعەبیر',
+      'سوپاس، دواتر لێکدانەوەکەت بۆ دەنێرم.',
+      'text'
+    );
+
+    // Unauthenticated & non-dream-manager must be denied
+    const unauthRes = await fetch(`${BASE_URL}/api/dream/admin/search?q=ئاو`);
+    assert.equal(unauthRes.status, 401);
+
+    const forbiddenRes = await fetch(`${BASE_URL}/api/dream/admin/search?q=ئاو`, {
+      headers: { 'Authorization': `Bearer ${studentToken}` }
+    });
+    assert.equal(forbiddenRes.status, 403);
+
+    // Normalized Arabic keyboard variant query matches earlier (non-last) dream message
+    const searchQuery = `ئاوي شين ${ts}`;
+    const res = await fetch(`${BASE_URL}/api/dream/admin/search?q=${encodeURIComponent(searchQuery)}`, {
+      headers: { 'Authorization': `Bearer ${azadToken}` }
+    });
+    assert.equal(res.status, 200);
+    const data = await res.json();
+    assert.ok(Array.isArray(data.sessions), 'Expected sessions array');
+    const matched = data.sessions.find(s => Number(s.id) === sid);
+    assert.ok(matched, 'Seeded dream session should match normalized deep message query');
+    assert.ok(matched.match_count >= 1, 'Expected match_count >= 1');
+    assert.ok(
+      Array.isArray(matched.matched_message_ids) && matched.matched_message_ids.includes(Number(deepDreamMsg.id)),
+      'Expected matched_message_ids to include the deep historical dream message'
+    );
+    assert.ok(
+      Array.isArray(matched.matched_messages) && matched.matched_messages.some(m => Number(m.id) === Number(deepDreamMsg.id)),
+      'Expected matched_messages snippets to include deep message'
+    );
+  } finally {
+    for (const sid of createdSessionIds) {
+      db.prepare('DELETE FROM dream_messages WHERE session_id = ?').run(Number(sid));
+      db.prepare('DELETE FROM dream_sessions WHERE id = ?').run(Number(sid));
+    }
+    for (const id of createdUserIds) {
+      db.prepare('DELETE FROM users WHERE id = ?').run(Number(id));
     }
   }
 });

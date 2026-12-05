@@ -1488,3 +1488,46 @@ html.dark footer a {
 html.dark footer a:hover {
   color: #fbbf24 !important;
 }
+
+/* Dream Admin Deep Message Search (Dark Mode) */
+html.dark #dreamAdminSearchInput {
+  background: #0d1912 !important;
+  border-color: rgba(134, 184, 156, 0.28) !important;
+  color: #f1f5f9 !important;
+}
+
+html.dark #dreamAdminSearchInput::placeholder {
+  color: #94a3b8 !important;
+}
+
+html.dark #dreamAdminSearchInput:focus {
+  border-color: #fbbf24 !important;
+  box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.15) !important;
+}
+
+html.dark #dreamAdminMatchNavBar {
+  background: rgba(14, 28, 21, 0.97) !important;
+  border-bottom-color: rgba(251, 191, 36, 0.25) !important;
+}
+
+html.dark mark.dream-search-mark {
+  background: rgba(251, 191, 36, 0.30) !important;
+  color: #fef3c7 !important;
+  -webkit-text-fill-color: #fef3c7 !important;
+}
+
+html.dark[dir="rtl"] :is(#dreamAdminMessagesContainer, #dreamMessagesContainer) .dream-bubble-mine mark.dream-search-mark {
+  background: #102a1d !important;
+  color: #fde68a !important;
+  -webkit-text-fill-color: #fde68a !important;
+}
+
+html.dark .dream-search-snippet-btn {
+  background: rgba(251, 191, 36, 0.08) !important;
+  border-color: rgba(251, 191, 36, 0.24) !important;
+}
+
+html.dark .dream-search-snippet-btn:hover {
+  background: rgba(251, 191, 36, 0.16) !important;
+  border-color: rgba(251, 191, 36, 0.45) !important;
+}

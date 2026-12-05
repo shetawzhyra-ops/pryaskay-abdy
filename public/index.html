@@ -1806,9 +1806,9 @@ background: rgba(56, 189, 248, 0.85);
 <!-- Experimental Modern Heritage Landing Style (Non-color-changing, clean revertable) -->
   <link id="landingHeritageTestCss" rel="stylesheet" href="/css/landing-heritage-test.css?v=22.0&t=1798200000">
   <!-- Inside Application Modern Heritage / Manuscript Luxe Style -->
-  <link id="appHeritageCss" rel="stylesheet" href="/css/app-heritage.css?v=24.0&t=1798500000">
+  <link id="appHeritageCss" rel="stylesheet" href="/css/app-heritage.css?v=25.0&t=1798600000">
   <!-- Inside Application Nocturnal Emerald-Obsidian Dark Mode -->
-  <link id="appDarkThemeCss" rel="stylesheet" href="/css/app-dark-theme.css?v=16.0&t=1798400000">
+  <link id="appDarkThemeCss" rel="stylesheet" href="/css/app-dark-theme.css?v=17.0&t=1798600000">
 </head>
 <body class="light-theme light-mode bg-slate-950 text-slate-100 min-h-screen flex flex-col antialiased selection:bg-amber-400 selection:text-slate-950 in-landing">
 <!-- ================= QURANIC AYAH INTRO SPLASH ================= -->
@@ -5791,6 +5791,21 @@ class="w-full bg-slate-800/90 border border-slate-700/70 rounded-xl pr-8 pl-3 py
 <h4 class="text-xs font-black text-[#361c0c] dark:text-slate-200">لیستی خەون بینەکان</h4>
 <span id="dreamSessionsCountBadge" class="text-[10px] bg-amber-600/15 text-amber-900 dark:text-amber-300 border border-amber-500/30 font-bold px-2 py-0.5 rounded-full">0</span>
 </div>
+<!-- Powerful Deep Search Bar Across Messages & Sessions -->
+<div id="dreamAdminSearchBox" class="relative">
+<i class="fa-solid fa-magnifying-glass absolute right-3 top-1/2 -translate-y-1/2 text-amber-700 dark:text-amber-400 text-xs pointer-events-none"></i>
+<input id="dreamAdminSearchInput" type="text" inputmode="search" enterkeyhint="search" oninput="handleDreamAdminSearchInput(this.value)" onkeydown="if(event.key==='Escape'){clearDreamAdminSearch();} else if(event.key==='Enter'){event.preventDefault(); executeDreamAdminSearch(this.value);}" placeholder="گەڕان لەناو پەیام، خەون، ناو، شار..." autocomplete="off" class="w-full bg-[#fbf7f0] dark:bg-slate-900 border border-[#9c784e]/35 dark:border-slate-700 rounded-xl pr-8 pl-12 py-2 text-xs font-bold text-[#361c0c] dark:text-slate-100 placeholder-[#8c6846] dark:placeholder-slate-400 focus:outline-none focus:border-amber-600 dark:focus:border-amber-400 shadow-inner transition" />
+<div class="absolute left-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
+<span id="dreamAdminSearchSpinner" class="hidden text-amber-600 dark:text-amber-400 text-[11px]"><i class="fa-solid fa-spinner fa-spin"></i></span>
+<button type="button" id="dreamAdminSearchClearBtn" onclick="clearDreamAdminSearch()" class="hidden w-5 h-5 rounded-md bg-amber-600/15 hover:bg-amber-600/30 dark:bg-slate-700 dark:hover:bg-slate-600 text-[#6b4829] dark:text-slate-200 flex items-center justify-center text-[10px] transition cursor-pointer" title="پاککردنەوەی گەڕان">
+<i class="fa-solid fa-xmark"></i>
+</button>
+</div>
+</div>
+<div id="dreamAdminSearchStatus" class="hidden text-[10px] font-bold text-[#6b4829] dark:text-amber-300 flex items-center justify-between gap-2 px-0.5">
+<span id="dreamAdminSearchStatusText"></span>
+<button type="button" onclick="clearDreamAdminSearch()" class="text-amber-800 dark:text-amber-300 underline hover:opacity-80 cursor-pointer shrink-0">لابردن</button>
+</div>
 <!-- TABS: All vs Uninterpreted vs Interpreted -->
 <div class="flex items-center gap-1 bg-slate-900 p-1 rounded-xl border border-[#9c784e]/25 text-xs font-bold">
 <button id="dreamTabAllBtn" onclick="switchDreamSessionsTab('all')" class="flex-1 py-1.5 rounded-lg text-white bg-gradient-to-r from-amber-600 to-amber-700 shadow-sm transition flex items-center justify-center gap-1 text-[11px] font-black cursor-pointer">
@@ -5861,6 +5876,24 @@ class="w-full bg-slate-800/90 border border-slate-700/70 rounded-xl pr-8 pl-3 py
 <button id="adminStartCallBtn" onclick="startDreamCallFromAdmin()" class="px-2.5 md:px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl shadow transition flex items-center gap-1 active:scale-95 shrink-0" title="پەیوەندی تەلەفۆنی لەگەڵ ئەم خەون بینە">
 <i class="fa-solid fa-phone text-[10px]"></i>
 <span>تەلەفۆن</span>
+</button>
+</div>
+</div>
+<!-- Active Search Match Jump Bar inside Conversation -->
+<div id="dreamAdminMatchNavBar" class="hidden px-3 py-1.5 border-b border-amber-500/30 bg-amber-50/95 dark:bg-slate-900/95 flex items-center justify-between gap-2 text-[11px] font-bold shrink-0">
+<div class="flex items-center gap-1.5 min-w-0 text-[#54371f] dark:text-amber-200">
+<i class="fa-solid fa-highlighter text-amber-600 dark:text-amber-400"></i>
+<span id="dreamAdminMatchNavCounter" class="truncate">0 / 0</span>
+</div>
+<div class="flex items-center gap-1 shrink-0">
+<button type="button" onclick="stepDreamAdminMatch(-1)" class="px-2 py-1 rounded-lg bg-amber-600/15 hover:bg-amber-600/30 dark:bg-slate-800 dark:hover:bg-slate-700 text-[#361c0c] dark:text-amber-200 transition cursor-pointer" title="پەیامی پێشوو">
+<i class="fa-solid fa-chevron-up text-[10px]"></i>
+</button>
+<button type="button" onclick="stepDreamAdminMatch(1)" class="px-2 py-1 rounded-lg bg-amber-600/15 hover:bg-amber-600/30 dark:bg-slate-800 dark:hover:bg-slate-700 text-[#361c0c] dark:text-amber-200 transition cursor-pointer" title="پەیامی داهاتوو">
+<i class="fa-solid fa-chevron-down text-[10px]"></i>
+</button>
+<button type="button" onclick="clearDreamAdminSearch()" class="px-2 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-700 dark:text-rose-300 transition cursor-pointer" title="داخستنی گەڕان">
+<i class="fa-solid fa-xmark text-[10px]"></i>
 </button>
 </div>
 </div>
@@ -8555,7 +8588,7 @@ class="w-full bg-slate-950/80 border border-slate-700 rounded-xl px-3 py-2 text-
 <!-- Shared Poem Media Helper -->
 <script src="/js/poem-media.js?v=4.0&t=1797900000"></script>
 <!-- Main Application Logic -->
-<script src="/js/app.js?v=165.0&t=1798100000"></script>
+<script src="/js/app.js?v=166.0&t=1798600000"></script>
 <!-- Store Compliance (Account Deletion, UGC Report & User Blocking) -->
 <script src="/js/compliance.js?v=1.0&t=1796090000"></script>
   <!-- PWA & Android App Installation Controller -->

@@ -12932,7 +12932,11 @@ function appendDreamMessage(msg, isAdminView = false) {
       `;
     }
   } else {
-    bodyContent = `<p class="dream-msg-body text-xs md:text-sm leading-relaxed whitespace-pre-wrap ${isSuperAdminSender ? 'msg-text-super-admin' : ''}">${escapeHtml(msg.content)}</p>`;
+    const rawMsgContent = msg.content || '';
+    const msgBodyHtml = (isAdminView && typeof dreamAdminSearchQuery !== 'undefined' && dreamAdminSearchQuery && typeof highlightDreamSearchHtml === 'function')
+      ? highlightDreamSearchHtml(rawMsgContent, dreamAdminSearchQuery)
+      : escapeHtml(rawMsgContent);
+    bodyContent = `<p class="dream-msg-body text-xs md:text-sm leading-relaxed whitespace-pre-wrap ${isSuperAdminSender ? 'msg-text-super-admin' : ''}">${msgBodyHtml}</p>`;
   }
 
   let senderBadge = '';
@@ -13322,6 +13326,292 @@ function backToDreamAdminSessions() {
 }
 
 let dreamSessionsActiveTab = 'all'; // 'all', 'uninterpreted', 'interpreted'
+let dreamAdminSearchQuery = '';
+let dreamAdminSearchResults = null;
+let dreamAdminSearchMatchMode = 'all';
+let dreamAdminSearchTimer = null;
+let dreamAdminSearchSeq = 0;
+let dreamAdminActiveMatches = [];
+let dreamAdminActiveMatchIdx = -1;
+
+function normalizeDreamSearchText(input) {
+  if (!input) return '';
+  return String(input)
+    .replace(/[\u064B-\u065F\u0670\u0640\u200C\u200D]/g, '')
+    .replace(/[٠-٩]/g, d => String(d.charCodeAt(0) - 0x0660))
+    .replace(/[۰-۹]/g, d => String(d.charCodeAt(0) - 0x06F0))
+    .replace(/[يئى]/g, 'ی')
+    .replace(/ك/g, 'ک')
+    .replace(/[أإآ]/g, 'ا')
+    .replace(/[ةۀهھ]/g, 'ە')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase();
+}
+
+function escapeRegExpChars(str) {
+  return String(str || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function buildDreamSearchHighlightRegex(query) {
+  const norm = normalizeDreamSearchText(query);
+  if (!norm) return null;
+  const tokens = Array.from(new Set(norm.split(' ').filter(t => t.length >= 1)))
+    .sort((a, b) => b.length - a.length)
+    .slice(0, 12);
+  if (tokens.length === 0) return null;
+
+  const diacriticOpt = '[\\u064B-\\u065F\\u0670\\u0640\\u200C\\u200D]*';
+  const charGroup = (ch) => {
+    if (ch === 'ی') return '[یيئى]';
+    if (ch === 'ک') return '[کك]';
+    if (ch === 'ە') return '[ەهةۀھ]';
+    if (ch === 'ا') return '[اأإآ]';
+    if (/^[0-9]$/.test(ch)) {
+      const code = Number(ch);
+      const ar = String.fromCharCode(0x0660 + code);
+      const fa = String.fromCharCode(0x06F0 + code);
+      return `[${ch}${ar}${fa}]`;
+    }
+    return escapeRegExpChars(ch);
+  };
+
+  const parts = tokens.map(tok =>
+    Array.from(tok).map(charGroup).join(diacriticOpt)
+  );
+  try {
+    return new RegExp(`(${parts.join('|')})`, 'gi');
+  } catch (e) {
+    return null;
+  }
+}
+
+function highlightDreamSearchHtml(plainText, query) {
+  const str = String(plainText == null ? '' : plainText);
+  if (!str) return '';
+  const rx = buildDreamSearchHighlightRegex(query);
+  if (!rx) return escapeHtml(str);
+
+  let out = '';
+  let lastIndex = 0;
+  let match;
+  while ((match = rx.exec(str)) !== null) {
+    if (match.index > lastIndex) {
+      out += escapeHtml(str.slice(lastIndex, match.index));
+    }
+    out += `<mark class="dream-search-mark">${escapeHtml(match[0])}</mark>`;
+    lastIndex = match.index + match[0].length;
+    if (match[0].length === 0) break;
+  }
+  if (lastIndex < str.length) {
+    out += escapeHtml(str.slice(lastIndex));
+  }
+  return out || escapeHtml(str);
+}
+
+function stripMarksFromElement(el) {
+  if (!el) return;
+  const marks = el.querySelectorAll('mark.dream-search-mark');
+  if (!marks.length) return;
+  marks.forEach(m => {
+    m.replaceWith(document.createTextNode(m.textContent || ''));
+  });
+  el.normalize();
+}
+
+function pulseDreamMessageElement(msgEl) {
+  if (!msgEl) return;
+  msgEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  msgEl.classList.remove('dream-msg-highlight-pulse');
+  void msgEl.offsetWidth;
+  msgEl.classList.add('dream-msg-highlight-pulse');
+  setTimeout(() => msgEl.classList.remove('dream-msg-highlight-pulse'), 2500);
+}
+
+function jumpToDreamAdminMatchAt(idx) {
+  const navBar = document.getElementById('dreamAdminMatchNavBar');
+  const counterEl = document.getElementById('dreamAdminMatchNavCounter');
+  if (!dreamAdminActiveMatches.length) {
+    if (navBar) navBar.classList.add('hidden');
+    return;
+  }
+  const safeIdx = ((idx % dreamAdminActiveMatches.length) + dreamAdminActiveMatches.length) % dreamAdminActiveMatches.length;
+  dreamAdminActiveMatchIdx = safeIdx;
+  if (navBar) navBar.classList.remove('hidden');
+  if (counterEl) {
+    counterEl.textContent = `${safeIdx + 1} / ${dreamAdminActiveMatches.length} پەیامی گونجاو`;
+  }
+  const targetEl = document.getElementById(dreamAdminActiveMatches[safeIdx]);
+  pulseDreamMessageElement(targetEl);
+}
+
+function stepDreamAdminMatch(delta) {
+  if (!dreamAdminActiveMatches.length) return;
+  jumpToDreamAdminMatchAt(dreamAdminActiveMatchIdx + delta);
+}
+
+function refreshDreamAdminOpenChatHighlights(focusMessageId = null) {
+  const container = document.getElementById('dreamAdminMessagesContainer');
+  const navBar = document.getElementById('dreamAdminMatchNavBar');
+  const counterEl = document.getElementById('dreamAdminMatchNavCounter');
+  dreamAdminActiveMatches = [];
+  dreamAdminActiveMatchIdx = -1;
+
+  if (!container) {
+    if (navBar) navBar.classList.add('hidden');
+    return;
+  }
+
+  const query = dreamAdminSearchQuery;
+  const msgElems = container.querySelectorAll('[id^="dream-admin-msg-"]');
+  msgElems.forEach(msgEl => {
+    const bodyEl = msgEl.querySelector('.dream-msg-body');
+    if (bodyEl) {
+      stripMarksFromElement(bodyEl);
+      if (query) {
+        const raw = bodyEl.textContent || '';
+        bodyEl.innerHTML = highlightDreamSearchHtml(raw, query);
+        if (bodyEl.querySelector('mark.dream-search-mark')) {
+          dreamAdminActiveMatches.push(msgEl.id);
+        }
+      }
+    }
+  });
+
+  if (!query || dreamAdminActiveMatches.length === 0) {
+    if (navBar) navBar.classList.add('hidden');
+    if (focusMessageId) {
+      const explicitEl = document.getElementById(`dream-admin-msg-${focusMessageId}`);
+      if (explicitEl) pulseDreamMessageElement(explicitEl);
+    }
+    return;
+  }
+
+  let targetIdx = 0;
+  if (focusMessageId) {
+    const focusDomId = `dream-admin-msg-${focusMessageId}`;
+    const foundIdx = dreamAdminActiveMatches.indexOf(focusDomId);
+    if (foundIdx !== -1) targetIdx = foundIdx;
+  }
+  if (navBar) navBar.classList.remove('hidden');
+  if (counterEl) counterEl.textContent = `${targetIdx + 1} / ${dreamAdminActiveMatches.length} پەیامی گونجاو`;
+  jumpToDreamAdminMatchAt(targetIdx);
+}
+
+function updateDreamSearchStatusUi() {
+  const clearBtn = document.getElementById('dreamAdminSearchClearBtn');
+  const statusEl = document.getElementById('dreamAdminSearchStatus');
+  const statusText = document.getElementById('dreamAdminSearchStatusText');
+  if (clearBtn) {
+    if (dreamAdminSearchQuery) clearBtn.classList.remove('hidden');
+    else clearBtn.classList.add('hidden');
+  }
+  if (!statusEl || !statusText) return;
+
+  if (!dreamAdminSearchQuery) {
+    statusEl.classList.add('hidden');
+    statusText.textContent = '';
+    return;
+  }
+
+  const list = Array.isArray(dreamAdminSearchResults) ? dreamAdminSearchResults : [];
+  const totalMsgs = list.reduce((sum, s) => sum + Number(s.match_count || 0), 0);
+  const modeLabel = dreamAdminSearchMatchMode === 'partial' ? ' (هاوشێوە)' : '';
+  statusText.textContent = `${list.length} دانیشتن • ${totalMsgs} پەیام دۆزرایەوە${modeLabel}`;
+  statusEl.classList.remove('hidden');
+}
+
+function handleDreamAdminSearchInput(rawVal) {
+  const q = String(rawVal || '').trim();
+  dreamAdminSearchQuery = q;
+
+  if (dreamAdminSearchTimer) {
+    clearTimeout(dreamAdminSearchTimer);
+    dreamAdminSearchTimer = null;
+  }
+
+  if (!q) {
+    dreamAdminSearchSeq += 1;
+    dreamAdminSearchResults = null;
+    dreamAdminSearchMatchMode = 'all';
+    const spinner = document.getElementById('dreamAdminSearchSpinner');
+    if (spinner) spinner.classList.add('hidden');
+    updateDreamSearchStatusUi();
+    renderDreamAdminSessionsCards();
+    refreshDreamAdminOpenChatHighlights(null);
+    return;
+  }
+
+  // Instant client-side pre-filter for zero-lag response while backend searches deep message history
+  const normTokens = normalizeDreamSearchText(q).split(' ').filter(Boolean);
+  if (normTokens.length > 0 && Array.isArray(dreamAdminSessionsCache)) {
+    dreamAdminSearchResults = dreamAdminSessionsCache.filter(s => {
+      const hay = normalizeDreamSearchText([
+        s.dreamer_name, s.dreamer_city, s.dreamer_profession,
+        s.answered_by_name, s.last_message_content, `#${s.id}`
+      ].filter(Boolean).join(' '));
+      return normTokens.every(tok => hay.includes(tok));
+    });
+    updateDreamSearchStatusUi();
+    renderDreamAdminSessionsCards();
+  }
+
+  const spinner = document.getElementById('dreamAdminSearchSpinner');
+  if (spinner) spinner.classList.remove('hidden');
+
+  dreamAdminSearchTimer = setTimeout(() => {
+    executeDreamAdminSearch(q);
+  }, 180);
+}
+
+async function executeDreamAdminSearch(rawVal, silent = false) {
+  const q = String(rawVal != null ? rawVal : dreamAdminSearchQuery).trim();
+  dreamAdminSearchQuery = q;
+  if (!q || !token) return;
+
+  const reqSeq = ++dreamAdminSearchSeq;
+  const spinner = document.getElementById('dreamAdminSearchSpinner');
+  if (spinner && !silent) spinner.classList.remove('hidden');
+
+  try {
+    const res = await fetch(`/api/dream/admin/search?q=${encodeURIComponent(q)}`, {
+      headers: { 'Authorization': `Bearer ${token}` }
+    });
+    if (!res.ok) return;
+    const data = await res.json();
+    if (reqSeq !== dreamAdminSearchSeq) return; // stale response guard
+
+    dreamAdminSearchResults = Array.isArray(data.sessions) ? data.sessions : [];
+    dreamAdminSearchMatchMode = data.matchMode || 'exact_all';
+    updateDreamSearchStatusUi();
+    renderDreamAdminSessionsCards();
+    refreshDreamAdminOpenChatHighlights(null);
+  } catch (e) {
+    console.error('Dream admin search error:', e);
+  } finally {
+    if (reqSeq === dreamAdminSearchSeq && spinner) {
+      spinner.classList.add('hidden');
+    }
+  }
+}
+
+function clearDreamAdminSearch() {
+  const input = document.getElementById('dreamAdminSearchInput');
+  if (input) input.value = '';
+  handleDreamAdminSearchInput('');
+}
+
+function jumpToDreamSearchResult(sessionId, messageId) {
+  if (Number(activeDreamAdminSessionId) === Number(sessionId)) {
+    if (window.innerWidth < 768) {
+      const sidebar = document.getElementById('dreamAdminSessionsSidebar');
+      if (sidebar) sidebar.classList.add('hidden');
+    }
+    refreshDreamAdminOpenChatHighlights(messageId);
+    return;
+  }
+  selectDreamSession(sessionId, messageId);
+}
 
 function switchDreamSessionsTab(tab) {
   dreamSessionsActiveTab = tab;
@@ -13344,9 +13634,13 @@ function switchDreamSessionsTab(tab) {
 }
 
 function renderDreamAdminSessionsCards() {
-  const allCount = dreamAdminSessionsCache.length;
-  const uninterpCount = dreamAdminSessionsCache.filter(s => s.is_favorite && !s.is_interpreted).length;
-  const interpCount = dreamAdminSessionsCache.filter(s => !!s.is_interpreted).length;
+  const sourceSessions = (dreamAdminSearchQuery && Array.isArray(dreamAdminSearchResults))
+    ? dreamAdminSearchResults
+    : dreamAdminSessionsCache;
+
+  const allCount = sourceSessions.length;
+  const uninterpCount = sourceSessions.filter(s => s.is_favorite && !s.is_interpreted).length;
+  const interpCount = sourceSessions.filter(s => !!s.is_interpreted).length;
 
   const countAllBadge = document.getElementById('dreamCountAll');
   const countUninterpBadge = document.getElementById('dreamCountUninterpreted');
@@ -13366,14 +13660,23 @@ function renderDreamAdminSessionsCards() {
   if (!listContainer) return;
   listContainer.innerHTML = '';
 
-  let listToRender = dreamAdminSessionsCache;
+  let listToRender = sourceSessions;
   if (dreamSessionsActiveTab === 'uninterpreted') {
-    listToRender = dreamAdminSessionsCache.filter(s => s.is_favorite && !s.is_interpreted);
+    listToRender = sourceSessions.filter(s => s.is_favorite && !s.is_interpreted);
   } else if (dreamSessionsActiveTab === 'interpreted') {
-    listToRender = dreamAdminSessionsCache.filter(s => !!s.is_interpreted);
+    listToRender = sourceSessions.filter(s => !!s.is_interpreted);
   }
 
   if (listToRender.length === 0) {
+    if (dreamAdminSearchQuery) {
+      listContainer.innerHTML = `
+        <div class="text-center py-10 text-[#6b4829] dark:text-slate-400 text-xs px-3 font-medium">
+          <i class="fa-solid fa-magnifying-glass text-2xl text-amber-600/50 mb-2 block"></i>
+          هیچ ئەنجامێک بۆ «<strong class="text-[#361c0c] dark:text-amber-300">${escapeHtml(dreamAdminSearchQuery)}</strong>» نەدۆزرایەوە.
+        </div>
+      `;
+      return;
+    }
     if (dreamSessionsActiveTab === 'uninterpreted') {
       listContainer.innerHTML = `
         <div class="text-center py-10 text-[#6b4829] dark:text-slate-400 text-xs px-3 font-medium">
@@ -13413,7 +13716,11 @@ function renderDreamAdminSessionsCards() {
 
     card.className = `p-2.5 rounded-2xl cursor-pointer transition border text-right relative group ${cardBgClass}`;
 
-    card.onclick = () => selectDreamSession(s.id);
+    const firstMatchedId = (Array.isArray(s.matched_messages) && s.matched_messages.length > 0)
+      ? s.matched_messages[0].id
+      : null;
+
+    card.onclick = () => selectDreamSession(s.id, firstMatchedId);
 
     const canFavorite = canUserManageDreams(currentUser);
     const starBtnHtml = canFavorite ? `
@@ -13435,17 +13742,35 @@ function renderDreamAdminSessionsCards() {
     const metaParts = [];
     if (s.dreamer_age) metaParts.push(`${escapeHtml(String(s.dreamer_age))} ساڵ`);
     if (s.dreamer_marital_status) metaParts.push(formatDreamMaritalLabel(s.dreamer_marital_status));
-    if (s.dreamer_city) metaParts.push(escapeHtml(s.dreamer_city));
-    if (s.dreamer_profession) metaParts.push(escapeHtml(s.dreamer_profession));
+    if (s.dreamer_city) metaParts.push(highlightDreamSearchHtml(s.dreamer_city, dreamAdminSearchQuery));
+    if (s.dreamer_profession) metaParts.push(highlightDreamSearchHtml(s.dreamer_profession, dreamAdminSearchQuery));
     const cardMetaHtml = metaParts.length > 0
       ? `<div class="dream-session-meta text-[10px] text-[#6b4829] dark:text-amber-200/85 font-semibold truncate mt-1">${metaParts.join(' • ')}</div>`
+      : '';
+
+    const matchBadgeHtml = (dreamAdminSearchQuery && Number(s.match_count || 0) > 0)
+      ? `<span class="px-1.5 py-0.5 rounded-md bg-amber-600 text-white text-[9px] font-black inline-flex items-center gap-1 shadow-sm shrink-0"><i class="fa-solid fa-magnifying-glass text-[8px]"></i> ${Number(s.match_count)}</span>`
+      : '';
+
+    const matchedSnippetsHtml = (dreamAdminSearchQuery && Array.isArray(s.matched_messages) && s.matched_messages.length > 0)
+      ? `<div class="mt-2 space-y-1">${s.matched_messages.slice(0, 2).map(m => {
+          const who = m.sender_type === 'dreamer' ? 'خەون بین' : (m.sender_name || 'ستاف');
+          return `<button type="button" onclick="event.stopPropagation(); jumpToDreamSearchResult(${s.id}, ${m.id})" class="dream-search-snippet-btn">
+            <div class="text-[9px] font-black text-amber-800 dark:text-amber-300 mb-0.5 flex items-center justify-between gap-1">
+              <span><i class="fa-regular fa-comment-dots ml-1"></i>${escapeHtml(who)}</span>
+              <span class="opacity-75 text-[8px]">کردنەوە ←</span>
+            </div>
+            <div class="text-[11px] text-[#361c0c] dark:text-slate-100 leading-snug line-clamp-2">${highlightDreamSearchHtml(m.snippet || m.content || '', dreamAdminSearchQuery)}</div>
+          </button>`;
+        }).join('')}</div>`
       : '';
 
     card.innerHTML = `
       <div class="flex items-center justify-between mb-1">
         <div class="flex items-center gap-1.5 overflow-hidden">
           <span>${genderEmoji}</span>
-          <span class="font-bold text-xs truncate ${s.dreamer_gender === 'female' ? 'text-pink-700 dark:text-pink-400' : 'text-sky-700 dark:text-sky-400'}">${escapeHtml(s.dreamer_name)}</span>
+          <span class="font-bold text-xs truncate ${s.dreamer_gender === 'female' ? 'text-pink-700 dark:text-pink-400' : 'text-sky-700 dark:text-sky-400'}">${highlightDreamSearchHtml(s.dreamer_name, dreamAdminSearchQuery)}</span>
+          ${matchBadgeHtml}
         </div>
         <div class="flex items-center gap-1 shrink-0">
           <span class="text-[10px] text-[#6b4829] dark:text-slate-400 font-semibold">${timeStr}</span>
@@ -13456,13 +13781,14 @@ function renderDreamAdminSessionsCards() {
       ${cardMetaHtml}
       <div class="flex items-center justify-between gap-1.5 mt-1.5">
         <div class="text-[11px] text-[#54371f] dark:text-slate-300 truncate pr-0.5 flex-1">
-          ${escapeHtml(s.last_message_content || 'دانیشتنی نوێ')}
+          ${highlightDreamSearchHtml(s.last_message_content || 'دانیشتنی نوێ', dreamAdminSearchQuery)}
         </div>
         <div class="shrink-0 flex items-center gap-1">
           ${voiceBadgeHtml}
           ${interpBadge}
         </div>
       </div>
+      ${matchedSnippetsHtml}
       <div class="mt-2 pt-1.5 border-t border-[#9c784e]/20 dark:border-slate-800/80 flex items-center justify-between text-[10px]">
         ${s.answered_by_name ? `
           <div class="inline-flex items-center gap-1.5 min-w-0">
@@ -13494,12 +13820,15 @@ async function loadDreamAdminSessions() {
     const data = await res.json();
     dreamAdminSessionsCache = data.sessions || [];
     renderDreamAdminSessionsCards();
+    if (dreamAdminSearchQuery) {
+      executeDreamAdminSearch(dreamAdminSearchQuery, true);
+    }
   } catch (e) {
     console.error('Error loading dream admin sessions:', e);
   }
 }
 
-async function selectDreamSession(sessionId) {
+async function selectDreamSession(sessionId, focusMessageId = null) {
   const sessObj = (typeof dreamAdminSessionsCache !== 'undefined' && Array.isArray(dreamAdminSessionsCache))
     ? dreamAdminSessionsCache.find(x => Number(x.id) === Number(sessionId))
     : null;
@@ -13619,7 +13948,13 @@ async function selectDreamSession(sessionId) {
     if (container) {
       container.innerHTML = '';
       (data.messages || []).forEach(msg => appendDreamMessage(msg, true));
-      scrollDreamMessagesToBottom(true);
+      if (dreamAdminSearchQuery) {
+        refreshDreamAdminOpenChatHighlights(focusMessageId);
+      } else {
+        const navBar = document.getElementById('dreamAdminMatchNavBar');
+        if (navBar) navBar.classList.add('hidden');
+        scrollDreamMessagesToBottom(true);
+      }
     }
 
   } catch (e) {

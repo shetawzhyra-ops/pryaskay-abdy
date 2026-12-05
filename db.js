@@ -2,6 +2,7 @@ const path = require('path');
 const fs = require('fs');
 const bcrypt = require('bcryptjs');
 const { initCommentsTable } = require('./lib/comments');
+const { normalizeKurdishArabic, makeSnippet } = require('./lib/search');
 
 let DatabaseSync;
 try {
@@ -2093,6 +2094,168 @@ const dreamSessions = {
       ORDER BY s.last_activity DESC
     `);
     return stmt.all();
+  },
+  searchAdmin(rawQuery, viewerRole = 'teacher') {
+    const cleanRaw = String(rawQuery || '').trim();
+    if (!cleanRaw) {
+      return { sessions: this.getAll(), matchMode: 'all' };
+    }
+    const normQuery = normalizeKurdishArabic(cleanRaw);
+    const idQueryMatch = cleanRaw.replace(/^[#＃]/, '').trim();
+    const numericIdLookup = /^\d+$/.test(idQueryMatch) ? Number(idQueryMatch) : null;
+    const rawTokens = normQuery.split(' ').filter(Boolean);
+    const tokens = Array.from(new Set(rawTokens));
+    if (tokens.length === 0 && !numericIdLookup) {
+      return { sessions: this.getAll(), matchMode: 'all' };
+    }
+
+    const allSessions = this.getAll();
+    const includeSecret = viewerRole === 'super_admin';
+    const msgSql = includeSecret
+      ? `SELECT id, session_id, sender_type, sender_name, type, content, created_at
+         FROM dream_messages
+         ORDER BY created_at ASC`
+      : `SELECT id, session_id, sender_type, sender_name, type, content, created_at
+         FROM dream_messages
+         WHERE COALESCE(is_secret_recording, 0) = 0
+         ORDER BY created_at ASC`;
+
+    const allMessages = db.prepare(msgSql).all();
+    const msgsBySession = new Map();
+    for (const m of allMessages) {
+      const sid = Number(m.session_id);
+      if (!msgsBySession.has(sid)) msgsBySession.set(sid, []);
+      msgsBySession.get(sid).push(m);
+    }
+
+    const scoreSession = (session, requireAllTokens) => {
+      const sid = Number(session.id);
+      const msgs = msgsBySession.get(sid) || [];
+      const metaText = [
+        session.dreamer_name,
+        session.dreamer_city,
+        session.dreamer_profession,
+        session.dreamer_age != null ? String(session.dreamer_age) : '',
+        session.answered_by_name,
+        `#${sid}`,
+        String(sid)
+      ].filter(Boolean).join(' ');
+      const normMeta = normalizeKurdishArabic(metaText);
+      const normName = normalizeKurdishArabic(session.dreamer_name || '');
+
+      const matchedTokenSet = new Set();
+      let score = 0;
+      const matchedMsgs = [];
+      const matchedMsgIds = [];
+
+      if (numericIdLookup && sid === numericIdLookup) {
+        score += 300;
+      }
+
+      if (normQuery) {
+        if (normName && normName === normQuery) score += 160;
+        else if (normName && normName.includes(normQuery)) score += 90;
+        else if (normMeta.includes(normQuery)) score += 45;
+      }
+
+      for (const tok of tokens) {
+        if (normMeta.includes(tok)) {
+          matchedTokenSet.add(tok);
+          score += 14;
+        }
+      }
+
+      for (const m of msgs) {
+        const contentStr = String(m.content || '').trim();
+        const senderStr = String(m.sender_name || '').trim();
+        if (!contentStr && !senderStr) continue;
+        const normContent = normalizeKurdishArabic(contentStr);
+        const normCombined = normalizeKurdishArabic(`${contentStr} ${senderStr}`);
+        if (!normCombined) continue;
+
+        let msgScore = 0;
+        const msgTokenHits = [];
+
+        if (normQuery && normContent.includes(normQuery)) {
+          msgScore += 120;
+        } else if (normQuery && normCombined.includes(normQuery)) {
+          msgScore += 80;
+        }
+
+        for (const tok of tokens) {
+          if (normCombined.includes(tok)) {
+            msgTokenHits.push(tok);
+            matchedTokenSet.add(tok);
+          }
+        }
+
+        if (msgTokenHits.length > 0 || msgScore > 0) {
+          const allTokensInSingleMsg = tokens.length > 0 && msgTokenHits.length === tokens.length;
+          if (allTokensInSingleMsg) msgScore += 65;
+          msgScore += msgTokenHits.length * 18;
+          // Prefer real user/teacher conversation messages over boilerplate greetings
+          const isBoilerplate = contentStr.includes('🌸 بەخێربێیت') || contentStr.includes('عَلَيْكُمُ السَّلَامُ');
+          if (!isBoilerplate) msgScore += 10;
+          if (m.sender_type === 'dreamer') msgScore += 6;
+
+          matchedMsgIds.push(Number(m.id));
+          matchedMsgs.push({
+            id: Number(m.id),
+            sender_type: m.sender_type,
+            sender_name: m.sender_name || '',
+            type: m.type || 'text',
+            content: contentStr,
+            snippet: makeSnippet(contentStr, cleanRaw, 125),
+            created_at: Number(m.created_at) || 0,
+            _msgScore: msgScore
+          });
+          score += msgScore;
+        }
+      }
+
+      const matchedAll = (numericIdLookup && sid === numericIdLookup) ||
+        (tokens.length > 0 && tokens.every(t => matchedTokenSet.has(t)));
+
+      if (requireAllTokens && !matchedAll) return null;
+      if (!requireAllTokens && matchedTokenSet.size === 0 && !(numericIdLookup && sid === numericIdLookup)) {
+        return null;
+      }
+
+      if (matchedAll && tokens.length > 1) {
+        score += 50;
+      }
+
+      // Sort snippets by highest relevance first, keeping chronological matchedMsgIds for chat navigation
+      matchedMsgs.sort((a, b) => (b._msgScore - a._msgScore) || (b.created_at - a.created_at));
+      const topSnippets = matchedMsgs.slice(0, 3).map(({ _msgScore, ...rest }) => rest);
+
+      return {
+        ...session,
+        search_score: score,
+        match_count: matchedMsgIds.length || (matchedTokenSet.size > 0 ? 1 : 0),
+        matched_message_ids: matchedMsgIds,
+        matched_messages: topSnippets
+      };
+    };
+
+    const strictResults = [];
+    for (const s of allSessions) {
+      const scored = scoreSession(s, true);
+      if (scored) strictResults.push(scored);
+    }
+
+    if (strictResults.length > 0 || tokens.length <= 1) {
+      strictResults.sort((a, b) => (b.search_score - a.search_score) || ((b.last_activity || 0) - (a.last_activity || 0)));
+      return { sessions: strictResults.slice(0, 150), matchMode: 'exact_all' };
+    }
+
+    const partialResults = [];
+    for (const s of allSessions) {
+      const scored = scoreSession(s, false);
+      if (scored) partialResults.push(scored);
+    }
+    partialResults.sort((a, b) => (b.search_score - a.search_score) || ((b.last_activity || 0) - (a.last_activity || 0)));
+    return { sessions: partialResults.slice(0, 150), matchMode: 'partial' };
   },
   markAnswered(sessionId, staffName, staffRole) {
     const stmt = db.prepare('UPDATE dream_sessions SET answered_by_name = ?, answered_by_role = ?, answered_at = ?, last_activity = ? WHERE id = ?');

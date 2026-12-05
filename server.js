@@ -9414,6 +9414,28 @@ app.get('/api/dream/admin/sessions', authMiddleware, requireDreamManager, (req, 
   }
 });
 
+// 6b. Admin Deep Search Across All Dream Messages & Sessions
+app.get('/api/dream/admin/search', authMiddleware, requireDreamManager, (req, res) => {
+  try {
+    const q = String(req.query.q || '').trim().slice(0, 200);
+    if (!q) {
+      const all = dreamSessions.getAll();
+      return res.json({ sessions: all, query: '', matchMode: 'all', total: all.length, canReply: true });
+    }
+    const result = dreamSessions.searchAdmin(q, req.user && req.user.role ? req.user.role : 'teacher');
+    res.json({
+      sessions: result.sessions,
+      query: q,
+      matchMode: result.matchMode,
+      total: result.sessions.length,
+      canReply: true
+    });
+  } catch (err) {
+    console.error('Dream admin search error:', err);
+    res.status(500).json({ error: 'هەڵە لە گەڕانی خەونەکان' });
+  }
+});
+
 // 7. Admin Get Specific Session Messages (Super Admin, Teacher, and Purple Badge)
 app.get('/api/dream/admin/session/:id/messages', authMiddleware, requireDreamManager, (req, res) => {
   try {
