@@ -26736,12 +26736,29 @@ async function handleLandingQuickDreamSubmit(e) {
 // 2. Poems of Teacher Azad (شیعرەکانی مامۆستا ئازاد)
 let landingPoemsData = [];
 
+function getLandingPoemClientId() {
+  let cid = localStorage.getItem('client_id');
+  if (!cid) {
+    cid = 'client_' + Math.random().toString(36).substring(2) + Date.now();
+    try { localStorage.setItem('client_id', cid); } catch (e) {}
+  }
+  return cid;
+}
+
+function getLandingPoemLikeBtnClass(isLiked) {
+  return isLiked
+    ? 'post-like-btn is-liked flex items-center gap-1 text-[11px] font-black text-rose-700 bg-rose-500/15 hover:bg-rose-500/25 px-2.5 py-1 rounded-xl border border-rose-500/55 ring-1 ring-rose-400/40 transition active:scale-95 cursor-pointer'
+    : 'post-like-btn flex items-center gap-1 text-[11px] font-bold text-[#54371f] hover:text-rose-700 bg-[#fbf7f0]/90 hover:bg-rose-500/10 px-2.5 py-1 rounded-xl border border-[#9c784e]/30 hover:border-rose-400/50 transition active:scale-95 cursor-pointer';
+}
+
 async function loadLandingPoems() {
   const container = document.getElementById('landingPoemsList');
   if (!container) return;
 
   try {
-    const res = await fetch('/api/poems');
+    const res = await fetch('/api/poems', {
+      headers: { 'x-client-id': getLandingPoemClientId() }
+    });
     const data = await res.json();
     if (data.success && Array.isArray(data.poems)) {
       landingPoemsData = data.poems;
@@ -26823,8 +26840,8 @@ ${escapeHtml(poem.content)}
             <button onclick="sharePoem(${poem.id})" class="text-amber-800 hover:text-amber-950 text-xs p-1 rounded transition cursor-pointer" title="هاوبەشکردن / کۆپیکردن">
               <i class="fa-solid fa-share-nodes"></i>
             </button>
-            <button onclick="reactToPoem(${poem.id})" class="flex items-center gap-1 text-[11px] font-black text-rose-600 hover:text-rose-700 bg-rose-50 hover:bg-rose-100/80 px-2.5 py-1 rounded-xl border border-rose-200/80 transition active:scale-95 cursor-pointer">
-              <i class="fa-solid fa-heart text-rose-500 text-[11px]"></i>
+            <button id="btnLikeLandingPoem_${poem.id}" onclick="reactToPoem(${poem.id})" aria-pressed="${poem.user_liked ? 'true' : 'false'}" class="${getLandingPoemLikeBtnClass(Boolean(poem.user_liked))}" title="${poem.user_liked ? 'دڵت لێداوە (کلیک بکە بۆ لابردن)' : 'بەدڵمە'}">
+              <i class="${poem.user_liked ? 'fa-solid fa-heart text-rose-500' : 'fa-regular fa-heart text-[#785336]'} text-[11px]"></i>
               <span id="poemLikesCount_${poem.id}">${poem.likes || 0}</span>
             </button>
           </div>
@@ -27071,15 +27088,29 @@ async function reactToPoem(id) {
     const res = await fetch(`/api/poems/${id}/react`, {
       method: 'POST',
       headers: {
-        'x-client-id': localStorage.getItem('client_id') || ('client_' + Math.random().toString(36).substring(2))
+        'x-client-id': getLandingPoemClientId()
       }
     });
     const data = await res.json();
     if (data && typeof data.likes === 'number') {
       const el = document.getElementById(`poemLikesCount_${id}`);
       if (el) el.innerText = data.likes;
-      const poem = landingPoemsData.find(p => p.id === id);
-      if (poem) poem.likes = data.likes;
+      const poem = landingPoemsData.find(p => Number(p.id) === Number(id));
+      const isLiked = typeof data.liked === 'boolean' ? data.liked : !Boolean(poem && poem.user_liked);
+      if (poem) {
+        poem.likes = data.likes;
+        poem.user_liked = isLiked ? 1 : 0;
+      }
+      const btn = document.getElementById(`btnLikeLandingPoem_${id}`);
+      if (btn) {
+        btn.className = getLandingPoemLikeBtnClass(isLiked);
+        btn.setAttribute('aria-pressed', isLiked ? 'true' : 'false');
+        btn.title = isLiked ? 'دڵت لێداوە (کلیک بکە بۆ لابردن)' : 'بەدڵمە';
+        const icon = btn.querySelector('i');
+        if (icon) {
+          icon.className = isLiked ? 'fa-solid fa-heart text-rose-500 text-[11px]' : 'fa-regular fa-heart text-[#785336] text-[11px]';
+        }
+      }
     }
   } catch (e) {
     console.error('Error reacting to poem:', e);

@@ -3994,10 +3994,22 @@ const classrooms = {
 // ================= POEMS OF TEACHER AZAD HELPERS =================
 
 // ================= STUDENT SHORT ARTICLES HELPERS =================
+function getClientLikedIds(tableName, colName, clientId) {
+  const ids = new Set();
+  if (!clientId) return ids;
+  try {
+    const rows = db.prepare(`SELECT ${colName} as id FROM ${tableName} WHERE client_id = ?`).all(String(clientId));
+    for (const r of rows) ids.add(Number(r.id));
+  } catch (e) {}
+  return ids;
+}
+
 const articlesDb = {
-  getApproved() {
+  getApproved(clientId = null) {
     try {
-      return db.prepare("SELECT * FROM articles WHERE status = 'approved' ORDER BY id DESC").all();
+      const rows = db.prepare("SELECT * FROM articles WHERE status = 'approved' ORDER BY id DESC").all();
+      const likedSet = getClientLikedIds('article_reactions', 'article_id', clientId);
+      return rows.map(r => ({ ...r, user_liked: likedSet.has(Number(r.id)) ? 1 : 0 }));
     } catch (e) {
       return [];
     }
@@ -4099,9 +4111,11 @@ function normalizePoemAlign(val) {
 }
 
 const poemsDb = {
-  getAll() {
+  getAll(clientId = null) {
     try {
-      return db.prepare('SELECT * FROM poems ORDER BY id DESC').all();
+      const rows = db.prepare('SELECT * FROM poems ORDER BY id DESC').all();
+      const likedSet = getClientLikedIds('poem_reactions', 'poem_id', clientId);
+      return rows.map(r => ({ ...r, user_liked: likedSet.has(Number(r.id)) ? 1 : 0 }));
     } catch (e) {
       return [];
     }
@@ -4188,9 +4202,11 @@ function normalizeFaqAlign(val) {
 }
 
 const faqDb = {
-  getAll() {
+  getAll(clientId = null) {
     try {
-      return db.prepare('SELECT * FROM faq_posts ORDER BY id DESC').all();
+      const rows = db.prepare('SELECT * FROM faq_posts ORDER BY id DESC').all();
+      const likedSet = getClientLikedIds('faq_reactions', 'faq_id', clientId);
+      return rows.map(r => ({ ...r, user_liked: likedSet.has(Number(r.id)) ? 1 : 0 }));
     } catch (e) {
       return [];
     }

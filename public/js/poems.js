@@ -108,10 +108,27 @@
     }
   }
 
+  function getPoemClientId() {
+    let cid = localStorage.getItem('client_id');
+    if (!cid) {
+      cid = 'client_' + Math.random().toString(36).substring(2) + Date.now();
+      try { localStorage.setItem('client_id', cid); } catch (e) {}
+    }
+    return cid;
+  }
+
+  function getPoemLikeBtnClass(isLiked) {
+    return isLiked
+      ? 'post-like-btn is-liked px-3.5 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/55 text-rose-700 font-black ring-1 ring-rose-400/40 transition-all active:scale-95 flex items-center gap-1.5 cursor-pointer shadow-sm group'
+      : 'post-like-btn px-3.5 py-1.5 rounded-xl bg-[#fbf7f0]/90 hover:bg-rose-500/10 border border-[#9c784e]/30 hover:border-rose-400/50 text-[#54371f] hover:text-rose-700 font-bold transition-all active:scale-95 flex items-center gap-1.5 cursor-pointer shadow-sm group';
+  }
+
   // Load Poems from API
   async function loadPoems() {
     try {
-      const res = await fetch('/api/poems');
+      const res = await fetch('/api/poems', {
+        headers: { 'x-client-id': getPoemClientId() }
+      });
       const data = await res.json();
       if (data.success && Array.isArray(data.poems)) {
         allPoems = data.poems;
@@ -250,10 +267,11 @@
               <button 
                 onclick="reactToPoem(${poem.id})" 
                 id="btnLikePoem_${poem.id}"
-                class="px-3.5 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-700 font-bold transition-all active:scale-95 flex items-center gap-1.5 cursor-pointer shadow-sm group"
-                title="بەدڵمە"
+                aria-pressed="${poem.user_liked ? 'true' : 'false'}"
+                class="${getPoemLikeBtnClass(Boolean(poem.user_liked))}"
+                title="${poem.user_liked ? 'دڵت لێداوە (کلیک بکە بۆ لابردن)' : 'بەدڵمە'}"
               >
-                <i class="fa-solid fa-heart text-[12px] group-hover:scale-125 transition-transform text-rose-600"></i>
+                <i class="${poem.user_liked ? 'fa-solid fa-heart text-rose-600' : 'fa-regular fa-heart text-[#785336] group-hover:text-rose-600'} text-[12px] group-hover:scale-125 transition-transform"></i>
                 <span id="poemLikes_${poem.id}" class="font-latin text-xs">${poem.likes || 0}</span>
               </button>
             </div>
@@ -282,18 +300,32 @@
   // Like Poem
   window.reactToPoem = async function(id) {
     try {
-      const clientId = localStorage.getItem('client_id') || ('client_' + Math.random().toString(36).substring(2));
-      localStorage.setItem('client_id', clientId);
       const res = await fetch(`/api/poems/${id}/react`, {
         method: 'POST',
-        headers: { 'x-client-id': clientId }
+        headers: { 'x-client-id': getPoemClientId() }
       });
       const data = await res.json();
       if (data && typeof data.likes === 'number') {
         const span = document.getElementById(`poemLikes_${id}`);
         if (span) span.innerText = data.likes;
-        const poem = allPoems.find(p => p.id === id);
-        if (poem) poem.likes = data.likes;
+        const poem = allPoems.find(p => Number(p.id) === Number(id));
+        const isLiked = typeof data.liked === 'boolean' ? data.liked : !Boolean(poem && poem.user_liked);
+        if (poem) {
+          poem.likes = data.likes;
+          poem.user_liked = isLiked ? 1 : 0;
+        }
+        const btn = document.getElementById(`btnLikePoem_${id}`);
+        if (btn) {
+          btn.className = getPoemLikeBtnClass(isLiked);
+          btn.setAttribute('aria-pressed', isLiked ? 'true' : 'false');
+          btn.title = isLiked ? 'دڵت لێداوە (کلیک بکە بۆ لابردن)' : 'بەدڵمە';
+          const icon = btn.querySelector('i');
+          if (icon) {
+            icon.className = isLiked
+              ? 'fa-solid fa-heart text-[12px] text-rose-600 group-hover:scale-125 transition-transform'
+              : 'fa-regular fa-heart text-[12px] text-[#785336] group-hover:text-rose-600 group-hover:scale-125 transition-transform';
+          }
+        }
       }
     } catch (e) {
       console.error('Error liking poem:', e);

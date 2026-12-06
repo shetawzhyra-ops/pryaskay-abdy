@@ -139,13 +139,30 @@
     }
   }
 
+  function getArticleClientId() {
+    let clientId = localStorage.getItem('article_client_id');
+    if (!clientId) {
+      clientId = 'client_' + Math.random().toString(36).substring(2) + Date.now();
+      try { localStorage.setItem('article_client_id', clientId); } catch (e) {}
+    }
+    return clientId;
+  }
+
+  function getArticleLikeBtnClass(isLiked) {
+    return isLiked
+      ? 'post-like-btn is-liked inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/55 text-rose-700 font-black ring-1 ring-rose-400/40 text-xs transition-all active:scale-95 cursor-pointer shadow-sm group'
+      : 'post-like-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#fbf7f0]/90 hover:bg-rose-500/10 border border-[#9c784e]/30 hover:border-rose-400/50 text-[#54371f] hover:text-rose-700 text-xs font-bold transition-all active:scale-95 cursor-pointer shadow-sm group';
+  }
+
   // Load Approved Articles from API
   async function loadArticles() {
     const skeleton = document.getElementById('articlesLoadingSkeleton');
     const emptyState = document.getElementById('articlesEmptyState');
 
     try {
-      const res = await fetch('/api/articles');
+      const res = await fetch('/api/articles', {
+        headers: { 'x-client-id': getArticleClientId() }
+      });
       const data = await res.json();
       if (data.success && Array.isArray(data.articles)) {
         allArticles = data.articles;
@@ -243,10 +260,11 @@
               <button 
                 type="button" 
                 onclick="window.handleLikeArticle(${art.id}, this)"
-                class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-700 text-xs font-bold transition-all active:scale-95 cursor-pointer shadow-sm group"
-                title="پێم باشە"
+                aria-pressed="${art.user_liked ? 'true' : 'false'}"
+                class="${getArticleLikeBtnClass(Boolean(art.user_liked))}"
+                title="${art.user_liked ? 'دڵت لێداوە (کلیک بکە بۆ لابردن)' : 'پێم باشە'}"
               >
-                <i class="fa-solid fa-heart text-[12px] text-rose-600 group-hover:scale-125 transition-transform"></i>
+                <i class="${art.user_liked ? 'fa-solid fa-heart text-rose-600' : 'fa-regular fa-heart text-[#785336] group-hover:text-rose-600'} text-[12px] group-hover:scale-125 transition-transform"></i>
                 <span class="like-count font-latin">${art.likes || 0}</span>
               </button>
 
@@ -305,12 +323,7 @@
   // Like Article
   window.handleLikeArticle = async function(articleId, btnEl) {
     try {
-      let clientId = localStorage.getItem('article_client_id');
-      if (!clientId) {
-        clientId = 'client_' + Math.random().toString(36).substring(2) + Date.now();
-        localStorage.setItem('article_client_id', clientId);
-      }
-
+      const clientId = getArticleClientId();
       const res = await fetch(`/api/articles/${articleId}/react`, {
         method: 'POST',
         headers: {
@@ -322,6 +335,21 @@
       if (data.success) {
         const countEl = btnEl.querySelector('.like-count');
         if (countEl) countEl.innerText = data.likes;
+        const art = allArticles.find(a => Number(a.id) === Number(articleId));
+        const isLiked = typeof data.liked === 'boolean' ? data.liked : !Boolean(art && art.user_liked);
+        if (art) {
+          art.likes = data.likes;
+          art.user_liked = isLiked ? 1 : 0;
+        }
+        btnEl.className = getArticleLikeBtnClass(isLiked);
+        btnEl.setAttribute('aria-pressed', isLiked ? 'true' : 'false');
+        btnEl.title = isLiked ? 'دڵت لێداوە (کلیک بکە بۆ لابردن)' : 'پێم باشە';
+        const icon = btnEl.querySelector('i');
+        if (icon) {
+          icon.className = isLiked
+            ? 'fa-solid fa-heart text-[12px] text-rose-600 group-hover:scale-125 transition-transform'
+            : 'fa-regular fa-heart text-[12px] text-[#785336] group-hover:text-rose-600 group-hover:scale-125 transition-transform';
+        }
         btnEl.classList.add('scale-110');
         setTimeout(() => btnEl.classList.remove('scale-110'), 200);
       }

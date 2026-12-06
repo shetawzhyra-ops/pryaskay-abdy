@@ -51,7 +51,8 @@ function registerFaqRoutes(app, {
   // Public list
   app.get('/api/faq', (req, res) => {
     try {
-      const list = faqDb.getAll();
+      const clientId = req.headers['x-client-id'] || '';
+      const list = faqDb.getAll(clientId);
       res.json({ success: true, faqs: list });
     } catch (err) {
       res.status(500).json({ success: false, error: 'هەڵە لە هێنانی پرسیارە باوەکان' });

@@ -733,3 +733,58 @@ test('Dream admin deep search finds normalized Kurdish/Arabic text inside earlie
     }
   }
 });
+
+test('FAQ /api/faq returns per-client user_liked state matching like/unlike reactions', async () => {
+  initDb();
+  const ts = Date.now();
+  const clientA = `client_like_a_${ts}`;
+  const clientB = `client_like_b_${ts}`;
+  let faqId = null;
+  try {
+    const ins = db.prepare(
+      'INSERT INTO faq_posts (title, content, author, likes, created_at) VALUES (?, ?, ?, 0, ?)'
+    ).run(`پرسیاری تێستی دڵ ${ts}`, 'وەڵامی تێست', 'م. ئازاد', ts);
+    faqId = Number(ins.lastInsertRowid);
+
+    // Initially neither client has liked
+    const initRes = await fetch(`${BASE_URL}/api/faq`, { headers: { 'x-client-id': clientA } });
+    assert.equal(initRes.status, 200);
+    const initData = await initRes.json();
+    const rowA0 = initData.faqs.find(f => Number(f.id) === faqId);
+    assert.ok(rowA0);
+    assert.equal(rowA0.user_liked, 0);
+
+    // Client A likes -> liked=true, likes=1; Client A GET shows user_liked=1, Client B GET shows user_liked=0
+    const react1 = await fetch(`${BASE_URL}/api/faq/${faqId}/react`, {
+      method: 'POST',
+      headers: { 'x-client-id': clientA }
+    });
+    assert.equal(react1.status, 200);
+    const r1 = await react1.json();
+    assert.equal(r1.liked, true);
+    assert.equal(r1.likes, 1);
+
+    const afterA = await (await fetch(`${BASE_URL}/api/faq`, { headers: { 'x-client-id': clientA } })).json();
+    assert.equal(afterA.faqs.find(f => Number(f.id) === faqId).user_liked, 1);
+
+    const afterB = await (await fetch(`${BASE_URL}/api/faq`, { headers: { 'x-client-id': clientB } })).json();
+    assert.equal(afterB.faqs.find(f => Number(f.id) === faqId).user_liked, 0);
+
+    // Client A unlikes -> liked=false, likes=0, user_liked=0
+    const react2 = await fetch(`${BASE_URL}/api/faq/${faqId}/react`, {
+      method: 'POST',
+      headers: { 'x-client-id': clientA }
+    });
+    const r2 = await react2.json();
+    assert.equal(r2.liked, false);
+    assert.equal(r2.likes, 0);
+
+    const finalA = await (await fetch(`${BASE_URL}/api/faq`, { headers: { 'x-client-id': clientA } })).json();
+    assert.equal(finalA.faqs.find(f => Number(f.id) === faqId).user_liked, 0);
+  } finally {
+    if (faqId) {
+      db.prepare('DELETE FROM faq_reactions WHERE faq_id = ?').run(faqId);
+      db.prepare('DELETE FROM faq_posts WHERE id = ?').run(faqId);
+    }
+  }
+});

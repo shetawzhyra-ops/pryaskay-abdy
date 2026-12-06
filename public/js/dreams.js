@@ -630,20 +630,22 @@
             <div class="flex items-center gap-2 flex-wrap">
               <button 
                 type="button" 
-                class="dream-react-pill px-3.5 py-1.5 rounded-full bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-700 transition-all active:scale-95 inline-flex items-center gap-1.5 cursor-pointer shadow-sm group ${post.user_reaction === 'heart' ? 'ring-2 ring-rose-400/50 font-black' : 'font-bold'}"
+                class="dream-react-pill px-3.5 py-1.5 rounded-full transition-all active:scale-95 inline-flex items-center gap-1.5 cursor-pointer shadow-sm group ${post.user_reaction === 'heart' ? 'is-liked bg-rose-500/18 border border-rose-500/60 text-rose-700 ring-2 ring-rose-400/50 font-black' : 'bg-[#fbf7f0]/90 hover:bg-rose-500/10 border border-[#9c784e]/30 hover:border-rose-400/50 text-[#54371f] hover:text-rose-700 font-bold'}"
                 data-reaction="heart"
                 data-post-id="${post.id}"
+                aria-pressed="${post.user_reaction === 'heart' ? 'true' : 'false'}"
                 title="${escapeHtml(d.reactionHeart || 'دڵ')}"
               >
-                <i class="fa-solid fa-heart text-[12px] text-rose-600 group-hover:scale-125 transition-transform"></i>
+                <i class="${post.user_reaction === 'heart' ? 'fa-solid fa-heart text-rose-600' : 'fa-regular fa-heart text-[#785336] group-hover:text-rose-600'} text-[12px] group-hover:scale-125 transition-transform"></i>
                 <span class="font-latin text-xs">${post.reactions_heart || 0}</span>
               </button>
 
               <button 
                 type="button" 
-                class="dream-react-pill px-3.5 py-1.5 rounded-full transition-all active:scale-95 inline-flex items-center gap-1.5 cursor-pointer shadow-sm group ${post.user_reaction === 'dua' ? 'bg-[#d7ebdf] border border-[#4a7c5e]/55 text-[#1e5237] ring-2 ring-[#5f8f72]/40 font-black' : 'bg-[#e8f3ec] hover:bg-[#d7ebdf] border border-[#5f8f72]/35 text-[#2d6245] font-bold'}"
+                class="dream-react-pill px-3.5 py-1.5 rounded-full transition-all active:scale-95 inline-flex items-center gap-1.5 cursor-pointer shadow-sm group ${post.user_reaction === 'dua' ? 'is-liked bg-[#d7ebdf] border border-[#4a7c5e]/55 text-[#1e5237] ring-2 ring-[#5f8f72]/40 font-black' : 'bg-[#fbf7f0]/90 hover:bg-[#e8f3ec] border border-[#9c784e]/30 hover:border-[#5f8f72]/45 text-[#54371f] hover:text-[#2d6245] font-bold'}"
                 data-reaction="dua"
                 data-post-id="${post.id}"
+                aria-pressed="${post.user_reaction === 'dua' ? 'true' : 'false'}"
                 title="${escapeHtml(d.reactionDua || 'دوعا')}"
               >
                 <span class="text-[13px] leading-none group-hover:scale-125 transition-transform">🤲</span>
@@ -652,12 +654,13 @@
 
               <button 
                 type="button" 
-                class="dream-react-pill px-3.5 py-1.5 rounded-full transition-all active:scale-95 inline-flex items-center gap-1.5 cursor-pointer shadow-sm group ${post.user_reaction === 'like' ? 'bg-[#fae9cc] border border-amber-600/60 text-[#78350f] ring-2 ring-amber-500/40 font-black' : 'bg-[#fbf7f0] hover:bg-[#f2e4ce] border border-[#9c784e]/35 text-[#85430e] font-bold'}"
+                class="dream-react-pill px-3.5 py-1.5 rounded-full transition-all active:scale-95 inline-flex items-center gap-1.5 cursor-pointer shadow-sm group ${post.user_reaction === 'like' ? 'is-liked bg-[#fae9cc] border border-amber-600/60 text-[#78350f] ring-2 ring-amber-500/40 font-black' : 'bg-[#fbf7f0]/90 hover:bg-[#f2e4ce] border border-[#9c784e]/30 text-[#54371f] hover:text-[#85430e] font-bold'}"
                 data-reaction="like"
                 data-post-id="${post.id}"
+                aria-pressed="${post.user_reaction === 'like' ? 'true' : 'false'}"
                 title="${escapeHtml(d.reactionLike || 'بەدڵمە')}"
               >
-                <i class="fa-solid fa-thumbs-up text-[12px] text-[#b45309] group-hover:scale-125 transition-transform"></i>
+                <i class="${post.user_reaction === 'like' ? 'fa-solid fa-thumbs-up text-[#b45309]' : 'fa-regular fa-thumbs-up text-[#785336] group-hover:text-[#b45309]'} text-[12px] group-hover:scale-125 transition-transform"></i>
                 <span class="font-latin text-xs">${post.reactions_like || 0}</span>
               </button>
             </div>

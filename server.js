@@ -295,7 +295,8 @@ app.get('/api/sections', (req, res) => {
 // ================= POEMS OF M. AZAD (تایبەت بە شیعرەکانی مامۆستا ئازاد) =================
 app.get('/api/poems', (req, res) => {
   try {
-    const list = poemsDb.getAll();
+    const clientId = req.headers['x-client-id'] || '';
+    const list = poemsDb.getAll(clientId);
     res.json({ success: true, poems: list });
   } catch (err) {
     res.status(500).json({ success: false, error: 'هەڵە لە هێنانی شیعرەکان' });
@@ -482,7 +483,8 @@ app.post('/api/poems/:id/react', (req, res) => {
 // 1. Get all approved articles (Public)
 app.get('/api/articles', (req, res) => {
   try {
-    const list = articlesDb.getApproved();
+    const clientId = req.headers['x-client-id'] || '';
+    const list = articlesDb.getApproved(clientId);
     res.json({ success: true, articles: list });
   } catch (err) {
     console.error('Error fetching articles:', err);

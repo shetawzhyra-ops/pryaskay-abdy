@@ -1510,6 +1510,45 @@ html.dark #faqSearchInput::placeholder {
   color: #94a3b8 !important;
 }
 
+/* Post Heart / Like & Reaction States Across All Public Pages (Dark Mode) */
+html.dark :is(#faqFeed, #poemsFeed, #articlesFeed, #dreamPostsFeed) .post-like-btn:not(.is-liked),
+html.dark #dreamPostsFeed .dream-react-pill:not(.is-liked) {
+  background: rgba(24, 39, 31, 0.95) !important;
+  border-color: rgba(245, 158, 11, 0.28) !important;
+  color: #cbd5e1 !important;
+  box-shadow: none !important;
+}
+
+html.dark :is(#faqFeed, #poemsFeed, #articlesFeed, #dreamPostsFeed) .post-like-btn:not(.is-liked) i,
+html.dark #dreamPostsFeed .dream-react-pill:not(.is-liked) i {
+  color: #cbd5e1 !important;
+}
+
+html.dark :is(#faqFeed, #poemsFeed, #articlesFeed, #dreamPostsFeed) .post-like-btn.is-liked,
+html.dark #dreamPostsFeed .dream-react-pill.is-liked[data-reaction="heart"] {
+  background: rgba(225, 29, 72, 0.24) !important;
+  border-color: rgba(251, 113, 133, 0.70) !important;
+  color: #fda4af !important;
+  box-shadow: 0 0 0 2px rgba(244, 63, 94, 0.25) !important;
+}
+
+html.dark :is(#faqFeed, #poemsFeed, #articlesFeed, #dreamPostsFeed) .post-like-btn.is-liked i,
+html.dark #dreamPostsFeed .dream-react-pill.is-liked[data-reaction="heart"] i {
+  color: #f43f5e !important;
+}
+
+html.dark #dreamPostsFeed .dream-react-pill.is-liked[data-reaction="dua"] {
+  background: rgba(16, 185, 129, 0.22) !important;
+  border-color: rgba(52, 211, 153, 0.65) !important;
+  color: #6ee7b7 !important;
+}
+
+html.dark #dreamPostsFeed .dream-react-pill.is-liked[data-reaction="like"] {
+  background: rgba(245, 158, 11, 0.22) !important;
+  border-color: rgba(251, 191, 36, 0.65) !important;
+  color: #fde68a !important;
+}
+
 html.dark main :is(#poemsFeed, #faqFeed, #articlesFeed, #dreamPostsFeed) :is(.bg-\[\#fbf7f0\]\/90, .bg-\[\#fbf7f0\], [class*="fbf7f0"], .fb-post-dream-box, .fb-post-interpretation-box, .fb-post-text-box) {
   background: rgba(14, 24, 18, 0.94) !important;
   border-color: rgba(245, 158, 11, 0.24) !important;

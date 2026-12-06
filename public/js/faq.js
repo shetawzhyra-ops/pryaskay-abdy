@@ -18,7 +18,7 @@
       label: 'شێوەزار: سۆرانی',
       back: 'گەڕانەوە بۆ سەرەکی',
       title: 'وەڵامی پرسیارە باوەکان',
-      subtitle: 'وەڵامی ڕوون و زانستی بۆ گرنگترین پرسیارە دووبارەبووەکان دەربارەی تەعبیری خەون، شەرع و ڕێنماییەکانی پریاسکەی عەبدی.',
+      subtitle: 'وەڵامی ڕوون و زانستی بۆ گرنگترین پرسیارە دووبارەبووەکان دەربارەی تەعبیری خەون، شەرع و ڕێنماییەکانی پریاسکە.',
       countSuffix: 'پرسیار',
       qPrefix: 'پرسیاری'
     },
@@ -200,9 +200,43 @@
     } catch (e) {}
   }
 
+  function getFaqClientId() {
+    let cid = localStorage.getItem('client_id');
+    if (!cid) {
+      cid = 'client_' + Math.random().toString(36).substring(2) + Date.now();
+      try { localStorage.setItem('client_id', cid); } catch (e) {}
+    }
+    return cid;
+  }
+
+  function getFaqLikeBtnClass(isLiked) {
+    return isLiked
+      ? 'post-like-btn is-liked px-3 py-1 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/55 text-rose-700 font-black ring-1 ring-rose-400/40 transition-all active:scale-95 flex items-center gap-1.5 cursor-pointer shadow-sm group'
+      : 'post-like-btn px-3 py-1 rounded-xl bg-[#fbf7f0]/90 hover:bg-rose-500/10 border border-[#9c784e]/30 hover:border-rose-400/50 text-[#54371f] hover:text-rose-700 font-bold transition-all active:scale-95 flex items-center gap-1.5 cursor-pointer shadow-sm group';
+  }
+
+  function syncFaqLikeBtnVisual(btn, isLiked, likesCount) {
+    if (!btn) return;
+    btn.className = getFaqLikeBtnClass(Boolean(isLiked));
+    btn.setAttribute('aria-pressed', isLiked ? 'true' : 'false');
+    btn.title = isLiked ? 'دڵت لێداوە (کلیک بکە بۆ لابردن)' : 'بەدڵمە';
+    const icon = btn.querySelector('i');
+    if (icon) {
+      icon.className = isLiked
+        ? 'fa-solid fa-heart text-[12px] text-rose-600 group-hover:scale-125 transition-transform'
+        : 'fa-regular fa-heart text-[12px] text-[#785336] group-hover:text-rose-600 group-hover:scale-125 transition-transform';
+    }
+    if (typeof likesCount === 'number') {
+      const span = btn.querySelector('[id^="faqLikes_"]');
+      if (span) span.innerText = likesCount;
+    }
+  }
+
   async function loadFaqs() {
     try {
-      const res = await fetch('/api/faq');
+      const res = await fetch('/api/faq', {
+        headers: { 'x-client-id': getFaqClientId() }
+      });
       const data = await res.json();
       if (data.success && Array.isArray(data.faqs)) {
         allFaqs = data.faqs;
@@ -383,10 +417,11 @@
                   type="button"
                   onclick="reactToFaq(${faq.id})"
                   id="btnLikeFaq_${faq.id}"
-                  class="px-3 py-1 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-700 font-bold transition-all active:scale-95 flex items-center gap-1.5 cursor-pointer shadow-sm group"
-                  title="بەدڵمە"
+                  aria-pressed="${faq.user_liked ? 'true' : 'false'}"
+                  class="${getFaqLikeBtnClass(Boolean(faq.user_liked))}"
+                  title="${faq.user_liked ? 'دڵت لێداوە (کلیک بکە بۆ لابردن)' : 'بەدڵمە'}"
                 >
-                  <i class="fa-solid fa-heart text-[12px] group-hover:scale-125 transition-transform text-rose-600"></i>
+                  <i class="${faq.user_liked ? 'fa-solid fa-heart text-rose-600' : 'fa-regular fa-heart text-[#785336] group-hover:text-rose-600'} text-[12px] group-hover:scale-125 transition-transform"></i>
                   <span id="faqLikes_${faq.id}" class="font-latin text-xs">${faq.likes || 0}</span>
                 </button>
               </div>
@@ -416,18 +451,20 @@
 
   window.reactToFaq = async function(id) {
     try {
-      const clientId = localStorage.getItem('client_id') || ('client_' + Math.random().toString(36).substring(2));
-      localStorage.setItem('client_id', clientId);
       const res = await fetch(`/api/faq/${id}/react`, {
         method: 'POST',
-        headers: { 'x-client-id': clientId }
+        headers: { 'x-client-id': getFaqClientId() }
       });
       const data = await res.json();
       if (data && typeof data.likes === 'number') {
-        const span = document.getElementById(`faqLikes_${id}`);
-        if (span) span.innerText = data.likes;
+        const btn = document.getElementById(`btnLikeFaq_${id}`);
         const faq = allFaqs.find(f => Number(f.id) === Number(id));
-        if (faq) faq.likes = data.likes;
+        const isLiked = typeof data.liked === 'boolean' ? data.liked : !Boolean(faq && faq.user_liked);
+        if (faq) {
+          faq.likes = data.likes;
+          faq.user_liked = isLiked ? 1 : 0;
+        }
+        syncFaqLikeBtnVisual(btn, isLiked, data.likes);
       }
     } catch (e) {
       console.error('Error liking FAQ:', e);
@@ -439,7 +476,7 @@
     if (!faq) return;
     const directUrl = `${window.location.origin}/faq?id=${faq.id}`;
     const bodyPart = faq.content ? `\n\n${faq.content}` : '';
-    const shareText = `❓ ${faq.title}${bodyPart}\n\n✍️ ${faq.author || 'م. ئازاد'}\n🌐 پریاسکەی عەبدی: ${directUrl}`;
+    const shareText = `❓ ${faq.title}${bodyPart}\n\n✍️ ${faq.author || 'م. ئازاد'}\n🌐 پریاسکە: ${directUrl}`;
     if (navigator.clipboard) {
       navigator.clipboard.writeText(shareText).then(() => {
         showToast('دەق و لینکی وەڵامەکە کۆپی کرا بۆ کلیپبۆرد 📋');
