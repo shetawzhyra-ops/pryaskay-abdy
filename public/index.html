@@ -1806,9 +1806,9 @@ background: rgba(56, 189, 248, 0.85);
 <!-- Experimental Modern Heritage Landing Style (Non-color-changing, clean revertable) -->
   <link id="landingHeritageTestCss" rel="stylesheet" href="/css/landing-heritage-test.css?v=22.0&t=1798200000">
   <!-- Inside Application Modern Heritage / Manuscript Luxe Style -->
-  <link id="appHeritageCss" rel="stylesheet" href="/css/app-heritage.css?v=27.0&t=1798800000">
+  <link id="appHeritageCss" rel="stylesheet" href="/css/app-heritage.css?v=28.0&t=1799200000">
   <!-- Inside Application Nocturnal Emerald-Obsidian Dark Mode -->
-  <link id="appDarkThemeCss" rel="stylesheet" href="/css/app-dark-theme.css?v=20.0&t=1799100000">
+  <link id="appDarkThemeCss" rel="stylesheet" href="/css/app-dark-theme.css?v=21.0&t=1799200000">
 </head>
 <body class="light-theme light-mode bg-slate-950 text-slate-100 min-h-screen flex flex-col antialiased selection:bg-amber-400 selection:text-slate-950 in-landing">
 <!-- ================= QURANIC AYAH INTRO SPLASH ================= -->
@@ -5853,6 +5853,7 @@ class="w-full bg-slate-800/90 border border-slate-700/70 rounded-xl pr-8 pl-3 py
 <span>خەونی لێکدراوە:</span>
 <span id="dreamAdminInterpretedCountNum" class="font-mono font-bold text-white">0</span>
 </span>
+<span id="dreamAdminConsentBadge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-black items-center gap-1 shadow-sm shrink-0"></span>
 </div>
 <div id="dreamAdminProfileMeta" class="hidden flex items-center gap-1 flex-wrap mt-1 text-[10px]"></div>
 <span id="dreamAdminChatStatus" class="text-[10px] text-slate-400 block truncate mt-0.5">کاتی دەستپێکردن</span>
@@ -5922,6 +5923,9 @@ class="w-full bg-slate-800/90 border border-slate-700/70 rounded-xl pr-8 pl-3 py
 <div id="dreamAdminInputBar" class="p-2 sm:p-3 bg-[#eee0cc] dark:bg-slate-900 border-t border-[#9c784e]/30 dark:border-slate-800 flex items-end gap-1.5 sm:gap-2 w-full min-w-0 box-border shrink-0">
 <button id="dreamAdminMicBtn" type="button" onclick="toggleDreamVoiceRecording(true)" class="w-10 h-10 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-800 dark:text-amber-300 border border-amber-500/40 flex items-center justify-center text-sm transition active:scale-95 shrink-0 cursor-pointer" title="تۆمارکردنی ڤۆیس">
 <i class="fa-solid fa-microphone"></i>
+</button>
+<button id="dreamAdminConsentReqBtn" type="button" onclick="sendDreamPublishConsentRequest()" class="w-10 h-10 rounded-xl flex items-center justify-center text-sm transition active:scale-95 shrink-0 cursor-pointer" title="داواکردنی مۆڵەتی بڵاوکردنەوەی خەون بە بێ ناوهێنان">
+<i class="fa-solid fa-file-signature"></i>
 </button>
 <textarea 
 id="dreamAdminTextInput" 
@@ -8588,7 +8592,7 @@ class="w-full bg-slate-950/80 border border-slate-700 rounded-xl px-3 py-2 text-
 <!-- Shared Poem Media Helper -->
 <script src="/js/poem-media.js?v=5.0&t=1798800000"></script>
 <!-- Main Application Logic -->
-<script src="/js/app.js?v=170.0&t=1799100000"></script>
+<script src="/js/app.js?v=171.0&t=1799200000"></script>
 <!-- Store Compliance (Account Deletion, UGC Report & User Blocking) -->
 <script src="/js/compliance.js?v=1.0&t=1796090000"></script>
   <!-- PWA & Android App Installation Controller -->

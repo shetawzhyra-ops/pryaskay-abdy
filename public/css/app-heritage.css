@@ -1979,6 +1979,86 @@ html:not(.dark) #dreamAdminBackBtn {
   }
 }
 
+/* Dream Anonymous Publish Consent Card (Distinct Emerald-Teal Card in Light Mode) */
+#dreamAdminConsentReqBtn {
+  background: rgba(13, 148, 136, 0.14) !important;
+  border: 1px solid rgba(13, 148, 136, 0.44) !important;
+  color: #0f766e !important;
+}
+
+#dreamAdminConsentReqBtn:hover {
+  background: rgba(13, 148, 136, 0.24) !important;
+}
+
+@media (max-width: 480px) {
+  #dreamAdminInputBar > button {
+    width: 2.25rem !important;
+    height: 2.25rem !important;
+  }
+}
+
+.dream-consent-card {
+  background: linear-gradient(145deg, #e7f7ef 0%, #d1ecdf 100%) !important;
+  border: 1.5px solid #2d8a61 !important;
+  color: #0e3a27 !important;
+  box-shadow: 0 10px 26px -10px rgba(15, 118, 110, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.72) !important;
+}
+
+.dream-consent-card .dream-consent-tag {
+  background: rgba(13, 148, 136, 0.16) !important;
+  color: #0f5f57 !important;
+  border: 1px solid rgba(13, 148, 136, 0.36) !important;
+}
+
+.dream-consent-card .dream-consent-prompt-text {
+  color: #0e3a27 !important;
+  -webkit-text-fill-color: #0e3a27 !important;
+}
+
+.dream-consent-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.7rem;
+  border-radius: 0.75rem;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.dream-consent-pill.is-pending {
+  background: rgba(245, 158, 11, 0.16) !important;
+  border: 1px solid rgba(217, 119, 6, 0.42) !important;
+  color: #92400e !important;
+}
+
+.dream-consent-pill.is-agreed {
+  background: rgba(5, 150, 105, 0.18) !important;
+  border: 1px solid rgba(5, 150, 105, 0.48) !important;
+  color: #065f46 !important;
+}
+
+.dream-consent-pill.is-declined {
+  background: rgba(225, 29, 72, 0.14) !important;
+  border: 1px solid rgba(225, 29, 72, 0.42) !important;
+  color: #9f1239 !important;
+}
+
+.dream-consent-accept-btn {
+  background: linear-gradient(135deg, #059669 0%, #047857 100%) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.35) !important;
+}
+
+.dream-consent-decline-btn {
+  background: rgba(255, 255, 255, 0.85) !important;
+  color: #9f1239 !important;
+  border: 1px solid rgba(225, 29, 72, 0.42) !important;
+}
+
+.dream-consent-decline-btn:hover {
+  background: #ffe4e6 !important;
+}
+
 /* Native Mobile / Capacitor iOS & Android Safe-Area Insets */
 @supports (padding-top: env(safe-area-inset-top)) {
   #mainApp > header,

@@ -590,6 +590,9 @@ function initDb() {
   try { db.exec("ALTER TABLE dream_sessions ADD COLUMN answered_by_name TEXT DEFAULT NULL"); } catch (e) {}
   try { db.exec("ALTER TABLE dream_sessions ADD COLUMN answered_by_role TEXT DEFAULT NULL"); } catch (e) {}
   try { db.exec("ALTER TABLE dream_sessions ADD COLUMN answered_at INTEGER DEFAULT NULL"); } catch (e) {}
+  try { db.exec("ALTER TABLE dream_sessions ADD COLUMN publish_consent TEXT DEFAULT NULL"); } catch (e) {}
+  try { db.exec("ALTER TABLE dream_sessions ADD COLUMN publish_consent_at INTEGER DEFAULT NULL"); } catch (e) {}
+  try { db.exec("ALTER TABLE dream_messages ADD COLUMN consent_status TEXT DEFAULT NULL"); } catch (e) {}
   try { db.exec("ALTER TABLE poems ADD COLUMN image_url TEXT NOT NULL DEFAULT ''"); } catch (e) {}
   try { db.exec("ALTER TABLE poems ADD COLUMN video_url TEXT NOT NULL DEFAULT ''"); } catch (e) {}
   try { db.exec("ALTER TABLE poems ADD COLUMN audio_url TEXT NOT NULL DEFAULT ''"); } catch (e) {}
@@ -2317,6 +2320,12 @@ const dreamSessions = {
   delete(sessionId) {
     db.prepare('DELETE FROM dream_messages WHERE session_id = ?').run(sessionId);
     return db.prepare('DELETE FROM dream_sessions WHERE id = ?').run(sessionId);
+  },
+  setPublishConsent(sessionId, status) {
+    const now = Date.now();
+    const stmt = db.prepare('UPDATE dream_sessions SET publish_consent = ?, publish_consent_at = ?, last_activity = ? WHERE id = ?');
+    stmt.run(status, now, now, sessionId);
+    return this.findById(sessionId);
   }
 };
 
@@ -2357,13 +2366,13 @@ function getDreamTeacherAlias(senderName) {
 }
 
 const dreamMessages = {
-  create(sessionId, senderType, senderName, content, type = 'text', attachmentUrl = null, isSecretRecording = 0) {
+  create(sessionId, senderType, senderName, content, type = 'text', attachmentUrl = null, isSecretRecording = 0, consentStatus = null) {
     const now = Date.now();
     const stmt = db.prepare(`
-      INSERT INTO dream_messages (session_id, sender_type, sender_name, content, type, attachment_url, is_secret_recording, created_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+      INSERT INTO dream_messages (session_id, sender_type, sender_name, content, type, attachment_url, is_secret_recording, consent_status, created_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
     `);
-    const res = stmt.run(sessionId, senderType, senderName, content, type, attachmentUrl, isSecretRecording, now);
+    const res = stmt.run(sessionId, senderType, senderName, content, type, attachmentUrl, isSecretRecording, consentStatus, now);
     dreamSessions.updateActivity(sessionId);
     return {
       id: Number(res.lastInsertRowid),
@@ -2374,8 +2383,18 @@ const dreamMessages = {
       type,
       attachment_url: attachmentUrl,
       is_secret_recording: isSecretRecording,
+      consent_status: consentStatus,
       created_at: now
     };
+  },
+  updateConsentStatus(sessionId, messageId, status) {
+    const target = this.findById(messageId);
+    if (!target || Number(target.session_id) !== Number(sessionId) || target.type !== 'publish_consent') {
+      return null;
+    }
+    db.prepare("UPDATE dream_messages SET consent_status = ? WHERE session_id = ? AND type = 'publish_consent' AND (id = ? OR consent_status = 'pending' OR consent_status IS NULL)")
+      .run(status, sessionId, messageId);
+    return this.findById(messageId);
   },
   hasAutoQuestions(sessionId) {
     try {

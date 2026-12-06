@@ -788,3 +788,102 @@ test('FAQ /api/faq returns per-client user_liked state matching like/unlike reac
     }
   }
 });
+
+test('Dream publish consent workflow allows staff request and dreamer agreed/declined response with full access control', async () => {
+  initDb();
+  const ts = Date.now();
+  const createdUserIds = [];
+  const createdSessionIds = [];
+  const ins = db.prepare(
+    "INSERT INTO users (username, full_name, password_hash, gender, role, status, created_at) VALUES (?, ?, 'hash', 'male', ?, 'approved', ?)"
+  );
+  try {
+    let azadUser = db.prepare("SELECT * FROM users WHERE lower(trim(username)) = 'azad' OR id = 6 LIMIT 1").get();
+    if (!azadUser) {
+      const azadId = Number(ins.run('azad', 'ئازادی موعەبیر', 'super_admin', ts).lastInsertRowid);
+      createdUserIds.push(azadId);
+      azadUser = db.prepare('SELECT * FROM users WHERE id = ?').get(azadId);
+    }
+
+    const studentId = Number(ins.run(`student_consent_${ts}`, 'تاقیکردنەوە', 'student', ts).lastInsertRowid);
+    createdUserIds.push(studentId);
+    const student = db.prepare('SELECT * FROM users WHERE id = ?').get(studentId);
+
+    const jwtSecret = process.env.JWT_SECRET || 'seereen_group_chat_super_secret_key_2026';
+    const azadToken = jwt.sign({ id: azadUser.id, username: azadUser.username, role: azadUser.role }, jwtSecret, { expiresIn: '1h' });
+    const studentToken = jwt.sign({ id: student.id, username: student.username, role: student.role }, jwtSecret, { expiresIn: '1h' });
+
+    const dreamToken = `consent_tok_${ts}`;
+    const session = dreamSessions.create(dreamToken, `هیوا_${ts}`, 'male', { age: 30, city: 'هەولێر', profession: 'مامۆستا' });
+    const sid = Number(session.id);
+    createdSessionIds.push(sid);
+    dreamMessages.create(sid, 'dreamer', `هیوا_${ts}`, 'پەیامی دەنگی', 'voice', '/uploads/fake.webm');
+
+    // Guest / regular student denied from requesting consent
+    assert.equal((await fetch(`${BASE_URL}/api/dream/admin/session/${sid}/request-publish-consent`, { method: 'POST' })).status, 401);
+    assert.equal((await fetch(`${BASE_URL}/api/dream/admin/session/${sid}/request-publish-consent`, {
+      method: 'POST',
+      headers: { 'Authorization': `Bearer ${studentToken}` }
+    })).status, 403);
+
+    // Admin requests publish consent
+    const reqRes = await fetch(`${BASE_URL}/api/dream/admin/session/${sid}/request-publish-consent`, {
+      method: 'POST',
+      headers: { 'Authorization': `Bearer ${azadToken}` }
+    });
+    assert.equal(reqRes.status, 200);
+    const reqData = await reqRes.json();
+    assert.equal(reqData.success, true);
+    assert.equal(reqData.publish_consent, 'pending');
+    assert.equal(reqData.message.type, 'publish_consent');
+    assert.ok(reqData.message.content.includes('بڵاو بکەینەوە بە نوسین بۆ سوودی گشتی'));
+
+    // Unauthenticated dreamer denied
+    assert.equal((await fetch(`${BASE_URL}/api/dream/consent`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ messageId: reqData.message.id, decision: 'agreed' })
+    })).status, 401);
+
+    // Invalid decision rejected
+    assert.equal((await fetch(`${BASE_URL}/api/dream/consent`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-dream-token': dreamToken },
+      body: JSON.stringify({ messageId: reqData.message.id, decision: 'maybe' })
+    })).status, 400);
+
+    // Dreamer agrees -> reflected on both dreamer session and admin messages
+    const agreeRes = await fetch(`${BASE_URL}/api/dream/consent`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-dream-token': dreamToken },
+      body: JSON.stringify({ messageId: reqData.message.id, decision: 'agreed' })
+    });
+    assert.equal(agreeRes.status, 200);
+    assert.equal((await agreeRes.json()).publish_consent, 'agreed');
+
+    const adminMsgsRes = await (await fetch(`${BASE_URL}/api/dream/admin/session/${sid}/messages`, {
+      headers: { 'Authorization': `Bearer ${azadToken}` }
+    })).json();
+    assert.equal(adminMsgsRes.session.publish_consent, 'agreed');
+    assert.equal(adminMsgsRes.messages.find(m => Number(m.id) === Number(reqData.message.id)).consent_status, 'agreed');
+
+    // Declined flow also persists accurately
+    const declineRes = await fetch(`${BASE_URL}/api/dream/consent`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-dream-token': dreamToken },
+      body: JSON.stringify({ messageId: reqData.message.id, decision: 'declined' })
+    });
+    assert.equal(declineRes.status, 200);
+    assert.equal((await declineRes.json()).publish_consent, 'declined');
+    const afterDecline = dreamSessions.findById(sid);
+    assert.equal(afterDecline.publish_consent, 'declined');
+  } finally {
+    for (const sid of createdSessionIds) {
+      db.prepare('DELETE FROM dream_messages WHERE session_id = ?').run(Number(sid));
+      db.prepare('DELETE FROM dream_sessions WHERE id = ?').run(Number(sid));
+    }
+    for (const id of createdUserIds) {
+      db.prepare('DELETE FROM users WHERE id = ?').run(Number(id));
+    }
+  }
+});

@@ -1549,6 +1549,59 @@ html.dark #dreamPostsFeed .dream-react-pill.is-liked[data-reaction="like"] {
   color: #fde68a !important;
 }
 
+/* Dream Anonymous Publish Consent Card (Dark Mode) */
+html.dark #dreamAdminConsentReqBtn {
+  background: rgba(20, 184, 166, 0.18) !important;
+  border: 1px solid rgba(45, 212, 191, 0.44) !important;
+  color: #5eead4 !important;
+}
+
+html.dark #dreamAdminConsentReqBtn:hover {
+  background: rgba(20, 184, 166, 0.30) !important;
+}
+
+html.dark .dream-consent-card {
+  background: linear-gradient(145deg, #0d2b22 0%, #091f18 100%) !important;
+  border: 1.5px solid rgba(52, 211, 153, 0.50) !important;
+  color: #ecfdf5 !important;
+  box-shadow: 0 12px 28px -10px rgba(0, 0, 0, 0.6) !important;
+}
+
+html.dark .dream-consent-card .dream-consent-tag {
+  background: rgba(20, 184, 166, 0.22) !important;
+  color: #5eead4 !important;
+  border-color: rgba(45, 212, 191, 0.38) !important;
+}
+
+html.dark .dream-consent-card .dream-consent-prompt-text {
+  color: #ecfdf5 !important;
+  -webkit-text-fill-color: #ecfdf5 !important;
+}
+
+html.dark .dream-consent-pill.is-pending {
+  background: rgba(245, 158, 11, 0.18) !important;
+  border-color: rgba(251, 191, 36, 0.45) !important;
+  color: #fde68a !important;
+}
+
+html.dark .dream-consent-pill.is-agreed {
+  background: rgba(16, 185, 129, 0.22) !important;
+  border-color: rgba(52, 211, 153, 0.55) !important;
+  color: #6ee7b7 !important;
+}
+
+html.dark .dream-consent-pill.is-declined {
+  background: rgba(225, 29, 72, 0.22) !important;
+  border-color: rgba(251, 113, 133, 0.52) !important;
+  color: #fda4af !important;
+}
+
+html.dark .dream-consent-decline-btn {
+  background: rgba(136, 19, 55, 0.45) !important;
+  color: #fecdd3 !important;
+  border-color: rgba(251, 113, 133, 0.48) !important;
+}
+
 html.dark main :is(#poemsFeed, #faqFeed, #articlesFeed, #dreamPostsFeed) :is(.bg-\[\#fbf7f0\]\/90, .bg-\[\#fbf7f0\], [class*="fbf7f0"], .fb-post-dream-box, .fb-post-interpretation-box, .fb-post-text-box) {
   background: rgba(14, 24, 18, 0.94) !important;
   border-color: rgba(245, 158, 11, 0.24) !important;

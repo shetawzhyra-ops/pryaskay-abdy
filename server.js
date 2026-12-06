@@ -9531,6 +9531,101 @@ app.post('/api/dream/admin/session/:id/interpret', authMiddleware, requireDreamM
   }
 });
 
+const DREAM_PUBLISH_CONSENT_PROMPT = 'ئایا لاتان ئاساییە بەبێ ئەوەی بناسرێن خەونەکەتان لای خۆمان بڵاو بکەینەوە بە نوسین بۆ سوودی گشتی ، ئێوەش بۆ قیامەتتان سودمەند ببن ؟';
+
+// 9c. Admin Request Anonymous Publish Consent from Dreamer
+app.post('/api/dream/admin/session/:id/request-publish-consent', authMiddleware, requireDreamManager, (req, res) => {
+  try {
+    const sessionId = parseInt(req.params.id, 10);
+    const session = dreamSessions.findById(sessionId);
+    if (!session) return res.status(404).json({ error: 'دانیشتن نەدۆزرایەوە' });
+
+    const staffName = req.user.full_name || req.user.username || 'ئازادی موعەبیر';
+    const staffRole = req.user.role === 'super_admin' ? 'super_admin' : (req.user.role || 'teacher');
+    const msg = dreamMessages.create(
+      sessionId,
+      staffRole,
+      staffName,
+      DREAM_PUBLISH_CONSENT_PROMPT,
+      'publish_consent',
+      null,
+      0,
+      'pending'
+    );
+
+    const updatedSession = dreamSessions.setPublishConsent(sessionId, 'pending');
+    dreamSessions.markAnswered(sessionId, staffName, staffRole);
+
+    const dreamerMsg = { ...msg, sender_name: getDreamTeacherAlias(staffName) };
+    io.to(`dream_${sessionId}`).emit('dream_new_message', dreamerMsg);
+    emitToDreamAdmins('dream_admin_new_message', { sessionId, message: msg });
+    emitToDreamAdmins('dream_publish_consent_updated', {
+      sessionId,
+      messageId: msg.id,
+      publish_consent: 'pending',
+      publish_consent_at: updatedSession ? updatedSession.publish_consent_at : Date.now()
+    });
+    emitToDreamAdmins('dream_session_answered', {
+      sessionId,
+      answered_by_name: staffName,
+      answered_by_role: staffRole
+    });
+    emitToDreamAdmins('dream_session_updated', {
+      sessionId,
+      lastMessage: '📜 داواکاریی مۆڵەتی بڵاوکردنەوەی خەون',
+      answered_by_name: staffName,
+      answered_by_role: staffRole
+    });
+
+    res.json({ success: true, message: msg, publish_consent: 'pending' });
+  } catch (err) {
+    console.error('Request publish consent error:', err);
+    res.status(500).json({ error: 'هەڵە لە ناردنی داواکاریی مۆڵەت' });
+  }
+});
+
+// 9d. Dreamer Responds to Publish Consent Request (Agreed / Declined)
+app.post('/api/dream/consent', (req, res) => {
+  try {
+    const dreamToken = req.headers['x-dream-token'];
+    if (!dreamToken) return res.status(401).json({ error: 'تۆکنی خەون نییە' });
+
+    const session = dreamSessions.findByToken(dreamToken);
+    if (!session) return res.status(404).json({ error: 'دانیشتن نەدۆزرایەوە' });
+
+    const messageId = parseInt(req.body?.messageId, 10);
+    const decision = String(req.body?.decision || '').trim().toLowerCase();
+    if (!['agreed', 'declined'].includes(decision)) {
+      return res.status(400).json({ error: 'هەڵبژاردنی نادروستە' });
+    }
+
+    const updatedMsg = dreamMessages.updateConsentStatus(session.id, messageId, decision);
+    if (!updatedMsg) {
+      return res.status(404).json({ error: 'داواکاریی مۆڵەت نەدۆزرایەوە' });
+    }
+
+    const updatedSession = dreamSessions.setPublishConsent(session.id, decision);
+    const payload = {
+      sessionId: Number(session.id),
+      messageId: Number(updatedMsg.id),
+      publish_consent: decision,
+      publish_consent_at: updatedSession ? updatedSession.publish_consent_at : Date.now()
+    };
+
+    io.to(`dream_${session.id}`).emit('dream_publish_consent_updated', payload);
+    emitToDreamAdmins('dream_publish_consent_updated', payload);
+    emitToDreamAdmins('dream_session_updated', {
+      sessionId: Number(session.id),
+      lastMessage: decision === 'agreed' ? '✅ خەون بین مۆڵەتی بڵاوکردنەوەی دا' : '❌ خەون بین مۆڵەتی بڵاوکردنەوەی نەدا'
+    });
+
+    res.json({ success: true, ...payload });
+  } catch (err) {
+    console.error('Dream consent error:', err);
+    res.status(500).json({ error: 'هەڵە لە تۆمارکردنی وەڵام' });
+  }
+});
+
 // 10. Super Admin Download ALL audio recordings as ZIP
 app.get('/api/admin/audio/download-all', authMiddleware, requireSuperAdmin, (req, res) => {
   try {

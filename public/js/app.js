@@ -2859,6 +2859,12 @@ function initSocket() {
     }
   });
 
+  socket.on('dream_publish_consent_updated', (data) => {
+    if (canUserManageDreams(currentUser) && typeof applyDreamConsentUpdate === 'function') {
+      applyDreamConsentUpdate(data);
+    }
+  });
+
   socket.on('dream_session_interpreted', (data) => {
     if (canUserManageDreams(currentUser)) {
       if (data && data.sessionId) {
@@ -12764,6 +12770,10 @@ function initDreamSocket(dreamToken) {
   dreamSocket.on('dream_availability_updated', (data) => {
     updateDreamAvailabilityUI(data);
   });
+
+  dreamSocket.on('dream_publish_consent_updated', (data) => {
+    applyDreamConsentUpdate(data);
+  });
 }
 
 const dreamClientAliasMap = new Map();
@@ -12903,12 +12913,47 @@ function appendDreamMessage(msg, isAdminView = false) {
     return;
   }
 
-  // Text or Voice messages
+  // Text, Publish Consent, or Voice messages
   let isMine = false;
   if (isAdminView) {
     isMine = isStaffSender;
   } else {
     isMine = isDreamerSender;
+  }
+
+  if (msg.type === 'publish_consent') {
+    const senderLabel = isAdminView ? (msg.sender_name || 'ستاف') : getDreamTeacherAlias(msg.sender_name);
+    const cardState = msg.consent_status || 'pending';
+    const isAdminSenderDelete = (isAdminView && currentUser && currentUser.role === 'super_admin' && msg.id) ? `
+      <button onclick="deleteSingleDreamMessage(${msg.id})" class="text-rose-700 hover:bg-rose-100/80 dark:text-rose-300 p-1 text-[10px] rounded transition cursor-pointer" title="سڕینەوەی ئەم نامەیە">
+        <i class="fa-solid fa-trash-can"></i>
+      </button>
+    ` : '';
+
+    msgElem.className = `flex ${isMine ? 'justify-end' : 'justify-start'} my-2.5 w-full min-w-0`;
+    msgElem.dataset.consentMsgId = String(msg.id || '');
+    msgElem.dataset.consentSessionId = String(msg.session_id || '');
+    msgElem.innerHTML = `
+      <div class="dream-consent-card max-w-[94%] sm:max-w-[85%] min-w-0 overflow-hidden break-words rounded-2xl p-3 sm:p-3.5 shadow-md space-y-2.5">
+        <div class="flex items-center justify-between gap-2 text-[10px]">
+          <span class="dream-consent-tag px-2 py-0.5 rounded-lg font-black inline-flex items-center gap-1.5">
+            <i class="fa-solid fa-file-signature text-[10px]"></i>
+            <span>مۆڵەتی بڵاوکردنەوەی خەون</span>
+          </span>
+          <div class="flex items-center gap-1.5 font-bold opacity-85 shrink-0">
+            <span>${escapeHtml(senderLabel)} • ${dateStr}</span>
+            ${isAdminSenderDelete}
+          </div>
+        </div>
+        <p class="dream-consent-prompt-text dream-msg-body text-xs md:text-sm font-bold leading-relaxed whitespace-pre-wrap">${escapeHtml(msg.content || '')}</p>
+        <div class="dream-consent-footer pt-1" data-consent-footer-id="${msg.id}">
+          ${buildDreamConsentFooterHtml(msg.id, cardState, isAdminView)}
+        </div>
+      </div>
+    `;
+    container.appendChild(msgElem);
+    scrollDreamMessagesToBottom(isAdminView);
+    return;
   }
 
   msgElem.className = `flex ${isMine ? 'justify-end' : 'justify-start'} my-2 w-full min-w-0`;
@@ -13008,6 +13053,165 @@ function scrollDreamMessagesToBottom(isAdminView = false) {
     setTimeout(() => {
       container.scrollTop = container.scrollHeight;
     }, 50);
+  }
+}
+
+// 2b. Publish Consent Request & Response Helpers
+function buildDreamConsentFooterHtml(messageId, status, isAdminView) {
+  const st = status || 'pending';
+  if (isAdminView) {
+    if (st === 'agreed') {
+      return `<span class="dream-consent-pill is-agreed"><i class="fa-solid fa-circle-check"></i><span>خەون بین ڕازی بووە بۆ بڵاوکردنەوە بەبێ ناو</span></span>`;
+    }
+    if (st === 'declined') {
+      return `<span class="dream-consent-pill is-declined"><i class="fa-solid fa-circle-xmark"></i><span>خەون بین ڕازی نەبووە (بڵاوناکرێتەوە)</span></span>`;
+    }
+    return `<span class="dream-consent-pill is-pending"><i class="fa-regular fa-clock"></i><span>چاوەڕوانی وەڵامی خەون بینە...</span></span>`;
+  }
+
+  if (st === 'agreed') {
+    return `<span class="dream-consent-pill is-agreed"><i class="fa-solid fa-circle-check"></i><span>ڕازی بوویت — سوپاس بۆ بەشداریکردنت لەم خێرەدا</span></span>`;
+  }
+  if (st === 'declined') {
+    return `<span class="dream-consent-pill is-declined"><i class="fa-solid fa-shield-halved"></i><span>مۆڵەت نەدرا — خەونەکەت بە نهێنی دەمێنێتەوە</span></span>`;
+  }
+  return `
+    <div class="flex items-center gap-2 flex-wrap pt-0.5">
+      <button type="button" onclick="respondDreamPublishConsent(${messageId}, 'agreed')" class="dream-consent-accept-btn px-4 py-2 rounded-xl text-xs font-black shadow-sm transition active:scale-95 inline-flex items-center gap-1.5 cursor-pointer">
+        <i class="fa-solid fa-check"></i>
+        <span>ڕازیم</span>
+      </button>
+      <button type="button" onclick="respondDreamPublishConsent(${messageId}, 'declined')" class="dream-consent-decline-btn px-4 py-2 rounded-xl text-xs font-black shadow-sm transition active:scale-95 inline-flex items-center gap-1.5 cursor-pointer">
+        <i class="fa-solid fa-xmark"></i>
+        <span>نەخێر</span>
+      </button>
+    </div>
+  `;
+}
+
+function syncDreamConsentHeaderBadge(status) {
+  const badge = document.getElementById('dreamAdminConsentBadge');
+  if (!badge) return;
+  if (status === 'agreed') {
+    badge.innerHTML = `<i class="fa-solid fa-circle-check text-[9px]"></i><span>مۆڵەت: ڕازی بووە</span>`;
+    badge.className = 'inline-flex px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 dark:bg-emerald-500/20 text-emerald-900 dark:text-emerald-300 border border-emerald-400/60 items-center gap-1 shadow-sm shrink-0';
+  } else if (status === 'declined') {
+    badge.innerHTML = `<i class="fa-solid fa-circle-xmark text-[9px]"></i><span>مۆڵەت: ڕازی نییە</span>`;
+    badge.className = 'inline-flex px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-100 dark:bg-rose-500/20 text-rose-800 dark:text-rose-300 border border-rose-400/60 items-center gap-1 shadow-sm shrink-0';
+  } else if (status === 'pending') {
+    badge.innerHTML = `<i class="fa-regular fa-clock text-[9px]"></i><span>چاوەڕوانی مۆڵەت</span>`;
+    badge.className = 'inline-flex px-2 py-0.5 rounded-full text-[10px] font-black bg-teal-100 dark:bg-teal-500/20 text-teal-900 dark:text-teal-300 border border-teal-400/60 items-center gap-1 shadow-sm shrink-0';
+  } else {
+    badge.innerHTML = '';
+    badge.className = 'hidden';
+  }
+}
+
+function applyDreamConsentUpdate(data) {
+  if (!data || !data.publish_consent) return;
+  const status = data.publish_consent;
+  const msgId = data.messageId ? Number(data.messageId) : null;
+  const sessionId = data.sessionId ? Number(data.sessionId) : null;
+
+  // Update footer pills inside both Dreamer (#dreamMessagesContainer) & Admin (#dreamAdminMessagesContainer) views
+  [
+    { containerId: 'dreamMessagesContainer', isAdmin: false },
+    { containerId: 'dreamAdminMessagesContainer', isAdmin: true }
+  ].forEach(({ containerId, isAdmin }) => {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+    container.querySelectorAll('[data-consent-msg-id]').forEach(card => {
+      const cardMsgId = Number(card.dataset.consentMsgId || 0);
+      const cardSessId = Number(card.dataset.consentSessionId || 0);
+      const matchesMsg = msgId && cardMsgId === msgId;
+      const matchesSession = sessionId && cardSessId === sessionId;
+      if (matchesMsg || matchesSession || !containerId.includes('Admin')) {
+        const footer = card.querySelector('.dream-consent-footer');
+        if (footer) {
+          footer.innerHTML = buildDreamConsentFooterHtml(cardMsgId || msgId, status, isAdmin);
+        }
+      }
+    });
+  });
+
+  // Update Admin session cache, cards, and header badge
+  if (sessionId && Array.isArray(dreamAdminSessionsCache)) {
+    const s = dreamAdminSessionsCache.find(x => Number(x.id) === sessionId);
+    if (s) s.publish_consent = status;
+    if (typeof renderDreamAdminSessionsCards === 'function') renderDreamAdminSessionsCards();
+  }
+  if (sessionId && Number(activeDreamAdminSessionId) === sessionId) {
+    syncDreamConsentHeaderBadge(status);
+  }
+}
+
+async function sendDreamPublishConsentRequest() {
+  if (!token || !activeDreamAdminSessionId || !canUserManageDreams(currentUser)) return;
+  const sess = Array.isArray(dreamAdminSessionsCache)
+    ? dreamAdminSessionsCache.find(x => Number(x.id) === Number(activeDreamAdminSessionId))
+    : null;
+  if (sess && sess.publish_consent === 'pending') {
+    if (!confirm('داواکاریی مۆڵەت پێشتر نێردراوە و چاوەڕوانی وەڵامە، دەتەوێت دووبارە بینێریت؟')) return;
+  } else if (sess && (sess.publish_consent === 'agreed' || sess.publish_consent === 'declined')) {
+    const stText = sess.publish_consent === 'agreed' ? 'ڕازی بووە' : 'ڕازی نەبووە';
+    if (!confirm(`ئەم خەون بینە پێشتر وەڵامی داوەتەوە (${stText}). دەتەوێت داواکارییەکی نوێ بنێریت؟`)) return;
+  }
+
+  const btn = document.getElementById('dreamAdminConsentReqBtn');
+  if (btn) btn.disabled = true;
+  try {
+    const res = await fetch(`/api/dream/admin/session/${activeDreamAdminSessionId}/request-publish-consent`, {
+      method: 'POST',
+      headers: { 'Authorization': `Bearer ${token}` }
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      alert(data.error || 'هەڵەیەک ڕوویدا لە ناردنی داواکاری');
+      return;
+    }
+    if (data.message) appendDreamMessage(data.message, true);
+    applyDreamConsentUpdate({
+      sessionId: activeDreamAdminSessionId,
+      messageId: data.message?.id,
+      publish_consent: 'pending'
+    });
+  } catch (err) {
+    alert('پەیوەندی ناتەواوە');
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+async function respondDreamPublishConsent(messageId, decision) {
+  const dreamToken = localStorage.getItem('seereen_dream_token');
+  if (!dreamToken || !messageId) return;
+
+  const container = document.getElementById('dreamMessagesContainer');
+  const card = container?.querySelector(`[data-consent-msg-id="${messageId}"]`);
+  const footer = card?.querySelector('.dream-consent-footer');
+  if (footer) {
+    footer.querySelectorAll('button').forEach(b => { b.disabled = true; });
+  }
+
+  try {
+    const res = await fetch('/api/dream/consent', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-dream-token': dreamToken
+      },
+      body: JSON.stringify({ messageId, decision })
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      alert(data.error || 'هەڵەیەک ڕوویدا لە تۆمارکردنی وەڵام');
+      if (footer) footer.querySelectorAll('button').forEach(b => { b.disabled = false; });
+      return;
+    }
+    applyDreamConsentUpdate(data);
+  } catch (err) {
+    alert('پەیوەندی ناتەواوە');
+    if (footer) footer.querySelectorAll('button').forEach(b => { b.disabled = false; });
   }
 }
 
@@ -13752,6 +13956,14 @@ function renderDreamAdminSessionsCards() {
       ? `<span class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-500/20 text-emerald-900 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-500/30 font-bold inline-flex items-center gap-1"><i class="fa-solid fa-circle-check text-[8px]"></i> لێکدراوەتەوە</span>`
       : `<span class="text-[9px] px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-500/20 text-amber-900 dark:text-amber-300 border border-amber-300 dark:border-amber-500/30 font-bold inline-flex items-center gap-1"><i class="fa-regular fa-clock text-[8px]"></i> لێکنەدراوە</span>`;
 
+    const consentCardBadge = s.publish_consent === 'agreed'
+      ? `<span class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-600 text-white font-bold inline-flex items-center gap-1 shadow-sm"><i class="fa-solid fa-check text-[8px]"></i> مۆڵەت: ڕازی بووە</span>`
+      : s.publish_consent === 'declined'
+        ? `<span class="text-[9px] px-1.5 py-0.5 rounded bg-rose-600 text-white font-bold inline-flex items-center gap-1 shadow-sm"><i class="fa-solid fa-xmark text-[8px]"></i> مۆڵەت: ڕازی نییە</span>`
+        : s.publish_consent === 'pending'
+          ? `<span class="text-[9px] px-1.5 py-0.5 rounded bg-teal-100 dark:bg-teal-500/25 text-teal-900 dark:text-teal-200 border border-teal-400/50 font-bold inline-flex items-center gap-1"><i class="fa-regular fa-clock text-[8px]"></i> چاوەڕوانی مۆڵەت</span>`
+          : '';
+
     const metaParts = [];
     if (s.dreamer_age) metaParts.push(`${escapeHtml(String(s.dreamer_age))} ساڵ`);
     if (s.dreamer_marital_status) metaParts.push(formatDreamMaritalLabel(s.dreamer_marital_status));
@@ -13796,9 +14008,10 @@ function renderDreamAdminSessionsCards() {
         <div class="text-[11px] text-[#54371f] dark:text-slate-300 truncate pr-0.5 flex-1">
           ${highlightDreamSearchHtml(s.last_message_content || 'دانیشتنی نوێ', dreamAdminSearchQuery)}
         </div>
-        <div class="shrink-0 flex items-center gap-1">
+        <div class="shrink-0 flex items-center gap-1 flex-wrap justify-end">
           ${voiceBadgeHtml}
           ${interpBadge}
+          ${consentCardBadge}
         </div>
       </div>
       ${matchedSnippetsHtml}
@@ -13956,6 +14169,7 @@ async function selectDreamSession(sessionId, focusMessageId = null) {
     }
 
     syncDreamInterpretButton(!!session.is_interpreted);
+    syncDreamConsentHeaderBadge(session.publish_consent || null);
 
     const container = document.getElementById('dreamAdminMessagesContainer');
     if (container) {
