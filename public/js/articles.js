@@ -250,7 +250,7 @@
 
           <!-- Content Body -->
           <div class="bg-[#fbf7f0]/90 p-4 sm:p-5 rounded-2xl border border-[#9c784e]/20">
-            <div class="article-body-text text-sm sm:text-base text-[#54371f] leading-loose">${escapeHtml(art.content)}</div>
+            <div class="article-body-text text-sm sm:text-base text-[#54371f] leading-loose">${typeof window.formatSacredPostHtml === 'function' ? window.formatSacredPostHtml(art.content) : escapeHtml(art.content)}</div>
           </div>
 
           <!-- Bottom Actions: Like, Share, Admin controls -->

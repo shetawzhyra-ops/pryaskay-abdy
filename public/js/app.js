@@ -25690,7 +25690,13 @@ function populateAnnouncementData() {
     }
   }
   if (titleEl) titleEl.textContent = current.title;
-  if (contentEl) contentEl.textContent = current.content;
+  if (contentEl) {
+    if (typeof window.formatSacredPostHtml === 'function') {
+      contentEl.innerHTML = window.formatSacredPostHtml(current.content || '');
+    } else {
+      contentEl.textContent = current.content || '';
+    }
+  }
   if (authorEl) authorEl.textContent = current.author || 'سەرپەرشتیاری فێرگە';
 
   const mediaUrl = (current.media_url || '').trim();
@@ -27027,9 +27033,12 @@ function renderLandingPoems() {
       ? String(poem.text_align).toLowerCase()
       : 'center';
     const alignClass = safeAlign === 'right' ? 'text-right' : (safeAlign === 'left' ? 'text-left' : 'text-center');
+    const formattedPoemContent = typeof window.formatSacredPostHtml === 'function'
+      ? window.formatSacredPostHtml(poem.content)
+      : escapeHtml(poem.content);
     const contentHtml = hasContent ? `
         <div style="text-align: ${safeAlign};" class="my-2 p-3 bg-amber-50/70 rounded-xl border border-amber-900/10 ${alignClass} font-serif text-xs sm:text-sm text-amber-950 leading-loose whitespace-pre-line shadow-inner select-text">
-${escapeHtml(poem.content)}
+${formattedPoemContent}
         </div>` : '';
 
     return `

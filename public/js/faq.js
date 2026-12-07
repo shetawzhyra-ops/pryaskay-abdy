@@ -341,9 +341,12 @@
       const hasContent = Boolean(faq.content && String(faq.content).trim());
       const safeAlign = normalizeFaqAlign(faq.text_align);
       const alignClass = safeAlign === 'center' ? 'text-center' : (safeAlign === 'left' ? 'text-left' : 'text-right');
+      const formattedFaqHtml = typeof window.formatSacredPostHtml === 'function'
+        ? window.formatSacredPostHtml(String(faq.content).trim())
+        : escapeHtml(String(faq.content).trim());
       const contentHtml = hasContent ? `
           <div class="p-4 sm:p-5 rounded-2xl bg-[#fbf7f0]/90 border border-[#9c784e]/25 shadow-inner">
-            <div style="text-align: ${safeAlign};" class="faq-body-text ${alignClass} font-serif text-sm sm:text-base text-[#361c0c] leading-[2.05] whitespace-pre-line select-text font-medium">${escapeHtml(String(faq.content).trim())}</div>
+            <div style="text-align: ${safeAlign};" class="faq-body-text ${alignClass} font-serif text-sm sm:text-base text-[#361c0c] leading-[2.05] whitespace-pre-line select-text font-medium">${formattedFaqHtml}</div>
           </div>` : '';
 
       return `

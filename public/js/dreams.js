@@ -469,14 +469,14 @@
                 <i class="fa-solid fa-cloud-moon text-[#3d7a59]"></i>
                 <span>${escapeHtml(d.dreamLabelText || 'دەقی خەونەکە:')}</span>
               </div>
-              <p class="whitespace-pre-line leading-relaxed text-[#54371f]">${escapeHtml(post.dream_text)}</p>
+              <p class="whitespace-pre-line leading-relaxed text-[#54371f]">${typeof window.formatSacredPostHtml === 'function' ? window.formatSacredPostHtml(post.dream_text) : escapeHtml(post.dream_text)}</p>
             </div>
             <div class="fb-post-interpretation-box bg-[#fbf7f0] border border-[#9c784e]/25 border-r-4 border-r-amber-600 p-3.5 rounded-xl space-y-1">
               <div class="flex items-center gap-1.5 text-xs font-bold text-[#b45309]">
                 <i class="fa-solid fa-wand-magic-sparkles text-[#b45309]"></i>
                 <span>${escapeHtml(d.interpretationLabelText || 'تەئویل و لێکدانەوەی مامۆستا:')}</span>
               </div>
-              <p class="whitespace-pre-line leading-relaxed text-[#361c0c]">${escapeHtml(post.interpretation)}</p>
+              <p class="whitespace-pre-line leading-relaxed text-[#361c0c]">${typeof window.formatSacredPostHtml === 'function' ? window.formatSacredPostHtml(post.interpretation) : escapeHtml(post.interpretation)}</p>
             </div>
           </div>
         `;
@@ -486,7 +486,7 @@
           contentHtml = `
             <div class="px-4 sm:px-5 pb-3 text-xs sm:text-sm text-[#361c0c]">
               <div class="fb-post-text-box bg-[#fbf7f0] border border-[#9c784e]/25 border-r-4 border-r-amber-600 p-3.5 rounded-xl space-y-1">
-                <p class="whitespace-pre-line leading-relaxed text-[#361c0c] text-sm">${escapeHtml(singleText)}</p>
+                <p class="whitespace-pre-line leading-relaxed text-[#361c0c] text-sm">${typeof window.formatSacredPostHtml === 'function' ? window.formatSacredPostHtml(singleText) : escapeHtml(singleText)}</p>
               </div>
             </div>
           `;
