@@ -155,6 +155,27 @@ function initDb() {
     CREATE INDEX IF NOT EXISTS idx_post_views_entity
       ON post_views(entity_type, entity_id, ip_hash, created_at DESC);
 
+    CREATE TABLE IF NOT EXISTS site_daily_visits (
+      day_key TEXT NOT NULL,
+      visitor_key TEXT NOT NULL,
+      ip_hash TEXT NOT NULL DEFAULT '',
+      first_seen_at INTEGER NOT NULL,
+      last_seen_at INTEGER NOT NULL,
+      hits INTEGER NOT NULL DEFAULT 1,
+      PRIMARY KEY (day_key, visitor_key)
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_site_daily_day
+      ON site_daily_visits(day_key, last_seen_at DESC);
+
+    CREATE INDEX IF NOT EXISTS idx_site_daily_ip
+      ON site_daily_visits(day_key, ip_hash);
+
+    CREATE TABLE IF NOT EXISTS site_stats_meta (
+      key TEXT PRIMARY KEY,
+      val INTEGER NOT NULL DEFAULT 0
+    );
+
 
 
     CREATE TABLE IF NOT EXISTS users (

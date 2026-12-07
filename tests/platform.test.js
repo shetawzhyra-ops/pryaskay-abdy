@@ -887,3 +887,88 @@ test('Dream publish consent workflow allows staff request and dreamer agreed/dec
     }
   }
 });
+
+test('Site visitor statistics track online now, today, total visits with bot filtering and clean HTML wiring', async () => {
+  const testClientId = `test_visitor_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+  const testTabId = `tab_${Date.now()}`;
+  const browserUA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36';
+
+  try {
+    // Public pages load site-stats.js
+    for (const route of ['/', '/faq', '/dreams', '/poems', '/articles']) {
+      const html = await (await fetch(`${BASE_URL}${route}`)).text();
+      assert.ok(html.includes('/js/site-stats.js'), `${route} missing /js/site-stats.js`);
+    }
+
+    const beforeRes = await fetch(`${BASE_URL}/api/site-stats`);
+    assert.equal(beforeRes.status, 200);
+    const before = await beforeRes.json();
+    assert.equal(before.success, true);
+    assert.equal(typeof before.online, 'number');
+    assert.equal(typeof before.today, 'number');
+    assert.equal(typeof before.total, 'number');
+
+    // Bot User-Agent must NOT inflate daily or total counters
+    const botPingRes = await fetch(`${BASE_URL}/api/site-stats/ping`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'User-Agent': 'Googlebot/2.1 (+http://www.google.com/bot.html)'
+      },
+      body: JSON.stringify({ client_id: `${testClientId}_bot`, tab_id: testTabId })
+    });
+    assert.equal(botPingRes.status, 200);
+    const botData = await botPingRes.json();
+    assert.equal(botData.today, before.today);
+    assert.equal(botData.total, before.total);
+
+    // Real browser ping increments today & total by 1 and counts visitor as online
+    const pingRes = await fetch(`${BASE_URL}/api/site-stats/ping`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'User-Agent': browserUA,
+        'x-client-id': testClientId
+      },
+      body: JSON.stringify({ client_id: testClientId, tab_id: testTabId })
+    });
+    assert.equal(pingRes.status, 200);
+    const pingData = await pingRes.json();
+    assert.equal(pingData.success, true);
+    assert.ok(pingData.online >= 1, 'online count should be >= 1 while visitor is active');
+    assert.equal(pingData.today, before.today + 1);
+    assert.equal(pingData.total, before.total + 1);
+
+    // Second ping from same visitor on same day updates heartbeat without inflating daily/total counts
+    const ping2Data = await (await fetch(`${BASE_URL}/api/site-stats/ping`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'User-Agent': browserUA,
+        'x-client-id': testClientId
+      },
+      body: JSON.stringify({ client_id: testClientId, tab_id: testTabId })
+    })).json();
+    assert.equal(ping2Data.today, before.today + 1);
+    assert.equal(ping2Data.total, before.total + 1);
+
+    // Leave beacon cleans up active online tab
+    const leaveRes = await fetch(`${BASE_URL}/api/site-stats/leave`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-client-id': testClientId
+      },
+      body: JSON.stringify({ client_id: testClientId, tab_id: testTabId })
+    });
+    assert.equal(leaveRes.status, 200);
+
+    const afterLeave = await (await fetch(`${BASE_URL}/api/site-stats`)).json();
+    assert.ok(afterLeave.online < pingData.online || afterLeave.online === before.online);
+  } finally {
+    try {
+      db.prepare('DELETE FROM site_daily_visits WHERE visitor_key = ?').run(`c:${testClientId}`);
+      db.prepare('DELETE FROM site_daily_visits WHERE visitor_key = ?').run(`c:${testClientId}_bot`);
+    } catch (e) {}
+  }
+});

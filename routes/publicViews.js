@@ -1,7 +1,28 @@
 const jwt = require('jsonwebtoken');
-const { isValidViewType, recordUniqueView } = require('../lib/views');
+const {
+  isValidViewType,
+  recordUniqueView,
+  getSiteVisitorStats,
+  recordSiteVisitPing,
+  recordSiteVisitLeave
+} = require('../lib/views');
 
-function registerPublicViewsRoutes(app, { db, users, jwtSecret, io, publicWriteLimiter }) {
+function registerPublicViewsRoutes(app, { db, users, jwtSecret, io, publicWriteLimiter, getOnlineUsers }) {
+  let lastStatsEmitAt = 0;
+
+  function emitSiteStatsThrottled(stats) {
+    if (!io || !stats) return;
+    const now = Date.now();
+    if (now - lastStatsEmitAt < 4000) return;
+    lastStatsEmitAt = now;
+    io.emit('site_stats_updated', {
+      online: stats.online,
+      today: stats.today,
+      total: stats.total,
+      day_key: stats.dayKey
+    });
+  }
+
   function extractUserId(req) {
     const authHeader = req.headers.authorization;
     if (!authHeader || !authHeader.startsWith('Bearer ')) return null;
@@ -71,6 +92,93 @@ function registerPublicViewsRoutes(app, { db, users, jwtSecret, io, publicWriteL
     } catch (err) {
       console.error('Track public views error:', err);
       res.status(500).json({ success: false, error: 'هەڵە لە تۆمارکردنی ژمارەی بینەر' });
+    }
+  });
+
+  // Read-only live site stats: GET /api/site-stats
+  app.get('/api/site-stats', (req, res) => {
+    try {
+      const sockMap = typeof getOnlineUsers === 'function' ? getOnlineUsers() : null;
+      const stats = getSiteVisitorStats(db, sockMap);
+      res.json({
+        success: true,
+        online: stats.online,
+        today: stats.today,
+        total: stats.total,
+        day_key: stats.dayKey
+      });
+    } catch (err) {
+      console.error('Site stats read error:', err);
+      res.status(500).json({ success: false, error: 'هەڵە لە خوێندنەوەی ئاماری سەردانیکەران' });
+    }
+  });
+
+  // Real-time presence + daily/total visit heartbeat: POST /api/site-stats/ping
+  app.post('/api/site-stats/ping', (req, res) => {
+    try {
+      const body = req.body || {};
+      const userId = extractUserId(req);
+      const clientId = String(req.headers['x-client-id'] || body.client_id || '').trim().slice(0, 120);
+      const tabId = String(body.tab_id || '').trim().slice(0, 80);
+      const ip = String(req.ip || req.headers['x-forwarded-for'] || '').split(',')[0].trim();
+      const userAgent = String(req.headers['user-agent'] || '');
+      const sockMap = typeof getOnlineUsers === 'function' ? getOnlineUsers() : null;
+
+      const stats = recordSiteVisitPing(db, {
+        userId,
+        clientId,
+        tabId,
+        ip,
+        userAgent,
+        socketOnlineUsers: sockMap
+      });
+
+      if (stats.changed) {
+        emitSiteStatsThrottled(stats);
+      }
+
+      res.json({
+        success: true,
+        online: stats.online,
+        today: stats.today,
+        total: stats.total,
+        day_key: stats.dayKey
+      });
+    } catch (err) {
+      console.error('Site stats ping error:', err);
+      res.status(500).json({ success: false, error: 'هەڵە لە نوێکردنەوەی ئاماری سەردان' });
+    }
+  });
+
+  // Tab unload presence cleanup (navigator.sendBeacon): POST /api/site-stats/leave
+  app.post('/api/site-stats/leave', (req, res) => {
+    try {
+      let body = req.body || {};
+      if (typeof body === 'string') {
+        try { body = JSON.parse(body); } catch (e) { body = {}; }
+      }
+      const userId = extractUserId(req);
+      const clientId = String(req.headers['x-client-id'] || body.client_id || '').trim().slice(0, 120);
+      const tabId = String(body.tab_id || '').trim().slice(0, 80);
+      const ip = String(req.ip || req.headers['x-forwarded-for'] || '').split(',')[0].trim();
+      const sockMap = typeof getOnlineUsers === 'function' ? getOnlineUsers() : null;
+
+      const resLeave = recordSiteVisitLeave({
+        userId,
+        clientId,
+        tabId,
+        ip,
+        socketOnlineUsers: sockMap
+      });
+
+      if (resLeave.changed) {
+        const stats = getSiteVisitorStats(db, sockMap);
+        emitSiteStatsThrottled(stats);
+      }
+
+      res.json({ success: true });
+    } catch (err) {
+      res.status(200).json({ success: true });
     }
   });
 }

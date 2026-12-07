@@ -1009,20 +1009,21 @@ registerPublicCommentsRoutes(app, {
   io,
   publicWriteLimiter
 });
+// Connected sockets map: socketId -> userObject
+const onlineUsers = new Map();
+
 registerPublicViewsRoutes(app, {
   db,
   users,
   jwtSecret: JWT_SECRET,
   io,
-  publicWriteLimiter
+  publicWriteLimiter,
+  getOnlineUsers: () => onlineUsers
 });
 
 // =========================================================================
 // AI GUARDIAN & SECURITY ENGINE (پاسەوانی زیرەکی دەستکرد بۆ ستافی سیرین)
 // =========================================================================
-
-// Connected sockets map: socketId -> userObject
-const onlineUsers = new Map();
 
 // Multi-Room Live Lesson States: roomId -> LiveState
 const roomLiveStates = new Map();
