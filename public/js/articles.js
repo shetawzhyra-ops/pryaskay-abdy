@@ -360,15 +360,26 @@
 
   // Share Article
   window.handleShareArticle = function(id, title) {
-    const url = window.location.origin + '/articles#' + id;
-    if (navigator.share) {
+    const url = `${window.location.origin}/articles?id=${id}`;
+    const art = allArticles.find(a => Number(a.id) === Number(id));
+    const snippet = art && art.content ? String(art.content).trim().slice(0, 240) : '';
+    const fullText = `📝 ${title}${snippet ? `\n\n${snippet}` : ''}\n🌐 پریاسکەی وتار: ${url}`;
+    if (typeof window.pryaskaShare === 'function') {
+      window.pryaskaShare({
+        title: title,
+        text: `کورتە وتاری «${title}» لە پریاسکە`,
+        url: url,
+        copyText: fullText,
+        onCopied: (msg) => showToast(msg || 'بەستەری وتارەکە کۆپی کرا')
+      });
+    } else if (navigator.share) {
       navigator.share({
         title: title,
-        text: `کورتە وتاری «${title}» لە پریاسکەی عەبدی`,
+        text: `کورتە وتاری «${title}» لە پریاسکە`,
         url: url
       }).catch(() => {});
     } else {
-      navigator.clipboard.writeText(url).then(() => {
+      navigator.clipboard.writeText(fullText).then(() => {
         showToast('بەستەری وتارەکە کۆپی کرا');
       }).catch(() => {
         showToast('نەتوانرا بەستەرەکە کۆپی بکرێت');

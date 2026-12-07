@@ -334,17 +334,25 @@
 
   // Share Poem
   window.sharePoem = function(id) {
-    const poem = allPoems.find(p => p.id === id);
+    const poem = allPoems.find(p => Number(p.id) === Number(id));
     if (!poem) return;
-    const shareText = `📜 ${poem.title}\n\n${poem.content}\n\n✍️ ${poem.author || 'م. ئازاد'}\n🌐 پریاسکەی عەبدی: ${window.location.origin}/poems`;
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(shareText).then(() => {
+    const directUrl = `${window.location.origin}/poems?id=${poem.id}`;
+    const bodySnippet = poem.content ? String(poem.content).trim() : '';
+    const fullText = `📜 ${poem.title}\n\n${bodySnippet}\n\n✍️ ${poem.author || 'م. ئازاد'}\n🌐 پریاسکەی عەبدی: ${directUrl}`;
+    if (typeof window.pryaskaShare === 'function') {
+      window.pryaskaShare({
+        title: poem.title,
+        text: `📜 ${poem.title}${bodySnippet ? `\n\n${bodySnippet.slice(0, 260)}${bodySnippet.length > 260 ? '...' : ''}` : ''}\n✍️ ${poem.author || 'م. ئازاد'}`,
+        url: directUrl,
+        copyText: fullText,
+        onCopied: (msg) => showToast(msg || 'دەقی شیعرەکە کۆپی کرا بۆ کلیپبۆرد 📋')
+      });
+    } else if (navigator.clipboard) {
+      navigator.clipboard.writeText(fullText).then(() => {
         showToast('دەقی شیعرەکە کۆپی کرا بۆ کلیپبۆرد 📋');
       }).catch(() => {
-        alert(shareText);
+        alert(fullText);
       });
-    } else {
-      alert(shareText);
     }
   };
 

@@ -27332,9 +27332,22 @@ async function reactToPoem(id) {
 }
 
 function sharePoem(id) {
-  const poem = landingPoemsData.find(p => p.id === id);
+  const poem = landingPoemsData.find(p => Number(p.id) === Number(id));
   if (!poem) return;
-  const shareText = `📜 ${poem.title}\n\n${poem.content}\n\n✍️ ${poem.author || 'م. ئازاد'}\n🌐 پریاسکەی عەبدی: ${window.location.origin}`;
+  const directUrl = `${window.location.origin}/poems?id=${poem.id}`;
+  const shareText = `📜 ${poem.title}\n\n${poem.content}\n\n✍️ ${poem.author || 'م. ئازاد'}\n🌐 پریاسکەی عەبدی: ${directUrl}`;
+  if (typeof window.pryaskaShare === 'function') {
+    window.pryaskaShare({
+      title: poem.title,
+      text: `📜 ${poem.title}\n\n${String(poem.content || '').slice(0, 260)}\n✍️ ${poem.author || 'م. ئازاد'}`,
+      url: directUrl,
+      copyText: shareText,
+      onCopied: (msg) => {
+        if (typeof showToastNotification === 'function') showToastNotification(msg || 'دەقی شیعرەکە کۆپی کرا 📋', 'emerald');
+      }
+    });
+    return;
+  }
   if (navigator.clipboard) {
     navigator.clipboard.writeText(shareText).then(() => {
       alert('دەقی شیعرەکە کۆپی کرا بۆ کلیپبۆرد 📋');

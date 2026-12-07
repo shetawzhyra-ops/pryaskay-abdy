@@ -475,16 +475,23 @@
     const faq = allFaqs.find(f => Number(f.id) === Number(id));
     if (!faq) return;
     const directUrl = `${window.location.origin}/faq?id=${faq.id}`;
-    const bodyPart = faq.content ? `\n\n${faq.content}` : '';
-    const shareText = `❓ ${faq.title}${bodyPart}\n\n✍️ ${faq.author || 'م. ئازاد'}\n🌐 پریاسکە: ${directUrl}`;
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(shareText).then(() => {
+    const cleanTitle = formatCleanFaqTitle(faq.title || 'وەڵامی پرسیارە باوەکان');
+    const bodySnippet = faq.content ? String(faq.content).trim() : '';
+    const fullText = `❓ ${cleanTitle}${bodySnippet ? `\n\n${bodySnippet}` : ''}\n\n✍️ ${faq.author || 'م. ئازاد'}\n🌐 پریاسکە: ${directUrl}`;
+    if (typeof window.pryaskaShare === 'function') {
+      window.pryaskaShare({
+        title: cleanTitle,
+        text: `❓ ${cleanTitle}${bodySnippet ? `\n\n${bodySnippet.slice(0, 260)}${bodySnippet.length > 260 ? '...' : ''}` : ''}\n✍️ ${faq.author || 'م. ئازاد'}`,
+        url: directUrl,
+        copyText: fullText,
+        onCopied: (msg) => showToast(msg || 'دەق و لینکی وەڵامەکە کۆپی کرا بۆ کلیپبۆرد 📋')
+      });
+    } else if (navigator.clipboard) {
+      navigator.clipboard.writeText(fullText).then(() => {
         showToast('دەق و لینکی وەڵامەکە کۆپی کرا بۆ کلیپبۆرد 📋');
       }).catch(() => {
-        alert(shareText);
+        alert(fullText);
       });
-    } else {
-      alert(shareText);
     }
   };
 

@@ -920,11 +920,31 @@
 
   // --- SHARE DREAM POST ---
   function handleShareDreamPost(postId, postTitle) {
-    const shareUrl = `${window.location.origin}/dreams#dream-${postId}`;
+    const shareUrl = `${window.location.origin}/dreams?id=${postId}`;
     const d = DIALECTS[state.currentDialect] || DIALECTS.sorani;
+    const post = Array.isArray(state.cachedDreamPosts) ? state.cachedDreamPosts.find(p => Number(p.id) === Number(postId)) : null;
+    const rawTitle = postTitle || (post && post.title) || 'تەعبیری خەون';
+    const rawText = post && (post.interpretation || post.dream_text)
+      ? String(post.interpretation || post.dream_text).trim().slice(0, 240)
+      : '';
+    const fullText = `🌙 ${rawTitle}${rawText ? `\n\n${rawText}` : ''}\n🌐 پریاسکە: ${shareUrl}`;
+
+    if (typeof window.pryaskaShare === 'function') {
+      window.pryaskaShare({
+        title: rawTitle,
+        text: `🌙 ${rawTitle}${rawText ? `\n\n${rawText}` : ''}`,
+        url: shareUrl,
+        copyText: fullText,
+        onCopied: (msg) => {
+          showToast(msg || d.linkCopied || 'لینکی پۆستەکە لەبەرگیرایەوە', 'success');
+          playSubtleClick();
+        }
+      });
+      return;
+    }
 
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(shareUrl).then(() => {
+      navigator.clipboard.writeText(fullText).then(() => {
         showToast(d.linkCopied || 'لینکی پۆستەکە لەبەرگیرایەوە', 'success');
         playSubtleClick();
       }).catch(() => {
