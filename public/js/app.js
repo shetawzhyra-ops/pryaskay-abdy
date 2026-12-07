@@ -2978,6 +2978,10 @@ function initSocket() {
     }
   });
 
+  socket.on('dream_message_edited', (data) => {
+    if (typeof applyDreamMessageEdited === 'function') applyDreamMessageEdited(data);
+  });
+
   socket.on('dream_incoming_call', (data) => {
     handleIncomingDreamCall(data, true);
   });
@@ -12767,6 +12771,10 @@ function initDreamSocket(dreamToken) {
     }
   });
 
+  dreamSocket.on('dream_message_edited', (data) => {
+    if (typeof applyDreamMessageEdited === 'function') applyDreamMessageEdited(data);
+  });
+
   dreamSocket.on('dream_availability_updated', (data) => {
     updateDreamAvailabilityUI(data);
   });
@@ -12777,6 +12785,7 @@ function initDreamSocket(dreamToken) {
 }
 
 const dreamClientAliasMap = new Map();
+const dreamMessageRawMap = new Map();
 let nextDynamicClientTeacherIndex = 3;
 
 function toKurdishNumber(n) {
@@ -12978,10 +12987,12 @@ function appendDreamMessage(msg, isAdminView = false) {
     }
   } else {
     const rawMsgContent = msg.content || '';
+    if (msg.id) dreamMessageRawMap.set(Number(msg.id), rawMsgContent);
     const msgBodyHtml = (isAdminView && typeof dreamAdminSearchQuery !== 'undefined' && dreamAdminSearchQuery && typeof highlightDreamSearchHtml === 'function')
       ? highlightDreamSearchHtml(rawMsgContent, dreamAdminSearchQuery)
       : escapeHtml(rawMsgContent);
-    bodyContent = `<p class="dream-msg-body text-xs md:text-sm leading-relaxed whitespace-pre-wrap ${isSuperAdminSender ? 'msg-text-super-admin' : ''}">${msgBodyHtml}</p>`;
+    const editedTagHtml = `<span class="dream-msg-edited-tag text-[9px] font-bold opacity-80 mr-1 ${msg.edited_at ? '' : 'hidden'}">(دەستکاریکراو)</span>`;
+    bodyContent = `<p class="dream-msg-body text-xs md:text-sm leading-relaxed whitespace-pre-wrap ${isSuperAdminSender ? 'msg-text-super-admin' : ''}">${msgBodyHtml}</p>${editedTagHtml}`;
   }
 
   let senderBadge = '';
@@ -13018,6 +13029,24 @@ function appendDreamMessage(msg, isAdminView = false) {
     }
   }
 
+  const isEditableTextMsg = Boolean(
+    isAdminView &&
+    msg.id &&
+    msg.type !== 'voice' &&
+    msg.type !== 'publish_consent' &&
+    msg.type !== 'call_record' &&
+    msg.sender_type !== 'system' &&
+    currentUser &&
+    canUserManageDreams(currentUser) &&
+    (currentUser.role === 'super_admin' || (typeof hasSuperAdminPrivileges === 'function' && hasSuperAdminPrivileges(currentUser)) || msg.sender_name === currentUser.full_name || msg.sender_name === currentUser.username)
+  );
+
+  const editMsgBtnHtml = isEditableTextMsg ? `
+    <button type="button" onclick="openEditDreamMessage(${msg.id})" class="${isMine ? 'text-white/90 hover:text-white hover:bg-white/15' : 'text-[#92400e] hover:text-[#361c0c] hover:bg-amber-100/80 dark:text-amber-300 dark:hover:bg-amber-500/20'} p-1 text-[10px] rounded transition cursor-pointer" title="دەستکاریکردنی نووسین">
+      <i class="fa-solid fa-pen-to-square"></i>
+    </button>
+  ` : '';
+
   const deleteMsgBtnHtml = (isAdminView && currentUser && currentUser.role === 'super_admin' && msg.id) ? `
     <button onclick="deleteSingleDreamMessage(${msg.id})" class="${isMine ? 'text-white/85 hover:text-white hover:bg-white/15' : 'text-rose-600 hover:text-rose-700 hover:bg-rose-100/70'} p-1 text-[10px] rounded transition" title="سڕینەوەی ئەم نامەیە">
       <i class="fa-solid fa-trash-can"></i>
@@ -13032,8 +13061,9 @@ function appendDreamMessage(msg, isAdminView = false) {
     <div class="max-w-[92%] sm:max-w-[85%] min-w-0 overflow-hidden break-words rounded-2xl p-2.5 sm:p-3 shadow-md ${bubbleClasses}">
       <div class="dream-msg-meta flex items-center justify-between gap-3 text-[10px] mb-1.5">
         <span class="font-bold inline-flex items-center gap-1.5 min-w-0">${senderBadge}${senderNameHtml}</span>
-        <div class="flex items-center gap-1.5 font-semibold text-[10px] shrink-0 ${isMine ? 'text-white/90' : 'text-[#6b4829] dark:text-slate-400'}">
+        <div class="flex items-center gap-1 font-semibold text-[10px] shrink-0 ${isMine ? 'text-white/90' : 'text-[#6b4829] dark:text-slate-400'}">
           <span>${dateStr}</span>
+          ${editMsgBtnHtml}
           ${deleteMsgBtnHtml}
         </div>
       </div>
@@ -14332,6 +14362,172 @@ async function deleteSingleDreamMessage(msgId) {
     if (adminEl) adminEl.remove();
   } catch (err) {
     alert('پەیوەندی لەگەڵ سێرڤەر ناتەواوە');
+  }
+}
+
+function applyDreamMessageEdited(data) {
+  if (!data || !data.messageId || typeof data.content !== 'string') return;
+  const msgId = Number(data.messageId);
+  const newContent = data.content;
+  dreamMessageRawMap.set(msgId, newContent);
+
+  const editBox = document.getElementById(`dreamAdminEditBox_${msgId}`);
+  if (editBox) editBox.remove();
+
+  [
+    { el: document.getElementById(`dream-admin-msg-${msgId}`), isAdminView: true },
+    { el: document.getElementById(`dream-msg-${msgId}`), isAdminView: false }
+  ].forEach(({ el, isAdminView }) => {
+    if (!el) return;
+    const bodyEl = el.querySelector('.dream-msg-body');
+    if (bodyEl) {
+      bodyEl.classList.remove('hidden');
+      bodyEl.innerHTML = (isAdminView && typeof dreamAdminSearchQuery !== 'undefined' && dreamAdminSearchQuery && typeof highlightDreamSearchHtml === 'function')
+        ? highlightDreamSearchHtml(newContent, dreamAdminSearchQuery)
+        : escapeHtml(newContent);
+    }
+    const editedTag = el.querySelector('.dream-msg-edited-tag');
+    if (editedTag) editedTag.classList.remove('hidden');
+  });
+
+  if (data.sessionId && Array.isArray(dreamAdminSessionsCache)) {
+    const s = dreamAdminSessionsCache.find(x => Number(x.id) === Number(data.sessionId));
+    if (s) {
+      s.lastMessage = newContent;
+    }
+  }
+}
+
+function cancelEditDreamMessage(msgId) {
+  const numId = Number(msgId);
+  const editBox = document.getElementById(`dreamAdminEditBox_${numId}`);
+  if (editBox) editBox.remove();
+  const adminEl = document.getElementById(`dream-admin-msg-${numId}`);
+  if (adminEl) {
+    const bodyEl = adminEl.querySelector('.dream-msg-body');
+    if (bodyEl) bodyEl.classList.remove('hidden');
+  }
+}
+
+function openEditDreamMessage(msgId) {
+  if (!token || !currentUser || !canUserManageDreams(currentUser)) return;
+  const numId = Number(msgId);
+  const adminEl = document.getElementById(`dream-admin-msg-${numId}`);
+  if (!adminEl) return;
+
+  const existingBox = document.getElementById(`dreamAdminEditBox_${numId}`);
+  if (existingBox) {
+    const inp = document.getElementById(`dreamAdminEditInput_${numId}`);
+    if (inp) inp.focus();
+    return;
+  }
+
+  const bodyEl = adminEl.querySelector('.dream-msg-body');
+  if (!bodyEl) return;
+
+  const rawText = dreamMessageRawMap.has(numId)
+    ? dreamMessageRawMap.get(numId)
+    : (bodyEl.textContent || '');
+  const lineCount = String(rawText).split('\n').length;
+  const rows = Math.min(10, Math.max(3, lineCount + 1));
+
+  bodyEl.classList.add('hidden');
+
+  const box = document.createElement('div');
+  box.id = `dreamAdminEditBox_${numId}`;
+  box.className = 'mt-1.5 space-y-2 w-full min-w-[210px] sm:min-w-[290px]';
+  box.innerHTML = `
+    <textarea
+      id="dreamAdminEditInput_${numId}"
+      rows="${rows}"
+      dir="rtl"
+      class="w-full rounded-xl px-3 py-2 text-xs md:text-sm leading-relaxed bg-[#fbf7f0] dark:bg-slate-900 text-[#361c0c] dark:text-slate-100 border border-[#b45309]/45 dark:border-amber-500/45 focus:outline-none focus:ring-2 focus:ring-amber-500/40 resize-y shadow-inner"
+      placeholder="دەقی نووسین..."
+    ></textarea>
+    <div class="flex items-center justify-end gap-1.5 flex-wrap">
+      <button type="button" onclick="cancelEditDreamMessage(${numId})" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-[#e4d4bd] hover:bg-[#d8c3a5] text-[#54371f] dark:bg-slate-700 dark:hover:bg-slate-600 dark:text-slate-200 transition cursor-pointer">
+        پاشگەزبوونەوە
+      </button>
+      <button type="button" id="btnSaveDreamEdit_${numId}" onclick="saveEditDreamMessage(${numId})" class="px-3 py-1 rounded-lg text-[11px] font-black bg-emerald-700 hover:bg-emerald-600 text-white shadow-sm inline-flex items-center gap-1 transition cursor-pointer">
+        <i class="fa-solid fa-check text-[10px]"></i>
+        <span>پاشەکەوتکردن</span>
+      </button>
+    </div>
+  `;
+
+  bodyEl.parentNode.insertBefore(box, bodyEl.nextSibling);
+
+  const ta = document.getElementById(`dreamAdminEditInput_${numId}`);
+  if (ta) {
+    ta.value = rawText;
+    ta.focus();
+    ta.setSelectionRange(ta.value.length, ta.value.length);
+    ta.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        cancelEditDreamMessage(numId);
+      } else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+        e.preventDefault();
+        saveEditDreamMessage(numId);
+      }
+    });
+  }
+}
+
+async function saveEditDreamMessage(msgId) {
+  if (!token || !currentUser || !canUserManageDreams(currentUser)) return;
+  const numId = Number(msgId);
+  const ta = document.getElementById(`dreamAdminEditInput_${numId}`);
+  const saveBtn = document.getElementById(`btnSaveDreamEdit_${numId}`);
+  if (!ta) return;
+
+  const newContent = String(ta.value || '').trim();
+  if (!newContent) {
+    alert('تکایە دەقی نووسینەکە بە بەتاڵی جێمەهێڵە');
+    ta.focus();
+    return;
+  }
+
+  if (saveBtn) {
+    saveBtn.disabled = true;
+    saveBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin text-[10px]"></i><span>پاشەکەوت...</span>';
+  }
+
+  try {
+    const res = await fetch(`/api/dream/admin/message/${numId}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      },
+      body: JSON.stringify({ content: newContent })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      alert(data.error || 'هەڵەیەک ڕوویدا لە دەستکاریکردن');
+      if (saveBtn) {
+        saveBtn.disabled = false;
+        saveBtn.innerHTML = '<i class="fa-solid fa-check text-[10px]"></i><span>پاشەکەوتکردن</span>';
+      }
+      return;
+    }
+
+    applyDreamMessageEdited({
+      sessionId: data.message ? data.message.session_id : activeDreamAdminSessionId,
+      messageId: numId,
+      content: data.message ? data.message.content : newContent,
+      edited_at: data.message ? data.message.edited_at : Date.now()
+    });
+
+    if (typeof showLiveToastNotification === 'function') {
+      showLiveToastNotification('نووسینەکە دەستکاری کرا ✅', 'emerald');
+    }
+  } catch (err) {
+    alert('پەیوەندی لەگەڵ سێرڤەر ناتەواوە');
+    if (saveBtn) {
+      saveBtn.disabled = false;
+      saveBtn.innerHTML = '<i class="fa-solid fa-check text-[10px]"></i><span>پاشەکەوتکردن</span>';
+    }
   }
 }
 

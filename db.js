@@ -614,6 +614,7 @@ function initDb() {
   try { db.exec("ALTER TABLE dream_sessions ADD COLUMN publish_consent TEXT DEFAULT NULL"); } catch (e) {}
   try { db.exec("ALTER TABLE dream_sessions ADD COLUMN publish_consent_at INTEGER DEFAULT NULL"); } catch (e) {}
   try { db.exec("ALTER TABLE dream_messages ADD COLUMN consent_status TEXT DEFAULT NULL"); } catch (e) {}
+  try { db.exec("ALTER TABLE dream_messages ADD COLUMN edited_at INTEGER DEFAULT NULL"); } catch (e) {}
   try { db.exec("ALTER TABLE poems ADD COLUMN image_url TEXT NOT NULL DEFAULT ''"); } catch (e) {}
   try { db.exec("ALTER TABLE poems ADD COLUMN video_url TEXT NOT NULL DEFAULT ''"); } catch (e) {}
   try { db.exec("ALTER TABLE poems ADD COLUMN audio_url TEXT NOT NULL DEFAULT ''"); } catch (e) {}
@@ -2405,8 +2406,18 @@ const dreamMessages = {
       attachment_url: attachmentUrl,
       is_secret_recording: isSecretRecording,
       consent_status: consentStatus,
+      edited_at: null,
       created_at: now
     };
+  },
+  updateContent(id, newContent) {
+    const target = this.findById(id);
+    if (!target || target.type !== 'text') return null;
+    const now = Date.now();
+    db.prepare('UPDATE dream_messages SET content = ?, edited_at = ? WHERE id = ?')
+      .run(newContent, now, Number(id));
+    dreamSessions.updateActivity(target.session_id);
+    return this.findById(id);
   },
   updateConsentStatus(sessionId, messageId, status) {
     const target = this.findById(messageId);

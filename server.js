@@ -9490,6 +9490,70 @@ app.delete('/api/dream/admin/message/:id', authMiddleware, requireSuperAdmin, (r
   }
 });
 
+// 8c. Edit Dream Text Message (Super Admin can edit any text message; Dream Manager can edit their own text replies)
+app.put('/api/dream/admin/message/:id', authMiddleware, requireDreamManager, (req, res) => {
+  try {
+    const msgId = parseInt(req.params.id, 10);
+    if (!Number.isInteger(msgId) || msgId <= 0) {
+      return res.status(400).json({ error: 'ناسنامەی پەیام نادروستە' });
+    }
+    const msg = dreamMessages.findById(msgId);
+    if (!msg) return res.status(404).json({ error: 'پەیام نەدۆزرایەوە' });
+    if (msg.type !== 'text') {
+      return res.status(400).json({ error: 'تەنها پەیامە نووسراوەکان دەستکاری دەکرێن' });
+    }
+
+    const isSuperEdit = (req.user && req.user.role === 'super_admin') || hasSuperAdminPrivileges(req.user);
+    const senderName = String(msg.sender_name || '').trim();
+    const userFull = String((req.user && req.user.full_name) || '').trim();
+    const userName = String((req.user && req.user.username) || '').trim();
+    const isOwnStaffMsg = Boolean(
+      msg.sender_type !== 'dreamer' &&
+      msg.sender_type !== 'system' &&
+      ((userFull && senderName === userFull) || (userName && senderName === userName))
+    );
+
+    if (!isSuperEdit && !isOwnStaffMsg) {
+      return res.status(403).json({ error: 'دەسەڵاتی دەستکاریکردنی ئەم نووسینەت نییە' });
+    }
+
+    const rawContent = String(req.body && req.body.content != null ? req.body.content : '').trim();
+    if (!rawContent) {
+      return res.status(400).json({ error: 'تکایە دەقی نووسینەکە بە بەتاڵی جێمەهێڵە' });
+    }
+    const cleanContent = rawContent.slice(0, 4000);
+    const updated = dreamMessages.updateContent(msgId, cleanContent);
+    if (!updated) {
+      return res.status(500).json({ error: 'هەڵە لە نوێکردنەوەی نووسین' });
+    }
+
+    const payload = {
+      sessionId: Number(updated.session_id),
+      messageId: Number(updated.id),
+      content: updated.content,
+      edited_at: updated.edited_at
+    };
+
+    io.to(`dream_${updated.session_id}`).emit('dream_message_edited', payload);
+    emitToDreamAdmins('dream_message_edited', payload);
+
+    const latestRow = db.prepare(
+      'SELECT id FROM dream_messages WHERE session_id = ? ORDER BY created_at DESC, id DESC LIMIT 1'
+    ).get(updated.session_id);
+    if (latestRow && Number(latestRow.id) === Number(updated.id)) {
+      emitToDreamAdmins('dream_session_updated', {
+        sessionId: Number(updated.session_id),
+        lastMessage: updated.content
+      });
+    }
+
+    res.json({ success: true, message: updated });
+  } catch (err) {
+    console.error('Edit dream message error:', err);
+    res.status(500).json({ error: 'هەڵە لە دەستکاریکردنی نووسین' });
+  }
+});
+
 // 9. Star/Favorite Dream Session (Super Admin, Teacher, and Purple Badge)
 app.post('/api/dream/admin/session/:id/favorite', authMiddleware, requireDreamManager, (req, res) => {
   try {

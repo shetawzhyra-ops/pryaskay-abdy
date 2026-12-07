@@ -974,3 +974,98 @@ test('Site visitor statistics track online now, today, total visits with bot fil
     } catch (e) {}
   }
 });
+
+test('Dream admin can edit text messages and updated text syncs across admin and dreamer views', async () => {
+  initDb();
+  const jwtSecret = process.env.JWT_SECRET || 'seereen_group_chat_super_secret_key_2026';
+  const suf = Date.now();
+  const createdUserIds = [];
+  const createdSessionIds = [];
+
+  try {
+    let azadUser = db.prepare("SELECT * FROM users WHERE lower(trim(username)) = 'azad' OR id = 6 LIMIT 1").get();
+    if (!azadUser) {
+      const azadRes = db.prepare(`
+        INSERT INTO users (username, password_hash, full_name, gender, role, status, is_blocked, created_at)
+        VALUES (?, 'hash', ?, 'male', 'super_admin', 'approved', 0, ?)
+      `).run('azad', 'ئازادی موعەبیر', suf);
+      createdUserIds.push(Number(azadRes.lastInsertRowid));
+      azadUser = db.prepare('SELECT * FROM users WHERE id = ?').get(Number(azadRes.lastInsertRowid));
+    }
+
+    const studRes = db.prepare(`
+      INSERT INTO users (username, password_hash, full_name, gender, role, status, is_blocked, created_at)
+      VALUES (?, 'hash', 'قوتابی_ئیدیت', 'male', 'student', 'approved', 0, ?)
+    `).run(`قوتابی_ئیدیت_${suf}`, suf);
+    const studId = Number(studRes.lastInsertRowid);
+    createdUserIds.push(studId);
+
+    const azadToken = jwt.sign({ id: azadUser.id, username: azadUser.username, role: azadUser.role }, jwtSecret, { expiresIn: '1h' });
+    const studToken = jwt.sign({ id: studId, username: `قوتابی_ئیدیت_${suf}`, role: 'student' }, jwtSecret, { expiresIn: '1h' });
+
+    const dreamToken = `edit_tok_${suf}`;
+    const createdSess = dreamSessions.create(dreamToken, `کارزان_${suf}`, 'male', { age: 27, city: 'هەولێر', profession: 'ئەندازیار' });
+    const sid = Number(createdSess.id);
+    createdSessionIds.push(sid);
+
+    const voiceMsg = dreamMessages.create(sid, 'dreamer', 'کارزان', 'پەیامی دەنگی', 'voice', '/uploads/fake.webm', 0);
+    const staffMsg = dreamMessages.create(sid, 'super_admin', 'ئازادی موعەبیر', 'دەقی پێش ئیدیت', 'text', null, 0);
+
+    // Non-staff denied
+    assert.equal((await fetch(`${BASE_URL}/api/dream/admin/message/${staffMsg.id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${studToken}` },
+      body: JSON.stringify({ content: 'دەستکاری نایاسایی' })
+    })).status, 403);
+
+    // Voice message cannot be text-edited
+    assert.equal((await fetch(`${BASE_URL}/api/dream/admin/message/${voiceMsg.id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${azadToken}` },
+      body: JSON.stringify({ content: 'نابێ' })
+    })).status, 400);
+
+    // Empty text rejected
+    assert.equal((await fetch(`${BASE_URL}/api/dream/admin/message/${staffMsg.id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${azadToken}` },
+      body: JSON.stringify({ content: '   ' })
+    })).status, 400);
+
+    // Valid edit succeeds and updates both admin and dreamer views
+    const editRes = await fetch(`${BASE_URL}/api/dream/admin/message/${staffMsg.id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${azadToken}` },
+      body: JSON.stringify({ content: 'لێکدانەوەی نوێکراوە بە دروستی 🌸' })
+    });
+    assert.equal(editRes.status, 200);
+    const editData = await editRes.json();
+    assert.equal(editData.success, true);
+    assert.equal(editData.message.content, 'لێکدانەوەی نوێکراوە بە دروستی 🌸');
+    assert.ok(editData.message.edited_at > 0);
+
+    const dreamerView = await (await fetch(`${BASE_URL}/api/dream/session`, {
+      headers: { 'x-dream-token': dreamToken }
+    })).json();
+    const updatedDreamerMsg = (dreamerView.messages || []).find(m => Number(m.id) === Number(staffMsg.id));
+    assert.ok(updatedDreamerMsg);
+    assert.equal(updatedDreamerMsg.content, 'لێکدانەوەی نوێکراوە بە دروستی 🌸');
+    assert.ok(updatedDreamerMsg.edited_at > 0);
+
+    const adminView = await (await fetch(`${BASE_URL}/api/dream/admin/session/${sid}/messages`, {
+      headers: { 'Authorization': `Bearer ${azadToken}` }
+    })).json();
+    const updatedAdminMsg = (adminView.messages || []).find(m => Number(m.id) === Number(staffMsg.id));
+    assert.ok(updatedAdminMsg);
+    assert.equal(updatedAdminMsg.content, 'لێکدانەوەی نوێکراوە بە دروستی 🌸');
+    assert.ok(updatedAdminMsg.edited_at > 0);
+  } finally {
+    for (const sid of createdSessionIds) {
+      db.prepare('DELETE FROM dream_messages WHERE session_id = ?').run(Number(sid));
+      db.prepare('DELETE FROM dream_sessions WHERE id = ?').run(Number(sid));
+    }
+    for (const id of createdUserIds) {
+      db.prepare('DELETE FROM users WHERE id = ?').run(Number(id));
+    }
+  }
+});
