@@ -243,17 +243,27 @@ html body #landingPage main {
   transform: translateY(-1px);
 }
 
+html:not(.dark) #landingPage #landingQuranHero .quran-hero-calligraphy-wrap {
+  position: relative !important;
+  display: inline-block !important;
+  max-width: 100% !important;
+  padding: 0.35rem 1.75rem 0.45rem !important;
+  background: radial-gradient(ellipse 68% 78% at 50% 50%, rgba(134, 184, 156, 0.92) 26%, rgba(134, 184, 156, 0.52) 66%, transparent 100%) !important;
+  border-radius: 9999px !important;
+}
+
 html body #landingPage #landingQuranHero #heroTitle.quran-hero-main-title {
   font-family: 'Aref Ruqaa', 'Amiri Quran', 'Amiri', serif !important;
-  font-size: clamp(1.85rem, 4.6vw, 3.25rem) !important;
+  font-size: clamp(1.9rem, 4.7vw, 3.3rem) !important;
   line-height: 1.38 !important;
   font-weight: 700 !important;
-  color: #fffaf0 !important;
-  -webkit-text-fill-color: #fffaf0 !important;
+  color: #2f1708 !important;
+  -webkit-text-fill-color: #2f1708 !important;
   letter-spacing: 0 !important;
   text-shadow:
-    0 2px 10px rgba(18, 50, 34, 0.26),
-    0 1px 2px rgba(18, 50, 34, 0.22) !important;
+    0 1px 0 rgba(255, 249, 232, 0.72),
+    0 2px 12px rgba(255, 247, 224, 0.38),
+    0 6px 18px rgba(24, 48, 34, 0.14) !important;
   padding-top: 0 !important;
   padding-bottom: 0.15rem !important;
   margin: 0 auto 0.15rem !important;
@@ -262,22 +272,25 @@ html body #landingPage #landingQuranHero #heroTitle.quran-hero-main-title {
 html body #landingPage #landingQuranHero #heroTitle.quran-hero-main-title::after {
   content: "" !important;
   display: block !important;
-  width: 5.5rem !important;
-  height: 2px !important;
-  margin: 0.28rem auto 0.12rem !important;
+  width: 6.5rem !important;
+  height: 2.5px !important;
+  margin: 0.3rem auto 0.16rem !important;
   border-radius: 999px !important;
-  background: linear-gradient(90deg, transparent 0%, rgba(255, 248, 235, 0.45) 20%, #fbbf24 50%, rgba(255, 248, 235, 0.45) 80%, transparent 100%) !important;
+  background: linear-gradient(90deg, transparent 0%, rgba(180, 83, 9, 0.36) 18%, #b45309 50%, rgba(180, 83, 9, 0.36) 82%, transparent 100%) !important;
+  box-shadow: 0 1px 3px rgba(255, 248, 228, 0.45) !important;
 }
 
 html body #landingPage #landingQuranHero #heroSubtitle.quran-hero-subtitle {
   font-family: 'Noto Naskh Arabic', 'Amiri', serif !important;
-  font-size: clamp(0.84rem, 1.45vw, 1.08rem) !important;
-  color: #fef6e4 !important;
-  -webkit-text-fill-color: #fef6e4 !important;
-  line-height: 1.6 !important;
-  font-weight: 700 !important;
-  text-shadow: 0 1px 4px rgba(14, 40, 26, 0.34) !important;
-  margin-top: 0.1rem !important;
+  font-size: clamp(0.86rem, 1.5vw, 1.1rem) !important;
+  color: #3d1f0a !important;
+  -webkit-text-fill-color: #3d1f0a !important;
+  line-height: 1.65 !important;
+  font-weight: 800 !important;
+  text-shadow:
+    0 1px 0 rgba(255, 249, 232, 0.68),
+    0 0 14px rgba(255, 247, 224, 0.28) !important;
+  margin-top: 0.12rem !important;
 }
 
 /* Wide Rounded-Full Search Bar (Quran.com Hero Search Pill) */

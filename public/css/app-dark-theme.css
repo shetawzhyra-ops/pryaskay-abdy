@@ -1715,3 +1715,25 @@ html.dark .dream-search-snippet-btn:hover {
   background: rgba(251, 191, 36, 0.16) !important;
   border-color: rgba(251, 191, 36, 0.45) !important;
 }
+
+/* Landing Hero Calligraphic Title & Subtitle (Dark Mode Preservation) */
+html.dark #landingPage #landingQuranHero .quran-hero-calligraphy-wrap {
+  background: transparent !important;
+}
+
+html.dark #landingPage #landingQuranHero #heroTitle.quran-hero-main-title {
+  color: #fef3c7 !important;
+  -webkit-text-fill-color: #fef3c7 !important;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.65), 0 0 24px rgba(251, 191, 36, 0.22) !important;
+}
+
+html.dark #landingPage #landingQuranHero #heroTitle.quran-hero-main-title::after {
+  background: linear-gradient(90deg, transparent 0%, rgba(251, 191, 36, 0.45) 18%, #fbbf24 50%, rgba(251, 191, 36, 0.45) 82%, transparent 100%) !important;
+  box-shadow: 0 0 10px rgba(251, 191, 36, 0.35) !important;
+}
+
+html.dark #landingPage #landingQuranHero #heroSubtitle.quran-hero-subtitle {
+  color: #e2e8f0 !important;
+  -webkit-text-fill-color: #e2e8f0 !important;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7) !important;
+}
