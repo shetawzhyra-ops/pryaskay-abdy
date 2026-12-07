@@ -1,0 +1,62 @@
+/**
+ * ============================================================================
+ * PRYASKAY ABDY — BOTANICAL & POUCH ORNAMENTAL PATTERN OVERLAY (SAGE LIGHT MODE)
+ * Uses cleaned seamless asset `/images/pryaska-sage-pattern.webp` over the
+ * signature Sufi Sage (#86b89c) backdrop without altering Dark Mode (#0e1713).
+ * ============================================================================
+ */
+
+html:not(.dark),
+html:not(.dark) body,
+html.light-theme,
+html.light-theme body,
+html.light-mode,
+html.light-mode body,
+body.light-theme:not(.dark-theme):not(.dark-mode),
+body.light-mode:not(.dark-theme):not(.dark-mode) {
+  background-color: #86b89c !important;
+}
+
+html:not(.dark) body,
+body.light-theme:not(.dark-theme):not(.dark-mode),
+body.light-mode:not(.dark-theme):not(.dark-mode),
+html:not(.dark) body.in-landing,
+html:not(.dark) #landingPage {
+  background-color: #86b89c !important;
+  background-image:
+    radial-gradient(ellipse 88% 52% at 50% 6%, rgba(255, 252, 240, 0.14) 0%, transparent 64%),
+    radial-gradient(ellipse 100% 68% at 50% 100%, rgba(28, 56, 40, 0.13) 0%, transparent 60%),
+    url('/images/pryaska-sage-pattern.webp?v=1') !important;
+  background-repeat: no-repeat, no-repeat, repeat !important;
+  background-position: center top, center bottom, center top !important;
+  background-size: 100% 100%, 100% 100%, 960px auto !important;
+  background-attachment: fixed, fixed, fixed !important;
+}
+
+/* Prevent double-layering inside nested landing shells & inner workspace wrappers */
+html:not(.dark) #landingPage .landing-grid-pattern {
+  background-image: none !important;
+  opacity: 0 !important;
+}
+
+html:not(.dark) body.light-theme #mainApp,
+html:not(.dark) body.light-theme #classroomsLobbyView,
+html:not(.dark) body.light-theme #chatView,
+html:not(.dark) body.light-theme main,
+html:not(.dark) main {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
+/* Smooth mobile rendering (no iOS background-attachment:fixed stretch) */
+@media (max-width: 767px) {
+  html:not(.dark) body,
+  body.light-theme:not(.dark-theme):not(.dark-mode),
+  body.light-mode:not(.dark-theme):not(.dark-mode),
+  html:not(.dark) body.in-landing,
+  html:not(.dark) #landingPage {
+    background-size: 100% 100%, 100% 100%, 560px auto !important;
+    background-attachment: scroll, scroll, scroll !important;
+  }
+}

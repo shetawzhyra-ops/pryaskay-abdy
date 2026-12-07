@@ -894,11 +894,13 @@ test('Site visitor statistics track online now, today, total visits with bot fil
   const browserUA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36';
 
   try {
-    // Public pages load site-stats.js
+    // Public pages load site-stats.js and sage-pattern.css
     for (const route of ['/', '/faq', '/dreams', '/poems', '/articles']) {
       const html = await (await fetch(`${BASE_URL}${route}`)).text();
       assert.ok(html.includes('/js/site-stats.js'), `${route} missing /js/site-stats.js`);
+      assert.ok(html.includes('/css/sage-pattern.css'), `${route} missing /css/sage-pattern.css`);
     }
+    assert.equal((await fetch(`${BASE_URL}/images/pryaska-sage-pattern.webp`)).status, 200);
 
     const beforeRes = await fetch(`${BASE_URL}/api/site-stats`);
     assert.equal(beforeRes.status, 200);
