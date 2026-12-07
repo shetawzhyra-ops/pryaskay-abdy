@@ -12863,6 +12863,10 @@ function appendDreamMessage(msg, isAdminView = false) {
     ? document.getElementById('dreamAdminMessagesContainer') 
     : document.getElementById('dreamMessagesContainer');
   if (!container) return;
+  if (isAdminView) {
+    const loaderEl = document.getElementById('dreamAdminLoadingState');
+    if (loaderEl) loaderEl.remove();
+  }
 
   const msgElem = document.createElement('div');
   if (msg.id) {
@@ -13558,11 +13562,89 @@ function closeDreamAdminModal() {
   loadDreamSessionsCount();
 }
 
+function resetDreamAdminChatStage(previewSession = null) {
+  const container = document.getElementById('dreamAdminMessagesContainer');
+  if (container) {
+    container.querySelectorAll('audio').forEach(a => {
+      try { a.pause(); } catch (e) {}
+    });
+    container.innerHTML = previewSession ? `
+      <div id="dreamAdminLoadingState" class="flex flex-col items-center justify-center py-14 gap-2.5 text-[#785336] dark:text-amber-200/80 select-none">
+        <i class="fa-solid fa-spinner fa-spin text-2xl text-amber-600 dark:text-amber-400"></i>
+        <span class="text-xs font-bold">چاتی ${escapeHtml(previewSession.dreamer_name || 'خەون بین')} باردەکرێت...</span>
+      </div>
+    ` : '';
+  }
+
+  const navBar = document.getElementById('dreamAdminMatchNavBar');
+  if (navBar) navBar.classList.add('hidden');
+  dreamAdminActiveMatches = [];
+  dreamAdminActiveMatchIdx = -1;
+
+  const nameElem = document.getElementById('dreamAdminChatName');
+  const genderElem = document.getElementById('dreamAdminChatGender');
+  const profileMetaEl = document.getElementById('dreamAdminProfileMeta');
+  const statusElem = document.getElementById('dreamAdminChatStatus');
+  const favIcon = document.getElementById('dreamAdminFavIcon');
+  const favBtn = document.getElementById('dreamAdminFavBtn');
+  const countBadge = document.getElementById('dreamAdminInterpretedCountBadge');
+  const countNum = document.getElementById('dreamAdminInterpretedCountNum');
+
+  if (!previewSession) {
+    if (nameElem) nameElem.innerText = '';
+    if (genderElem) genderElem.innerHTML = '';
+    if (profileMetaEl) { profileMetaEl.innerHTML = ''; profileMetaEl.classList.add('hidden'); }
+    if (statusElem) statusElem.innerHTML = '';
+    if (countBadge) { countBadge.classList.add('hidden'); countBadge.classList.remove('inline-flex'); }
+    syncDreamInterpretButton(false);
+    syncDreamConsentHeaderBadge(null);
+    return;
+  }
+
+  if (nameElem) nameElem.innerText = previewSession.dreamer_name || '';
+  if (genderElem) genderElem.innerHTML = getGenderAvatarHtml(previewSession.dreamer_gender, 'w-5 h-5 inline-block');
+  if (profileMetaEl) {
+    const pillCls = 'px-2 py-0.5 rounded-lg bg-[#efe3d1] dark:bg-slate-800 border border-[#9c784e]/30 dark:border-slate-700 text-[#361c0c] dark:text-amber-200 font-bold';
+    const pills = [];
+    if (previewSession.dreamer_age) pills.push(`<span class="${pillCls}">🎂 ${escapeHtml(String(previewSession.dreamer_age))} ساڵ</span>`);
+    if (previewSession.dreamer_marital_status) pills.push(`<span class="${pillCls}">💍 ${escapeHtml(formatDreamMaritalLabel(previewSession.dreamer_marital_status))}</span>`);
+    if (previewSession.dreamer_city) pills.push(`<span class="${pillCls}">🏙️ ${escapeHtml(previewSession.dreamer_city)}</span>`);
+    if (previewSession.dreamer_profession) pills.push(`<span class="${pillCls}">💼 ${escapeHtml(previewSession.dreamer_profession)}</span>`);
+    profileMetaEl.innerHTML = pills.join('');
+    profileMetaEl.classList.toggle('hidden', pills.length === 0);
+  }
+  if (statusElem) {
+    if (previewSession.answered_by_name) {
+      statusElem.innerHTML = `<span class="text-[#54371f] dark:text-slate-300 font-semibold">وەڵامدراوەتەوە لەلایەن:</span> <strong class="text-emerald-700 dark:text-emerald-400 font-black">${escapeHtml(previewSession.answered_by_name)}</strong>`;
+    } else {
+      statusElem.innerHTML = `<span class="text-amber-800 dark:text-amber-300 font-bold">چاوەڕوانی وەڵامە ⏳</span>`;
+    }
+  }
+  if (favIcon && favBtn) {
+    favIcon.className = previewSession.is_favorite ? 'fa-solid fa-star text-amber-400 text-sm' : 'fa-regular fa-star text-slate-400 text-sm';
+  }
+  const totalInt = Number(previewSession.total_interpreted != null ? previewSession.total_interpreted : (previewSession.interpreted_count || 0));
+  if (countBadge && countNum) {
+    countNum.innerText = totalInt;
+    const showInt = totalInt > 0 || !!previewSession.is_interpreted;
+    countBadge.classList.toggle('hidden', !showInt);
+    countBadge.classList.toggle('inline-flex', showInt);
+  }
+  syncDreamInterpretButton(!!previewSession.is_interpreted);
+  syncDreamConsentHeaderBadge(previewSession.publish_consent || null);
+}
+
 function backToDreamAdminSessions() {
+  dreamAdminLoadSeq++;
+  if (dreamAdminLoadAbortCtrl) {
+    try { dreamAdminLoadAbortCtrl.abort(); } catch (e) {}
+    dreamAdminLoadAbortCtrl = null;
+  }
   const sidebar = document.getElementById('dreamAdminSessionsSidebar');
   const chatArea = document.getElementById('dreamAdminChatArea');
   const emptyPrompt = document.getElementById('dreamAdminEmptyPrompt');
   activeDreamAdminSessionId = null;
+  resetDreamAdminChatStage(null);
   if (sidebar) sidebar.classList.remove('hidden');
   if (chatArea) chatArea.classList.add('hidden');
   if (emptyPrompt) emptyPrompt.classList.remove('hidden');
@@ -13573,6 +13655,8 @@ let dreamAdminSearchQuery = '';
 let dreamAdminSearchResults = null;
 let dreamAdminSearchMatchMode = 'all';
 let dreamAdminSearchTimer = null;
+let dreamAdminLoadSeq = 0;
+let dreamAdminLoadAbortCtrl = null;
 let dreamAdminSearchSeq = 0;
 let dreamAdminActiveMatches = [];
 let dreamAdminActiveMatchIdx = -1;
@@ -14091,8 +14175,18 @@ async function selectDreamSession(sessionId, focusMessageId = null) {
   markDreamSessionSeen(sessionId, Math.max(Number(sessObj?.last_activity || 0), Date.now()));
   loadDreamSessionsCount();
 
+  const loadSeq = ++dreamAdminLoadSeq;
+  if (dreamAdminLoadAbortCtrl) {
+    try { dreamAdminLoadAbortCtrl.abort(); } catch (e) {}
+  }
+  dreamAdminLoadAbortCtrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const reqSignal = dreamAdminLoadAbortCtrl ? dreamAdminLoadAbortCtrl.signal : undefined;
+
   activeDreamAdminSessionId = sessionId;
   renderDreamAdminSessionsCards(); // refresh active highlight
+
+  // Immediately wipe previous dreamer's messages/header & show clean loader before opening chat area
+  resetDreamAdminChatStage(sessObj || { dreamer_name: 'خەون بین' });
 
   if (window.innerWidth < 768) {
     const sidebar = document.getElementById('dreamAdminSessionsSidebar');
@@ -14138,10 +14232,19 @@ async function selectDreamSession(sessionId, focusMessageId = null) {
 
   try {
     const res = await fetch(`/api/dream/admin/session/${sessionId}/messages`, {
-      headers: { 'Authorization': `Bearer ${token}` }
+      headers: { 'Authorization': `Bearer ${token}` },
+      signal: reqSignal
     });
-    if (!res.ok) return;
+    if (loadSeq !== dreamAdminLoadSeq || Number(activeDreamAdminSessionId) !== Number(sessionId)) return;
+    if (!res.ok) {
+      const container = document.getElementById('dreamAdminMessagesContainer');
+      if (container) {
+        container.innerHTML = `<div class="py-10 text-center text-xs font-bold text-rose-700 dark:text-rose-300">هەڵە لە بارکردنی نامەکاندا ڕوویدا</div>`;
+      }
+      return;
+    }
     const data = await res.json();
+    if (loadSeq !== dreamAdminLoadSeq || Number(activeDreamAdminSessionId) !== Number(sessionId)) return;
     const session = data.session;
 
     const nameElem = document.getElementById('dreamAdminChatName');
@@ -14215,7 +14318,14 @@ async function selectDreamSession(sessionId, focusMessageId = null) {
     }
 
   } catch (e) {
+    if (e && e.name === 'AbortError') return;
     console.error('Error loading session messages:', e);
+    if (loadSeq === dreamAdminLoadSeq && Number(activeDreamAdminSessionId) === Number(sessionId)) {
+      const container = document.getElementById('dreamAdminMessagesContainer');
+      if (container) {
+        container.innerHTML = `<div class="py-10 text-center text-xs font-bold text-rose-700 dark:text-rose-300">پەیوەندی لەگەڵ سێرڤەر ناتەواوە</div>`;
+      }
+    }
   }
 }
 
