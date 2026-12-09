@@ -1819,11 +1819,11 @@ background: rgba(56, 189, 248, 0.85);
 <!-- Experimental Modern Heritage Landing Style (Non-color-changing, clean revertable) -->
   <link id="landingHeritageTestCss" rel="stylesheet" href="/css/landing-heritage-test.css?v=23.0&t=1799600000">
   <!-- Inside Application Modern Heritage / Manuscript Luxe Style -->
-  <link id="appHeritageCss" rel="stylesheet" href="/css/app-heritage.css?v=29.0&t=1799900000">
+  <link id="appHeritageCss" rel="stylesheet" href="/css/app-heritage.css?v=30.0&t=1800000000">
   <!-- Botanical & Pouch Ornamental Overlay for Sage Light Mode -->
   <link rel="stylesheet" href="/css/sage-pattern.css?v=2.0&t=1799800000">
   <!-- Inside Application Nocturnal Emerald-Obsidian Dark Mode -->
-  <link id="appDarkThemeCss" rel="stylesheet" href="/css/app-dark-theme.css?v=23.0&t=1799900000">
+  <link id="appDarkThemeCss" rel="stylesheet" href="/css/app-dark-theme.css?v=24.0&t=1800000000">
 </head>
 <body class="light-theme light-mode bg-slate-950 text-slate-100 min-h-screen flex flex-col antialiased selection:bg-amber-400 selection:text-slate-950 in-landing">
 <!-- ================= QURANIC AYAH INTRO SPLASH ================= -->
@@ -3399,9 +3399,9 @@ title="دروستکردنی پریاسکەی نوێ"
 <!-- ================= CHAT CONTAINER ================= -->
 <main id="classroomChatStage" class="hidden flex-1 flex flex-col h-full bg-slate-950 overflow-hidden relative">
 <!-- TOP 3 PODIUM WIDGET (COLLAPSIBLE - TAPPING 'پێشەنگەکان' OPENS/CLOSES) -->
-<div id="topPodiumWidget" class="shrink-0 bg-slate-900/90 border-b border-slate-800/80 px-2.5 sm:px-4 py-1.5 z-10">
-<div class="max-w-4xl mx-auto flex items-center justify-between gap-2 overflow-x-auto no-scrollbar">
-<div id="podiumActiveRoomBadge" class="md:hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] font-black shrink-0 max-w-[185px] truncate">
+<div id="topPodiumWidget" class="shrink-0 bg-slate-900/90 border-b border-slate-800/80 px-2 sm:px-4 py-1.5 z-10">
+<div class="max-w-4xl mx-auto flex items-center justify-between gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar">
+<div id="podiumActiveRoomBadge" class="md:hidden inline-flex items-center gap-1.5 px-2 py-1 rounded-xl text-[11px] font-black min-w-0 max-w-[125px] sm:max-w-[185px] truncate">
 <i id="podiumActiveRoomIcon" class="fa-solid fa-school text-[11px] shrink-0"></i>
 <span id="podiumActiveRoomName" class="truncate">پریاسکە</span>
 </div>
@@ -3410,13 +3410,32 @@ title="دروستکردنی پریاسکەی نوێ"
 <span id="topPodiumBtnText">پێشەنگەکان</span>
 <i id="podiumToggleArrow" class="fa-solid fa-chevron-down text-[10px] text-amber-400/80 transition-transform duration-200"></i>
 </button>
-<div id="podiumDropdownContent" class="hidden flex-1 flex items-center justify-between gap-2 overflow-x-auto no-scrollbar">
+<div id="podiumDropdownContent" class="hidden flex-1 min-w-0 flex items-center justify-between gap-2 overflow-x-auto no-scrollbar">
 <div id="podiumItems" class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
 <span class="text-xs text-slate-500">لە بارکردندایە...</span>
 </div>
 <button onclick="openLeaderboardModal()" class="text-[11px] text-indigo-400 hover:underline shrink-0 font-bold px-1.5 py-0.5 rounded-lg hover:bg-slate-800 transition">
 هەمووی <i class="fa-solid fa-chevron-left text-[9px]"></i>
 </button>
+</div>
+<!-- Group Chat Font Size Controls (+ / -) -->
+<div id="chatFontControlBar" class="flex items-center shrink-0">
+<div class="cfc-pill" role="group" aria-label="کۆنترۆڵی قەبارەی نوسینی چات">
+<span class="cfc-label hidden sm:inline-flex select-none" title="قەبارەی فۆنتی چات">
+<i class="fa-solid fa-text-height cfc-icon"></i>
+<span>قەبارە</span>
+</span>
+<div class="cfc-divider hidden sm:block"></div>
+<button type="button" id="btnChatFontIncrease" onclick="adjustChatFontScale(1)" class="cfc-btn cfc-btn-plus" title="گەورەکردنی نوسینی چات" aria-label="گەورەکردنی نوسینی چات">
+<i class="fa-solid fa-plus"></i>
+</button>
+<button type="button" id="btnChatFontReset" onclick="resetChatFontScale()" class="cfc-percent font-latin" title="گەڕاندنەوە بۆ قەبارەی ئاسایی (100%)" aria-label="قەبارەی ئاسایی چات">
+<span id="chatFontPercentText">100%</span>
+</button>
+<button type="button" id="btnChatFontDecrease" onclick="adjustChatFontScale(-1)" class="cfc-btn cfc-btn-minus" title="بچووککردنەوەی نوسینی چات" aria-label="بچووککردنەوەی نوسینی چات">
+<i class="fa-solid fa-minus"></i>
+</button>
+</div>
 </div>
 </div>
 </div>
@@ -8610,7 +8629,7 @@ class="w-full bg-slate-950/80 border border-slate-700 rounded-xl px-3 py-2 text-
 <!-- Shared Share Sheet Helper -->
 <script src="/js/share-sheet.js?v=1.0&t=1799300000" defer></script>
 <!-- Main Application Logic -->
-<script src="/js/app.js?v=178.0&t=1799900000" defer></script>
+<script src="/js/app.js?v=179.0&t=1800000000" defer></script>
 <!-- Store Compliance (Account Deletion, UGC Report & User Blocking) -->
 <script src="/js/compliance.js?v=1.0&t=1796090000" defer></script>
   <!-- PWA & Android App Installation Controller -->

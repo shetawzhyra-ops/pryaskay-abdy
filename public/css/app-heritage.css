@@ -968,6 +968,97 @@ html:not(.dark) #mainApp #chatMessagesArea,
   color: #361c0c !important;
 }
 
+/* Group Chat Top Bar Font Size (+/-) Pill (Light Heritage Mode) */
+#chatFontControlBar .cfc-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 5px;
+  border-radius: 11px;
+  background: linear-gradient(166deg, rgba(251, 245, 234, 0.96) 0%, rgba(238, 224, 203, 0.96) 100%);
+  border: 1px solid rgba(156, 120, 78, 0.36);
+  box-shadow: 0 2px 8px -4px rgba(34, 22, 10, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.78);
+}
+
+#chatFontControlBar .cfc-label {
+  align-items: center;
+  gap: 4px;
+  padding: 0 4px;
+  color: #54371f;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+#chatFontControlBar .cfc-icon {
+  color: #b45309;
+  font-size: 11px;
+}
+
+#chatFontControlBar .cfc-divider {
+  width: 1px;
+  height: 16px;
+  background: rgba(156, 120, 78, 0.28);
+  flex-shrink: 0;
+}
+
+#chatFontControlBar .cfc-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 900;
+  border: 1px solid rgba(156, 120, 78, 0.34);
+  background: rgba(255, 252, 246, 0.96);
+  color: #361c0c;
+  cursor: pointer;
+  transition: transform 0.14s ease, background 0.18s ease, border-color 0.18s ease, color 0.18s ease, opacity 0.18s ease;
+  box-shadow: 0 1px 3px rgba(42, 24, 10, 0.1);
+  flex-shrink: 0;
+}
+
+#chatFontControlBar .cfc-btn:hover:not(:disabled) {
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+  border-color: rgba(180, 83, 9, 0.65);
+  color: #ffffff;
+}
+
+#chatFontControlBar .cfc-btn:active:not(:disabled) {
+  transform: scale(0.92);
+}
+
+#chatFontControlBar .cfc-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+#chatFontControlBar .cfc-percent {
+  min-width: 38px;
+  height: 24px;
+  padding: 0 5px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #54371f;
+  background: rgba(228, 212, 189, 0.62);
+  border: 1px solid rgba(156, 120, 78, 0.24);
+  cursor: pointer;
+  transition: all 0.16s ease;
+  flex-shrink: 0;
+}
+
+#chatFontControlBar .cfc-percent.is-custom {
+  background: rgba(217, 119, 6, 0.16);
+  border-color: rgba(180, 83, 9, 0.44);
+  color: #92400e;
+}
+
 /* Slide-Down Chat Search Bar */
 #chatSearchBar {
   background: linear-gradient(180deg, rgba(244, 233, 216, 0.98) 0%, rgba(233, 218, 196, 0.97) 100%) !important;
@@ -1055,8 +1146,14 @@ html:not(.dark) .chat-msg-item .msg-text-student {
   -webkit-text-fill-color: #111111 !important;
   text-shadow: none !important;
   font-weight: 500 !important;
-  font-size: clamp(14px, 2.2vw, 15.5px) !important;
+  font-size: calc(clamp(14px, 2.2vw, 15.5px) * var(--chat-font-scale, 1)) !important;
   line-height: 1.85 !important;
+}
+
+#messagesContainer [id^="translated-box-"],
+#messagesContainer [id^="msg-bubble-"] .group\/quote > div:last-child {
+  font-size: calc(12.5px * var(--chat-font-scale, 1)) !important;
+  line-height: 1.7 !important;
 }
 
 /* Double-Hairline Heritage Frame on Rich Feed Cards inside Chat */

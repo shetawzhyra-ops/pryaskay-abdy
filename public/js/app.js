@@ -419,6 +419,7 @@ window.addEventListener('DOMContentLoaded', async () => {
   initTheme();
   initAppLanguage();
   initAppFontSize();
+  initChatFontScale();
   initDrawerSettingsState();
   fetchDreamAvailability();
   loadLandingPoems();
@@ -19434,6 +19435,72 @@ function setAppFontSize(size) {
     const dict = (currentAppLanguage === 'ar') ? labelsAr : ((currentAppLanguage === 'en') ? labelsEn : labelsKu);
     badge.innerText = dict[normSize] || '2 - ئاسایی';
   }
+}
+
+// =========================================================================
+// 7B. GROUP CHAT INLINE FONT SCALE CONTROLS (+ / -)
+// =========================================================================
+const CHAT_FONT_SCALE_KEY = 'pryaska_chat_font_scale';
+const CHAT_FONT_SCALE_STEPS = [0.85, 0.92, 1, 1.1, 1.2, 1.32, 1.45];
+
+function nearestChatFontStep(val) {
+  const num = Number(val);
+  if (!Number.isFinite(num)) return 1;
+  let best = 1;
+  let minDiff = Infinity;
+  for (const s of CHAT_FONT_SCALE_STEPS) {
+    const diff = Math.abs(s - num);
+    if (diff < minDiff) {
+      minDiff = diff;
+      best = s;
+    }
+  }
+  return best;
+}
+
+function getSavedChatFontScale() {
+  try {
+    const raw = localStorage.getItem(CHAT_FONT_SCALE_KEY);
+    return raw ? nearestChatFontStep(raw) : 1;
+  } catch (e) {
+    return 1;
+  }
+}
+
+function applyChatFontScale(scale) {
+  const safe = nearestChatFontStep(scale);
+  const stage = document.getElementById('classroomChatStage');
+  if (stage) {
+    stage.style.setProperty('--chat-font-scale', String(safe));
+  }
+  const pctEl = document.getElementById('chatFontPercentText');
+  const resetBtn = document.getElementById('btnChatFontReset');
+  const plusBtn = document.getElementById('btnChatFontIncrease');
+  const minusBtn = document.getElementById('btnChatFontDecrease');
+
+  if (pctEl) pctEl.textContent = `${Math.round(safe * 100)}%`;
+  if (resetBtn) resetBtn.classList.toggle('is-custom', safe !== 1);
+  if (plusBtn) plusBtn.disabled = safe >= CHAT_FONT_SCALE_STEPS[CHAT_FONT_SCALE_STEPS.length - 1];
+  if (minusBtn) minusBtn.disabled = safe <= CHAT_FONT_SCALE_STEPS[0];
+  return safe;
+}
+
+function initChatFontScale() {
+  return applyChatFontScale(getSavedChatFontScale());
+}
+
+function adjustChatFontScale(direction) {
+  const current = getSavedChatFontScale();
+  const idx = CHAT_FONT_SCALE_STEPS.indexOf(current);
+  const nextIdx = Math.max(0, Math.min(CHAT_FONT_SCALE_STEPS.length - 1, idx + (direction > 0 ? 1 : -1)));
+  const next = CHAT_FONT_SCALE_STEPS[nextIdx];
+  try { localStorage.setItem(CHAT_FONT_SCALE_KEY, String(next)); } catch (e) {}
+  applyChatFontScale(next);
+}
+
+function resetChatFontScale() {
+  try { localStorage.removeItem(CHAT_FONT_SCALE_KEY); } catch (e) {}
+  applyChatFontScale(1);
 }
 
 // =========================================================================

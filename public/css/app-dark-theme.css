@@ -391,6 +391,48 @@ html.dark #nightCurfewBanner span {
   color: #e2e8f0 !important;
 }
 
+html.dark #chatFontControlBar .cfc-pill {
+  background: linear-gradient(166deg, rgba(22, 38, 29, 0.96) 0%, rgba(15, 26, 20, 0.96) 100%) !important;
+  border-color: rgba(245, 158, 11, 0.34) !important;
+  box-shadow: 0 6px 16px -6px rgba(0, 0, 0, 0.55) !important;
+}
+
+html.dark #chatFontControlBar .cfc-label {
+  color: #e2e8f0 !important;
+}
+
+html.dark #chatFontControlBar .cfc-icon {
+  color: #fbbf24 !important;
+}
+
+html.dark #chatFontControlBar .cfc-divider {
+  background: rgba(245, 158, 11, 0.25) !important;
+}
+
+html.dark #chatFontControlBar .cfc-btn {
+  background: rgba(30, 50, 39, 0.95) !important;
+  border-color: rgba(245, 158, 11, 0.34) !important;
+  color: #fef3c7 !important;
+  box-shadow: none !important;
+}
+
+html.dark #chatFontControlBar .cfc-btn:hover:not(:disabled) {
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important;
+  color: #0b1410 !important;
+}
+
+html.dark #chatFontControlBar .cfc-percent {
+  background: rgba(18, 32, 24, 0.88) !important;
+  border-color: rgba(245, 158, 11, 0.28) !important;
+  color: #fde68a !important;
+}
+
+html.dark #chatFontControlBar .cfc-percent.is-custom {
+  background: rgba(245, 158, 11, 0.22) !important;
+  border-color: rgba(245, 158, 11, 0.52) !important;
+  color: #fef3c7 !important;
+}
+
 html.dark #chatSearchInput,
 html.dark #chatInputBar input,
 html.dark #chatInputBar textarea,
@@ -495,7 +537,7 @@ html.dark .chat-msg-item [id^="msg-bubble-"].bg-gradient-to-r.from-indigo-600 {
 }
 
 html.dark .chat-msg-item [id^="msg-bubble-"] [id^="msg-content-"] {
-  font-size: clamp(14px, 2.2vw, 15.5px) !important;
+  font-size: calc(clamp(14px, 2.2vw, 15.5px) * var(--chat-font-scale, 1)) !important;
   line-height: 1.85 !important;
 }
 
