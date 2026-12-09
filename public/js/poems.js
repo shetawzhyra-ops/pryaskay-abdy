@@ -126,11 +126,18 @@
   // Load Poems from API
   async function loadPoems() {
     try {
-      const res = await fetch('/api/poems', {
-        headers: { 'x-client-id': getPoemClientId() }
-      });
-      const data = await res.json();
-      if (data.success && Array.isArray(data.poems)) {
+      let data = null;
+      if (window.__earlyPoemsPromise) {
+        data = await window.__earlyPoemsPromise;
+        window.__earlyPoemsPromise = null;
+      }
+      if (!data) {
+        const res = await fetch('/api/poems', {
+          headers: { 'x-client-id': getPoemClientId() }
+        });
+        data = await res.json();
+      }
+      if (data && data.success && Array.isArray(data.poems)) {
         allPoems = data.poems;
         updatePoemsCount(allPoems.length);
         renderPoems(allPoems);

@@ -114,6 +114,14 @@
     const trigger = document.getElementById(`faqTrigger_${numId}`);
     const isOpen = expandedFaqIds.has(numId);
 
+    if (isOpen && panel && panel.dataset.faqHydrated !== '1') {
+      const faq = allFaqs.find(f => Number(f.id) === numId);
+      if (faq) {
+        panel.innerHTML = buildFaqPanelInnerHtml(faq);
+        panel.dataset.faqHydrated = '1';
+      }
+    }
+
     if (card) card.classList.toggle('is-open', isOpen);
     if (panel) panel.classList.toggle('hidden', !isOpen);
     if (trigger) trigger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
@@ -234,11 +242,18 @@
 
   async function loadFaqs() {
     try {
-      const res = await fetch('/api/faq', {
-        headers: { 'x-client-id': getFaqClientId() }
-      });
-      const data = await res.json();
-      if (data.success && Array.isArray(data.faqs)) {
+      let data = null;
+      if (window.__earlyFaqPromise) {
+        data = await window.__earlyFaqPromise;
+        window.__earlyFaqPromise = null;
+      }
+      if (!data) {
+        const res = await fetch('/api/faq', {
+          headers: { 'x-client-id': getFaqClientId() }
+        });
+        data = await res.json();
+      }
+      if (data && data.success && Array.isArray(data.faqs)) {
         allFaqs = data.faqs;
         updateFaqCount(allFaqs.length);
         renderFaqs(allFaqs);
@@ -275,6 +290,79 @@
 
   const renderFaqMediaHtml = window.renderPoemMediaHtml || (() => '');
 
+  function buildFaqPanelInnerHtml(faq) {
+    const d = new Date(faq.created_at || Date.now());
+    const dateStr = d.toLocaleDateString('ckb-IQ', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric'
+    });
+
+    const mediaHtml = (window.renderPoemMediaHtml || (() => ''))(faq);
+    const hasContent = Boolean(faq.content && String(faq.content).trim());
+    const safeAlign = normalizeFaqAlign(faq.text_align);
+    const alignClass = safeAlign === 'center' ? 'text-center' : (safeAlign === 'left' ? 'text-left' : 'text-right');
+    const formattedFaqHtml = hasContent
+      ? (typeof window.formatSacredPostHtml === 'function'
+          ? window.formatSacredPostHtml(String(faq.content).trim())
+          : escapeHtml(String(faq.content).trim()))
+      : '';
+    const contentHtml = hasContent ? `
+        <div class="p-4 sm:p-5 rounded-2xl bg-[#fbf7f0]/90 border border-[#9c784e]/25 shadow-inner">
+          <div style="text-align: ${safeAlign};" class="faq-body-text ${alignClass} font-serif text-sm sm:text-base text-[#361c0c] leading-[2.05] whitespace-pre-line select-text font-medium">${formattedFaqHtml}</div>
+        </div>` : '';
+
+    return `
+      <!-- Author & Date Meta Strip -->
+      <div class="flex items-center justify-between gap-2 flex-wrap pt-2 text-[11px] text-[#785336] font-bold">
+        ${faq.author ? `<span class="inline-flex items-center gap-1 text-[#78350f]"><i class="fa-solid fa-user-check text-[10px] text-[#b45309]"></i> ${escapeHtml(faq.author)}</span>` : '<span></span>'}
+        <span class="inline-flex items-center gap-1">
+          <i class="fa-regular fa-calendar-days text-[10px] text-[#b45309]"></i>
+          <span>${dateStr}</span>
+        </span>
+      </div>
+
+      ${contentHtml}
+      ${mediaHtml}
+
+      <!-- Card Footer: Views, Share & Like -->
+      <div class="pt-2.5 border-t border-[#9c784e]/20 flex items-center justify-between gap-2 flex-wrap text-xs">
+        <span
+          class="px-2.5 py-1 rounded-xl bg-[#fbf7f0]/90 border border-[#9c784e]/30 text-[#54371f] font-bold flex items-center gap-1.5 shadow-sm"
+          title="ژمارەی بینەرانی ڕاستەقینە"
+        >
+          <i class="fa-regular fa-eye text-[11px] text-[#b45309]"></i>
+          <span data-view-count="faq:${faq.id}" class="font-latin text-xs">${faq.views || 0}</span>
+          <span>بینەر</span>
+        </span>
+
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            onclick="shareFaq(${faq.id})"
+            class="px-3 py-1 rounded-xl bg-[#e4d4bd]/85 hover:bg-[#d9c4a6] border border-[#9c784e]/30 text-[#361c0c] font-bold transition-all active:scale-95 flex items-center gap-1.5 cursor-pointer shadow-sm"
+            title="هاوبەشکردن یان لەبەرگرتنەوەی وەڵامەکە"
+          >
+            <i class="fa-solid fa-share-nodes text-[11px] text-[#b45309]"></i>
+            <span>هاوبەشکردن</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="reactToFaq(${faq.id})"
+            id="btnLikeFaq_${faq.id}"
+            aria-pressed="${faq.user_liked ? 'true' : 'false'}"
+            class="${getFaqLikeBtnClass(Boolean(faq.user_liked))}"
+            title="${faq.user_liked ? 'دڵت لێداوە (کلیک بکە بۆ لابردن)' : 'بەدڵمە'}"
+          >
+            <i class="${faq.user_liked ? 'fa-solid fa-heart text-rose-600' : 'fa-regular fa-heart text-[#785336] group-hover:text-rose-600'} text-[12px] group-hover:scale-125 transition-transform"></i>
+            <span id="faqLikes_${faq.id}" class="font-latin text-xs">${faq.likes || 0}</span>
+          </button>
+        </div>
+      </div>
+    `;
+  }
+
   function renderFaqs(list) {
     const container = document.getElementById('faqFeed');
     if (!container) return;
@@ -301,13 +389,6 @@
       const cleanTitle = formatCleanFaqTitle(faq.title);
       const isOpen = expandedFaqIds.has(Number(faq.id));
 
-      const d = new Date(faq.created_at || Date.now());
-      const dateStr = d.toLocaleDateString('ckb-IQ', {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric'
-      });
-
       const editBtn = canManage ? `
         <button
           type="button"
@@ -330,24 +411,12 @@
         </button>
       ` : '';
 
-      const mediaHtml = renderFaqMediaHtml(faq);
       const hasAudio = Boolean(faq.audio_url);
       const hasVisualMedia = Boolean(faq.image_url || faq.video_url);
       const mediaHintIcons = `
         ${hasAudio ? '<span class="text-[#b45309] text-[10px]" title="فایلی دەنگی تێدایە"><i class="fa-solid fa-volume-high"></i></span>' : ''}
         ${hasVisualMedia ? '<span class="text-[#b45309] text-[10px]" title="وێنە یان ڤیدیۆی تێدایە"><i class="fa-regular fa-image"></i></span>' : ''}
       `;
-
-      const hasContent = Boolean(faq.content && String(faq.content).trim());
-      const safeAlign = normalizeFaqAlign(faq.text_align);
-      const alignClass = safeAlign === 'center' ? 'text-center' : (safeAlign === 'left' ? 'text-left' : 'text-right');
-      const formattedFaqHtml = typeof window.formatSacredPostHtml === 'function'
-        ? window.formatSacredPostHtml(String(faq.content).trim())
-        : escapeHtml(String(faq.content).trim());
-      const contentHtml = hasContent ? `
-          <div class="p-4 sm:p-5 rounded-2xl bg-[#fbf7f0]/90 border border-[#9c784e]/25 shadow-inner">
-            <div style="text-align: ${safeAlign};" class="faq-body-text ${alignClass} font-serif text-sm sm:text-base text-[#361c0c] leading-[2.05] whitespace-pre-line select-text font-medium">${formattedFaqHtml}</div>
-          </div>` : '';
 
       return `
         <article id="faqCard_${faq.id}" data-faq-id="${faq.id}" data-view-entity="faq:${faq.id}" class="faq-index-item ${isOpen ? 'is-open' : ''} rounded-2xl overflow-hidden relative group">
@@ -380,55 +449,9 @@
             </div>
           </div>
 
-          <!-- Collapsible Answer Body Panel -->
-          <div id="faqPanel_${faq.id}" class="faq-answer-drawer ${isOpen ? '' : 'hidden'} px-3.5 sm:px-5 pb-4 pt-1 border-t border-[#9c784e]/20 space-y-3">
-            <!-- Author & Date Meta Strip -->
-            <div class="flex items-center justify-between gap-2 flex-wrap pt-2 text-[11px] text-[#785336] font-bold">
-              ${faq.author ? `<span class="inline-flex items-center gap-1 text-[#78350f]"><i class="fa-solid fa-user-check text-[10px] text-[#b45309]"></i> ${escapeHtml(faq.author)}</span>` : '<span></span>'}
-              <span class="inline-flex items-center gap-1">
-                <i class="fa-regular fa-calendar-days text-[10px] text-[#b45309]"></i>
-                <span>${dateStr}</span>
-              </span>
-            </div>
-
-            ${contentHtml}
-            ${mediaHtml}
-
-            <!-- Card Footer: Views, Share & Like -->
-            <div class="pt-2.5 border-t border-[#9c784e]/20 flex items-center justify-between gap-2 flex-wrap text-xs">
-              <span
-                class="px-2.5 py-1 rounded-xl bg-[#fbf7f0]/90 border border-[#9c784e]/30 text-[#54371f] font-bold flex items-center gap-1.5 shadow-sm"
-                title="ژمارەی بینەرانی ڕاستەقینە"
-              >
-                <i class="fa-regular fa-eye text-[11px] text-[#b45309]"></i>
-                <span data-view-count="faq:${faq.id}" class="font-latin text-xs">${faq.views || 0}</span>
-                <span>بینەر</span>
-              </span>
-
-              <div class="flex items-center gap-2">
-                <button
-                  type="button"
-                  onclick="shareFaq(${faq.id})"
-                  class="px-3 py-1 rounded-xl bg-[#e4d4bd]/85 hover:bg-[#d9c4a6] border border-[#9c784e]/30 text-[#361c0c] font-bold transition-all active:scale-95 flex items-center gap-1.5 cursor-pointer shadow-sm"
-                  title="هاوبەشکردن یان لەبەرگرتنەوەی وەڵامەکە"
-                >
-                  <i class="fa-solid fa-share-nodes text-[11px] text-[#b45309]"></i>
-                  <span>هاوبەشکردن</span>
-                </button>
-
-                <button
-                  type="button"
-                  onclick="reactToFaq(${faq.id})"
-                  id="btnLikeFaq_${faq.id}"
-                  aria-pressed="${faq.user_liked ? 'true' : 'false'}"
-                  class="${getFaqLikeBtnClass(Boolean(faq.user_liked))}"
-                  title="${faq.user_liked ? 'دڵت لێداوە (کلیک بکە بۆ لابردن)' : 'بەدڵمە'}"
-                >
-                  <i class="${faq.user_liked ? 'fa-solid fa-heart text-rose-600' : 'fa-regular fa-heart text-[#785336] group-hover:text-rose-600'} text-[12px] group-hover:scale-125 transition-transform"></i>
-                  <span id="faqLikes_${faq.id}" class="font-latin text-xs">${faq.likes || 0}</span>
-                </button>
-              </div>
-            </div>
+          <!-- Collapsible Answer Body Panel (Hydrated lazily on first open) -->
+          <div id="faqPanel_${faq.id}" data-faq-hydrated="${isOpen ? '1' : '0'}" class="faq-answer-drawer ${isOpen ? '' : 'hidden'} px-3.5 sm:px-5 pb-4 pt-1 border-t border-[#9c784e]/20 space-y-3">
+            ${isOpen ? buildFaqPanelInnerHtml(faq) : ''}
           </div>
         </article>
       `;
@@ -714,44 +737,47 @@
     }
   });
 
-  try {
-    if (typeof io !== 'undefined') {
-      const socket = io();
-      socket.on('faq_liked', (data) => {
-        if (data && data.id) {
-          const span = document.getElementById(`faqLikes_${data.id}`);
-          if (span) span.innerText = data.likes;
-          const faq = allFaqs.find(f => Number(f.id) === Number(data.id));
-          if (faq) faq.likes = data.likes;
-        }
-      });
-      socket.on('faq_created', () => loadFaqs());
-      socket.on('faq_updated', (updated) => {
-        if (updated && updated.id) {
-          const idx = allFaqs.findIndex(f => Number(f.id) === Number(updated.id));
-          if (idx >= 0) {
-            allFaqs[idx] = updated;
-            renderFaqs(allFaqs);
-          } else {
-            loadFaqs();
+  function initFaqSocket() {
+    try {
+      if (typeof io !== 'undefined') {
+        const socket = io();
+        socket.on('faq_liked', (data) => {
+          if (data && data.id) {
+            const span = document.getElementById(`faqLikes_${data.id}`);
+            if (span) span.innerText = data.likes;
+            const faq = allFaqs.find(f => Number(f.id) === Number(data.id));
+            if (faq) faq.likes = data.likes;
           }
-        }
-      });
-      socket.on('faq_deleted', (data) => {
-        if (data && data.id) {
-          allFaqs = allFaqs.filter(f => Number(f.id) !== Number(data.id));
-          renderFaqs(allFaqs);
-          updateFaqCount(allFaqs.length);
-        }
-      });
+        });
+        socket.on('faq_created', () => loadFaqs());
+        socket.on('faq_updated', (updated) => {
+          if (updated && updated.id) {
+            const idx = allFaqs.findIndex(f => Number(f.id) === Number(updated.id));
+            if (idx >= 0) {
+              allFaqs[idx] = updated;
+              renderFaqs(allFaqs);
+            } else {
+              loadFaqs();
+            }
+          }
+        });
+        socket.on('faq_deleted', (data) => {
+          if (data && data.id) {
+            allFaqs = allFaqs.filter(f => Number(f.id) !== Number(data.id));
+            renderFaqs(allFaqs);
+            updateFaqCount(allFaqs.length);
+          }
+        });
+      }
+    } catch (e) {
+      console.warn('Socket error on FAQ page:', e);
     }
-  } catch (e) {
-    console.warn('Socket error on FAQ page:', e);
   }
 
   document.addEventListener('DOMContentLoaded', () => {
     selectFaqDialect(currentDialect);
     checkUserAuth();
     loadFaqs();
+    initFaqSocket();
   });
 })();

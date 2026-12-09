@@ -160,11 +160,18 @@
     const emptyState = document.getElementById('articlesEmptyState');
 
     try {
-      const res = await fetch('/api/articles', {
-        headers: { 'x-client-id': getArticleClientId() }
-      });
-      const data = await res.json();
-      if (data.success && Array.isArray(data.articles)) {
+      let data = null;
+      if (window.__earlyArticlesPromise) {
+        data = await window.__earlyArticlesPromise;
+        window.__earlyArticlesPromise = null;
+      }
+      if (!data) {
+        const res = await fetch('/api/articles', {
+          headers: { 'x-client-id': getArticleClientId() }
+        });
+        data = await res.json();
+      }
+      if (data && data.success && Array.isArray(data.articles)) {
         allArticles = data.articles;
         updateArticlesCount(allArticles.length);
         if (skeleton) skeleton.remove();

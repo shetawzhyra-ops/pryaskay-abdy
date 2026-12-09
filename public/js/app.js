@@ -25907,9 +25907,16 @@ function renderDialectSections(dialect) {
 // Announcements Sequential Carousel
 async function loadAnnouncements() {
   try {
-    const res = await fetch('/api/announcements');
-    if (!res.ok) return;
-    const data = await res.json();
+    let data = null;
+    if (window.__earlyAnnPromise) {
+      data = await window.__earlyAnnPromise;
+      window.__earlyAnnPromise = null;
+    }
+    if (!data) {
+      const res = await fetch('/api/announcements');
+      if (!res.ok) return;
+      data = await res.json();
+    }
     cachedAnnouncements = Array.isArray(data) ? data : (data.announcements || []);
     renderCurrentAnnouncement();
   } catch (err) {

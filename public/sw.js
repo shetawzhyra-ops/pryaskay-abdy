@@ -2,7 +2,7 @@
  * Service Worker for پریاسکەی عەبدی (PWA, Offline Fallback & Background Push Notifications)
  */
 
-const CACHE_NAME = 'pryaska-cache-v11';
+const CACHE_NAME = 'pryaska-cache-v12';
 const STATIC_ASSETS = [
   '/',
   '/offline.html',
@@ -14,13 +14,19 @@ const STATIC_ASSETS = [
   '/css/landing-heritage-test.css',
   '/css/app-heritage.css',
   '/css/app-dark-theme.css',
+  '/css/sage-pattern.css',
   '/css/dreams-heritage.css',
+  '/images/pryaska-sage-pattern.webp?v=2',
   '/exams.html',
   '/css/exams.css',
   '/js/exams.js',
   '/hezara.html',
   '/css/hezara.css',
   '/js/hezara.js',
+  '/js/sacred-text.js',
+  '/js/share-sheet.js',
+  '/js/site-stats.js',
+  '/js/post-views.js',
   '/js/compliance.js',
   '/js/global-search.js',
   '/js/post-comments.js',
@@ -118,11 +124,10 @@ self.addEventListener('notificationclick', (event) => {
   })());
 });
 
-// Fetch: network-first for dynamic pages & assets, offline.html fallback for navigations
+// Fetch: Cache-first for versioned static assets (?v=/t=), Stale-While-Revalidate for unversioned assets, Network-first for HTML navigations
 self.addEventListener('fetch', (event) => {
   const req = event.request;
 
-  // Skip non-GET, API calls, Socket.IO, uploaded media streams, and Range media requests
   if (
     req.method !== 'GET' ||
     req.headers.has('range') ||
@@ -130,6 +135,49 @@ self.addEventListener('fetch', (event) => {
     req.url.includes('/api/') ||
     req.url.includes('/uploads/')
   ) {
+    return;
+  }
+
+  let url;
+  try {
+    url = new URL(req.url);
+  } catch (e) {
+    return;
+  }
+
+  const isSameOrigin = url.origin === self.location.origin;
+  const isStaticAsset = isSameOrigin && /\.(js|css|webp|png|jpg|jpeg|svg|gif|ico|woff|woff2|ttf)$/i.test(url.pathname);
+  const isVersionedAsset = isStaticAsset && (url.searchParams.has('v') || url.searchParams.has('t'));
+
+  if (isVersionedAsset) {
+    event.respondWith(
+      caches.match(req).then((cached) => {
+        if (cached) return cached;
+        return fetch(req).then((networkRes) => {
+          if (networkRes && networkRes.status === 200 && networkRes.type === 'basic') {
+            const clone = networkRes.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, clone).catch(() => {}));
+          }
+          return networkRes;
+        });
+      })
+    );
+    return;
+  }
+
+  if (isStaticAsset) {
+    event.respondWith(
+      caches.match(req).then((cached) => {
+        const netFetch = fetch(req).then((networkRes) => {
+          if (networkRes && networkRes.status === 200 && networkRes.type === 'basic') {
+            const clone = networkRes.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, clone).catch(() => {}));
+          }
+          return networkRes;
+        }).catch(() => cached);
+        return cached || netFetch;
+      })
+    );
     return;
   }
 

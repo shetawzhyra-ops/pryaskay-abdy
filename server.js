@@ -260,7 +260,7 @@ app.use(express.urlencoded({ extended: true, limit: '25mb' }));
 if (compression) {
   app.use(compression({
     level: 6,
-    threshold: 1024
+    threshold: 512
   }));
 }
 
@@ -268,14 +268,23 @@ app.use(express.static(path.join(__dirname, 'public'), {
   etag: true,
   acceptRanges: true,
   index: false,
-  maxAge: '1h',
+  maxAge: '1d',
   setHeaders: (res, filePath) => {
-    if (filePath.endsWith('.html') || filePath.endsWith('manifest.json')) {
+    const reqUrl = String((res.req && res.req.originalUrl) || '');
+    const isVersioned = /[?&](v|t)=/.test(reqUrl);
+    if (
+      filePath.endsWith('.html') ||
+      filePath.endsWith('manifest.json') ||
+      filePath.endsWith(`${path.sep}sw.js`) ||
+      filePath.endsWith('/sw.js')
+    ) {
       res.setHeader('Cache-Control', 'no-cache, must-revalidate');
+    } else if (isVersioned && /\.(js|css|jpg|jpeg|png|gif|svg|webp|ico|woff|woff2|ttf|mp3)$/i.test(filePath)) {
+      res.setHeader('Cache-Control', 'public, max-age=2592000, immutable');
     } else if (filePath.endsWith('.js') || filePath.endsWith('.css')) {
-      res.setHeader('Cache-Control', 'public, max-age=3600, must-revalidate');
-    } else if (/\.(jpg|jpeg|png|gif|svg|webp|ico|woff|woff2|ttf|mp3)$/i.test(filePath)) {
       res.setHeader('Cache-Control', 'public, max-age=86400');
+    } else if (/\.(jpg|jpeg|png|gif|svg|webp|ico|woff|woff2|ttf|mp3)$/i.test(filePath)) {
+      res.setHeader('Cache-Control', 'public, max-age=604800');
     }
   }
 }));

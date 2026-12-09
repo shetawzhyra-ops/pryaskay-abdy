@@ -1536,15 +1536,24 @@ body.light-theme #mainMenuDrawerPanel .overflow-y-auto button:not(#drawerCreateG
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="pryaska">
   <script src="/js/public-font-scale.js?v=3.0&t=1797980000"></script>
-<!-- Tailwind CSS CDN -->
+<!-- Tailwind CSS -->
 <link rel="stylesheet" href="/css/tailwind.built.css?v=2.0">
-<!-- FontAwesome Icons -->
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-<!-- Custom Styles -->
-<!-- Quranic Calligraphy Fonts -->
+<!-- FontAwesome Icons (Non-blocking) -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"></noscript>
+<!-- Custom Styles & Quranic Calligraphy Fonts (Non-blocking) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Reem+Kufi:wght@600;700&family=Amiri+Quran&family=Amiri:ital,wght@0,400;0,700;1,400&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Scheherazade+New:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Amiri+Quran&family=Amiri:ital,wght@0,400;0,700;1,400&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Scheherazade+New:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Amiri+Quran&family=Amiri:ital,wght@0,400;0,700;1,400&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Scheherazade+New:wght@400;600;700&display=swap" rel="stylesheet"></noscript>
+  <script>
+    try {
+      window.__earlyAnnPromise = fetch('/api/announcements')
+        .then(function(r) { return r.ok ? r.json() : null; })
+        .catch(function() { return null; });
+    } catch (e) {}
+  </script>
 <link rel="stylesheet" href="/css/style.css?v=114.0&t=1798100000">
 <style>
 /* Pre-render instant visibility rules: prevent landing page from flashing on refresh */
@@ -1808,7 +1817,7 @@ background: rgba(56, 189, 248, 0.85);
   <!-- Inside Application Modern Heritage / Manuscript Luxe Style -->
   <link id="appHeritageCss" rel="stylesheet" href="/css/app-heritage.css?v=28.0&t=1799200000">
   <!-- Botanical & Pouch Ornamental Overlay for Sage Light Mode -->
-  <link rel="stylesheet" href="/css/sage-pattern.css?v=1.0&t=1799550000">
+  <link rel="stylesheet" href="/css/sage-pattern.css?v=2.0&t=1799800000">
   <!-- Inside Application Nocturnal Emerald-Obsidian Dark Mode -->
   <link id="appDarkThemeCss" rel="stylesheet" href="/css/app-dark-theme.css?v=22.0&t=1799600000">
 </head>
@@ -8586,23 +8595,22 @@ class="w-full bg-slate-950/80 border border-slate-700 rounded-xl px-3 py-2 text-
 <!-- Audio Element for Live Room & Quran -->
 <audio id="liveRoomAudio" autoplay playsinline class="hidden"></audio>
 <audio id="liveQuranAudio" playsinline class="hidden"></audio>
-<!-- Socket.io Client -->
-<script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
-<script>if (typeof io === 'undefined') { document.write('<script src="/socket.io/socket.io.js"><\\/script>'); }</script>
+<!-- Socket.io Client (Same-origin instant load) -->
+<script src="/socket.io/socket.io.js" defer></script>
 <!-- Shared Palettes & Themes -->
-<script src="/js/palettes.js?v=100.0&t=1798200000"></script>
+<script src="/js/palettes.js?v=100.0&t=1798200000" defer></script>
 <!-- Shared Poem Media Helper -->
-<script src="/js/poem-media.js?v=5.0&t=1798800000"></script>
+<script src="/js/poem-media.js?v=5.0&t=1798800000" defer></script>
 <!-- Sacred Quran & Hadith Typography Helper -->
-<script src="/js/sacred-text.js?v=1.0&t=1799400000"></script>
+<script src="/js/sacred-text.js?v=1.0&t=1799400000" defer></script>
 <!-- Shared Share Sheet Helper -->
-<script src="/js/share-sheet.js?v=1.0&t=1799300000"></script>
+<script src="/js/share-sheet.js?v=1.0&t=1799300000" defer></script>
 <!-- Main Application Logic -->
-<script src="/js/app.js?v=175.0&t=1799750000"></script>
+<script src="/js/app.js?v=176.0&t=1799800000" defer></script>
 <!-- Store Compliance (Account Deletion, UGC Report & User Blocking) -->
-<script src="/js/compliance.js?v=1.0&t=1796090000"></script>
+<script src="/js/compliance.js?v=1.0&t=1796090000" defer></script>
   <!-- PWA & Android App Installation Controller -->
-  <script src="/js/pwa-install.js?v=7.0&t=1797000000"></script>
+  <script src="/js/pwa-install.js?v=7.0&t=1797000000" defer></script>
 <!-- ================= MODAL: ADD POEM (تایبەت بە م. ئازاد) ================= -->
 <div id="addPoemModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/70 backdrop-blur-md">
 <div class="glass-card rounded-3xl w-full max-w-lg border border-amber-900/25 p-5 sm:p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto bg-[#fdf6ee]">

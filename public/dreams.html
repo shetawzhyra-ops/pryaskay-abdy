@@ -20,10 +20,13 @@
   <!-- Google Fonts: Classical Islamic Calligraphy (Amiri & Noto Naskh Arabic) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:ital,wght@0,400;0,700;1,400&family=Aref+Ruqaa:wght@400;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Scheherazade+New:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:ital,wght@0,400;0,700;1,400&family=Aref+Ruqaa:wght@400;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Scheherazade+New:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:ital,wght@0,400;0,700;1,400&family=Aref+Ruqaa:wght@400;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Scheherazade+New:wght@400;600;700&display=swap" rel="stylesheet"></noscript>
 
-  <!-- Font Awesome Icons -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Font Awesome Icons (Non-blocking) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></noscript>
 
   <!-- Tailwind CSS CDN -->
   <link rel="stylesheet" href="/css/tailwind.built.css?v=1.0">
@@ -196,7 +199,7 @@
   </style>
   <!-- Modern Heritage / Manuscript Luxe Styling for Dreams Section -->
   <link id="dreamsHeritageCss" rel="stylesheet" href="/css/dreams-heritage.css?v=4.0&t=1798300000">
-  <link rel="stylesheet" href="/css/sage-pattern.css?v=1.0&t=1799550000">
+  <link rel="stylesheet" href="/css/sage-pattern.css?v=2.0&t=1799800000">
   <link rel="stylesheet" href="/css/app-dark-theme.css?v=20.0&t=1799100000">
 </head>
 <body class="light-theme light-mode in-landing text-slate-900 font-kurdish min-h-screen flex flex-col antialiased selection:bg-amber-400 selection:text-slate-950">
@@ -677,15 +680,15 @@
   <div id="toastContainer" class="fixed bottom-5 left-5 z-50 flex flex-col gap-2.5 pointer-events-none"></div>
 
   <!-- Dreams Page Application Script -->
-  <script src="/socket.io/socket.io.js"></script>
+  <script src="/socket.io/socket.io.js" defer></script>
   <!-- Sacred Quran & Hadith Typography Helper -->
-  <script src="/js/sacred-text.js?v=1.0&t=1799400000"></script>
+  <script src="/js/sacred-text.js?v=1.0&t=1799400000" defer></script>
   <!-- Shared Share Sheet Helper -->
-  <script src="/js/share-sheet.js?v=1.0&t=1799300000"></script>
-  <script src="/js/dreams.js?v=22.0&t=1799400000"></script>
+  <script src="/js/share-sheet.js?v=1.0&t=1799300000" defer></script>
+  <script src="/js/dreams.js?v=23.0&t=1799800000" defer></script>
   <script src="/js/post-comments.js?v=2.0" defer></script>
   <!-- PWA & Android App Installation Controller -->
-  <script src="/js/pwa-install.js?v=5.0&t=1795550000"></script>
+  <script src="/js/pwa-install.js?v=5.0&t=1795550000" defer></script>
   <script src="/js/site-stats.js?v=1.0&t=1799500000" defer></script>
   <script src="/js/global-search.js?v=2.0&t=1796750000" defer></script>
 </body>

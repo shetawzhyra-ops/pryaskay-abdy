@@ -26,11 +26,11 @@ html:not(.dark) #landingPage {
   background-image:
     radial-gradient(ellipse 88% 52% at 50% 6%, rgba(255, 252, 240, 0.14) 0%, transparent 64%),
     radial-gradient(ellipse 100% 68% at 50% 100%, rgba(28, 56, 40, 0.13) 0%, transparent 60%),
-    url('/images/pryaska-sage-pattern.webp?v=1') !important;
+    url('/images/pryaska-sage-pattern.webp?v=2') !important;
   background-repeat: no-repeat, no-repeat, repeat !important;
   background-position: center top, center bottom, center top !important;
-  background-size: 100% 100%, 100% 100%, 960px auto !important;
-  background-attachment: fixed, fixed, fixed !important;
+  background-size: 100% 100%, 100% 100%, 880px auto !important;
+  background-attachment: scroll, scroll, scroll !important;
 }
 
 /* Prevent double-layering inside nested landing shells & inner workspace wrappers */
@@ -49,14 +49,14 @@ html:not(.dark) main {
   background-image: none !important;
 }
 
-/* Smooth mobile rendering (no iOS background-attachment:fixed stretch) */
+/* Smooth mobile rendering */
 @media (max-width: 767px) {
   html:not(.dark) body,
   body.light-theme:not(.dark-theme):not(.dark-mode),
   body.light-mode:not(.dark-theme):not(.dark-mode),
   html:not(.dark) body.in-landing,
   html:not(.dark) #landingPage {
-    background-size: 100% 100%, 100% 100%, 560px auto !important;
+    background-size: 100% 100%, 100% 100%, 540px auto !important;
     background-attachment: scroll, scroll, scroll !important;
   }
 }
