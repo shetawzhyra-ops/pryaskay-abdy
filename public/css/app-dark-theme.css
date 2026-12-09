@@ -556,6 +556,45 @@ html.dark .chat-msg-item [id^="msg-bubble-"] .msg-text-student {
   -webkit-text-fill-color: #f8fafc !important;
 }
 
+/* Timed Question Modal Dark Mode Controls */
+html.dark #questionModal .qm-seg-btn {
+  background: transparent !important;
+  color: #94a3b8 !important;
+}
+
+html.dark #questionModal .qm-seg-btn:hover:not(.is-active) {
+  color: #f8fafc !important;
+}
+
+html.dark #questionModal .qm-seg-btn.is-active {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 3px 10px -2px rgba(16, 185, 129, 0.38) !important;
+}
+
+html.dark #questionModal .qm-dur-chip {
+  background: rgba(30, 41, 59, 0.9) !important;
+  border: 1px solid rgba(71, 85, 105, 0.8) !important;
+  color: #cbd5e1 !important;
+}
+
+html.dark #questionModal .qm-dur-chip.is-selected {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+  border-color: rgba(52, 211, 153, 0.6) !important;
+  color: #ffffff !important;
+}
+
+html.dark #questionModal .qm-dur-select {
+  background: rgba(30, 41, 59, 0.9) !important;
+  border: 1px solid rgba(71, 85, 105, 0.8) !important;
+  color: #cbd5e1 !important;
+}
+
+html.dark #questionModal .qm-dur-select.is-selected {
+  border-color: rgba(52, 211, 153, 0.75) !important;
+  color: #6ee7b7 !important;
+}
+
 /* Poll, Alarm, Attendance, Question Cards */
 html.dark div.poll-card,
 html.dark div[id^="poll-card-"],

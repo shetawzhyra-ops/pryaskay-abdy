@@ -1819,11 +1819,11 @@ background: rgba(56, 189, 248, 0.85);
 <!-- Experimental Modern Heritage Landing Style (Non-color-changing, clean revertable) -->
   <link id="landingHeritageTestCss" rel="stylesheet" href="/css/landing-heritage-test.css?v=23.0&t=1799600000">
   <!-- Inside Application Modern Heritage / Manuscript Luxe Style -->
-  <link id="appHeritageCss" rel="stylesheet" href="/css/app-heritage.css?v=30.0&t=1800000000">
+  <link id="appHeritageCss" rel="stylesheet" href="/css/app-heritage.css?v=31.0&t=1800100000">
   <!-- Botanical & Pouch Ornamental Overlay for Sage Light Mode -->
   <link rel="stylesheet" href="/css/sage-pattern.css?v=2.0&t=1799800000">
   <!-- Inside Application Nocturnal Emerald-Obsidian Dark Mode -->
-  <link id="appDarkThemeCss" rel="stylesheet" href="/css/app-dark-theme.css?v=24.0&t=1800000000">
+  <link id="appDarkThemeCss" rel="stylesheet" href="/css/app-dark-theme.css?v=25.0&t=1800100000">
 </head>
 <body class="light-theme light-mode bg-slate-950 text-slate-100 min-h-screen flex flex-col antialiased selection:bg-amber-400 selection:text-slate-950 in-landing">
 <!-- ================= QURANIC AYAH INTRO SPLASH ================= -->
@@ -4643,148 +4643,137 @@ class="w-full bg-slate-900 border border-slate-700 rounded-xl pr-9 pl-3 py-2 tex
 </div>
 <!-- ================= MODAL: POST QUESTION WITH TIMER ================= -->
 <div id="questionModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/80 backdrop-blur-md">
-<div class="w-full max-w-lg max-h-[92vh] sm:max-h-[90vh] bg-slate-900 border border-slate-800 rounded-3xl p-4 sm:p-6 shadow-2xl relative flex flex-col overflow-hidden">
-<div class="flex items-center justify-between pb-3 sm:pb-4 border-b border-slate-800 mb-3 sm:mb-4 shrink-0">
-<div class="flex items-center gap-2.5">
-<div class="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-lg">
+<div class="qm-shell w-full max-w-md sm:max-w-lg max-h-[92vh] bg-slate-900 border border-slate-800 rounded-3xl p-4 sm:p-5 shadow-2xl relative flex flex-col overflow-hidden">
+<!-- Clean Single-Purpose Header -->
+<div class="qm-header flex items-center justify-between gap-3 pb-3 border-b border-slate-800 mb-3.5 shrink-0">
+<div class="flex items-center gap-2.5 min-w-0">
+<div class="qm-header-icon w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 flex items-center justify-center text-base shrink-0">
 <i class="fa-solid fa-circle-question"></i>
 </div>
-<div>
-<h3 class="font-black text-sm sm:text-base text-white">دانانی پرسیاری بەتەوقیت</h3>
-<p class="text-[11px] sm:text-xs text-slate-400">وەڵامەکان بە نهێنی دەمێننەوە تا کات تەواو دەبێت و بەیەکەوە بڵاودەبنەوە</p>
+<div class="min-w-0">
+<h3 class="font-black text-sm sm:text-base text-white truncate">دانانی پرسیاری بەتەوقیت</h3>
+<p class="text-[11px] text-slate-400 truncate">وەڵامەکان تا کۆتایی کات بە نهێنی دەمێننەوە</p>
 </div>
 </div>
-<div class="flex items-center gap-1.5 shrink-0">
-<button onclick="closePostQuestionModal()" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition" title="داخستن">
+<button type="button" onclick="closePostQuestionModal()" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition shrink-0 cursor-pointer" title="داخستن">
 <i class="fa-solid fa-xmark text-sm"></i>
 </button>
 </div>
-</div>
-<form onsubmit="handlePostQuestion(event)" class="space-y-4 flex-1 min-h-0 overflow-y-auto pr-1 pl-0.5">
+<form onsubmit="handlePostQuestion(event)" class="space-y-3.5 flex-1 min-h-0 overflow-y-auto pr-0.5 pl-0.5">
+<!-- 1. Question Text -->
 <div>
-<label class="block text-xs font-bold text-slate-300 mb-1.5">دەقی پرسیارەکە</label>
-<textarea id="questionTextInput" required rows="3" placeholder="دەقی پرسیارەکەت بنووسە..." class="w-full p-3 bg-slate-800 border border-slate-700 rounded-xl text-sm focus:outline-none focus:border-amber-500 text-white placeholder-slate-400"></textarea>
+<label for="questionTextInput" class="block text-xs font-extrabold text-slate-300 mb-1.5">دەقی پرسیارەکە</label>
+<textarea id="questionTextInput" required rows="3" placeholder="پرسیارەکەت لێرە بنووسە..." class="w-full p-3 bg-slate-800 border border-slate-700 rounded-2xl text-sm focus:outline-none focus:border-emerald-500 text-white placeholder-slate-400 resize-none leading-relaxed"></textarea>
 </div>
-<!-- Timing Mode Selector (Quick Minutes vs Specific Date & Time) -->
-<div>
-<!-- Question Publish Time Mode (Immediate vs Scheduled) -->
-<div class="p-3 bg-slate-950/70 border border-slate-800 rounded-2xl space-y-2 mb-3">
-<div class="flex items-center justify-between">
-<label class="text-xs font-bold text-slate-200 flex items-center gap-1.5">
-<i class="fa-solid fa-clock-rotate-left text-amber-400"></i>
-<span>کاتی بڵاوبوونەوەی پرسیار لە گروپ</span>
+<!-- 2. Unified Timing & Schedule Card -->
+<div class="qm-card p-3 sm:p-3.5 bg-slate-950/65 border border-slate-800/90 rounded-2xl space-y-3">
+<!-- Publish Mode Row -->
+<div class="flex items-center justify-between gap-2 flex-wrap">
+<label class="text-xs font-extrabold text-slate-200 flex items-center gap-1.5">
+<i class="fa-regular fa-clock text-amber-400"></i>
+<span>کاتی بڵاوبوونەوە</span>
 </label>
-<div class="flex items-center gap-1 bg-slate-900 p-1 rounded-xl border border-slate-750">
-<button type="button" id="publishModeNowBtn" onclick="setPublishScheduleMode('now')" class="px-2.5 py-1 text-[11px] font-bold rounded-lg bg-amber-500 text-slate-950 shadow transition">
-دەستبەجێ ⚡
+<div class="qm-seg-group inline-flex items-center gap-1 bg-slate-900 p-1 rounded-xl border border-slate-800">
+<button type="button" id="publishModeNowBtn" onclick="setPublishScheduleMode('now')" class="qm-seg-btn is-active px-2.5 py-1 text-[11px] font-bold rounded-lg inline-flex items-center gap-1.5 transition cursor-pointer">
+<i class="fa-solid fa-bolt text-[10px]"></i>
+<span>دەستبەجێ</span>
 </button>
-<button type="button" id="publishModeScheduleBtn" onclick="setPublishScheduleMode('schedule')" class="px-2.5 py-1 text-[11px] font-bold rounded-lg bg-transparent text-slate-400 hover:text-white transition">
-میقاتکردن 📅
+<button type="button" id="publishModeScheduleBtn" onclick="setPublishScheduleMode('schedule')" class="qm-seg-btn px-2.5 py-1 text-[11px] font-bold rounded-lg inline-flex items-center gap-1.5 transition cursor-pointer">
+<i class="fa-regular fa-calendar text-[10px]"></i>
+<span>میقاتکردن</span>
 </button>
 </div>
 </div>
-<div id="publishScheduleSection" class="hidden space-y-2 pt-1.5 border-t border-slate-800/80">
-<p class="text-[10px] text-slate-400 leading-relaxed">
-پرسیارەکە دەمێنێتەوە تا ئەم کات و بەروارە دێت، پاشان خۆکارانە لە گروپ چاتدا بڵاودەبێتەوە و کاتی وەڵامدانەوە دەستپێدەکات.
-</p>
-<!-- Existing Question Days Alert / Notice -->
-<div id="existingQuestionDatesNotice" class="hidden p-2 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-200 text-xs space-y-1">
-<div class="flex items-center gap-1.5 font-bold text-[11px] text-amber-300">
+<!-- Scheduled Publish Sub-panel -->
+<div id="publishScheduleSection" class="hidden space-y-2 pt-2.5 border-t border-slate-800/80">
+<div id="existingQuestionDatesNotice" class="hidden p-2 rounded-xl bg-amber-500/10 border border-amber-500/25 text-amber-200 text-xs space-y-1">
+<div class="flex items-center gap-1.5 font-bold text-[11px]">
 <i class="fa-solid fa-calendar-check"></i>
-<span>ئەو بەروارانەی پێشتر پرسیاریان بۆ دیاریکراوە (تا دووبارە نەبێتەوە):</span>
+<span>بەروارە میقاتکراوەکانی پێشوو:</span>
 </div>
 <div id="existingQuestionDatesChips" class="flex flex-wrap gap-1 text-[10px]"></div>
 </div>
-<input type="datetime-local" id="questionPublishDateTime" class="w-full p-2.5 bg-slate-800 border border-amber-500/60 rounded-xl text-sm focus:outline-none text-white font-mono">
-<div class="flex flex-wrap gap-1.5 pt-0.5">
-<button type="button" onclick="setQuickPublishPreset('tomorrow_10')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 text-[10px] font-bold">☀️ سبەی ١٠:٠٠ بەیانی</button>
-<button type="button" onclick="setQuickPublishPreset('tomorrow_19')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 text-[10px] font-bold">🌅 سبەی ٧:٠٠ ئێوارە</button>
-<button type="button" onclick="setQuickPublishPreset('plus_2days')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 text-[10px] font-bold">⏳ دوای ٢ ڕۆژ</button>
+<input type="datetime-local" id="questionPublishDateTime" class="w-full p-2.5 bg-slate-800 border border-slate-700 rounded-xl text-sm focus:outline-none text-white font-mono">
+<div class="flex flex-wrap gap-1.5">
+<button type="button" onclick="setQuickPublishPreset('tomorrow_10')" class="qm-chip px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 text-[10.5px] font-bold inline-flex items-center gap-1 cursor-pointer transition"><i class="fa-regular fa-sun text-[10px]"></i> سبەی ١٠:٠٠ بەیانی</button>
+<button type="button" onclick="setQuickPublishPreset('tomorrow_19')" class="qm-chip px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 text-[10.5px] font-bold inline-flex items-center gap-1 cursor-pointer transition"><i class="fa-regular fa-moon text-[10px]"></i> سبەی ٧:٠٠ ئێوارە</button>
+<button type="button" onclick="setQuickPublishPreset('plus_2days')" class="qm-chip px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 text-[10.5px] font-bold inline-flex items-center gap-1 cursor-pointer transition"><i class="fa-regular fa-hourglass-half text-[10px]"></i> دوای ٢ ڕۆژ</button>
 </div>
 </div>
-</div>
-<label class="block text-xs font-bold text-slate-300 mb-1.5">دیاریکردنی تەوقیتی وەڵامدانەوە</label>
-<div class="grid grid-cols-2 gap-2 mb-2.5">
-<button 
-type="button" 
-id="timeModeQuickBtn" 
-onclick="switchTimeMode('quick')" 
-class="py-2 text-xs font-bold rounded-xl bg-amber-500 text-slate-950 shadow flex items-center justify-center gap-1.5 transition"
->
-<i class="fa-solid fa-stopwatch"></i>
-<span>کاتی خێرا (بە خولەک)</span>
+<div class="border-t border-slate-800/75"></div>
+<!-- Answer Window Duration Row -->
+<div class="space-y-2.5">
+<div class="flex items-center justify-between gap-2 flex-wrap">
+<label class="text-xs font-extrabold text-slate-200 flex items-center gap-1.5">
+<i class="fa-solid fa-stopwatch text-emerald-400"></i>
+<span>ماوەی وەڵامدانەوە</span>
+</label>
+<div class="qm-seg-group inline-flex items-center gap-1 bg-slate-900 p-1 rounded-xl border border-slate-800">
+<button type="button" id="timeModeQuickBtn" onclick="switchTimeMode('quick')" class="qm-seg-btn is-active px-2.5 py-1 text-[11px] font-bold rounded-lg inline-flex items-center gap-1.5 transition cursor-pointer">
+<i class="fa-solid fa-stopwatch text-[10px]"></i>
+<span>بە خولەک</span>
 </button>
-<button 
-type="button" 
-id="timeModeCustomBtn" 
-onclick="switchTimeMode('custom')" 
-class="py-2 text-xs font-bold rounded-xl bg-slate-800 text-slate-400 hover:text-white border border-slate-700 flex items-center justify-center gap-1.5 transition"
->
-<i class="fa-solid fa-calendar-days"></i>
-<span>بەروار و کاتژمێری دیاریکراو 📅</span>
+<button type="button" id="timeModeCustomBtn" onclick="switchTimeMode('custom')" class="qm-seg-btn px-2.5 py-1 text-[11px] font-bold rounded-lg inline-flex items-center gap-1.5 transition cursor-pointer">
+<i class="fa-regular fa-calendar-days text-[10px]"></i>
+<span>کاتی دیاریکراو</span>
 </button>
 </div>
-<!-- Quick Duration Mode -->
-<div id="quickTimeSection" class="space-y-1.5">
-<select id="questionDurationSelect" class="w-full p-2.5 bg-slate-800 border border-slate-700 rounded-xl text-sm focus:outline-none focus:border-amber-500 text-white font-bold">
-<option value="1">١ خولەک (تاقیکردنەوەی خێرا)</option>
+</div>
+<!-- Quick Duration 1-Tap Chips + Full Select Fallback -->
+<div id="quickTimeSection" class="grid grid-cols-3 gap-1.5">
+<button type="button" data-qdur="3" onclick="selectQuickQuestionDuration('3')" class="qm-dur-chip py-2 px-2 rounded-xl text-xs font-bold transition cursor-pointer">٣ خولەک</button>
+<button type="button" data-qdur="5" onclick="selectQuickQuestionDuration('5')" class="qm-dur-chip is-selected py-2 px-2 rounded-xl text-xs font-bold transition cursor-pointer">٥ خولەک</button>
+<button type="button" data-qdur="10" onclick="selectQuickQuestionDuration('10')" class="qm-dur-chip py-2 px-2 rounded-xl text-xs font-bold transition cursor-pointer">١٠ خولەک</button>
+<button type="button" data-qdur="15" onclick="selectQuickQuestionDuration('15')" class="qm-dur-chip py-2 px-2 rounded-xl text-xs font-bold transition cursor-pointer">١٥ خولەک</button>
+<button type="button" data-qdur="60" onclick="selectQuickQuestionDuration('60')" class="qm-dur-chip py-2 px-2 rounded-xl text-xs font-bold transition cursor-pointer">١ کاتژمێر</button>
+<select id="questionDurationSelect" onchange="syncQuickDurationFromSelect(this.value)" aria-label="ماوەی وەڵامدانەوە" class="qm-dur-select py-2 px-2 rounded-xl text-xs font-bold focus:outline-none cursor-pointer">
+<option value="1">١ خولەک</option>
 <option value="2">٢ خولەک</option>
 <option value="3">٣ خولەک</option>
 <option value="5" selected>٥ خولەک (پێشنیارکراو)</option>
 <option value="10">١٠ خولەک</option>
 <option value="15">١٥ خولەک</option>
 <option value="30">٣٠ خولەک</option>
-<option value="60">١ کاتژمێر (٦٠ خولەک)</option>
-<option value="120">٢ کاتژمێر (١٢٠ خولەک)</option>
+<option value="60">١ کاتژمێر</option>
+<option value="120">٢ کاتژمێر</option>
 <option value="360">٦ کاتژمێر</option>
 <option value="720">١٢ کاتژمێر</option>
-<option value="1440">٢٤ کاتژمێر (١ ڕۆژ)</option>
+<option value="1440">٢٤ کاتژمێر</option>
 </select>
 </div>
-<!-- Custom Date & Time Mode (e.g. tomorrow at 7:00 PM) -->
+<!-- Custom Date & Time Mode -->
 <div id="customTimeSection" class="hidden space-y-2">
+<input type="datetime-local" id="questionCustomDateTime" class="w-full p-2.5 bg-slate-800 border border-slate-700 rounded-xl text-sm focus:outline-none text-white font-mono">
+<div class="flex flex-wrap gap-1.5">
+<button type="button" onclick="setQuickDateTimePreset('today_20')" class="qm-chip px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 text-[10.5px] font-bold inline-flex items-center gap-1 cursor-pointer transition"><i class="fa-regular fa-moon text-[10px]"></i> ئەمڕۆ ٨:٠٠ شەو</button>
+<button type="button" onclick="setQuickDateTimePreset('tomorrow_10')" class="qm-chip px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 text-[10.5px] font-bold inline-flex items-center gap-1 cursor-pointer transition"><i class="fa-regular fa-sun text-[10px]"></i> سبەی ١٠:٠٠ بەیانی</button>
+<button type="button" onclick="setQuickDateTimePreset('tomorrow_19')" class="qm-chip px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 text-[10.5px] font-bold inline-flex items-center gap-1 cursor-pointer transition"><i class="fa-regular fa-moon text-[10px]"></i> سبەی ٧:٠٠ ئێوارە</button>
+<button type="button" onclick="setQuickDateTimePreset('plus_24h')" class="qm-chip px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 text-[10.5px] font-bold inline-flex items-center gap-1 cursor-pointer transition"><i class="fa-regular fa-hourglass-half text-[10px]"></i> دوای ٢٤ کاتژمێر</button>
+</div>
+</div>
+</div>
+</div>
+<!-- 3. Progressive Optional Correct Answer -->
 <div>
-<input 
-type="datetime-local" 
-id="questionCustomDateTime" 
-class="w-full p-2.5 bg-slate-800 border border-amber-500/60 rounded-xl text-sm focus:outline-none focus:border-amber-400 text-white font-mono"
->
-</div>
-<!-- Quick Date Presets -->
-<div class="flex flex-wrap gap-1.5 pt-1">
-<button type="button" onclick="setQuickDateTimePreset('tomorrow_19')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 text-[11px] font-bold">
-🌅 سبەی سەعات ٧:٠٠ ی ئێوارە
+<button type="button" id="toggleCorrectAnswerBtn" onclick="toggleCorrectAnswerField()" class="qm-opt-toggle w-full px-3 py-2 rounded-xl border border-dashed border-slate-700 text-xs font-bold text-slate-300 hover:text-white flex items-center justify-between gap-2 transition cursor-pointer">
+<span class="inline-flex items-center gap-2">
+<i id="toggleCorrectAnswerPlusIcon" class="fa-solid fa-plus text-[11px] text-emerald-500"></i>
+<span>زیادکردنی وەڵامی دروست (ئارەزوومەندانە)</span>
+</span>
+<i id="toggleCorrectAnswerChevron" class="fa-solid fa-chevron-down text-[10px] opacity-65 transition-transform duration-200"></i>
 </button>
-<button type="button" onclick="setQuickDateTimePreset('today_20')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 text-[11px] font-bold">
-🌙 ئەمڕۆ سەعات ٨:٠٠ ی شەو
-</button>
-<button type="button" onclick="setQuickDateTimePreset('tomorrow_10')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 text-[11px] font-bold">
-☀️ سبەی بەیانی سەعات ١٠:٠٠
-</button>
-<button type="button" onclick="setQuickDateTimePreset('plus_24h')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 text-[11px] font-bold">
-⏳ دوای ٢٤ کاتژمێر
-</button>
+<div id="correctAnswerSection" class="hidden mt-2">
+<textarea id="questionCorrectAnswerInput" rows="2" placeholder="وەڵامی دروست لێرە بنووسە (لە کۆتایی تەوقیتدا دەردەکەوێت)..." class="w-full p-2.5 bg-slate-800 border border-slate-700 rounded-2xl text-sm focus:outline-none focus:border-emerald-500 text-white placeholder-slate-500 resize-none leading-relaxed"></textarea>
 </div>
 </div>
-<div class="p-3 bg-amber-500/10 border border-amber-500/20 rounded-xl mt-3 text-xs text-amber-300 leading-relaxed">
-<i class="fa-solid fa-circle-info ml-1 text-amber-400"></i>
-وەڵامەکان بە نهێنی دەمێننەوە تا تەواوبوونی ئەم تەوقیتە. پاشان لە یەک کاتدا هەموویان لە گروپ بڵاودەبنەوە و ئەدمین خۆی وەڵامی دروست دیاری دەکات و ئەستێرە دەبەخشێت ⭐
-</div>
-</div>
-<div>
-<label class="block text-xs font-bold text-slate-300 mb-1.5 flex items-center justify-between">
-<span>وەڵامی دروستی پرسیار (ئارەزوومەندانە)</span>
-<span class="text-[10px] text-emerald-400 font-bold">دوای تەواوبوونی کات لەگەڵ وەڵامەکان دادەنرێت</span>
-</label>
-<textarea id="questionCorrectAnswerInput" rows="2" placeholder="وەڵامی دروست لێرە بنووسە... (لە ماوەی تەوقیتدا شاراوەیە و لە کۆتایی کات وەک کۆتا وەڵام بە ڕەنگی سەوزی دیار دەردەکەوێت)" class="w-full p-2.5 bg-slate-800 border border-slate-700 rounded-xl text-sm focus:outline-none focus:border-emerald-500 text-white placeholder-slate-500"></textarea>
-</div>
-<div class="pt-3 border-t border-slate-800/80 flex items-center justify-end gap-2 shrink-0">
-<button type="button" onclick="closePostQuestionModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 hover:bg-slate-700 font-bold text-xs">
-پاشگەزبوونەوە
-</button>
-<button type="submit" class="px-5 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 text-slate-950 font-black text-xs shadow-lg transition flex items-center gap-1.5 active:scale-95">
-<i class="fa-solid fa-bullhorn"></i>
+<!-- 4. Balanced Footer Actions -->
+<div class="pt-3 border-t border-slate-800/80 flex items-center gap-2 shrink-0">
+<button type="submit" id="questionSubmitBtn" class="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-500 hover:to-emerald-600 text-white font-black text-xs sm:text-sm shadow-lg transition flex items-center justify-center gap-2 active:scale-[0.98] cursor-pointer">
+<i class="fa-solid fa-bullhorn text-xs"></i>
 <span>بڵاوکردنەوەی پرسیار</span>
+</button>
+<button type="button" onclick="closePostQuestionModal()" class="px-4 py-2.5 rounded-xl bg-slate-800 text-slate-300 hover:bg-slate-700 font-bold text-xs sm:text-sm transition cursor-pointer shrink-0">
+پاشگەزبوونەوە
 </button>
 </div>
 </form>
@@ -8629,7 +8618,7 @@ class="w-full bg-slate-950/80 border border-slate-700 rounded-xl px-3 py-2 text-
 <!-- Shared Share Sheet Helper -->
 <script src="/js/share-sheet.js?v=1.0&t=1799300000" defer></script>
 <!-- Main Application Logic -->
-<script src="/js/app.js?v=179.0&t=1800000000" defer></script>
+<script src="/js/app.js?v=180.0&t=1800100000" defer></script>
 <!-- Store Compliance (Account Deletion, UGC Report & User Blocking) -->
 <script src="/js/compliance.js?v=1.0&t=1796090000" defer></script>
   <!-- PWA & Android App Installation Controller -->

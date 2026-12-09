@@ -7134,16 +7134,16 @@ function setPublishScheduleMode(mode) {
   if (!nowBtn || !schedBtn || !schedSection) return;
 
   if (mode === 'schedule') {
-    schedBtn.className = 'px-2.5 py-1 text-[11px] font-bold rounded-lg bg-amber-500 text-slate-950 shadow transition';
-    nowBtn.className = 'px-2.5 py-1 text-[11px] font-bold rounded-lg bg-transparent text-slate-400 hover:text-white transition';
+    schedBtn.classList.add('is-active');
+    nowBtn.classList.remove('is-active');
     schedSection.classList.remove('hidden');
     const input = document.getElementById('questionPublishDateTime');
     if (input && !input.value) {
       setQuickPublishPreset('tomorrow_10');
     }
   } else {
-    nowBtn.className = 'px-2.5 py-1 text-[11px] font-bold rounded-lg bg-amber-500 text-slate-950 shadow transition';
-    schedBtn.className = 'px-2.5 py-1 text-[11px] font-bold rounded-lg bg-transparent text-slate-400 hover:text-white transition';
+    nowBtn.classList.add('is-active');
+    schedBtn.classList.remove('is-active');
     schedSection.classList.add('hidden');
   }
 }
@@ -7170,6 +7170,8 @@ function openPostQuestionModal() {
   if (modal) modal.classList.remove('hidden');
   setPublishScheduleMode('now');
   switchTimeMode('quick');
+  selectQuickQuestionDuration('5');
+  toggleCorrectAnswerField(false);
   loadExistingQuestionDatesNotice();
   if (window.innerWidth > 768) {
     const input = document.getElementById('questionTextInput');
@@ -7203,8 +7205,9 @@ async function loadExistingQuestionDatesNotice() {
     if (dateMap.size > 0) {
       noticeBox.classList.remove('hidden');
       chipsBox.innerHTML = Array.from(dateMap.entries()).slice(0, 6).map(([dStr, st]) => `
-        <span class="px-2 py-0.5 rounded-lg bg-amber-500/20 border border-amber-500/30 text-amber-200 font-bold">
-          📅 ${dStr} (${st})
+        <span class="qm-date-chip px-2 py-0.5 rounded-lg bg-amber-500/20 border border-amber-500/30 text-amber-200 font-bold inline-flex items-center gap-1">
+          <i class="fa-regular fa-calendar text-[10px]"></i>
+          <span>${dStr} (${st})</span>
         </span>
       `).join('');
     } else {
@@ -7224,7 +7227,53 @@ function closePostQuestionModal() {
   if (caInput) caInput.value = '';
   const pubInput = document.getElementById('questionPublishDateTime');
   if (pubInput) pubInput.value = '';
+  toggleCorrectAnswerField(false);
+  selectQuickQuestionDuration('5');
   setPublishScheduleMode('now');
+}
+
+function selectQuickQuestionDuration(minutes) {
+  const val = String(minutes);
+  const selectEl = document.getElementById('questionDurationSelect');
+  if (selectEl) {
+    selectEl.value = val;
+  }
+  syncQuickDurationChips(val);
+}
+
+function syncQuickDurationFromSelect(minutes) {
+  syncQuickDurationChips(String(minutes));
+}
+
+function syncQuickDurationChips(activeVal) {
+  const chips = document.querySelectorAll('#quickTimeSection .qm-dur-chip');
+  let matchedChip = false;
+  chips.forEach((chip) => {
+    const isMatch = chip.getAttribute('data-qdur') === activeVal;
+    chip.classList.toggle('is-selected', isMatch);
+    if (isMatch) matchedChip = true;
+  });
+  const selectEl = document.getElementById('questionDurationSelect');
+  if (selectEl) {
+    selectEl.classList.toggle('is-selected', !matchedChip);
+  }
+}
+
+function toggleCorrectAnswerField(forceState) {
+  const section = document.getElementById('correctAnswerSection');
+  const btn = document.getElementById('toggleCorrectAnswerBtn');
+  const chev = document.getElementById('toggleCorrectAnswerChevron');
+  const plus = document.getElementById('toggleCorrectAnswerPlusIcon');
+  if (!section || !btn) return;
+  const shouldShow = (typeof forceState === 'boolean') ? forceState : section.classList.contains('hidden');
+  section.classList.toggle('hidden', !shouldShow);
+  btn.classList.toggle('is-open', shouldShow);
+  if (chev) chev.style.transform = shouldShow ? 'rotate(180deg)' : 'rotate(0deg)';
+  if (plus) plus.className = shouldShow ? 'fa-solid fa-minus text-[11px] text-emerald-500' : 'fa-solid fa-plus text-[11px] text-emerald-500';
+  if (shouldShow) {
+    const caInput = document.getElementById('questionCorrectAnswerInput');
+    if (caInput) setTimeout(() => caInput.focus(), 60);
+  }
 }
 
 function switchTimeMode(mode) {
@@ -7237,13 +7286,13 @@ function switchTimeMode(mode) {
   if (!quickBtn || !customBtn) return;
 
   if (mode === 'quick') {
-    quickBtn.className = 'py-2 text-xs font-bold rounded-xl bg-amber-500 text-slate-950 shadow flex items-center justify-center gap-1.5 transition';
-    customBtn.className = 'py-2 text-xs font-bold rounded-xl bg-slate-800 text-slate-400 hover:text-white border border-slate-700 flex items-center justify-center gap-1.5 transition';
+    quickBtn.classList.add('is-active');
+    customBtn.classList.remove('is-active');
     quickSection.classList.remove('hidden');
     customSection.classList.add('hidden');
   } else {
-    customBtn.className = 'py-2 text-xs font-bold rounded-xl bg-amber-500 text-slate-950 shadow flex items-center justify-center gap-1.5 transition';
-    quickBtn.className = 'py-2 text-xs font-bold rounded-xl bg-slate-800 text-slate-400 hover:text-white border border-slate-700 flex items-center justify-center gap-1.5 transition';
+    customBtn.classList.add('is-active');
+    quickBtn.classList.remove('is-active');
     customSection.classList.remove('hidden');
     quickSection.classList.add('hidden');
 
