@@ -487,6 +487,33 @@ html.dark [id^="msg-"] .max-w-xl.rounded-3xl:not(.from-indigo-600) {
   box-shadow: 0 8px 22px -8px rgba(0, 0, 0, 0.6) !important;
 }
 
+html.dark .chat-msg-item [id^="msg-bubble-"].from-indigo-600,
+html.dark .chat-msg-item [id^="msg-bubble-"].bg-gradient-to-r.from-indigo-600 {
+  background: linear-gradient(135deg, #1b3829 0%, #11261b 100%) !important;
+  border: 1px solid rgba(245, 158, 11, 0.42) !important;
+  color: #fff8eb !important;
+}
+
+html.dark .chat-msg-item [id^="msg-bubble-"] [id^="msg-content-"] {
+  font-size: clamp(14px, 2.2vw, 15.5px) !important;
+  line-height: 1.85 !important;
+}
+
+html.dark .chat-msg-item [id^="msg-bubble-"] .msg-text-super-admin {
+  color: #fde68a !important;
+  -webkit-text-fill-color: #fde68a !important;
+}
+
+html.dark .chat-msg-item [id^="msg-bubble-"] .msg-text-teacher {
+  color: #6ee7b7 !important;
+  -webkit-text-fill-color: #6ee7b7 !important;
+}
+
+html.dark .chat-msg-item [id^="msg-bubble-"] .msg-text-student {
+  color: #f8fafc !important;
+  -webkit-text-fill-color: #f8fafc !important;
+}
+
 /* Poll, Alarm, Attendance, Question Cards */
 html.dark div.poll-card,
 html.dark div[id^="poll-card-"],

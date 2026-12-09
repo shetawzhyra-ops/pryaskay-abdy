@@ -4956,42 +4956,48 @@ function appendMessage(msg, scroll = true) {
     `;
   }
 
+  const bubbleMetaTextColor = 'text-[#785336] dark:text-slate-400';
+
   msgElem.innerHTML = `
-    <div class="flex items-center gap-2 mb-1 px-1 flex-wrap">
-      <span onclick="openUserProfileModal(${msg.user_id})" data-sender-user-id="${msg.user_id}" class="msg-sender-name text-xs cursor-pointer hover:underline ${nameColorClass} ${isStarGlowing ? 'user-name-star-glow' : ''}">${getUserDisplayName(msg)}</span>
-      ${roleBadge}
-      ${starBadge}
-      ${starGlowPillBadge}
-      ${mentionAllBadge}
-      <span id="msg-time-badge-${msg.id}" class="hidden msg-faint-time text-[10px] text-slate-400 font-mono items-center gap-1 opacity-75 select-none animate-fadeIn" title="کات و بەرواری پەیام">
-        <i class="fa-regular fa-clock text-[9px] opacity-60"></i>
-        <span>${timeInfo.shortTime}</span>
-        <span class="opacity-40">•</span>
-        <span class="opacity-75">${timeInfo.shortDate}</span>
-      </span>
-      <button type="button" onclick="toggleReactionPicker(${msg.id}, event)" class="text-slate-400 hover:text-amber-300 px-1 py-0.5 rounded text-[11px] hover:bg-slate-800 transition flex items-center gap-0.5" title="کارلێک بە ئیمۆجی">
-        <i class="fa-regular fa-face-smile"></i>
-      </button>
-      ${translateBtnHtml}
-      <button type="button" onclick="toggleMsgActions(${msg.id}, event)" class="md:hidden text-slate-400 hover:text-white px-1.5 py-0.5 rounded text-[11px] hover:bg-slate-800 transition msg-actions-trigger" title="کردارەکان">
-        <i class="fa-solid fa-ellipsis"></i>
-      </button>
+    <div id="msg-bubble-${msg.id}" onclick="handleMessageBubbleClick(${msg.id}, event)" class="chat-msg-bubble w-fit max-w-[92%] sm:max-w-xl rounded-2xl px-4 py-2.5 sm:px-4 sm:py-3 text-sm sm:text-[15.5px] leading-[1.85] shadow-md break-words ${bubbleBg} cursor-pointer transition-transform duration-150 active:scale-[0.99] group/bubble">
+      <!-- Integrated Header Strip inside Bubble -->
+      <div class="chat-msg-header-strip flex items-center justify-between gap-3 pb-1.5 mb-2 border-b border-[#9c784e]/20 dark:border-amber-500/20 flex-wrap">
+        <div class="flex items-center gap-1.5 flex-wrap min-w-0">
+          <span onclick="event.stopPropagation(); openUserProfileModal(${msg.user_id})" data-interactive="1" data-sender-user-id="${msg.user_id}" class="msg-sender-name text-xs sm:text-[13px] cursor-pointer hover:underline ${nameColorClass} ${isStarGlowing ? 'user-name-star-glow' : ''}">${getUserDisplayName(msg)}</span>
+          ${roleBadge}
+          ${starBadge}
+          ${starGlowPillBadge}
+          ${mentionAllBadge}
+        </div>
+        <div class="flex items-center gap-1 shrink-0 ${bubbleMetaTextColor}">
+          <span class="text-[10px] font-mono opacity-85 select-none" title="کاتی پەیام">${timeInfo.shortTime}</span>
+          <span id="msg-time-badge-${msg.id}" class="hidden msg-faint-time text-[10px] font-mono items-center gap-1 opacity-75 select-none animate-fadeIn" title="بەرواری پەیام">
+            <span class="opacity-40">•</span>
+            <span>${timeInfo.shortDate}</span>
+          </span>
+          <button type="button" onclick="toggleReactionPicker(${msg.id}, event)" class="chat-msg-icon-btn w-6 h-6 inline-flex items-center justify-center rounded-lg text-[12px] opacity-75 hover:opacity-100 hover:bg-amber-900/10 dark:hover:bg-slate-800 transition cursor-pointer" title="کارلێک بە ئیمۆجی">
+            <i class="fa-regular fa-face-smile"></i>
+          </button>
+          ${translateBtnHtml}
+          <button type="button" onclick="event.stopPropagation(); toggleMsgActions(${msg.id}, event)" class="chat-msg-icon-btn md:hidden w-6 h-6 inline-flex items-center justify-center rounded-lg text-[11px] opacity-75 hover:opacity-100 hover:bg-amber-900/10 dark:hover:bg-slate-800 transition msg-actions-trigger cursor-pointer" title="کردارەکان">
+            <i class="fa-solid fa-ellipsis"></i>
+          </button>
+        </div>
+      </div>
+
+      ${replyQuoteHtml}
+      ${msg.content ? `<div id="msg-content-${msg.id}" class="${msgTextClass}">${escapeHtml(msg.content)}</div>` : ''}
+      ${attachmentHtml}
     </div>
 
     <!-- Quick Reaction Picker Popover (Hidden by default) -->
-    <div id="reaction-picker-${msg.id}" class="hidden my-1 bg-slate-900/95 backdrop-blur-md border border-slate-700/80 rounded-2xl p-1.5 shadow-2xl z-20 inline-flex items-center gap-1 max-w-full animate-scale-up">
+    <div id="reaction-picker-${msg.id}" class="hidden my-1.5 bg-slate-900/95 backdrop-blur-md border border-slate-700/80 rounded-2xl p-1.5 shadow-2xl z-20 inline-flex items-center gap-1 max-w-full animate-scale-up">
       <button type="button" onclick="sendReaction(${msg.id}, '⭐', event)" class="w-8 h-8 flex items-center justify-center hover:bg-slate-800 rounded-xl text-sm transition active:scale-125 shrink-0" title="ئەستێرە">⭐</button>
       <button type="button" onclick="sendReaction(${msg.id}, '💯', event)" class="w-8 h-8 flex items-center justify-center hover:bg-slate-800 rounded-xl text-sm transition active:scale-125 shrink-0" title="سەد لەسەد">💯</button>
       <button type="button" onclick="sendReaction(${msg.id}, '🤲', event)" class="w-8 h-8 flex items-center justify-center hover:bg-slate-800 rounded-xl text-sm transition active:scale-125 shrink-0" title="دوعا">🤲</button>
       <button type="button" onclick="sendReaction(${msg.id}, '👍', event)" class="w-8 h-8 flex items-center justify-center hover:bg-slate-800 rounded-xl text-sm transition active:scale-125 shrink-0" title="ڵایک">👍</button>
       <button type="button" onclick="sendReaction(${msg.id}, '🏆', event)" class="w-8 h-8 flex items-center justify-center hover:bg-slate-800 rounded-xl text-sm transition active:scale-125 shrink-0" title="کاس">🏆</button>
       <button type="button" onclick="sendReaction(${msg.id}, '❤️', event)" class="w-8 h-8 flex items-center justify-center hover:bg-slate-800 rounded-xl text-sm transition active:scale-125 shrink-0" title="دڵ">❤️</button>
-    </div>
-
-    <div id="msg-bubble-${msg.id}" onclick="handleMessageBubbleClick(${msg.id}, event)" class="max-w-lg md:max-w-xl rounded-2xl px-3.5 py-2 text-xs md:text-sm leading-relaxed shadow break-words ${bubbleBg} cursor-pointer transition-transform duration-150 active:scale-[0.99] group/bubble">
-      ${replyQuoteHtml}
-      ${msg.content ? `<div id="msg-content-${msg.id}" class="${msgTextClass}">${escapeHtml(msg.content)}</div>` : ''}
-      ${attachmentHtml}
     </div>
 
     <!-- Reactions Container -->

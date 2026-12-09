@@ -686,15 +686,19 @@ body.light-mode .landing-footer,
     }
     body.light-theme .chat-msg-item .bg-slate-800\/60,
     body.light-theme .chat-msg-item .bg-slate-800\/80,
-    body.light-theme .chat-msg-item .bg-slate-700\/60,
-    body.light-theme .chat-msg-item button.text-slate-400 {
+    body.light-theme .chat-msg-item .bg-slate-700\/60 {
       background: rgba(239, 227, 209, 0.95) !important;
       border: 1px solid rgba(156, 120, 78, 0.25) !important;
       color: #78350f !important;
     }
-    body.light-theme .chat-msg-item button.text-slate-400:hover {
-      background: rgba(228, 212, 189, 0.98) !important;
-      color: #451a03 !important;
+    body.light-theme .chat-msg-item button.chat-msg-icon-btn {
+      background: transparent !important;
+      border: none !important;
+      color: #785336 !important;
+    }
+    body.light-theme .chat-msg-item button.chat-msg-icon-btn:hover {
+      background: rgba(180, 83, 9, 0.12) !important;
+      color: #b45309 !important;
     }
 body.light-theme [data-attendance-session] > div,
     body.light-theme .attendance-card,
@@ -1815,11 +1819,11 @@ background: rgba(56, 189, 248, 0.85);
 <!-- Experimental Modern Heritage Landing Style (Non-color-changing, clean revertable) -->
   <link id="landingHeritageTestCss" rel="stylesheet" href="/css/landing-heritage-test.css?v=23.0&t=1799600000">
   <!-- Inside Application Modern Heritage / Manuscript Luxe Style -->
-  <link id="appHeritageCss" rel="stylesheet" href="/css/app-heritage.css?v=28.0&t=1799200000">
+  <link id="appHeritageCss" rel="stylesheet" href="/css/app-heritage.css?v=29.0&t=1799900000">
   <!-- Botanical & Pouch Ornamental Overlay for Sage Light Mode -->
   <link rel="stylesheet" href="/css/sage-pattern.css?v=2.0&t=1799800000">
   <!-- Inside Application Nocturnal Emerald-Obsidian Dark Mode -->
-  <link id="appDarkThemeCss" rel="stylesheet" href="/css/app-dark-theme.css?v=22.0&t=1799600000">
+  <link id="appDarkThemeCss" rel="stylesheet" href="/css/app-dark-theme.css?v=23.0&t=1799900000">
 </head>
 <body class="light-theme light-mode bg-slate-950 text-slate-100 min-h-screen flex flex-col antialiased selection:bg-amber-400 selection:text-slate-950 in-landing">
 <!-- ================= QURANIC AYAH INTRO SPLASH ================= -->
@@ -8606,7 +8610,7 @@ class="w-full bg-slate-950/80 border border-slate-700 rounded-xl px-3 py-2 text-
 <!-- Shared Share Sheet Helper -->
 <script src="/js/share-sheet.js?v=1.0&t=1799300000" defer></script>
 <!-- Main Application Logic -->
-<script src="/js/app.js?v=177.0&t=1799850000" defer></script>
+<script src="/js/app.js?v=178.0&t=1799900000" defer></script>
 <!-- Store Compliance (Account Deletion, UGC Report & User Blocking) -->
 <script src="/js/compliance.js?v=1.0&t=1796090000" defer></script>
   <!-- PWA & Android App Installation Controller -->
