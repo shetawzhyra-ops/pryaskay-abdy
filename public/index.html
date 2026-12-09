@@ -1819,11 +1819,11 @@ background: rgba(56, 189, 248, 0.85);
 <!-- Experimental Modern Heritage Landing Style (Non-color-changing, clean revertable) -->
   <link id="landingHeritageTestCss" rel="stylesheet" href="/css/landing-heritage-test.css?v=23.0&t=1799600000">
   <!-- Inside Application Modern Heritage / Manuscript Luxe Style -->
-  <link id="appHeritageCss" rel="stylesheet" href="/css/app-heritage.css?v=31.0&t=1800100000">
+  <link id="appHeritageCss" rel="stylesheet" href="/css/app-heritage.css?v=32.0&t=1800400000">
   <!-- Botanical & Pouch Ornamental Overlay for Sage Light Mode -->
   <link rel="stylesheet" href="/css/sage-pattern.css?v=2.0&t=1799800000">
   <!-- Inside Application Nocturnal Emerald-Obsidian Dark Mode -->
-  <link id="appDarkThemeCss" rel="stylesheet" href="/css/app-dark-theme.css?v=25.0&t=1800100000">
+  <link id="appDarkThemeCss" rel="stylesheet" href="/css/app-dark-theme.css?v=26.0&t=1800400000">
 </head>
 <body class="light-theme light-mode bg-slate-950 text-slate-100 min-h-screen flex flex-col antialiased selection:bg-amber-400 selection:text-slate-950 in-landing">
 <!-- ================= QURANIC AYAH INTRO SPLASH ================= -->
@@ -2627,7 +2627,7 @@ Change language here • تغيير لغة الموقع من هنا
 <form id="registerForm" onsubmit="handleRegister(event)" class="space-y-3 hidden">
 <div class="p-3 bg-amber-500/10 border border-amber-500/20 rounded-xl text-xs text-amber-300 flex items-start gap-2">
 <i class="fa-solid fa-triangle-exclamation mt-0.5 text-amber-400"></i>
-<span>ئاگاداری: هەموو کەسێک وەک <b>بەژداربوو</b> تۆمار دەکرێت. پێویستە <b>هەموو خانە ئیجبارییەکان (*)</b> بە دروستی پڕبکەیتەوە، بە پێچەوانەوە داواکارییەکەت نانێردرێت و وەرناگیرێت.</span>
+<span>ئاگاداری: هەموو کەسێک وەک <b>بەشداربوو</b> تۆمار دەکرێت. پێویستە <b>هەموو خانە ئیجبارییەکان (*)</b> بە دروستی پڕبکەیتەوە، بە پێچەوانەوە داواکارییەکەت نانێردرێت و وەرناگیرێت.</span>
 </div>
 
 <div>
@@ -3760,7 +3760,7 @@ title="ناردن"
 </div>
 <div class="flex p-1.5 bg-slate-950/60 border-b border-slate-800 text-xs">
 <button onclick="filterMembersList('all')" id="tabMemberAll" class="flex-1 py-1 font-bold rounded-lg bg-indigo-600 text-white">هەموو</button>
-<button onclick="filterMembersList('student')" id="tabMemberStudents" class="flex-1 py-1 font-bold rounded-lg text-slate-400 hover:text-white">بەژداربووان</button>
+<button onclick="filterMembersList('student')" id="tabMemberStudents" class="flex-1 py-1 font-bold rounded-lg text-slate-400 hover:text-white">بەشداربووان</button>
 <button onclick="filterMembersList('admin')" id="tabMemberAdmins" class="flex-1 py-1 font-bold rounded-lg text-slate-400 hover:text-white">ئەدمینەکان</button>
 </div>
 <!-- Search Members (Protected against browser autofill) -->
@@ -3802,15 +3802,15 @@ class="w-full bg-slate-800/90 border border-slate-700/70 rounded-xl pr-8 pl-8 py
 </div>
 <!-- ================= MODAL: USER DETAILS & HISTORY ================= -->
 <div id="userProfileModal" onclick="if(event.target === this) closeUserProfileModal()" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/75 backdrop-blur-md">
-<div id="userProfileModalDialog" class="w-full max-w-lg max-h-[90vh] border-2 rounded-3xl p-4 sm:p-6 shadow-2xl flex flex-col overflow-hidden relative backdrop-blur-2xl">
+<div id="userProfileModalDialog" class="w-full max-w-md sm:max-w-lg max-h-[90vh] border rounded-3xl p-4 sm:p-5 shadow-2xl flex flex-col overflow-hidden relative backdrop-blur-2xl">
 <!-- Modal Header (Pinned at Top) -->
-<div class="flex items-center justify-between gap-2 pb-3.5 border-b mb-3.5 shrink-0 relative z-10">
+<div class="prof-modal-header flex items-center justify-between gap-3 pb-3 border-b mb-3 shrink-0 relative z-10">
 <div class="flex items-center gap-3 min-w-0">
 <div class="relative shrink-0">
-<div id="profAvatar" class="w-14 h-14 shrink-0 aspect-square rounded-2xl flex items-center justify-center text-xl font-bold border-2 border-amber-500/45 shadow-md overflow-hidden select-none pointer-events-none no-zoom-avatar" style="width:56px;height:56px;min-width:56px;max-width:56px;max-height:56px;aspect-ratio:1/1;overflow:hidden;user-select:none;-webkit-user-drag:none;pointer-events:none;">
+<div id="profAvatar" class="w-14 h-14 shrink-0 aspect-square rounded-2xl flex items-center justify-center text-xl font-bold border border-amber-500/35 shadow-sm overflow-hidden select-none pointer-events-none no-zoom-avatar" style="width:54px;height:54px;min-width:54px;max-width:54px;max-height:54px;aspect-ratio:1/1;overflow:hidden;user-select:none;-webkit-user-drag:none;pointer-events:none;">
 <i class="fa-solid fa-user"></i>
 </div>
-<button id="profChangeAvatarBtn" type="button" onclick="document.getElementById('profAvatarFileInput').click()" class="hidden absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-amber-500 hover:bg-amber-600 text-white text-[10px] font-black flex items-center justify-center shadow-md border-2 border-[#f4e9d8] pointer-events-auto transition active:scale-90 cursor-pointer" title="گۆڕینی وێنەی پرۆفایل">
+<button id="profChangeAvatarBtn" type="button" onclick="document.getElementById('profAvatarFileInput').click()" class="hidden absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-black flex items-center justify-center shadow-md border-2 border-[#f4e9d8] pointer-events-auto transition active:scale-90 cursor-pointer" title="گۆڕینی وێنەی پرۆفایل">
 <i class="fa-solid fa-camera"></i>
 </button>
 <input type="file" id="profAvatarFileInput" accept="image/*" class="hidden" onchange="uploadMyAvatar(this)">
@@ -3838,34 +3838,33 @@ class="w-full bg-slate-800/90 border border-slate-700/70 rounded-xl pr-8 pl-8 py
 </div>
 
 <!-- Scrollable Profile Content -->
-<div id="profScrollableBody" class="flex-1 min-h-0 overflow-y-auto space-y-3 pr-0.5 pl-0.5 relative z-10" style="-webkit-overflow-scrolling: touch; overscroll-behavior: contain;">
+<div id="profScrollableBody" class="prof-scroll flex-1 min-h-0 overflow-y-auto space-y-2.5 pr-0.5 pl-0.5 relative z-10" style="-webkit-overflow-scrolling: touch; overscroll-behavior: contain;">
 
-<!-- Regular User 3 Stat Tiles -->
-<div id="profRegularStatsGrid" class="grid grid-cols-3 gap-2">
-<div class="prof-stat-tile p-3 rounded-2xl text-center transition shadow-sm">
-<span class="prof-stat-label text-[10px] font-bold block mb-1">پلەی ئێستا</span>
-<span id="profRoleBadge" class="text-xs font-black">بەژداربوو</span>
+<!-- Compact Unified 3-Stat Ribbon -->
+<div id="profRegularStatsGrid" class="prof-stats-ribbon grid grid-cols-3 rounded-2xl overflow-hidden shadow-sm">
+<div class="prof-stat-tile py-2.5 px-2 text-center transition">
+<span class="prof-stat-label text-[10px] font-bold block mb-1 opacity-75">پلە</span>
+<span id="profRoleBadge" class="text-xs font-black inline-flex items-center justify-center">بەشداربوو</span>
 </div>
-<div id="profStarsBox" class="prof-stat-tile p-3 rounded-2xl text-center transition shadow-sm">
-<span class="prof-stat-label text-[10px] font-bold block mb-1">ئەستێرەکان</span>
-<span id="profStars" class="text-xs font-black">⭐ 0/10</span>
+<div id="profStarsBox" class="prof-stat-tile prof-stat-mid py-2.5 px-2 text-center transition">
+<span class="prof-stat-label text-[10px] font-bold block mb-1 opacity-75">ئەستێرەکان</span>
+<span id="profStars" class="text-xs font-black inline-flex items-center justify-center gap-1">0</span>
 </div>
-<div class="prof-stat-tile p-3 rounded-2xl text-center transition shadow-sm">
-<span class="prof-stat-label text-[10px] font-bold block mb-1">پلەپێدانەکان</span>
+<div class="prof-stat-tile py-2.5 px-2 text-center transition">
+<span class="prof-stat-label text-[10px] font-bold block mb-1 opacity-75">پلەپێدان</span>
 <span id="profPromotionsCount" class="text-xs font-black font-mono">0 جار</span>
 </div>
 </div>
 
-<!-- Student Registration Info (Only when available) -->
-<div id="profPersonalInfoCard" class="hidden prof-section-card p-3.5 rounded-2xl space-y-2 shadow-sm">
-<div class="flex items-center justify-between border-b pb-1.5">
+<!-- Student Registration Info (Clean Single Card with Key-Value Tiles) -->
+<div id="profPersonalInfoCard" class="hidden prof-section-card p-3 rounded-2xl space-y-2 shadow-sm">
+<div class="flex items-center justify-between pb-1.5 border-b prof-card-divider">
 <span class="text-xs font-black flex items-center gap-1.5">
-<i class="fa-solid fa-address-card text-amber-600"></i>
-<span>زانیاری تۆمارکردنی فێرخواز</span>
+<i class="fa-regular fa-id-card text-emerald-700 dark:text-emerald-400"></i>
+<span>زانیاری فێرخواز</span>
 </span>
-<span class="text-[10px] font-bold opacity-75">بەڕێوەبردن</span>
 </div>
-<div id="profPersonalInfoGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs"></div>
+<div id="profPersonalInfoGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs"></div>
 </div>
 
 <!-- Executive / Project Leadership Card -->
@@ -3901,10 +3900,10 @@ class="w-full bg-slate-800/90 border border-slate-700/70 rounded-xl pr-8 pl-8 py
 </div>
 
 <!-- Articles Moderation Card Inside Manager Profile (Hemn & Azad Only) -->
-<div id="profArticlesAdminCard" class="hidden prof-section-card p-3.5 rounded-2xl shadow-sm">
-  <button id="profArticlesAdminBtn" type="button" onclick="closeUserProfileModal(); openArticlesAdminModal();" class="prof-inset-tile w-full p-3 rounded-xl flex items-center justify-between gap-3 transition hover:brightness-95 active:scale-[0.99] cursor-pointer text-right">
+<div id="profArticlesAdminCard" class="hidden prof-section-card p-3 rounded-2xl shadow-sm">
+  <button id="profArticlesAdminBtn" type="button" onclick="closeUserProfileModal(); openArticlesAdminModal();" class="prof-inset-tile w-full p-2.5 rounded-xl flex items-center justify-between gap-3 transition hover:brightness-95 active:scale-[0.99] cursor-pointer text-right">
     <div class="flex items-center gap-3 min-w-0">
-      <span class="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-600/30 flex items-center justify-center text-base shrink-0">
+      <span class="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-600/30 flex items-center justify-center text-sm shrink-0">
         <i class="fa-solid fa-pen-nib"></i>
       </span>
       <div class="min-w-0">
@@ -3920,10 +3919,10 @@ class="w-full bg-slate-800/90 border border-slate-700/70 rounded-xl pr-8 pl-8 py
 </div>
 
 <!-- Private Messages Card Inside Manager Profile (Hemn & Azad Only) -->
-<div id="profPrivateChatCard" class="hidden prof-section-card p-3.5 rounded-2xl shadow-sm">
-  <button id="profPrivateChatBtn" type="button" onclick="closeUserProfileModal(); openPrivateChatModal();" class="prof-inset-tile w-full p-3 rounded-xl flex items-center justify-between gap-3 transition hover:brightness-95 active:scale-[0.99] cursor-pointer text-right">
+<div id="profPrivateChatCard" class="hidden prof-section-card p-3 rounded-2xl shadow-sm">
+  <button id="profPrivateChatBtn" type="button" onclick="closeUserProfileModal(); openPrivateChatModal();" class="prof-inset-tile w-full p-2.5 rounded-xl flex items-center justify-between gap-3 transition hover:brightness-95 active:scale-[0.99] cursor-pointer text-right">
     <div class="flex items-center gap-3 min-w-0">
-      <span class="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-600/30 flex items-center justify-center text-base shrink-0">
+      <span class="w-9 h-9 rounded-xl bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-600/30 flex items-center justify-center text-sm shrink-0">
         <i class="fa-solid fa-envelope"></i>
       </span>
       <div class="min-w-0">
@@ -3939,10 +3938,10 @@ class="w-full bg-slate-800/90 border border-slate-700/70 rounded-xl pr-8 pl-8 py
 </div>
 
 <!-- Electronic Exams Management Card Inside Manager Profile (Hemn & Azad Only) -->
-<div id="profExamsManagerCard" class="hidden prof-section-card p-3.5 rounded-2xl shadow-sm">
-  <button id="profExamsManagerBtn" type="button" onclick="closeUserProfileModal(); window.location.href='/exams';" class="prof-inset-tile w-full p-3 rounded-xl flex items-center justify-between gap-3 transition hover:brightness-95 active:scale-[0.99] cursor-pointer text-right">
+<div id="profExamsManagerCard" class="hidden prof-section-card p-3 rounded-2xl shadow-sm">
+  <button id="profExamsManagerBtn" type="button" onclick="closeUserProfileModal(); window.location.href='/exams';" class="prof-inset-tile w-full p-2.5 rounded-xl flex items-center justify-between gap-3 transition hover:brightness-95 active:scale-[0.99] cursor-pointer text-right">
     <div class="flex items-center gap-3 min-w-0">
-      <span class="w-10 h-10 rounded-xl bg-emerald-600/15 text-emerald-800 dark:text-emerald-300 border border-emerald-600/30 flex items-center justify-center text-base shrink-0">
+      <span class="w-9 h-9 rounded-xl bg-emerald-600/15 text-emerald-800 dark:text-emerald-300 border border-emerald-600/30 flex items-center justify-center text-sm shrink-0">
         <i class="fa-solid fa-file-signature"></i>
       </span>
       <div class="min-w-0">
@@ -3958,10 +3957,10 @@ class="w-full bg-slate-800/90 border border-slate-700/70 rounded-xl pr-8 pl-8 py
 </div>
 
 <!-- Student Electronic Exams Card Inside Student Profile -->
-<div id="profStudentExamsCard" class="hidden prof-section-card p-3.5 rounded-2xl shadow-sm">
-  <button id="profStudentExamsBtn" type="button" onclick="closeUserProfileModal(); window.location.href='/exams';" class="prof-inset-tile w-full p-3 rounded-xl flex items-center justify-between gap-3 transition hover:brightness-95 active:scale-[0.99] cursor-pointer text-right">
+<div id="profStudentExamsCard" class="hidden prof-section-card p-3 rounded-2xl shadow-sm">
+  <button id="profStudentExamsBtn" type="button" onclick="closeUserProfileModal(); window.location.href='/exams';" class="prof-inset-tile w-full p-2.5 rounded-xl flex items-center justify-between gap-3 transition hover:brightness-95 active:scale-[0.99] cursor-pointer text-right">
     <div class="flex items-center gap-3 min-w-0">
-      <span class="w-10 h-10 rounded-xl bg-emerald-600/15 text-emerald-800 dark:text-emerald-300 border border-emerald-600/30 flex items-center justify-center text-base shrink-0">
+      <span class="w-9 h-9 rounded-xl bg-emerald-600/15 text-emerald-800 dark:text-emerald-300 border border-emerald-600/30 flex items-center justify-center text-sm shrink-0">
         <i class="fa-solid fa-file-signature"></i>
       </span>
       <div class="min-w-0">
@@ -3977,11 +3976,11 @@ class="w-full bg-slate-800/90 border border-slate-700/70 rounded-xl pr-8 pl-8 py
 </div>
 
 <!-- Course Participation Display Card -->
-<div id="profCoursesViewCard" class="hidden prof-section-card p-3.5 rounded-2xl space-y-2.5 shadow-sm">
+<div id="profCoursesViewCard" class="hidden prof-section-card p-3 rounded-2xl space-y-2 shadow-sm">
 <div class="flex items-center justify-between">
 <label class="block text-xs font-black flex items-center gap-1.5">
-<i class="fa-solid fa-graduation-cap text-amber-600"></i>
-<span>بەشداریکردنی خولەکان 🎓</span>
+<i class="fa-solid fa-graduation-cap text-emerald-700 dark:text-emerald-400"></i>
+<span>بەشداریکردنی خولەکان</span>
 </label>
 <span id="profCoursesCountBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-600/30">٢ خول</span>
 </div>
@@ -3990,11 +3989,11 @@ class="w-full bg-slate-800/90 border border-slate-700/70 rounded-xl pr-8 pl-8 py
 </div>
 
 <!-- Course Participation Edit Card -->
-<div id="profCoursesEditCard" class="hidden prof-section-card p-3.5 rounded-2xl space-y-2.5 shadow-sm">
+<div id="profCoursesEditCard" class="hidden prof-section-card p-3 rounded-2xl space-y-2 shadow-sm">
 <div class="flex items-center justify-between">
 <label class="block text-xs font-black flex items-center gap-1.5">
-<i class="fa-solid fa-book-open-reader text-amber-600"></i>
-<span>بەشداریکردنی خولەکان 🎓</span>
+<i class="fa-solid fa-book-open-reader text-emerald-700 dark:text-emerald-400"></i>
+<span>بەشداریکردنی خولەکان</span>
 </label>
 <span class="text-[10px] opacity-75">هەڵبژاردنی یەکێک یان هەردووک</span>
 </div>
@@ -4004,91 +4003,73 @@ class="w-full bg-slate-800/90 border border-slate-700/70 rounded-xl pr-8 pl-8 py
 <input type="checkbox" id="courseCheckZana" value="خولی مامۆستا زانا" class="w-4 h-4 rounded accent-emerald-600">
 <span class="text-xs font-black">خولی مامۆستا زانا</span>
 </div>
-<span class="text-[10px] text-emerald-700 font-bold px-1.5 py-0.5 rounded bg-emerald-500/10">🎓 مامۆستا زانا</span>
+<span class="text-[10px] text-emerald-700 font-bold px-1.5 py-0.5 rounded bg-emerald-500/10">مامۆستا زانا</span>
 </label>
 <label class="prof-inset-tile flex items-center justify-between p-2.5 rounded-xl cursor-pointer select-none transition">
 <div class="flex items-center gap-2">
 <input type="checkbox" id="courseCheckIbnSirin" value="خولی ئیبن سیرین" class="w-4 h-4 rounded accent-amber-600">
 <span class="text-xs font-black">خولی ئیبن سیرین</span>
 </div>
-<span class="text-[10px] text-[#92400e] font-bold px-1.5 py-0.5 rounded bg-amber-500/15">📖 ئیبن سیرین</span>
+<span class="text-[10px] text-[#92400e] font-bold px-1.5 py-0.5 rounded bg-amber-500/15">ئیبن سیرین</span>
 </label>
 </div>
-<button type="button" onclick="saveMyCourseEnrollments()" id="saveCoursesBtn" class="w-full py-2 bg-gradient-to-r from-amber-500 to-amber-600 hover:brightness-105 text-white rounded-xl text-xs font-black transition flex items-center justify-center gap-1.5 active:scale-95 shadow-sm cursor-pointer">
+<button type="button" onclick="saveMyCourseEnrollments()" id="saveCoursesBtn" class="w-full py-2 bg-gradient-to-r from-[#4d8565] to-[#3a6b4f] hover:brightness-105 text-white rounded-xl text-xs font-black transition flex items-center justify-center gap-1.5 active:scale-95 shadow-sm cursor-pointer">
 <i class="fa-solid fa-floppy-disk text-[11px]"></i>
 <span>پاشەکەوتکردنی خولەکان</span>
 </button>
 </div>
 
-<!-- Private Message Action Button -->
+<!-- Private Message Action Button (Calm Sage Heritage CTA, Zero Double Icons) -->
 <div id="profPrivateChatContainer" class="hidden">
-<button id="profPrivateChatBtn" type="button" class="w-full py-2.5 px-3 bg-gradient-to-r from-amber-500 via-amber-600 to-amber-700 hover:brightness-105 text-white font-black text-xs rounded-xl transition flex items-center justify-center gap-2 shadow-md active:scale-95 cursor-pointer">
-<i class="fa-solid fa-envelope"></i>
+<button id="profPrivateChatBtn" type="button" class="prof-primary-cta w-full py-2.5 px-4 font-black text-xs sm:text-sm rounded-2xl transition flex items-center justify-center gap-2 shadow-sm active:scale-[0.99] cursor-pointer">
+<i class="fa-regular fa-envelope"></i>
 <span id="profPrivateChatBtnText">ناردنی نامەی تایبەت</span>
 </button>
 </div>
 
-<!-- Star Adjustment Controls (Super Admin & Teacher) -->
-<div id="profStarsAdjustContainer" class="hidden prof-section-card p-3.5 rounded-2xl shadow-sm space-y-2.5">
+<!-- Compact Star Adjustment Strip (Super Admin & Teacher) -->
+<div id="profStarsAdjustContainer" class="hidden prof-section-card p-3 rounded-2xl shadow-sm space-y-2">
 <div class="flex items-center justify-between gap-2">
-<div class="flex items-center gap-2.5 min-w-0">
-<span class="w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-600/30 text-[#b45309] flex items-center justify-center text-sm shrink-0">
-<i class="fa-solid fa-star"></i>
+<span class="text-xs font-black flex items-center gap-1.5">
+<i class="fa-solid fa-star text-amber-500"></i>
+<span>دەستکاریکردنی ئەستێرە</span>
 </span>
-<div class="min-w-0">
-<h4 class="text-xs font-black truncate">دەستکاریکردنی ئەستێرە</h4>
-<p class="text-[10px] opacity-75 truncate">پاداشتکردن یان کەمکردنەوەی ئەستێرەی فێرخواز</p>
-</div>
-</div>
-<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-600/30 shrink-0">ئیدارە</span>
-</div>
-<div class="grid grid-cols-2 gap-2 pt-2 border-t">
-<button type="button" onclick="adjustCurrentProfileStars(1)" class="py-2 px-3 bg-gradient-to-r from-amber-500 to-amber-600 hover:brightness-105 text-white font-black text-xs rounded-xl shadow-sm flex items-center justify-center gap-1.5 active:scale-95 transition cursor-pointer select-none whitespace-nowrap">
-<i class="fa-solid fa-plus text-xs"></i>
-<span>+١ ئەستێرە ⭐</span>
+<div class="grid grid-cols-2 gap-1.5">
+<button type="button" id="profStarsPlusBtn" onclick="adjustCurrentProfileStars(1)" class="py-1.5 px-3 font-black text-xs rounded-xl shadow-sm inline-flex items-center justify-center gap-1.5 active:scale-95 transition cursor-pointer select-none whitespace-nowrap">
+<i class="fa-solid fa-plus text-[10px]"></i>
+<span>١ ئەستێرە</span>
 </button>
-<button type="button" onclick="adjustCurrentProfileStars(-1)" class="py-2 px-3 bg-rose-500/10 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-600/35 font-black text-xs rounded-xl shadow-sm flex items-center justify-center gap-1.5 active:scale-95 transition cursor-pointer select-none whitespace-nowrap">
-<i class="fa-solid fa-minus text-xs"></i>
-<span>-١ ئەستێرە</span>
+<button type="button" id="profStarsMinusBtn" onclick="adjustCurrentProfileStars(-1)" class="py-1.5 px-3 font-black text-xs rounded-xl shadow-sm inline-flex items-center justify-center gap-1.5 active:scale-95 transition cursor-pointer select-none whitespace-nowrap">
+<i class="fa-solid fa-minus text-[10px]"></i>
+<span>١ ئەستێرە</span>
 </button>
+</div>
 </div>
 </div>
 
 <!-- Request Profile Change Button (User Own Profile) -->
 <div id="profRequestChangeContainer" class="hidden">
 <button type="button" onclick="openRequestProfileChangeModal()" class="prof-inset-tile w-full py-2.5 px-3 font-bold text-xs rounded-xl transition flex items-center justify-center gap-2 shadow-sm active:scale-95 cursor-pointer">
-<i class="fa-solid fa-user-pen text-amber-600"></i>
-<span>داواکاری گۆڕینی ناو یان پاسوۆرد 📝</span>
+<i class="fa-solid fa-user-pen text-emerald-700 dark:text-emerald-400"></i>
+<span>داواکاری گۆڕینی ناو یان پاسوۆرد</span>
 </button>
-<button type="button" id="profDeleteMyAccountBtn" onclick="closeUserProfileModal(); openSelfDeleteAccountModal();" class="w-full mt-2 py-2.5 px-3 font-black text-xs rounded-xl bg-rose-600/12 hover:bg-rose-600 text-rose-700 dark:text-rose-300 hover:text-white border border-rose-500/35 transition flex items-center justify-center gap-2 shadow-sm active:scale-95 cursor-pointer">
+<button type="button" id="profDeleteMyAccountBtn" onclick="closeUserProfileModal(); openSelfDeleteAccountModal();" class="w-full mt-2 py-2 px-3 font-bold text-xs rounded-xl bg-rose-600/10 hover:bg-rose-600 text-rose-700 dark:text-rose-300 hover:text-white border border-rose-500/30 transition flex items-center justify-center gap-2 active:scale-95 cursor-pointer">
 <i class="fa-solid fa-user-xmark"></i>
-<span>سڕینەوەی هەژمار و داتاکانم بە یەکجاری</span>
-</button>
-</div>
-
-<!-- User Safety Controls (Block / Report Other User — Apple Guideline 1.2) -->
-<div id="profSafetyActionsContainer" class="hidden prof-section-card p-3 rounded-2xl flex items-center gap-2 shadow-sm">
-<button type="button" id="profBlockUserBtn" class="flex-1 py-2 px-3 rounded-xl bg-amber-500/15 hover:bg-amber-600 text-amber-900 dark:text-amber-200 hover:text-white border border-amber-600/30 font-black text-xs transition inline-flex items-center justify-center gap-1.5 cursor-pointer">
-<i class="fa-solid fa-user-slash"></i>
-<span>بلۆککردنی بەکارهێنەر</span>
-</button>
-<button type="button" id="profReportUserBtn" class="flex-1 py-2 px-3 rounded-xl bg-rose-600/12 hover:bg-rose-600 text-rose-700 dark:text-rose-300 hover:text-white border border-rose-500/35 font-black text-xs transition inline-flex items-center justify-center gap-1.5 cursor-pointer">
-<i class="fa-regular fa-flag"></i>
-<span>ڕاپۆرتکردن</span>
+<span>سڕینەوەی هەژمار و داتاکانم</span>
 </button>
 </div>
 
 <!-- Super Admin Moderation Controls -->
-<div id="profSuperAdminActions" class="hidden prof-section-card p-3 rounded-2xl flex items-center justify-between gap-2 flex-wrap shadow-sm">
-<span class="text-xs font-black">دەسەڵاتی سوپەر ئەدمین:</span>
-<div class="flex items-center gap-2 flex-wrap" id="profActionButtonsSlot"></div>
+<div id="profSuperAdminActions" class="hidden prof-section-card p-3 rounded-2xl space-y-2 shadow-sm">
+<span class="text-xs font-black block">بەڕێوەبردنی ئەکاونت:</span>
+<div class="flex items-center gap-1.5 flex-wrap" id="profActionButtonsSlot"></div>
 </div>
 
-<!-- Special Badges Panel temporarily removed until rebuilt -->
+<!-- Special Badges Panel hidden while badge system is paused/rebuilt -->
 <div id="profSpecialBadgeAdminCard" class="hidden"></div>
 
 <!-- User Badges Showcase Card -->
-<div id="profBadgesOverviewCard" class="hidden prof-section-card p-3.5 rounded-2xl space-y-2.5 shadow-sm">
+<div id="profBadgesOverviewCard" class="hidden prof-section-card p-3 rounded-2xl space-y-2 shadow-sm">
 <div class="flex items-center justify-between pb-2 border-b">
 <div class="flex items-center gap-2">
 <span class="w-7 h-7 rounded-xl bg-amber-500/15 text-[#b45309] border border-amber-600/30 flex items-center justify-center text-xs">
@@ -4105,21 +4086,33 @@ class="w-full bg-slate-800/90 border border-slate-700/70 rounded-xl pr-8 pl-8 py
 </div>
 
 <!-- Role History Section (Shown only when non-empty) -->
-<div id="profRoleHistorySection" class="hidden prof-section-card p-3.5 rounded-2xl space-y-2 shadow-sm">
+<div id="profRoleHistorySection" class="hidden prof-section-card p-3 rounded-2xl space-y-2 shadow-sm">
 <h4 class="text-xs font-black flex items-center gap-1.5">
-<i class="fa-solid fa-clock-rotate-left text-amber-600"></i>
+<i class="fa-solid fa-clock-rotate-left text-emerald-700 dark:text-emerald-400"></i>
 <span>مێژووی پلەپێدان</span>
 </h4>
-<div id="profRoleHistoryList" class="space-y-2 text-xs"></div>
+<div id="profRoleHistoryList" class="space-y-1.5 text-xs"></div>
 </div>
 
 <!-- Solved Questions Section (Shown only when non-empty) -->
-<div id="profSolvedQuestionsSection" class="hidden prof-section-card p-3.5 rounded-2xl space-y-2 shadow-sm">
+<div id="profSolvedQuestionsSection" class="hidden prof-section-card p-3 rounded-2xl space-y-2 shadow-sm">
 <h4 class="text-xs font-black flex items-center gap-1.5">
 <i class="fa-solid fa-award text-amber-600"></i>
 <span>پرسیارە زانراوەکان</span>
 </h4>
-<div id="profSolvedQuestionsList" class="space-y-2 text-xs"></div>
+<div id="profSolvedQuestionsList" class="space-y-1.5 text-xs"></div>
+</div>
+
+<!-- Subtle User Safety Controls Footer (Block / Report — Apple Guideline 1.2) -->
+<div id="profSafetyActionsContainer" class="hidden prof-safety-bar pt-1 flex items-center justify-center gap-2">
+<button type="button" id="profBlockUserBtn" class="flex-1 py-1.5 px-2.5 rounded-xl font-bold text-[11px] transition inline-flex items-center justify-center gap-1.5 cursor-pointer">
+<i class="fa-solid fa-user-slash"></i>
+<span>بلۆککردن</span>
+</button>
+<button type="button" id="profReportUserBtn" class="flex-1 py-1.5 px-2.5 rounded-xl font-bold text-[11px] transition inline-flex items-center justify-center gap-1.5 cursor-pointer">
+<i class="fa-regular fa-flag"></i>
+<span>ڕاپۆرتکردن</span>
+</button>
 </div>
 
 </div><!-- end scrollable body -->
@@ -7550,7 +7543,7 @@ class="w-full pr-8 pl-3 py-1.5 bg-slate-900 border border-slate-700 rounded-xl t
 <span class="text-xs font-bold text-slate-300">داواکاری خۆتۆمارکردن</span>
 <span id="execPendingCountBadge" class="px-2 py-0.5 rounded-lg bg-rose-500 text-white text-xs font-black">0</span>
 </div>
-<p class="text-xs text-slate-400">بەژداربوو یان ئەندامە نوێیەکان کە چاوەڕوانی پەسەندکردنن</p>
+<p class="text-xs text-slate-400">بەشداربوو یان ئەندامە نوێیەکان کە چاوەڕوانی پەسەندکردنن</p>
 <button type="button" onclick="closeExecutiveHubModal(); openAdminModal();" class="w-full py-2 rounded-xl bg-cyan-600/30 hover:bg-cyan-600/50 border border-cyan-400/40 text-cyan-200 font-bold text-xs transition active:scale-95 cursor-pointer">
 بینینی هەموو داواکارییەکان
 </button>
@@ -8629,7 +8622,7 @@ class="w-full bg-slate-950/80 border border-slate-700 rounded-xl px-3 py-2 text-
 <!-- Interactive Kurdish, Hijri & Gregorian Calendar Widget -->
 <script src="/js/triple-calendar.js?v=1.0&t=1800300000" defer></script>
 <!-- Main Application Logic -->
-<script src="/js/app.js?v=181.0&t=1800200000" defer></script>
+<script src="/js/app.js?v=182.0&t=1800400000" defer></script>
 <!-- Store Compliance (Account Deletion, UGC Report & User Blocking) -->
 <script src="/js/compliance.js?v=1.0&t=1796090000" defer></script>
   <!-- PWA & Android App Installation Controller -->

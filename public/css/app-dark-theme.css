@@ -1005,6 +1005,76 @@ html.dark #userProfileModalDialog .prof-inset-tile .opacity-75 {
   opacity: 0.9 !important;
 }
 
+html.dark #profRegularStatsGrid.prof-stats-ribbon {
+  background: linear-gradient(166deg, rgba(22, 36, 28, 0.96) 0%, rgba(14, 24, 18, 0.96) 100%) !important;
+  border: 1px solid rgba(245, 158, 11, 0.28) !important;
+}
+
+html.dark #profRegularStatsGrid .prof-stat-tile {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+html.dark #profRegularStatsGrid .prof-stat-mid {
+  border-right: 1px solid rgba(245, 158, 11, 0.2) !important;
+  border-left: 1px solid rgba(245, 158, 11, 0.2) !important;
+}
+
+html.dark #userProfileModalDialog .prof-info-tile {
+  background: rgba(16, 29, 22, 0.85) !important;
+  border: 1px solid rgba(245, 158, 11, 0.18) !important;
+  color: #f8fafc !important;
+}
+
+html.dark #userProfileModalDialog .prof-primary-cta {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+  border: 1px solid rgba(52, 211, 153, 0.5) !important;
+  color: #ffffff !important;
+}
+
+html.dark #profStarsPlusBtn {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+  border: 1px solid rgba(52, 211, 153, 0.5) !important;
+  color: #ffffff !important;
+}
+
+html.dark #profStarsMinusBtn {
+  background: rgba(225, 29, 72, 0.16) !important;
+  border: 1px solid rgba(244, 63, 94, 0.4) !important;
+  color: #fda4af !important;
+}
+
+html.dark #profSafetyActionsContainer.prof-safety-bar {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+html.dark #profBlockUserBtn {
+  background: rgba(30, 41, 59, 0.72) !important;
+  border: 1px solid rgba(245, 158, 11, 0.24) !important;
+  color: #fde68a !important;
+}
+
+html.dark #profReportUserBtn {
+  background: rgba(159, 18, 57, 0.2) !important;
+  border: 1px solid rgba(244, 63, 94, 0.35) !important;
+  color: #fda4af !important;
+}
+
+html.dark #userProfileModalDialog .prof-admin-select {
+  background: #16241c !important;
+  border: 1px solid rgba(245, 158, 11, 0.3) !important;
+  color: #f8fafc !important;
+}
+
+html.dark #userProfileModalDialog .prof-admin-btn-amber {
+  background: rgba(245, 158, 11, 0.16) !important;
+  border: 1px solid rgba(245, 158, 11, 0.36) !important;
+  color: #fde68a !important;
+}
+
 /* Admin Panel Sub-Tabs & User Lists */
 html.dark .admin-subtab-tile,
 html.dark #adminModal .admin-subtab-tile,

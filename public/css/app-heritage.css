@@ -1848,11 +1848,134 @@ html:not(.dark) #questionModal #questionSubmitBtn i {
 }
 
 /* --- 6B. USER PROFILE MODAL (#userProfileModal) --- */
-#profRegularStatsGrid > div,
-#profStarsBox,
+html:not(.dark) #userProfileModalDialog {
+  background: linear-gradient(168deg, #faf4ea 0%, #f1e5d2 100%) !important;
+}
+
+html:not(.dark) #userProfileModalDialog .prof-modal-header {
+  border-bottom-color: rgba(156, 120, 78, 0.22) !important;
+}
+
+#profScrollableBody.prof-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+
+#profScrollableBody.prof-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+#profScrollableBody.prof-scroll::-webkit-scrollbar-thumb {
+  background: rgba(156, 120, 78, 0.28);
+  border-radius: 999px;
+}
+
+html:not(.dark) #profRegularStatsGrid.prof-stats-ribbon {
+  background: rgba(255, 252, 246, 0.94) !important;
+  border: 1px solid rgba(156, 120, 78, 0.28) !important;
+}
+
+html:not(.dark) #profRegularStatsGrid .prof-stat-tile {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+
+html:not(.dark) #profRegularStatsGrid .prof-stat-mid {
+  border-right: 1px solid rgba(156, 120, 78, 0.2) !important;
+  border-left: 1px solid rgba(156, 120, 78, 0.2) !important;
+}
+
+html:not(.dark) #userProfileModalDialog .prof-section-card {
+  background: rgba(255, 252, 246, 0.92) !important;
+  border: 1px solid rgba(156, 120, 78, 0.26) !important;
+  box-shadow: 0 4px 12px -6px rgba(34, 22, 10, 0.08) !important;
+}
+
+html:not(.dark) #userProfileModalDialog .prof-card-divider {
+  border-bottom-color: rgba(156, 120, 78, 0.18) !important;
+}
+
+html:not(.dark) #userProfileModalDialog .prof-info-tile {
+  background: rgba(244, 234, 218, 0.55) !important;
+  border: 1px solid rgba(156, 120, 78, 0.16) !important;
+  color: #361c0c !important;
+}
+
+html:not(.dark) #userProfileModalDialog .prof-primary-cta {
+  background: linear-gradient(135deg, #4d8565 0%, #3a6b4f 100%) !important;
+  border: 1px solid #356147 !important;
+  color: #ffffff !important;
+  box-shadow: 0 6px 16px -6px rgba(58, 107, 79, 0.42) !important;
+}
+
+html:not(.dark) #userProfileModalDialog .prof-primary-cta:hover {
+  background: linear-gradient(135deg, #569270 0%, #42795a 100%) !important;
+}
+
+html:not(.dark) #userProfileModalDialog .prof-primary-cta i,
+html:not(.dark) #userProfileModalDialog .prof-primary-cta span {
+  color: #ffffff !important;
+}
+
+html:not(.dark) #profStarsPlusBtn {
+  background: linear-gradient(135deg, #4d8565 0%, #3a6b4f 100%) !important;
+  border: 1px solid #356147 !important;
+  color: #ffffff !important;
+}
+
+html:not(.dark) #profStarsPlusBtn i,
+html:not(.dark) #profStarsPlusBtn span {
+  color: #ffffff !important;
+}
+
+html:not(.dark) #profStarsMinusBtn {
+  background: rgba(225, 29, 72, 0.08) !important;
+  border: 1px solid rgba(225, 29, 72, 0.28) !important;
+  color: #be123c !important;
+}
+
+html:not(.dark) #profStarsMinusBtn:hover {
+  background: #e11d48 !important;
+  color: #ffffff !important;
+}
+
+html:not(.dark) #profSafetyActionsContainer.prof-safety-bar {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+html:not(.dark) #profBlockUserBtn {
+  background: rgba(244, 233, 216, 0.72) !important;
+  border: 1px solid rgba(156, 120, 78, 0.28) !important;
+  color: #6b4c32 !important;
+}
+
+html:not(.dark) #profBlockUserBtn:hover {
+  background: #78350f !important;
+  color: #ffffff !important;
+}
+
+html:not(.dark) #profReportUserBtn {
+  background: rgba(225, 29, 72, 0.07) !important;
+  border: 1px solid rgba(225, 29, 72, 0.24) !important;
+  color: #be123c !important;
+}
+
+html:not(.dark) #profReportUserBtn:hover {
+  background: #e11d48 !important;
+  color: #ffffff !important;
+}
+
+html:not(.dark) #userProfileModalDialog .prof-admin-btn-amber {
+  background: rgba(217, 119, 6, 0.12) !important;
+  border: 1px solid rgba(180, 83, 9, 0.30) !important;
+  color: #78350f !important;
+}
+
 #profPublishDreamPostContainer,
 #profPublishPoemContainer,
-#profStarsAdjustContainer,
 #profSpecialBadgeAdminCard,
 #profBadgesOverviewCard,
 #profCoursesViewCard,
