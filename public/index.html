@@ -4247,6 +4247,7 @@ class="w-full bg-slate-800/90 border border-slate-700/70 rounded-xl pr-8 pl-8 py
 <p id="modalStickyQuestionText" class="text-xs sm:text-sm font-black text-white leading-relaxed whitespace-pre-wrap select-text max-h-28 sm:max-h-36 overflow-y-auto pr-1">
 دەقی پرسیار لێرە دەردەکەوێت...
 </p>
+<div id="modalStickyQuestionMedia" class="mt-2.5 empty:hidden"></div>
 <div class="mt-2.5 pt-2 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400">
 <span id="modalStickySubmissionCountBadge" class="bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 px-2 py-0.5 rounded-md font-bold">
 0 وەڵام تۆمارکراوە
@@ -4660,10 +4661,11 @@ class="w-full bg-slate-900 border border-slate-700 rounded-xl pr-9 pl-3 py-2 tex
 </button>
 </div>
 <form onsubmit="handlePostQuestion(event)" class="space-y-3.5 flex-1 min-h-0 overflow-y-auto pr-0.5 pl-0.5">
-<!-- 1. Question Text -->
+<!-- 1. Question Text + Optional Media -->
 <div>
 <label for="questionTextInput" class="block text-xs font-extrabold text-slate-300 mb-1.5">دەقی پرسیارەکە</label>
-<textarea id="questionTextInput" required rows="3" placeholder="پرسیارەکەت لێرە بنووسە..." class="w-full p-3 bg-slate-800 border border-slate-700 rounded-2xl text-sm focus:outline-none focus:border-emerald-500 text-white placeholder-slate-400 resize-none leading-relaxed"></textarea>
+<textarea id="questionTextInput" rows="3" placeholder="پرسیارەکەت لێرە بنووسە..." class="w-full p-3 bg-slate-800 border border-slate-700 rounded-2xl text-sm focus:outline-none focus:border-emerald-500 text-white placeholder-slate-400 resize-none leading-relaxed"></textarea>
+<div id="questionCreateMediaHost"></div>
 </div>
 <!-- 2. Unified Timing & Schedule Card -->
 <div class="qm-card p-3 sm:p-3.5 bg-slate-950/65 border border-slate-800/90 rounded-2xl space-y-3">
@@ -4730,7 +4732,7 @@ class="w-full bg-slate-900 border border-slate-700 rounded-xl pr-9 pl-3 py-2 tex
 <option value="1">١ خولەک</option>
 <option value="2">٢ خولەک</option>
 <option value="3">٣ خولەک</option>
-<option value="5" selected>٥ خولەک (پێشنیارکراو)</option>
+<option value="5" selected>٥ خولەک</option>
 <option value="10">١٠ خولەک</option>
 <option value="15">١٥ خولەک</option>
 <option value="30">٣٠ خولەک</option>
@@ -4762,8 +4764,9 @@ class="w-full bg-slate-900 border border-slate-700 rounded-xl pr-9 pl-3 py-2 tex
 </span>
 <i id="toggleCorrectAnswerChevron" class="fa-solid fa-chevron-down text-[10px] opacity-65 transition-transform duration-200"></i>
 </button>
-<div id="correctAnswerSection" class="hidden mt-2">
+<div id="correctAnswerSection" class="hidden mt-2 space-y-1.5">
 <textarea id="questionCorrectAnswerInput" rows="2" placeholder="وەڵامی دروست لێرە بنووسە (لە کۆتایی تەوقیتدا دەردەکەوێت)..." class="w-full p-2.5 bg-slate-800 border border-slate-700 rounded-2xl text-sm focus:outline-none focus:border-emerald-500 text-white placeholder-slate-500 resize-none leading-relaxed"></textarea>
+<div id="questionAnswerCreateMediaHost"></div>
 </div>
 </div>
 <!-- 4. Balanced Footer Actions -->
@@ -6850,10 +6853,12 @@ class="flex-1 min-w-0 w-full px-3 py-2 bg-[#ffffff] border border-[#9c784e]/35 r
 <div>
 <label class="block text-xs font-bold text-slate-300 mb-1">دەقی پرسیار:</label>
 <textarea id="editQuestionTextInput" rows="3" class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-xs sm:text-sm text-white focus:outline-none focus:border-sky-500 resize-none"></textarea>
+<div id="editQuestionMediaHost" class="mt-1"></div>
 </div>
 <div>
 <label class="block text-xs font-bold text-slate-300 mb-1">وەڵامی نموونەیی (ئارەزوومەندانە):</label>
 <textarea id="editQuestionModelAnswerInput" rows="2" placeholder="وەڵامی دروست لێرە بنووسە بۆ بەراورد..." class="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-xs sm:text-sm text-white focus:outline-none focus:border-sky-500 resize-none"></textarea>
+<div id="editQuestionAnswerMediaHost" class="mt-1"></div>
 </div>
 <div>
 <label class="block text-xs font-bold text-slate-300 mb-1">ماوەی تەواوبوون لە ئێستاوە (بە خولەک):</label>
@@ -8612,13 +8617,13 @@ class="w-full bg-slate-950/80 border border-slate-700 rounded-xl px-3 py-2 text-
 <!-- Shared Palettes & Themes -->
 <script src="/js/palettes.js?v=100.0&t=1798200000" defer></script>
 <!-- Shared Poem Media Helper -->
-<script src="/js/poem-media.js?v=5.0&t=1798800000" defer></script>
+<script src="/js/poem-media.js?v=6.0&t=1800200000" defer></script>
 <!-- Sacred Quran & Hadith Typography Helper -->
 <script src="/js/sacred-text.js?v=1.0&t=1799400000" defer></script>
 <!-- Shared Share Sheet Helper -->
 <script src="/js/share-sheet.js?v=1.0&t=1799300000" defer></script>
 <!-- Main Application Logic -->
-<script src="/js/app.js?v=180.0&t=1800100000" defer></script>
+<script src="/js/app.js?v=181.0&t=1800200000" defer></script>
 <!-- Store Compliance (Account Deletion, UGC Report & User Blocking) -->
 <script src="/js/compliance.js?v=1.0&t=1796090000" defer></script>
   <!-- PWA & Android App Installation Controller -->

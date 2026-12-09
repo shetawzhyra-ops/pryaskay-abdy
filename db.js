@@ -606,6 +606,14 @@ function initDb() {
   try { db.exec("ALTER TABLE questions ADD COLUMN question_number INTEGER DEFAULT 0"); } catch (e) {}
   try { db.exec("ALTER TABLE questions ADD COLUMN publish_at INTEGER DEFAULT 0"); } catch (e) {}
   try { db.exec("ALTER TABLE questions ADD COLUMN is_published INTEGER DEFAULT 1"); } catch (e) {}
+  try { db.exec("ALTER TABLE questions ADD COLUMN question_image_url TEXT DEFAULT ''"); } catch (e) {}
+  try { db.exec("ALTER TABLE questions ADD COLUMN question_video_url TEXT DEFAULT ''"); } catch (e) {}
+  try { db.exec("ALTER TABLE questions ADD COLUMN question_audio_url TEXT DEFAULT ''"); } catch (e) {}
+  try { db.exec("ALTER TABLE questions ADD COLUMN question_audio_duration INTEGER DEFAULT 0"); } catch (e) {}
+  try { db.exec("ALTER TABLE questions ADD COLUMN answer_image_url TEXT DEFAULT ''"); } catch (e) {}
+  try { db.exec("ALTER TABLE questions ADD COLUMN answer_video_url TEXT DEFAULT ''"); } catch (e) {}
+  try { db.exec("ALTER TABLE questions ADD COLUMN answer_audio_url TEXT DEFAULT ''"); } catch (e) {}
+  try { db.exec("ALTER TABLE questions ADD COLUMN answer_audio_duration INTEGER DEFAULT 0"); } catch (e) {}
   try { db.exec("ALTER TABLE question_submissions ADD COLUMN is_correct INTEGER DEFAULT 0"); } catch (e) {}
   try { db.exec("ALTER TABLE dream_sessions ADD COLUMN is_favorite INTEGER NOT NULL DEFAULT 0"); } catch (e) {}
   try { db.exec("ALTER TABLE dream_sessions ADD COLUMN answered_by_name TEXT DEFAULT NULL"); } catch (e) {}
@@ -1627,7 +1635,7 @@ const messages = {
 
 // Question helper methods
 const questions = {
-  create(adminId, adminName, questionText, correctAnswer = null, durationMinutes = 5, customExpiresAt = null, publishAt = 0) {
+  create(adminId, adminName, questionText, correctAnswer = null, durationMinutes = 5, customExpiresAt = null, publishAt = 0, media = {}) {
     const isScheduled = publishAt && Number(publishAt) > Date.now();
     const cleanPublishAt = isScheduled ? Number(publishAt) : 0;
     const isPublished = isScheduled ? 0 : 1;
@@ -1649,11 +1657,32 @@ const questions = {
     const countRow = db.prepare('SELECT COUNT(*) as total FROM questions').get();
     const questionNumber = (countRow ? countRow.total : 0) + 1;
 
+    const qImageUrl = String((media && media.question_image_url) || '').trim();
+    const qVideoUrl = String((media && media.question_video_url) || '').trim();
+    const qAudioUrl = String((media && media.question_audio_url) || '').trim();
+    const qAudioDur = Math.max(0, Math.floor(Number((media && media.question_audio_duration) || 0) || 0));
+    const aImageUrl = String((media && media.answer_image_url) || '').trim();
+    const aVideoUrl = String((media && media.answer_video_url) || '').trim();
+    const aAudioUrl = String((media && media.answer_audio_url) || '').trim();
+    const aAudioDur = Math.max(0, Math.floor(Number((media && media.answer_audio_duration) || 0) || 0));
+
     const stmt = db.prepare(`
-      INSERT INTO questions (admin_id, admin_name, question_text, correct_answer, duration_minutes, expires_at, is_revealed, is_active, question_number, publish_at, is_published, created_at)
-      VALUES (?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?)
+      INSERT INTO questions (
+        admin_id, admin_name, question_text, correct_answer, duration_minutes, expires_at,
+        is_revealed, is_active, question_number, publish_at, is_published,
+        question_image_url, question_video_url, question_audio_url, question_audio_duration,
+        answer_image_url, answer_video_url, answer_audio_url, answer_audio_duration,
+        created_at
+      )
+      VALUES (?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `);
-    const result = stmt.run(adminId, adminName, questionText, correctAnswer ? correctAnswer.trim() : null, finalDurationMinutes, expiresAt, isActive, questionNumber, cleanPublishAt, isPublished, Date.now());
+    const result = stmt.run(
+      adminId, adminName, questionText, correctAnswer ? correctAnswer.trim() : null,
+      finalDurationMinutes, expiresAt, isActive, questionNumber, cleanPublishAt, isPublished,
+      qImageUrl, qVideoUrl, qAudioUrl, qAudioDur,
+      aImageUrl, aVideoUrl, aAudioUrl, aAudioDur,
+      Date.now()
+    );
     this.renumberQuestions();
     return this.findById(result.lastInsertRowid);
   },
@@ -1833,28 +1862,57 @@ const questions = {
   update(questionId, data) {
     const q = this.findById(questionId);
     if (!q) return null;
-    const text = data.question_text !== undefined ? data.question_text.trim() : q.question_text;
-    const ans = data.correct_answer !== undefined ? (data.correct_answer ? data.correct_answer.trim() : null) : q.correct_answer;
+    const text = data.question_text !== undefined ? String(data.question_text || '').trim() : q.question_text;
+    const ans = data.correct_answer !== undefined ? (data.correct_answer ? String(data.correct_answer).trim() : null) : q.correct_answer;
     const duration = data.duration_minutes !== undefined ? parseInt(data.duration_minutes) || q.duration_minutes : q.duration_minutes;
     const expiresAt = data.expires_at !== undefined ? Number(data.expires_at) : q.expires_at;
 
+    const qImageUrl = data.question_image_url !== undefined ? String(data.question_image_url || '').trim() : (q.question_image_url || '');
+    const qVideoUrl = data.question_video_url !== undefined ? String(data.question_video_url || '').trim() : (q.question_video_url || '');
+    const qAudioUrl = data.question_audio_url !== undefined ? String(data.question_audio_url || '').trim() : (q.question_audio_url || '');
+    const qAudioDur = data.question_audio_duration !== undefined ? Math.max(0, Math.floor(Number(data.question_audio_duration) || 0)) : (q.question_audio_duration || 0);
+    const aImageUrl = data.answer_image_url !== undefined ? String(data.answer_image_url || '').trim() : (q.answer_image_url || '');
+    const aVideoUrl = data.answer_video_url !== undefined ? String(data.answer_video_url || '').trim() : (q.answer_video_url || '');
+    const aAudioUrl = data.answer_audio_url !== undefined ? String(data.answer_audio_url || '').trim() : (q.answer_audio_url || '');
+    const aAudioDur = data.answer_audio_duration !== undefined ? Math.max(0, Math.floor(Number(data.answer_audio_duration) || 0)) : (q.answer_audio_duration || 0);
+
     db.prepare(`
       UPDATE questions 
-      SET question_text = ?, correct_answer = ?, duration_minutes = ?, expires_at = ?
+      SET question_text = ?, correct_answer = ?, duration_minutes = ?, expires_at = ?,
+          question_image_url = ?, question_video_url = ?, question_audio_url = ?, question_audio_duration = ?,
+          answer_image_url = ?, answer_video_url = ?, answer_audio_url = ?, answer_audio_duration = ?
       WHERE id = ?
-    `).run(text, ans, duration, expiresAt, questionId);
+    `).run(
+      text, ans, duration, expiresAt,
+      qImageUrl, qVideoUrl, qAudioUrl, qAudioDur,
+      aImageUrl, aVideoUrl, aAudioUrl, aAudioDur,
+      questionId
+    );
 
-    // Update active question message in messages table
+    // Update active/revealed question messages in messages table
     try {
-      const qMsgs = db.prepare("SELECT id, content FROM messages WHERE type = 'question'").all();
+      const qMsgs = db.prepare("SELECT id, type, content FROM messages WHERE type IN ('question', 'revealed_submissions')").all();
       const updateMsg = db.prepare('UPDATE messages SET content = ? WHERE id = ?');
       for (const m of qMsgs) {
         try {
           const parsed = JSON.parse(m.content);
           if (parsed.id === questionId || parsed.question_id === questionId) {
             parsed.question_text = text;
-            parsed.duration_minutes = duration;
-            parsed.expires_at = expiresAt;
+            parsed.question_image_url = qImageUrl;
+            parsed.question_video_url = qVideoUrl;
+            parsed.question_audio_url = qAudioUrl;
+            parsed.question_audio_duration = qAudioDur;
+            if (m.type === 'question') {
+              parsed.duration_minutes = duration;
+              parsed.expires_at = expiresAt;
+              parsed.has_model_answer = !!(ans || aImageUrl || aVideoUrl || aAudioUrl);
+            } else if (m.type === 'revealed_submissions') {
+              parsed.model_answer = ans;
+              parsed.answer_image_url = aImageUrl;
+              parsed.answer_video_url = aVideoUrl;
+              parsed.answer_audio_url = aAudioUrl;
+              parsed.answer_audio_duration = aAudioDur;
+            }
             updateMsg.run(JSON.stringify(parsed), m.id);
           }
         } catch (e) {}

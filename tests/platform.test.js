@@ -1072,3 +1072,136 @@ test('Dream admin can edit text messages and updated text syncs across admin and
     }
   }
 });
+
+test('Timed questions and official answers support optional audio, image, and video media securely', async () => {
+  initDb();
+  const jwtSecret = process.env.JWT_SECRET || 'seereen_group_chat_super_secret_key_2026';
+  const suf = Date.now();
+  const createdUserIds = [];
+  const createdQuestionIds = [];
+  const uploadedFiles = [];
+
+  try {
+    let azadUser = db.prepare("SELECT * FROM users WHERE lower(trim(username)) = 'azad' OR id = 6 LIMIT 1").get();
+    if (!azadUser) {
+      const azadRes = db.prepare(`
+        INSERT INTO users (username, password_hash, full_name, gender, role, status, is_blocked, created_at)
+        VALUES (?, 'hash', ?, 'male', 'super_admin', 'approved', 0, ?)
+      `).run('azad', 'ئازادی موعەبیر', suf);
+      createdUserIds.push(Number(azadRes.lastInsertRowid));
+      azadUser = db.prepare('SELECT * FROM users WHERE id = ?').get(Number(azadRes.lastInsertRowid));
+    }
+
+    const studRes = db.prepare(`
+      INSERT INTO users (username, password_hash, full_name, gender, role, status, is_blocked, created_at)
+      VALUES (?, 'hash', 'قوتابی_میدیا', 'male', 'student', 'approved', 0, ?)
+    `).run(`قوتابی_میدیا_${suf}`, suf);
+    const studId = Number(studRes.lastInsertRowid);
+    createdUserIds.push(studId);
+
+    const azadToken = jwt.sign({ id: azadUser.id, username: azadUser.username, role: azadUser.role }, jwtSecret, { expiresIn: '1h' });
+    const studToken = jwt.sign({ id: studId, username: `قوتابی_میدیا_${suf}`, role: 'student' }, jwtSecret, { expiresIn: '1h' });
+
+    // 1. Students cannot upload timed question media
+    const fdForbidden = new FormData();
+    fdForbidden.append('media', new Blob(['ID3fake'], { type: 'audio/mpeg' }), 'q-voice.mp3');
+    const forbidRes = await fetch(`${BASE_URL}/api/chat/question/upload-media`, {
+      method: 'POST',
+      headers: { 'Authorization': `Bearer ${studToken}` },
+      body: fdForbidden
+    });
+    assert.equal(forbidRes.status, 403);
+
+    // 2. Admin uploads valid audio file for question
+    const fdAudio = new FormData();
+    fdAudio.append('media', new Blob(['ID3fake-audio-data'], { type: 'audio/mpeg' }), 'q-voice.mp3');
+    const upRes = await fetch(`${BASE_URL}/api/chat/question/upload-media`, {
+      method: 'POST',
+      headers: { 'Authorization': `Bearer ${azadToken}` },
+      body: fdAudio
+    });
+    assert.equal(upRes.status, 200);
+    const upData = await upRes.json();
+    assert.equal(upData.success, true);
+    assert.equal(upData.media_type, 'audio');
+    assert.ok(upData.url.startsWith('/uploads/'));
+    uploadedFiles.push(path.join(__dirname, '..', 'public', upData.url));
+
+    // 3. Empty text + empty media still rejected
+    const emptyRes = await fetch(`${BASE_URL}/api/chat/question`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${azadToken}` },
+      body: JSON.stringify({ question_text: '   ', duration_minutes: 5 })
+    });
+    assert.equal(emptyRes.status, 400);
+
+    // 4. Create audio-only question + audio & image model answer
+    const qRes = await fetch(`${BASE_URL}/api/chat/question`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${azadToken}` },
+      body: JSON.stringify({
+        question_text: '',
+        duration_minutes: 5,
+        question_audio_url: upData.url,
+        question_audio_duration: 18,
+        answer_audio_url: upData.url,
+        answer_audio_duration: 24,
+        answer_image_url: upData.url
+      })
+    });
+    assert.equal(qRes.status, 201);
+    const qData = await qRes.json();
+    assert.equal(qData.success, true);
+    const qId = Number(qData.question.id);
+    createdQuestionIds.push(qId);
+    assert.equal(qData.question.question_audio_url, upData.url);
+    assert.equal(qData.question.question_audio_duration, 18);
+    assert.equal(qData.question.answer_audio_url, upData.url);
+
+    // 5. Active question shows question media to students, but hides answer media while unrevealed
+    const studActive = await (await fetch(`${BASE_URL}/api/chat/active-question`, {
+      headers: { 'Authorization': `Bearer ${studToken}` }
+    })).json();
+    const studQ = (studActive.today_questions || []).find(item => Number(item.id) === qId);
+    assert.ok(studQ);
+    assert.equal(studQ.question_audio_url, upData.url);
+    assert.equal(studQ.answer_audio_url, '');
+    assert.equal(studQ.answer_image_url, '');
+
+    // 6. Archive also hides answer media from students until revealed, then shows after reveal
+    const archBefore = await (await fetch(`${BASE_URL}/api/chat/questions/archive`, {
+      headers: { 'Authorization': `Bearer ${studToken}` }
+    })).json();
+    const archRowBefore = (archBefore.questions || []).find(item => Number(item.id) === qId);
+    assert.ok(archRowBefore);
+    assert.equal(archRowBefore.answer_audio_url, '');
+
+    const revRes = await fetch(`${BASE_URL}/api/chat/question/reveal`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${azadToken}` },
+      body: JSON.stringify({ question_id: qId })
+    });
+    assert.equal(revRes.status, 200);
+
+    const archAfter = await (await fetch(`${BASE_URL}/api/chat/questions/archive`, {
+      headers: { 'Authorization': `Bearer ${studToken}` }
+    })).json();
+    const archRowAfter = (archAfter.questions || []).find(item => Number(item.id) === qId);
+    assert.ok(archRowAfter);
+    assert.equal(archRowAfter.answer_audio_url, upData.url);
+    assert.equal(archRowAfter.answer_audio_duration, 24);
+  } finally {
+    for (const qid of createdQuestionIds) {
+      db.prepare('DELETE FROM messages WHERE question_id = ?').run(Number(qid));
+      db.prepare('DELETE FROM star_awards WHERE question_id = ?').run(Number(qid));
+      db.prepare('DELETE FROM question_submissions WHERE question_id = ?').run(Number(qid));
+      db.prepare('DELETE FROM questions WHERE id = ?').run(Number(qid));
+    }
+    for (const id of createdUserIds) {
+      db.prepare('DELETE FROM users WHERE id = ?').run(Number(id));
+    }
+    for (const f of uploadedFiles) {
+      try { if (fs.existsSync(f)) fs.unlinkSync(f); } catch (e) {}
+    }
+  }
+});

@@ -2575,10 +2575,11 @@ function initSocket() {
   });
 
   socket.on('question_updated', (data) => {
-    if (activeQuestion && activeQuestion.id === data.question_id) {
-      activeQuestion.question_text = data.question_text;
-      if (data.model_answer !== undefined) activeQuestion.model_answer = data.model_answer;
-      if (data.expires_at) activeQuestion.expires_at = data.expires_at;
+    const qObj = (data && data.question) ? data.question : data;
+    const qId = qObj && (qObj.id || qObj.question_id);
+    if (activeQuestion && qId && activeQuestion.id === qId) {
+      Object.assign(activeQuestion, qObj);
+      if (qObj.correct_answer !== undefined) activeQuestion.model_answer = qObj.correct_answer;
       renderActiveQuestionSticky(activeQuestion);
     }
     loadMessages();
@@ -4108,10 +4109,12 @@ function appendMessage(msg, scroll = true) {
 
       // Official Answer by Admin / Teacher (Prominent Emerald Green Box at the bottom with Reactions)
       let modelAnswerHtml = '';
-      if (payload.model_answer && payload.model_answer.trim()) {
+      const hasModelText = Boolean(payload.model_answer && payload.model_answer.trim());
+      const modelAnswerMediaHtml = renderQuestionMediaHtml(payload, 'answer', false);
+      if (hasModelText || modelAnswerMediaHtml) {
         const reactionsHtml = renderMessageReactionsHtml(msg.reactions || [], msg.id);
         let modelTransBtnHtml = '';
-        if ((currentAppLanguage === 'ar' || currentAppLanguage === 'en') && payload.model_answer) {
+        if ((currentAppLanguage === 'ar' || currentAppLanguage === 'en') && hasModelText) {
           const tLabel = currentAppLanguage === 'ar' ? 'ترجمة' : 'Translate';
           modelTransBtnHtml = `
             <button type="button" onclick="translateModelAnswer(${payload.question_id}, this)" class="text-[10px] text-emerald-300 hover:text-white px-2 py-0.5 bg-emerald-900/60 hover:bg-emerald-800 rounded-lg border border-emerald-500/40 inline-flex items-center gap-1 transition shadow-sm" title="${tLabel}">
@@ -4136,9 +4139,12 @@ function appendMessage(msg, scroll = true) {
               </div>
             </div>
 
-            <div id="model-answer-content-${payload.question_id}" class="text-xs md:text-sm font-black text-white bg-slate-900/90 p-3 rounded-xl border border-emerald-500/30 whitespace-pre-wrap leading-relaxed select-text shadow-inner">
-              ${escapeHtml(payload.model_answer)}
-            </div>
+            ${hasModelText ? `
+              <div id="model-answer-content-${payload.question_id}" class="text-xs md:text-sm font-black text-white bg-slate-900/90 p-3 rounded-xl border border-emerald-500/30 whitespace-pre-wrap leading-relaxed select-text shadow-inner">
+                ${escapeHtml(payload.model_answer)}
+              </div>
+            ` : ''}
+            ${modelAnswerMediaHtml}
 
             <!-- Reaction section for the teacher's model answer -->
             <div class="mt-3 pt-2.5 border-t border-emerald-500/25 flex flex-col gap-2">
@@ -4241,9 +4247,12 @@ function appendMessage(msg, scroll = true) {
               </div>
               ${qTransBtnHtml}
             </div>
-            <p id="question-content-${payload.question_id}" class="text-sm font-black text-white leading-relaxed">
-              ${escapeHtml(payload.question_text)}
-            </p>
+            ${payload.question_text ? `
+              <p id="question-content-${payload.question_id}" class="text-sm font-black text-white leading-relaxed">
+                ${escapeHtml(payload.question_text)}
+              </p>
+            ` : ''}
+            ${renderQuestionMediaHtml(payload, 'question', true)}
           </div>
 
           <!-- Official Correct Answer by Teacher (Prominent at top) -->
@@ -4413,9 +4422,12 @@ function appendMessage(msg, scroll = true) {
             <span class="text-[10px] text-amber-400 font-bold">دەقی پرسیار:</span>
             ${activeQTransBtnHtml}
           </div>
-          <p id="question-content-${qData.question_id || msg.id}" class="text-sm md:text-base font-black text-white leading-relaxed select-text">
-            ${escapeHtml(qData.question_text)}
-          </p>
+          ${qData.question_text ? `
+            <p id="question-content-${qData.question_id || msg.id}" class="text-sm md:text-base font-black text-white leading-relaxed select-text">
+              ${escapeHtml(qData.question_text)}
+            </p>
+          ` : ''}
+          ${renderQuestionMediaHtml(qData, 'question', false)}
         </div>
 
         <!-- Footer Notice -->
@@ -6336,7 +6348,15 @@ function populateActiveQuestionModal(q) {
   const modalAdminActions = document.getElementById('modalStickyAdminActions');
 
   if (modalTitle) modalTitle.innerText = `❓ پرسیاری ژمارە #${q.question_number || 1}`;
-  if (modalText) modalText.innerText = q.question_text || '';
+  if (modalText) {
+    const qt = (q.question_text || '').trim();
+    modalText.innerText = qt;
+    modalText.classList.toggle('hidden', !qt);
+  }
+  const modalMedia = document.getElementById('modalStickyQuestionMedia');
+  if (modalMedia) {
+    modalMedia.innerHTML = renderQuestionMediaHtml(q, 'question', true);
+  }
   if (modalAdmin) modalAdmin.innerText = `لەلایەن: ${q.admin_name || 'مامۆستا / ئەدمین'}`;
   if (modalPublishTime) {
     const pubTime = formatQuestionPublishTime(q.created_at);
@@ -6732,6 +6752,66 @@ async function cancelActiveQuestion() {
   await deleteQuestionDirect(activeQuestion.id, activeQuestion.message_id);
 }
 
+const _questionMediaControllers = {};
+
+function getQuestionMediaController(key) {
+  if (_questionMediaControllers[key]) return _questionMediaControllers[key];
+  if (typeof window.createPoemMediaController !== 'function') return null;
+  const map = {
+    createQ: ['qmCreateQ', 'questionCreateMediaHost', 'پرسیار'],
+    createA: ['qmCreateA', 'questionAnswerCreateMediaHost', 'وەڵام'],
+    editQ: ['qmEditQ', 'editQuestionMediaHost', 'پرسیار'],
+    editA: ['qmEditA', 'editQuestionAnswerMediaHost', 'وەڵام']
+  };
+  const cfg = map[key];
+  if (!cfg) return null;
+  const ctrl = window.createPoemMediaController(cfg[0], cfg[1], {
+    uploadUrl: '/api/chat/question/upload-media',
+    variant: 'luxe',
+    kindLabel: cfg[2]
+  });
+  _questionMediaControllers[key] = ctrl;
+  return ctrl;
+}
+
+function renderQuestionMediaHtml(obj, prefix = 'question', compact = false) {
+  if (!obj) return '';
+  const isAns = prefix === 'answer';
+  const imageUrl = String((isAns ? obj.answer_image_url : obj.question_image_url) || '').trim();
+  const videoUrl = String((isAns ? obj.answer_video_url : obj.question_video_url) || '').trim();
+  const audioUrl = String((isAns ? obj.answer_audio_url : obj.question_audio_url) || '').trim();
+  const audioDuration = Number((isAns ? obj.answer_audio_duration : obj.question_audio_duration) || 0);
+  if (!imageUrl && !videoUrl && !audioUrl) return '';
+
+  const maxH = compact ? 'max-h-[220px]' : 'max-h-[340px]';
+  const parts = [];
+
+  if (imageUrl) {
+    const safeUrl = escapeHtml(imageUrl);
+    parts.push(`
+      <div class="mt-2 rounded-2xl overflow-hidden border border-[#9c784e]/25 dark:border-slate-700/70 bg-black/5 dark:bg-slate-950/60 shadow-sm">
+        <img src="${safeUrl}" alt="${isAns ? 'وێنەی وەڵام' : 'وێنەی پرسیار'}" loading="lazy" onclick="if(typeof openImageZoom==='function'){openImageZoom('${safeUrl}');}" class="w-full ${maxH} object-contain mx-auto cursor-zoom-in" onerror="this.parentElement.style.display='none'">
+      </div>
+    `);
+  }
+  if (videoUrl) {
+    const safeV = escapeHtml(videoUrl);
+    parts.push(`
+      <div class="mt-2 rounded-2xl overflow-hidden border border-[#9c784e]/25 dark:border-slate-700/70 bg-black shadow-md">
+        <video src="${safeV}" controls preload="metadata" playsinline class="w-full ${maxH} object-contain mx-auto"></video>
+      </div>
+    `);
+  }
+  if (audioUrl) {
+    if (typeof window.renderCompactVoicePlayerHtml === 'function') {
+      parts.push(`<div class="mt-2">${window.renderCompactVoicePlayerHtml(audioUrl, { label: isAns ? 'دەنگی وەڵام' : 'دەنگی پرسیار', durationSec: audioDuration, downloadUrl: audioUrl })}</div>`);
+    } else {
+      parts.push(`<div class="mt-2"><audio src="${escapeHtml(audioUrl)}" controls class="w-full h-9"></audio></div>`);
+    }
+  }
+  return parts.join('');
+}
+
 let currentEditQuestionId = null;
 
 function openEditQuestionModal(questionId) {
@@ -6747,10 +6827,30 @@ function openEditQuestionModal(questionId) {
   const textInput = document.getElementById('editQuestionTextInput');
   const modelAnswerInput = document.getElementById('editQuestionModelAnswerInput');
   const durationInput = document.getElementById('editQuestionDurationInput');
+  const qMediaCtrl = getQuestionMediaController('editQ');
+  const aMediaCtrl = getQuestionMediaController('editA');
+  if (qMediaCtrl) qMediaCtrl.reset();
+  if (aMediaCtrl) aMediaCtrl.reset();
 
   if (activeQuestion && activeQuestion.id == targetId) {
     if (textInput) textInput.value = activeQuestion.question_text || '';
-    if (modelAnswerInput) modelAnswerInput.value = activeQuestion.model_answer || '';
+    if (modelAnswerInput) modelAnswerInput.value = activeQuestion.model_answer || activeQuestion.correct_answer || '';
+    if (qMediaCtrl) {
+      qMediaCtrl.loadExisting({
+        image_url: activeQuestion.question_image_url || '',
+        video_url: activeQuestion.question_video_url || '',
+        audio_url: activeQuestion.question_audio_url || '',
+        audio_duration: Number(activeQuestion.question_audio_duration || 0)
+      });
+    }
+    if (aMediaCtrl) {
+      aMediaCtrl.loadExisting({
+        image_url: activeQuestion.answer_image_url || '',
+        video_url: activeQuestion.answer_video_url || '',
+        audio_url: activeQuestion.answer_audio_url || '',
+        audio_duration: Number(activeQuestion.answer_audio_duration || 0)
+      });
+    }
     if (durationInput) {
       if (activeQuestion.expires_at) {
         const remainingMinutes = Math.max(1, Math.round((activeQuestion.expires_at - Date.now()) / 60000));
@@ -6767,6 +6867,30 @@ function openEditQuestionModal(questionId) {
       if (textInput) textInput.value = qText;
     }
     if (durationInput) durationInput.value = '';
+    fetch('/api/chat/questions/archive', { headers: { 'Authorization': `Bearer ${token}` } })
+      .then(r => r.ok ? r.json() : null)
+      .then(d => {
+        const found = d && Array.isArray(d.questions) ? d.questions.find(item => item.id == targetId) : null;
+        if (!found || currentEditQuestionId != targetId) return;
+        if (textInput && found.question_text !== undefined) textInput.value = found.question_text || '';
+        if (modelAnswerInput && found.correct_answer !== undefined) modelAnswerInput.value = found.correct_answer || '';
+        if (qMediaCtrl) {
+          qMediaCtrl.loadExisting({
+            image_url: found.question_image_url || '',
+            video_url: found.question_video_url || '',
+            audio_url: found.question_audio_url || '',
+            audio_duration: Number(found.question_audio_duration || 0)
+          });
+        }
+        if (aMediaCtrl) {
+          aMediaCtrl.loadExisting({
+            image_url: found.answer_image_url || '',
+            video_url: found.answer_video_url || '',
+            audio_url: found.answer_audio_url || '',
+            audio_duration: Number(found.answer_audio_duration || 0)
+          });
+        }
+      }).catch(() => {});
   }
 
   const modal = document.getElementById('editQuestionModal');
@@ -6785,10 +6909,13 @@ async function submitEditQuestion() {
   const modelAnswerInput = document.getElementById('editQuestionModelAnswerInput');
   const durationInput = document.getElementById('editQuestionDurationInput');
   const saveBtn = document.getElementById('saveEditQuestionBtn');
+  const qMediaCtrl = getQuestionMediaController('editQ');
+  const aMediaCtrl = getQuestionMediaController('editA');
 
   const question_text = textInput ? textInput.value.trim() : '';
-  if (!question_text) {
-    alert('تکایە دەقی پرسیار بنووسە');
+  const hasQMedia = Boolean(qMediaCtrl && qMediaCtrl.hasAnyMedia());
+  if (!question_text && !hasQMedia) {
+    alert('تکایە دەقی پرسیار بنووسە یان میدیایەک هاوپێچ بکە');
     return;
   }
 
@@ -6801,6 +6928,8 @@ async function submitEditQuestion() {
   }
 
   try {
+    const qMedia = qMediaCtrl ? await qMediaCtrl.resolvePayload(token) : { image_url: '', video_url: '', audio_url: '', audio_duration: 0 };
+    const aMedia = aMediaCtrl ? await aMediaCtrl.resolvePayload(token) : { image_url: '', video_url: '', audio_url: '', audio_duration: 0 };
     const res = await fetch('/api/chat/question/edit', {
       method: 'POST',
       headers: {
@@ -6810,16 +6939,23 @@ async function submitEditQuestion() {
       body: JSON.stringify({
         question_id: currentEditQuestionId,
         question_text,
+        correct_answer: model_answer,
         model_answer,
-        duration_minutes
+        duration_minutes,
+        question_image_url: qMedia.image_url,
+        question_video_url: qMedia.video_url,
+        question_audio_url: qMedia.audio_url,
+        question_audio_duration: qMedia.audio_duration,
+        answer_image_url: aMedia.image_url,
+        answer_video_url: aMedia.video_url,
+        answer_audio_url: aMedia.audio_url,
+        answer_audio_duration: aMedia.audio_duration
       })
     });
     const data = await res.json();
     if (res.ok) {
-      if (activeQuestion && activeQuestion.id == currentEditQuestionId) {
-        activeQuestion.question_text = question_text;
-        activeQuestion.model_answer = model_answer;
-        if (data.expires_at) activeQuestion.expires_at = data.expires_at;
+      if (activeQuestion && activeQuestion.id == currentEditQuestionId && data.question) {
+        activeQuestion = { ...activeQuestion, ...data.question, model_answer: data.question.correct_answer };
         renderActiveQuestionSticky(activeQuestion);
       }
       closeEditQuestionModal();
@@ -6829,11 +6965,11 @@ async function submitEditQuestion() {
       alert(data.error || 'هەڵەیەک ڕوویدا لە دەستکاریکردنی پرسیار');
     }
   } catch (err) {
-    alert('پەیوەندی لەگەڵ سێرڤەر ناتەواوە');
+    alert(err?.message || 'پەیوەندی لەگەڵ سێرڤەر ناتەواوە');
   } finally {
     if (saveBtn) {
       saveBtn.disabled = false;
-      saveBtn.innerHTML = '<i class="fa-solid fa-check"></i> <span>پاشەکەوتکردنی گۆڕانکاری</span>';
+      saveBtn.innerHTML = '<i class="fa-solid fa-check"></i><span>پاشەکەوتکردنی گۆڕانکاری</span>';
     }
   }
 }
@@ -7172,6 +7308,8 @@ function openPostQuestionModal() {
   switchTimeMode('quick');
   selectQuickQuestionDuration('5');
   toggleCorrectAnswerField(false);
+  getQuestionMediaController('createQ')?.reset();
+  getQuestionMediaController('createA')?.reset();
   loadExistingQuestionDatesNotice();
   if (window.innerWidth > 768) {
     const input = document.getElementById('questionTextInput');
@@ -7227,6 +7365,8 @@ function closePostQuestionModal() {
   if (caInput) caInput.value = '';
   const pubInput = document.getElementById('questionPublishDateTime');
   if (pubInput) pubInput.value = '';
+  getQuestionMediaController('createQ')?.reset();
+  getQuestionMediaController('createA')?.reset();
   toggleCorrectAnswerField(false);
   selectQuickQuestionDuration('5');
   setPublishScheduleMode('now');
@@ -7342,7 +7482,13 @@ function formatDateTimeLocal(date) {
 async function handlePostQuestion(e) {
   e.preventDefault();
   const text = document.getElementById('questionTextInput').value.trim();
-  if (!text) return;
+  const qMediaCtrl = getQuestionMediaController('createQ');
+  const aMediaCtrl = getQuestionMediaController('createA');
+  const hasQMedia = Boolean(qMediaCtrl && qMediaCtrl.hasAnyMedia());
+  if (!text && !hasQMedia) {
+    alert('تکایە دەقی پرسیار بنووسە یان دەنگ/وێنە/ڤیدیۆ هاوپێچ بکە');
+    return;
+  }
 
   const payload = {
     question_text: text
@@ -7384,7 +7530,25 @@ async function handlePostQuestion(e) {
     payload.duration_minutes = document.getElementById('questionDurationSelect').value;
   }
 
+  const submitBtn = document.getElementById('questionSubmitBtn');
+  const origBtnHtml = submitBtn ? submitBtn.innerHTML : '';
+  if (submitBtn) {
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin text-xs"></i><span>بارکردن و بڵاوکردنەوە...</span>';
+  }
+
   try {
+    const qMedia = qMediaCtrl ? await qMediaCtrl.resolvePayload(token) : { image_url: '', video_url: '', audio_url: '', audio_duration: 0 };
+    const aMedia = aMediaCtrl ? await aMediaCtrl.resolvePayload(token) : { image_url: '', video_url: '', audio_url: '', audio_duration: 0 };
+    payload.question_image_url = qMedia.image_url;
+    payload.question_video_url = qMedia.video_url;
+    payload.question_audio_url = qMedia.audio_url;
+    payload.question_audio_duration = qMedia.audio_duration;
+    payload.answer_image_url = aMedia.image_url;
+    payload.answer_video_url = aMedia.video_url;
+    payload.answer_audio_url = aMedia.audio_url;
+    payload.answer_audio_duration = aMedia.audio_duration;
+
     const res = await fetch('/api/chat/question', {
       method: 'POST',
       headers: {
@@ -7396,7 +7560,7 @@ async function handlePostQuestion(e) {
     const data = await res.json();
     if (res.ok) {
       closePostQuestionModal();
-      if (data.is_scheduled) {
+      if (data.scheduled || data.is_scheduled) {
         showLiveToastNotification('📅 پرسیارەکە بە سەرکەوتوویی میقات کرا و لە کاتی دیاریکراودا بڵاودەبێتەوە', 'emerald');
       } else {
         showLiveToastNotification('✅ پرسیارەکە دەستبەجێ لە گرووپ بڵاوکرایەوە', 'emerald');
@@ -7405,7 +7569,12 @@ async function handlePostQuestion(e) {
       alert(data.error || 'هەڵە لە دانانی پرسیار');
     }
   } catch (err) {
-    alert('پەیوەندی لەگەڵ سێرڤەر ناتەواوە');
+    alert(err?.message || 'پەیوەندی لەگەڵ سێرڤەر ناتەواوە');
+  } finally {
+    if (submitBtn) {
+      submitBtn.disabled = false;
+      submitBtn.innerHTML = origBtnHtml;
+    }
   }
 }
 
@@ -11330,16 +11499,21 @@ function renderQuestionsArchive(list) {
     card.className = 'p-4 rounded-2xl bg-slate-800/80 border border-slate-700/70 hover:border-slate-600 transition shadow-lg space-y-3';
 
     let answerSection = '';
-    if (q.correct_answer && q.correct_answer.trim()) {
+    const hasAnsText = Boolean(q.correct_answer && q.correct_answer.trim());
+    const archiveAnsMediaHtml = renderQuestionMediaHtml(q, 'answer', true);
+    if (hasAnsText || archiveAnsMediaHtml) {
       answerSection = `
-        <div class="p-3 rounded-xl bg-emerald-950/40 border border-emerald-500/50 text-emerald-200">
-          <div class="text-[11px] font-black text-emerald-400 mb-1 flex items-center gap-1.5">
+        <div class="p-3 rounded-xl bg-emerald-950/40 border border-emerald-500/50 text-emerald-200 space-y-2">
+          <div class="text-[11px] font-black text-emerald-400 flex items-center gap-1.5">
             <i class="fa-solid fa-circle-check text-xs"></i>
             <span>وەڵامی دروستی پرسیار:</span>
           </div>
-          <div class="text-xs md:text-sm font-bold text-white whitespace-pre-wrap leading-relaxed select-text">
-            ${escapeHtml(q.correct_answer)}
-          </div>
+          ${hasAnsText ? `
+            <div class="text-xs md:text-sm font-bold text-white whitespace-pre-wrap leading-relaxed select-text">
+              ${escapeHtml(q.correct_answer)}
+            </div>
+          ` : ''}
+          ${archiveAnsMediaHtml}
         </div>
       `;
     } else if (!isRevealed) {
@@ -11390,9 +11564,12 @@ function renderQuestionsArchive(list) {
           <i class="fa-solid fa-clipboard-question text-xs"></i>
           <span>دەقی پرسیار:</span>
         </div>
-        <div class="text-xs md:text-sm font-black text-white leading-relaxed select-text">
-          ${escapeHtml(q.question_text)}
-        </div>
+        ${q.question_text ? `
+          <div class="text-xs md:text-sm font-black text-white leading-relaxed select-text">
+            ${escapeHtml(q.question_text)}
+          </div>
+        ` : ''}
+        ${renderQuestionMediaHtml(q, 'question', true)}
       </div>
 
       <!-- Official Answer (Distinct Emerald Color) -->

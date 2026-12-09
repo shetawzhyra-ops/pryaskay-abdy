@@ -325,6 +325,182 @@
       .pm-audio-card.is-bubble .pm-audio-times {
         font-size: 0.66rem;
       }
+
+      /* ================= LUXE MEDIA & AUDIO STUDIO (Timed Questions & Answers) ================= */
+      .qm-media-tabs {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.42rem;
+      }
+      .qm-media-tab {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.38rem;
+        padding: 0.46rem 0.5rem;
+        border-radius: 11px;
+        font-size: 0.72rem;
+        font-weight: 800;
+        cursor: pointer;
+        border: 1px solid rgba(156, 120, 78, 0.28);
+        background: rgba(255, 252, 246, 0.88);
+        color: #54371f;
+        transition: all 0.16s ease;
+      }
+      .qm-media-tab:hover {
+        border-color: rgba(77, 133, 101, 0.55);
+        background: #ffffff;
+        color: #2f5b42;
+      }
+      .qm-media-tab.is-active {
+        background: linear-gradient(135deg, #4d8565 0%, #3a6b4f 100%);
+        border-color: #3a6b4f;
+        color: #ffffff;
+        box-shadow: 0 4px 10px -4px rgba(58, 107, 79, 0.42);
+      }
+      .qm-media-tab.is-active i {
+        color: #ffffff !important;
+      }
+      .qm-media-tab.has-file:not(.is-active) {
+        border-color: rgba(77, 133, 101, 0.55);
+        background: rgba(238, 247, 241, 0.9);
+        color: #2f5b42;
+      }
+      html.dark .qm-media-tab {
+        background: rgba(30, 41, 59, 0.78);
+        border-color: rgba(71, 85, 105, 0.7);
+        color: #cbd5e1;
+      }
+      html.dark .qm-media-tab:hover {
+        border-color: rgba(52, 211, 153, 0.5);
+        color: #f8fafc;
+      }
+      html.dark .qm-media-tab.is-active {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        border-color: rgba(52, 211, 153, 0.65);
+        color: #ffffff;
+      }
+      html.dark .qm-media-tab.has-file:not(.is-active) {
+        border-color: rgba(52, 211, 153, 0.55);
+        background: rgba(16, 185, 129, 0.14);
+        color: #6ee7b7;
+      }
+      .qm-studio-box {
+        position: relative;
+        overflow: hidden;
+        margin-top: 0.5rem;
+        padding: 0.78rem;
+        border-radius: 16px;
+        background: linear-gradient(155deg, rgba(254, 250, 242, 0.98) 0%, rgba(242, 229, 207, 0.95) 100%);
+        border: 1px solid rgba(156, 120, 78, 0.34);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 8px 20px -10px rgba(42, 24, 10, 0.18);
+      }
+      .qm-studio-box::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 14%;
+        right: 14%;
+        height: 2px;
+        background: linear-gradient(90deg, transparent, rgba(180, 105, 14, 0.5), transparent);
+        pointer-events: none;
+      }
+      html.dark .qm-studio-box {
+        background: linear-gradient(155deg, rgba(18, 34, 26, 0.96) 0%, rgba(12, 22, 17, 0.98) 100%);
+        border-color: rgba(245, 158, 11, 0.28);
+        box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.55);
+      }
+      .qm-studio-actions {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.5rem;
+      }
+      .qm-studio-action-tile {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.35rem;
+        padding: 0.68rem 0.5rem;
+        border-radius: 14px;
+        border: 1.5px dashed rgba(156, 120, 78, 0.42);
+        background: rgba(255, 252, 246, 0.92);
+        color: #361c0c;
+        cursor: pointer;
+        text-align: center;
+        transition: all 0.16s ease;
+      }
+      .qm-studio-action-tile:hover {
+        border-color: #4d8565;
+        background: #ffffff;
+        transform: translateY(-1px);
+      }
+      .qm-studio-action-tile.is-recording {
+        border-style: solid;
+        border-color: #e11d48;
+        background: linear-gradient(135deg, rgba(225, 29, 72, 0.12), rgba(244, 63, 94, 0.18));
+        color: #be123c;
+        animation: qmRecPulse 1.4s ease-in-out infinite;
+      }
+      @keyframes qmRecPulse {
+        0%, 100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.25); }
+        50% { box-shadow: 0 0 0 5px rgba(225, 29, 72, 0); }
+      }
+      html.dark .qm-studio-action-tile {
+        background: rgba(23, 39, 31, 0.92);
+        border-color: rgba(245, 158, 11, 0.32);
+        color: #f8fafc;
+      }
+      html.dark .qm-studio-action-tile:hover {
+        border-color: #34d399;
+        background: rgba(27, 48, 38, 0.98);
+      }
+      html.dark .qm-studio-action-tile.is-recording {
+        border-color: #fb7185;
+        background: rgba(159, 18, 57, 0.32);
+        color: #fecdd3;
+      }
+      .qm-studio-tile-icon {
+        width: 34px;
+        height: 34px;
+        border-radius: 11px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.9rem;
+        background: linear-gradient(135deg, rgba(77, 133, 101, 0.16), rgba(180, 105, 14, 0.18));
+        border: 1px solid rgba(156, 120, 78, 0.26);
+        color: #3f7356;
+      }
+      .qm-studio-action-tile.is-recording .qm-studio-tile-icon {
+        background: #e11d48;
+        border-color: #be123c;
+        color: #ffffff;
+      }
+      html.dark .qm-studio-tile-icon {
+        background: rgba(16, 185, 129, 0.18);
+        border-color: rgba(52, 211, 153, 0.3);
+        color: #6ee7b7;
+      }
+      .qm-studio-file-pill {
+        display: inline-flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        width: 100%;
+        padding: 0.32rem 0.6rem;
+        border-radius: 10px;
+        background: rgba(255, 255, 255, 0.72);
+        border: 1px solid rgba(156, 120, 78, 0.24);
+        font-size: 0.7rem;
+        font-weight: 700;
+        color: #54371f;
+      }
+      html.dark .qm-studio-file-pill {
+        background: rgba(15, 29, 22, 0.85);
+        border-color: rgba(245, 158, 11, 0.22);
+        color: #e2e8f0;
+      }
     `;
     document.head.appendChild(style);
   }
@@ -576,13 +752,18 @@
   };
 
   window.createPoemMediaController = function createPoemMediaController(prefix, hostId, opts = {}) {
+    ensurePoemAudioStyles();
+    bindPoemAudioDelegation();
     const uploadUrl = (opts && opts.uploadUrl) ? String(opts.uploadUrl) : '/api/poems/upload-media';
+    const isLuxe = opts && opts.variant === 'luxe';
+    const kindLabel = (opts && opts.kindLabel) ? String(opts.kindLabel) : 'پۆست';
     const state = {
       activePanel: '',
       audioUrl: '',
       imageUrl: '',
       videoUrl: '',
       audioDuration: 0,
+      audioLabel: '',
       recordedBlob: null,
       mediaRecorder: null,
       audioChunks: [],
@@ -592,70 +773,183 @@
 
     const host = document.getElementById(hostId);
     if (host) {
-      host.innerHTML = `
-        <div class="p-3 rounded-2xl bg-[#f4e9d8]/70 border border-[#9c784e]/30 space-y-3">
-          <div class="flex items-center justify-between gap-2 flex-wrap">
-            <span class="text-xs font-bold text-[#361c0c] flex items-center gap-1.5">
-              <i class="fa-solid fa-photo-film text-[#b45309]"></i>
-              <span>میدیای هاوپێچ (ئیختیاری)</span>
-            </span>
-            <span class="text-[11px] text-[#785336] font-medium">دەتوانیت دەنگ، وێنە یان ڤیدیۆ دابنێیت</span>
-          </div>
-          <div class="grid grid-cols-3 gap-2">
-            <button type="button" id="${prefix}TabAudio" class="py-2 px-2 rounded-xl border border-[#9c784e]/35 bg-[#fbf7f0] text-[#54371f] text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer hover:border-amber-600">
-              <i class="fa-solid fa-microphone text-[#b45309]"></i>
-              <span>دەنگ</span>
-              <span id="${prefix}DotAudio" class="hidden w-2 h-2 rounded-full bg-emerald-600"></span>
-            </button>
-            <button type="button" id="${prefix}TabImage" class="py-2 px-2 rounded-xl border border-[#9c784e]/35 bg-[#fbf7f0] text-[#54371f] text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer hover:border-amber-600">
-              <i class="fa-solid fa-image text-emerald-700"></i>
-              <span>وێنە</span>
-              <span id="${prefix}DotImage" class="hidden w-2 h-2 rounded-full bg-emerald-600"></span>
-            </button>
-            <button type="button" id="${prefix}TabVideo" class="py-2 px-2 rounded-xl border border-[#9c784e]/35 bg-[#fbf7f0] text-[#54371f] text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer hover:border-amber-600">
-              <i class="fa-solid fa-video text-rose-700"></i>
-              <span>ڤیدیۆ</span>
-              <span id="${prefix}DotVideo" class="hidden w-2 h-2 rounded-full bg-emerald-600"></span>
-            </button>
-          </div>
-
-          <div id="${prefix}PanelAudio" class="hidden p-3 rounded-xl bg-[#fbf7f0] border border-[#9c784e]/25 space-y-2.5">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <button type="button" id="${prefix}BtnRecord" class="px-3.5 py-1.5 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-sm">
-                <i class="fa-solid fa-microphone"></i>
-                <span id="${prefix}RecordText">تۆمارکردنی دەنگ</span>
+      if (isLuxe) {
+        host.innerHTML = `
+          <div class="mt-2 space-y-1.5">
+            <div class="qm-media-tabs">
+              <button type="button" id="${prefix}TabAudio" class="qm-media-tab">
+                <i class="fa-solid fa-microphone-lines text-amber-600 dark:text-amber-400"></i>
+                <span>دەنگ</span>
+                <span id="${prefix}DotAudio" class="hidden w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
               </button>
-              <span id="${prefix}RecordTimer" class="hidden text-xs font-mono font-bold text-rose-700">00:00</span>
+              <button type="button" id="${prefix}TabImage" class="qm-media-tab">
+                <i class="fa-regular fa-image text-emerald-600 dark:text-emerald-400"></i>
+                <span>وێنە</span>
+                <span id="${prefix}DotImage" class="hidden w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+              </button>
+              <button type="button" id="${prefix}TabVideo" class="qm-media-tab">
+                <i class="fa-solid fa-video text-sky-600 dark:text-sky-400"></i>
+                <span>ڤیدیۆ</span>
+                <span id="${prefix}DotVideo" class="hidden w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+              </button>
             </div>
-            <div>
-              <label class="block text-[11px] font-bold text-[#54371f] mb-1">یان فایلی دەنگی هەڵبژێرە (MP3, WAV, M4A...):</label>
-              <input type="file" id="${prefix}AudioFile" accept="audio/*" class="block w-full text-xs text-[#54371f] cursor-pointer">
-            </div>
-            <div id="${prefix}AudioPreviewBox" class="hidden pt-1 space-y-1.5">
-              <audio id="${prefix}AudioPreview" controls class="w-full h-9"></audio>
-              <button type="button" id="${prefix}ClearAudio" class="text-[11px] font-bold text-rose-700 hover:underline cursor-pointer">لابردنی دەنگ</button>
-            </div>
-          </div>
 
-          <div id="${prefix}PanelImage" class="hidden p-3 rounded-xl bg-[#fbf7f0] border border-[#9c784e]/25 space-y-2">
-            <label class="block text-[11px] font-bold text-[#54371f]">وێنە هەڵبژێرە (JPG, PNG, WebP...):</label>
-            <input type="file" id="${prefix}ImageFile" accept="image/*" class="block w-full text-xs text-[#54371f] cursor-pointer">
-            <div id="${prefix}ImagePreviewBox" class="hidden pt-1 space-y-1.5">
-              <img id="${prefix}ImagePreview" src="" alt="Preview" class="w-full max-h-44 object-contain rounded-xl border border-[#9c784e]/25 bg-white">
-              <button type="button" id="${prefix}ClearImage" class="text-[11px] font-bold text-rose-700 hover:underline cursor-pointer">لابردنی وێنە</button>
+            <div id="${prefix}PanelAudio" class="hidden qm-studio-box space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-black text-[#54371f] dark:text-amber-300 flex items-center gap-1.5">
+                  <i class="fa-solid fa-wave-square text-[#b45309] dark:text-amber-400"></i>
+                  <span>دەنگی ${esc(kindLabel)} (تۆمار یان فایل)</span>
+                </span>
+                <span id="${prefix}RecordTimer" class="hidden text-[11px] font-mono font-black text-rose-600 dark:text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded-full">00:00</span>
+              </div>
+              <div class="qm-studio-actions">
+                <button type="button" id="${prefix}BtnRecord" class="qm-studio-action-tile">
+                  <span class="qm-studio-tile-icon"><i class="fa-solid fa-microphone"></i></span>
+                  <span id="${prefix}RecordText" class="text-[11px] font-black">تۆمارکردنی دەنگ</span>
+                  <span class="text-[9.5px] opacity-70">ڕاستەوخۆ بە مایک</span>
+                </button>
+                <label for="${prefix}AudioFile" class="qm-studio-action-tile">
+                  <span class="qm-studio-tile-icon"><i class="fa-solid fa-file-audio"></i></span>
+                  <span class="text-[11px] font-black">هەڵبژاردنی فایلی دەنگی</span>
+                  <span class="text-[9.5px] opacity-70 font-latin">MP3 · M4A · WAV</span>
+                  <input type="file" id="${prefix}AudioFile" accept="audio/*,.mp3,.wav,.m4a,.ogg,.aac,.opus" class="sr-only">
+                </label>
+              </div>
+              <div id="${prefix}AudioPreviewBox" class="hidden space-y-2 pt-1">
+                <div class="qm-studio-file-pill">
+                  <span id="${prefix}AudioFileName" class="truncate flex items-center gap-1.5">
+                    <i class="fa-solid fa-music text-[#b45309] dark:text-amber-400"></i>
+                    <span>فایلی دەنگی ئامادەیە</span>
+                  </span>
+                  <button type="button" id="${prefix}ClearAudio" class="text-rose-600 dark:text-rose-400 hover:underline font-extrabold shrink-0 cursor-pointer flex items-center gap-1">
+                    <i class="fa-solid fa-xmark"></i>
+                    <span>لابردن</span>
+                  </button>
+                </div>
+                <div id="${prefix}AudioPlayerSlot"></div>
+                <audio id="${prefix}AudioPreview" class="hidden"></audio>
+              </div>
             </div>
-          </div>
 
-          <div id="${prefix}PanelVideo" class="hidden p-3 rounded-xl bg-[#fbf7f0] border border-[#9c784e]/25 space-y-2">
-            <label class="block text-[11px] font-bold text-[#54371f]">ڤیدیۆ هەڵبژێرە (MP4, MOV, WebM...):</label>
-            <input type="file" id="${prefix}VideoFile" accept="video/*" class="block w-full text-xs text-[#54371f] cursor-pointer">
-            <div id="${prefix}VideoPreviewBox" class="hidden pt-1 space-y-1.5">
-              <video id="${prefix}VideoPreview" controls playsinline class="w-full max-h-44 rounded-xl bg-black"></video>
-              <button type="button" id="${prefix}ClearVideo" class="text-[11px] font-bold text-rose-700 hover:underline cursor-pointer">لابردنی ڤیدیۆ</button>
+            <div id="${prefix}PanelImage" class="hidden qm-studio-box space-y-2">
+              <label for="${prefix}ImageFile" class="qm-studio-action-tile w-full py-3">
+                <span class="qm-studio-tile-icon"><i class="fa-regular fa-image"></i></span>
+                <span class="text-[11px] font-black">وێنە هەڵبژێرە بۆ ${esc(kindLabel)}</span>
+                <span class="text-[9.5px] opacity-70 font-latin">JPG · PNG · WebP</span>
+                <input type="file" id="${prefix}ImageFile" accept="image/*" class="sr-only">
+              </label>
+              <div id="${prefix}ImagePreviewBox" class="hidden pt-1 space-y-1.5">
+                <div class="relative rounded-xl overflow-hidden border border-[#9c784e]/25 bg-white dark:bg-slate-950">
+                  <img id="${prefix}ImagePreview" src="" alt="Preview" class="w-full max-h-44 object-contain mx-auto">
+                  <button type="button" id="${prefix}ClearImage" class="absolute top-2 left-2 px-2.5 py-1 rounded-lg bg-rose-600/90 hover:bg-rose-600 text-white text-[10px] font-black shadow cursor-pointer flex items-center gap-1">
+                    <i class="fa-solid fa-xmark"></i> لابردن
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div id="${prefix}PanelVideo" class="hidden qm-studio-box space-y-2">
+              <label for="${prefix}VideoFile" class="qm-studio-action-tile w-full py-3">
+                <span class="qm-studio-tile-icon"><i class="fa-solid fa-film"></i></span>
+                <span class="text-[11px] font-black">ڤیدیۆ هەڵبژێرە بۆ ${esc(kindLabel)}</span>
+                <span class="text-[9.5px] opacity-70 font-latin">MP4 · MOV · WebM</span>
+                <input type="file" id="${prefix}VideoFile" accept="video/*" class="sr-only">
+              </label>
+              <div id="${prefix}VideoPreviewBox" class="hidden pt-1 space-y-1.5">
+                <div class="relative rounded-xl overflow-hidden border border-[#9c784e]/25 bg-black">
+                  <video id="${prefix}VideoPreview" controls playsinline class="w-full max-h-44 mx-auto"></video>
+                  <button type="button" id="${prefix}ClearVideo" class="mt-1.5 mb-1.5 mx-auto px-3 py-1 rounded-lg bg-rose-600/90 hover:bg-rose-600 text-white text-[10px] font-black shadow cursor-pointer flex items-center gap-1">
+                    <i class="fa-solid fa-xmark"></i> لابردنی ڤیدیۆ
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
-        </div>
-      `;
+        `;
+      } else {
+        host.innerHTML = `
+          <div class="p-3 rounded-2xl bg-[#f4e9d8]/70 border border-[#9c784e]/30 space-y-3">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <span class="text-xs font-bold text-[#361c0c] flex items-center gap-1.5">
+                <i class="fa-solid fa-photo-film text-[#b45309]"></i>
+                <span>میدیای هاوپێچ (ئیختیاری)</span>
+              </span>
+              <span class="text-[11px] text-[#785336] font-medium">دەتوانیت دەنگ، وێنە یان ڤیدیۆ دابنێیت</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" id="${prefix}TabAudio" class="py-2 px-2 rounded-xl border border-[#9c784e]/35 bg-[#fbf7f0] text-[#54371f] text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer hover:border-amber-600">
+                <i class="fa-solid fa-microphone text-[#b45309]"></i>
+                <span>دەنگ</span>
+                <span id="${prefix}DotAudio" class="hidden w-2 h-2 rounded-full bg-emerald-600"></span>
+              </button>
+              <button type="button" id="${prefix}TabImage" class="py-2 px-2 rounded-xl border border-[#9c784e]/35 bg-[#fbf7f0] text-[#54371f] text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer hover:border-amber-600">
+                <i class="fa-solid fa-image text-emerald-700"></i>
+                <span>وێنە</span>
+                <span id="${prefix}DotImage" class="hidden w-2 h-2 rounded-full bg-emerald-600"></span>
+              </button>
+              <button type="button" id="${prefix}TabVideo" class="py-2 px-2 rounded-xl border border-[#9c784e]/35 bg-[#fbf7f0] text-[#54371f] text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer hover:border-amber-600">
+                <i class="fa-solid fa-video text-rose-700"></i>
+                <span>ڤیدیۆ</span>
+                <span id="${prefix}DotVideo" class="hidden w-2 h-2 rounded-full bg-emerald-600"></span>
+              </button>
+            </div>
+
+            <div id="${prefix}PanelAudio" class="hidden p-3 rounded-xl bg-[#fbf7f0] border border-[#9c784e]/25 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <button type="button" id="${prefix}BtnRecord" class="px-3.5 py-1.5 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-sm">
+                  <i class="fa-solid fa-microphone"></i>
+                  <span id="${prefix}RecordText">تۆمارکردنی دەنگ</span>
+                </button>
+                <span id="${prefix}RecordTimer" class="hidden text-xs font-mono font-bold text-rose-700">00:00</span>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-[#54371f] mb-1">یان فایلی دەنگی هەڵبژێرە (MP3, WAV, M4A...):</label>
+                <input type="file" id="${prefix}AudioFile" accept="audio/*" class="block w-full text-xs text-[#54371f] cursor-pointer">
+              </div>
+              <div id="${prefix}AudioPreviewBox" class="hidden pt-1 space-y-1.5">
+                <audio id="${prefix}AudioPreview" controls class="w-full h-9"></audio>
+                <button type="button" id="${prefix}ClearAudio" class="text-[11px] font-bold text-rose-700 hover:underline cursor-pointer">لابردنی دەنگ</button>
+              </div>
+            </div>
+
+            <div id="${prefix}PanelImage" class="hidden p-3 rounded-xl bg-[#fbf7f0] border border-[#9c784e]/25 space-y-2">
+              <label class="block text-[11px] font-bold text-[#54371f]">وێنە هەڵبژێرە (JPG, PNG, WebP...):</label>
+              <input type="file" id="${prefix}ImageFile" accept="image/*" class="block w-full text-xs text-[#54371f] cursor-pointer">
+              <div id="${prefix}ImagePreviewBox" class="hidden pt-1 space-y-1.5">
+                <img id="${prefix}ImagePreview" src="" alt="Preview" class="w-full max-h-44 object-contain rounded-xl border border-[#9c784e]/25 bg-white">
+                <button type="button" id="${prefix}ClearImage" class="text-[11px] font-bold text-rose-700 hover:underline cursor-pointer">لابردنی وێنە</button>
+              </div>
+            </div>
+
+            <div id="${prefix}PanelVideo" class="hidden p-3 rounded-xl bg-[#fbf7f0] border border-[#9c784e]/25 space-y-2">
+              <label class="block text-[11px] font-bold text-[#54371f]">ڤیدیۆ هەڵبژێرە (MP4, MOV, WebM...):</label>
+              <input type="file" id="${prefix}VideoFile" accept="video/*" class="block w-full text-xs text-[#54371f] cursor-pointer">
+              <div id="${prefix}VideoPreviewBox" class="hidden pt-1 space-y-1.5">
+                <video id="${prefix}VideoPreview" controls playsinline class="w-full max-h-44 rounded-xl bg-black"></video>
+                <button type="button" id="${prefix}ClearVideo" class="text-[11px] font-bold text-rose-700 hover:underline cursor-pointer">لابردنی ڤیدیۆ</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function renderAudioPlayerPreview(url, labelText, durationSec) {
+      if (isLuxe) {
+        const slot = document.getElementById(`${prefix}AudioPlayerSlot`);
+        const nameEl = document.getElementById(`${prefix}AudioFileName`);
+        if (nameEl) {
+          nameEl.innerHTML = `<i class="fa-solid fa-music text-[#b45309] dark:text-amber-400"></i><span>${esc(labelText || 'فایلی دەنگی ئامادەیە')}</span>`;
+        }
+        if (slot) {
+          slot.innerHTML = url
+            ? window.renderCompactVoicePlayerHtml(url, { label: `دەنگی ${kindLabel}`, durationSec: durationSec || 0 })
+            : '';
+        }
+      } else {
+        const prev = document.getElementById(`${prefix}AudioPreview`);
+        if (prev) prev.src = url || '';
+      }
     }
 
     function updateIndicators() {
@@ -668,6 +962,11 @@
       document.getElementById(`${prefix}DotAudio`)?.classList.toggle('hidden', !hasA);
       document.getElementById(`${prefix}DotImage`)?.classList.toggle('hidden', !hasI);
       document.getElementById(`${prefix}DotVideo`)?.classList.toggle('hidden', !hasV);
+      if (isLuxe) {
+        document.getElementById(`${prefix}TabAudio`)?.classList.toggle('has-file', hasA);
+        document.getElementById(`${prefix}TabImage`)?.classList.toggle('has-file', hasI);
+        document.getElementById(`${prefix}TabVideo`)?.classList.toggle('has-file', hasV);
+      }
     }
 
     function togglePanel(type) {
@@ -678,9 +977,13 @@
         document.getElementById(`${prefix}Panel${k}`)?.classList.toggle('hidden', !isOpen);
         const tab = document.getElementById(`${prefix}Tab${k}`);
         if (tab) {
-          tab.className = isOpen
-            ? 'py-2 px-2 rounded-xl border-2 border-amber-600 bg-amber-500/15 text-[#361c0c] text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer'
-            : 'py-2 px-2 rounded-xl border border-[#9c784e]/35 bg-[#fbf7f0] text-[#54371f] text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer hover:border-amber-600';
+          if (isLuxe) {
+            tab.classList.toggle('is-active', isOpen);
+          } else {
+            tab.className = isOpen
+              ? 'py-2 px-2 rounded-xl border-2 border-amber-600 bg-amber-500/15 text-[#361c0c] text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer'
+              : 'py-2 px-2 rounded-xl border border-[#9c784e]/35 bg-[#fbf7f0] text-[#54371f] text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer hover:border-amber-600';
+          }
         }
       });
     }
@@ -696,8 +999,10 @@
       } catch (e) {}
       const txt = document.getElementById(`${prefix}RecordText`);
       const timerEl = document.getElementById(`${prefix}RecordTimer`);
+      const recBtn = document.getElementById(`${prefix}BtnRecord`);
       if (txt) txt.textContent = 'تۆمارکردنی دەنگ';
       if (timerEl) timerEl.classList.add('hidden');
+      if (recBtn) recBtn.classList.remove('is-recording');
       updateIndicators();
     }
 
@@ -721,9 +1026,9 @@
             state.recordedBlob = new Blob(state.audioChunks, { type: 'audio/webm' });
             state.audioUrl = '';
             state.audioDuration = state.recordSeconds;
-            const prev = document.getElementById(`${prefix}AudioPreview`);
+            const blobUrl = URL.createObjectURL(state.recordedBlob);
+            renderAudioPlayerPreview(blobUrl, `تۆماری دەنگی (${fmtAudioSec(state.recordSeconds)})`, state.recordSeconds);
             const box = document.getElementById(`${prefix}AudioPreviewBox`);
-            if (prev) prev.src = URL.createObjectURL(state.recordedBlob);
             if (box) box.classList.remove('hidden');
             updateIndicators();
           }
@@ -731,7 +1036,9 @@
         state.mediaRecorder.start();
         const txt = document.getElementById(`${prefix}RecordText`);
         const timerEl = document.getElementById(`${prefix}RecordTimer`);
+        const recBtn = document.getElementById(`${prefix}BtnRecord`);
         if (txt) txt.textContent = 'وەستاندنی تۆمارکردن';
+        if (recBtn) recBtn.classList.add('is-recording');
         if (timerEl) { timerEl.textContent = '00:00'; timerEl.classList.remove('hidden'); }
         state.recordTimer = setInterval(() => {
           state.recordSeconds++;
@@ -749,10 +1056,10 @@
         stopRecording(true);
         state.audioUrl = '';
         state.audioDuration = 0;
+        state.audioLabel = '';
         const inp = document.getElementById(`${prefix}AudioFile`);
         if (inp) inp.value = '';
-        const prev = document.getElementById(`${prefix}AudioPreview`);
-        if (prev) prev.src = '';
+        renderAudioPlayerPreview('', '', 0);
         document.getElementById(`${prefix}AudioPreviewBox`)?.classList.add('hidden');
       } else if (kind === 'image') {
         state.imageUrl = '';
@@ -785,8 +1092,15 @@
       if (f) {
         state.recordedBlob = null;
         state.audioUrl = '';
-        const prev = document.getElementById(`${prefix}AudioPreview`);
-        if (prev) prev.src = URL.createObjectURL(f);
+        state.audioDuration = 0;
+        const objUrl = URL.createObjectURL(f);
+        renderAudioPlayerPreview(objUrl, f.name, 0);
+        const probe = new Audio(objUrl);
+        probe.addEventListener('loadedmetadata', () => {
+          if (Number.isFinite(probe.duration) && probe.duration > 0) {
+            state.audioDuration = Math.floor(probe.duration);
+          }
+        });
         document.getElementById(`${prefix}AudioPreviewBox`)?.classList.remove('hidden');
       }
       updateIndicators();
@@ -820,30 +1134,39 @@
         state.activePanel = '';
         togglePanel('');
       },
-      loadExisting(poem) {
+      hasAnyMedia() {
+        const aInput = document.getElementById(`${prefix}AudioFile`);
+        const iInput = document.getElementById(`${prefix}ImageFile`);
+        const vInput = document.getElementById(`${prefix}VideoFile`);
+        return Boolean(
+          state.audioUrl || state.recordedBlob || (aInput && aInput.files && aInput.files[0]) ||
+          state.imageUrl || (iInput && iInput.files && iInput.files[0]) ||
+          state.videoUrl || (vInput && vInput.files && vInput.files[0])
+        );
+      },
+      loadExisting(item) {
         this.reset();
-        if (!poem) return;
+        if (!item) return;
         let firstTab = '';
-        if (poem.audio_url) {
+        if (item.audio_url) {
           firstTab = firstTab || 'audio';
-          state.audioUrl = poem.audio_url;
-          state.audioDuration = Number(poem.audio_duration || 0);
-          const prev = document.getElementById(`${prefix}AudioPreview`);
-          if (prev) prev.src = poem.audio_url;
+          state.audioUrl = item.audio_url;
+          state.audioDuration = Number(item.audio_duration || 0);
+          renderAudioPlayerPreview(item.audio_url, 'تۆماری دەنگی هەڵبژێردراو', state.audioDuration);
           document.getElementById(`${prefix}AudioPreviewBox`)?.classList.remove('hidden');
         }
-        if (poem.image_url) {
+        if (item.image_url) {
           firstTab = firstTab || 'image';
-          state.imageUrl = poem.image_url;
+          state.imageUrl = item.image_url;
           const prev = document.getElementById(`${prefix}ImagePreview`);
-          if (prev) prev.src = poem.image_url;
+          if (prev) prev.src = item.image_url;
           document.getElementById(`${prefix}ImagePreviewBox`)?.classList.remove('hidden');
         }
-        if (poem.video_url) {
+        if (item.video_url) {
           firstTab = firstTab || 'video';
-          state.videoUrl = poem.video_url;
+          state.videoUrl = item.video_url;
           const prev = document.getElementById(`${prefix}VideoPreview`);
-          if (prev) prev.src = poem.video_url;
+          if (prev) prev.src = item.video_url;
           document.getElementById(`${prefix}VideoPreviewBox`)?.classList.remove('hidden');
         }
         if (firstTab) togglePanel(firstTab);
@@ -867,7 +1190,7 @@
         let audioUrl = state.audioUrl;
         const audioFile = document.getElementById(`${prefix}AudioFile`)?.files?.[0];
         if (state.recordedBlob) {
-          audioUrl = await uploadSingle(state.recordedBlob, `poem-voice-${Date.now()}.webm`);
+          audioUrl = await uploadSingle(state.recordedBlob, `voice-${Date.now()}.webm`);
         } else if (audioFile) {
           audioUrl = await uploadSingle(audioFile);
         }

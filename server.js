@@ -1539,10 +1539,18 @@ function triggerQuestionReveal(questionId) {
     question_id: q.id,
     question_number: q.question_number || 1,
     question_text: q.question_text,
+    question_image_url: q.question_image_url || '',
+    question_video_url: q.question_video_url || '',
+    question_audio_url: q.question_audio_url || '',
+    question_audio_duration: Number(q.question_audio_duration || 0),
     admin_id: q.admin_id,
     admin_name: q.admin_name,
     expires_at: q.expires_at,
     model_answer: q.correct_answer || null,
+    answer_image_url: q.answer_image_url || '',
+    answer_video_url: q.answer_video_url || '',
+    answer_audio_url: q.answer_audio_url || '',
+    answer_audio_duration: Number(q.answer_audio_duration || 0),
     submissions: submissions.map(s => ({
       user_id: s.user_id,
       username: s.username,
@@ -1581,10 +1589,11 @@ function triggerQuestionReveal(questionId) {
   });
   io.emit('question_closed', { question_id: q.id });
 
+  const hasAnswerMedia = Boolean(q.answer_audio_url || q.answer_image_url || q.answer_video_url);
   // Web Push Notification: Question answers revealed / published
   sendPushNotificationToAll({
     title: `📢 وەڵامی (${q.question_number ? 'پرسیاری ' + q.question_number : 'پرسیار'}) بڵاوکرایەوە!`,
-    body: q.correct_answer ? `وەڵامی ڕاست: ${q.correct_answer.slice(0, 90)}...` : 'وەڵامەکانی قوتابیان لەناو گروپ ئاشکراکران.',
+    body: q.correct_answer ? `وەڵامی ڕاست: ${q.correct_answer.slice(0, 90)}...` : (hasAnswerMedia ? 'وەڵامی ڕاست (دەنگ / میدیا) و وەڵامەکان بڵاوکرانەوە.' : 'وەڵامەکانی قوتابیان لەناو گروپ ئاشکراکران.'),
     tag: 'question-reveal-' + q.id,
     data: { url: '/' }
   });
@@ -1648,10 +1657,14 @@ function triggerQuestionPublish(questionId) {
     question_id: updatedQ.id,
     question_number: updatedQ.question_number || 1,
     question_text: updatedQ.question_text,
+    question_image_url: updatedQ.question_image_url || '',
+    question_video_url: updatedQ.question_video_url || '',
+    question_audio_url: updatedQ.question_audio_url || '',
+    question_audio_duration: Number(updatedQ.question_audio_duration || 0),
     admin_name: updatedQ.admin_name,
     duration_minutes: updatedQ.duration_minutes,
     expires_at: updatedQ.expires_at,
-    has_model_answer: !!updatedQ.correct_answer
+    has_model_answer: !!(updatedQ.correct_answer || updatedQ.answer_image_url || updatedQ.answer_video_url || updatedQ.answer_audio_url)
   });
 
   const questionMsg = messages.create(
@@ -1671,7 +1684,7 @@ function triggerQuestionPublish(questionId) {
 
   sendPushNotificationToAll({
     title: `📢 پرسیاری نوێ (${updatedQ.question_number ? 'ژمارە ' + updatedQ.question_number : ''}) بڵاوکرایەوە!`,
-    body: `${updatedQ.question_text.slice(0, 90)}... ئێستا دەتوانیت وەڵامەکەت بنووسیت`,
+    body: `${(updatedQ.question_text || 'پرسیاری میدیایی / دەنگی').slice(0, 90)}... ئێستا دەتوانیت وەڵامەکەت بنووسیت`,
     tag: 'new-question-' + updatedQ.id,
     data: { url: '/' }
   });
@@ -6205,6 +6218,10 @@ app.get('/api/chat/active-question', authMiddleware, (req, res) => {
     return {
       ...q,
       correct_answer: showCorrectAnswer ? q.correct_answer : null,
+      answer_image_url: showCorrectAnswer ? (q.answer_image_url || '') : '',
+      answer_video_url: showCorrectAnswer ? (q.answer_video_url || '') : '',
+      answer_audio_url: showCorrectAnswer ? (q.answer_audio_url || '') : '',
+      answer_audio_duration: showCorrectAnswer ? Number(q.answer_audio_duration || 0) : 0,
       my_submission: mySubmission ? mySubmission.answer_text : null,
       my_submitted_at: mySubmission ? mySubmission.submitted_at : null
     };
@@ -6219,11 +6236,62 @@ app.get('/api/chat/active-question', authMiddleware, (req, res) => {
   });
 });
 
+function sanitizeQuestionMediaUrl(rawUrl) {
+  const val = String(rawUrl || '').trim();
+  if (!val) return '';
+  return /^\/uploads\/[A-Za-z0-9._-]+$/.test(val) ? val : '';
+}
+
+// 13a. Upload Media (Audio / Image / Video) for Timed Question or Official Answer (Admin & Super Admin)
+app.post('/api/chat/question/upload-media', authMiddleware, requireAdmin, (req, res) => {
+  upload.single('media')(req, res, async (err) => {
+    if (err) {
+      return res.status(400).json({ success: false, error: err.message || 'هەڵە لە بارکردنی فایل' });
+    }
+    if (!req.file) {
+      return res.status(400).json({ success: false, error: 'هیچ فایلێک دیاری نەکراوە' });
+    }
+    const mime = String(req.file.mimetype || '').toLowerCase();
+    const ext = path.extname(req.file.originalname || req.file.filename || '').toLowerCase();
+    const isAudio = mime.startsWith('audio/') || ['.mp3', '.wav', '.ogg', '.m4a', '.aac', '.opus', '.flac', '.oga'].includes(ext);
+    const isVideo = mime.startsWith('video/') || (!isAudio && ['.mp4', '.mov', '.mkv', '.m4v', '.ogv'].includes(ext)) || (mime === 'video/webm' || (ext === '.webm' && mime.startsWith('video/')));
+    const isImage = mime.startsWith('image/') || ['.jpg', '.jpeg', '.png', '.webp', '.gif', '.avif', '.bmp'].includes(ext);
+    if (!isAudio && !isVideo && !isImage) {
+      try { fs.unlinkSync(req.file.path); } catch (e) {}
+      return res.status(400).json({ success: false, error: 'تەنها دەنگ، وێنە، یان ڤیدیۆ ڕێگەپێدراوە' });
+    }
+    if (isImage) {
+      await optimizeSingleFile(req.file);
+    }
+    const fileUrl = `/uploads/${req.file.filename}`;
+    const mediaType = isVideo ? 'video' : (isAudio ? 'audio' : 'image');
+    res.json({ success: true, url: fileUrl, file_url: fileUrl, media_type: mediaType, filename: req.file.filename });
+  });
+});
+
 // 13. Post Question with Timer or Schedule for Future (Admin & Super Admin)
 app.post('/api/chat/question', authMiddleware, requireAdmin, (req, res) => {
-  const { question_text, correct_answer, duration_minutes = 5, custom_expires_at, publish_at } = req.body;
-  if (!question_text || !question_text.trim()) {
-    return res.status(400).json({ error: 'تکایە دەقی پرسیار بنووسە' });
+  const {
+    question_text, correct_answer, duration_minutes = 5, custom_expires_at, publish_at,
+    question_image_url, question_video_url, question_audio_url, question_audio_duration,
+    answer_image_url, answer_video_url, answer_audio_url, answer_audio_duration
+  } = req.body;
+
+  const qMedia = {
+    question_image_url: sanitizeQuestionMediaUrl(question_image_url),
+    question_video_url: sanitizeQuestionMediaUrl(question_video_url),
+    question_audio_url: sanitizeQuestionMediaUrl(question_audio_url),
+    question_audio_duration: Math.max(0, Math.floor(Number(question_audio_duration || 0) || 0)),
+    answer_image_url: sanitizeQuestionMediaUrl(answer_image_url),
+    answer_video_url: sanitizeQuestionMediaUrl(answer_video_url),
+    answer_audio_url: sanitizeQuestionMediaUrl(answer_audio_url),
+    answer_audio_duration: Math.max(0, Math.floor(Number(answer_audio_duration || 0) || 0))
+  };
+
+  const cleanText = String(question_text || '').trim();
+  const hasQuestionMedia = !!(qMedia.question_image_url || qMedia.question_video_url || qMedia.question_audio_url);
+  if (!cleanText && !hasQuestionMedia) {
+    return res.status(400).json({ error: 'تکایە دەقی پرسیار بنووسە یان دەنگ/وێنە/ڤیدیۆ هاوپێچ بکە' });
   }
 
   let cleanPublishAt = 0;
@@ -6254,11 +6322,12 @@ app.post('/api/chat/question', authMiddleware, requireAdmin, (req, res) => {
   const q = questions.create(
     req.user.id,
     req.user.full_name,
-    question_text.trim(),
+    cleanText,
     correct_answer || null,
     finalDurationMinutes,
     finalExpiresAt,
-    cleanPublishAt
+    cleanPublishAt,
+    qMedia
   );
 
   if (isScheduled) {
@@ -6277,10 +6346,14 @@ app.post('/api/chat/question', authMiddleware, requireAdmin, (req, res) => {
     question_id: q.id,
     question_number: q.question_number || 1,
     question_text: q.question_text,
+    question_image_url: q.question_image_url || '',
+    question_video_url: q.question_video_url || '',
+    question_audio_url: q.question_audio_url || '',
+    question_audio_duration: Number(q.question_audio_duration || 0),
     admin_name: req.user.full_name,
     duration_minutes: q.duration_minutes,
     expires_at: q.expires_at,
-    has_model_answer: !!q.correct_answer
+    has_model_answer: !!(q.correct_answer || q.answer_image_url || q.answer_video_url || q.answer_audio_url)
   });
 
   const questionMsg = messages.create(
@@ -6301,7 +6374,7 @@ app.post('/api/chat/question', authMiddleware, requireAdmin, (req, res) => {
   // Web Push Notification: New Question Created
   sendPushNotificationToAll({
     title: `❓ پرسیاری نوێ (${q.question_number ? 'پرسیاری ' + q.question_number : 'پرسیار'}) دانرا!`,
-    body: `${req.user.full_name} پرسیارێکی نوێی دانا: ${q.question_text.slice(0, 80)}...`,
+    body: `${req.user.full_name} پرسیارێکی نوێی دانا: ${(q.question_text || 'پرسیاری دەنگی / میدیایی').slice(0, 80)}...`,
     tag: 'question-new-' + q.id,
     data: { url: '/?action=question&id=' + q.id }
   }, req.user.id);
@@ -6746,7 +6819,11 @@ app.post('/api/chat/question/cancel', authMiddleware, requireTeacherOrSuperAdmin
 
 // 19c. Edit Question (Super Admin & Teacher ONLY)
 app.post('/api/chat/question/edit', authMiddleware, requireTeacherOrSuperAdmin, (req, res) => {
-  const { question_id, question_text, correct_answer, duration_minutes, custom_expires_at } = req.body;
+  const {
+    question_id, question_text, correct_answer, model_answer, duration_minutes, custom_expires_at,
+    question_image_url, question_video_url, question_audio_url, question_audio_duration,
+    answer_image_url, answer_video_url, answer_audio_url, answer_audio_duration
+  } = req.body;
   if (!question_id) return res.status(400).json({ error: 'ناسنامەی پرسیار دیارینەکراوە' });
 
   const qId = parseInt(question_id);
@@ -6754,20 +6831,32 @@ app.post('/api/chat/question/edit', authMiddleware, requireTeacherOrSuperAdmin, 
   if (!q) return res.status(404).json({ error: 'پرسیار نەدۆزرایەوە' });
 
   let newExpiresAt = q.expires_at;
-  let newDuration = duration_minutes !== undefined ? parseInt(duration_minutes) || q.duration_minutes : q.duration_minutes;
+  let newDuration = duration_minutes !== undefined && duration_minutes !== null ? parseInt(duration_minutes) || q.duration_minutes : q.duration_minutes;
 
   if (custom_expires_at) {
     newExpiresAt = Number(custom_expires_at);
-  } else if (duration_minutes !== undefined && q.is_active && !q.is_revealed) {
+  } else if (duration_minutes !== undefined && duration_minutes !== null && q.is_active && !q.is_revealed) {
+    newDuration = Math.max(1, parseInt(duration_minutes) || q.duration_minutes);
     newExpiresAt = Date.now() + (newDuration * 60 * 1000);
   }
 
-  const updatedQ = questions.update(qId, {
+  const resolvedAns = correct_answer !== undefined ? correct_answer : model_answer;
+  const updatePayload = {
     question_text,
-    correct_answer,
+    correct_answer: resolvedAns,
     duration_minutes: newDuration,
     expires_at: newExpiresAt
-  });
+  };
+  if (question_image_url !== undefined) updatePayload.question_image_url = sanitizeQuestionMediaUrl(question_image_url);
+  if (question_video_url !== undefined) updatePayload.question_video_url = sanitizeQuestionMediaUrl(question_video_url);
+  if (question_audio_url !== undefined) updatePayload.question_audio_url = sanitizeQuestionMediaUrl(question_audio_url);
+  if (question_audio_duration !== undefined) updatePayload.question_audio_duration = Math.max(0, Math.floor(Number(question_audio_duration) || 0));
+  if (answer_image_url !== undefined) updatePayload.answer_image_url = sanitizeQuestionMediaUrl(answer_image_url);
+  if (answer_video_url !== undefined) updatePayload.answer_video_url = sanitizeQuestionMediaUrl(answer_video_url);
+  if (answer_audio_url !== undefined) updatePayload.answer_audio_url = sanitizeQuestionMediaUrl(answer_audio_url);
+  if (answer_audio_duration !== undefined) updatePayload.answer_audio_duration = Math.max(0, Math.floor(Number(answer_audio_duration) || 0));
+
+  const updatedQ = questions.update(qId, updatePayload);
 
   // If this question is currently active, reset the timer
   const currentActive = questions.getActive();
@@ -6785,11 +6874,18 @@ app.post('/api/chat/question/edit', authMiddleware, requireTeacherOrSuperAdmin, 
 // 20. Questions Archive & Bank (Available to all users)
 app.get('/api/chat/questions/archive', authMiddleware, (req, res) => {
   const canSeeAnswer = hasSuperAdminPrivileges(req.user);
-  const list = questions.getAllArchive().map(q => ({
-    ...q,
-    // Hide official answer of active unrevealed question from non-super_admin / non-teachers
-    correct_answer: (q.is_revealed || canSeeAnswer) ? q.correct_answer : null
-  }));
+  const list = questions.getAllArchive().map(q => {
+    const showAns = !!(q.is_revealed || canSeeAnswer);
+    return {
+      ...q,
+      // Hide official answer of active unrevealed question from non-super_admin / non-teachers
+      correct_answer: showAns ? q.correct_answer : null,
+      answer_image_url: showAns ? (q.answer_image_url || '') : '',
+      answer_video_url: showAns ? (q.answer_video_url || '') : '',
+      answer_audio_url: showAns ? (q.answer_audio_url || '') : '',
+      answer_audio_duration: showAns ? Number(q.answer_audio_duration || 0) : 0
+    };
+  });
   res.json({ questions: list });
 });
 
