@@ -968,6 +968,23 @@ html:not(.dark) #mainApp #chatMessagesArea,
   color: #361c0c !important;
 }
 
+/* Top Bar New Timed Question Button (Between Leaders & Font Size) */
+html:not(.dark) #topPostQuestionBtn {
+  background: linear-gradient(135deg, #4d8565 0%, #3a6b4f 100%) !important;
+  border: 1px solid #356147 !important;
+  color: #ffffff !important;
+  box-shadow: 0 2px 8px -3px rgba(58, 107, 79, 0.45) !important;
+}
+
+html:not(.dark) #topPostQuestionBtn:hover {
+  background: linear-gradient(135deg, #569270 0%, #42795a 100%) !important;
+}
+
+html:not(.dark) #topPostQuestionBtn i,
+html:not(.dark) #topPostQuestionBtn span {
+  color: #ffffff !important;
+}
+
 /* Group Chat Top Bar Font Size (+/-) Pill (Light Heritage Mode) */
 #chatFontControlBar .cfc-pill {
   display: inline-flex;
@@ -1754,6 +1771,29 @@ html:not(.dark) #questionModal .qm-date-chip {
 html:not(.dark) #questionModal .qm-chip:hover {
   background: #efe2cc !important;
   color: #361c0c !important;
+}
+
+html:not(.dark) #questionModal .qm-room-pill {
+  background: #ffffff !important;
+  border: 1px solid rgba(156, 120, 78, 0.30) !important;
+  color: #54371f !important;
+}
+
+html:not(.dark) #questionModal .qm-room-pill:hover:not(.is-selected) {
+  border-color: rgba(77, 133, 101, 0.55) !important;
+  background: #f5fbf7 !important;
+}
+
+html:not(.dark) #questionModal .qm-room-pill.is-selected {
+  background: linear-gradient(135deg, #4d8565 0%, #3a6b4f 100%) !important;
+  border-color: #3a6b4f !important;
+  color: #ffffff !important;
+  box-shadow: 0 3px 8px -3px rgba(58, 107, 79, 0.42) !important;
+}
+
+html:not(.dark) #questionModal .qm-room-pill.is-selected i,
+html:not(.dark) #questionModal .qm-room-pill.is-selected span {
+  color: #ffffff !important;
 }
 
 html:not(.dark) #questionModal #existingQuestionDatesNotice {

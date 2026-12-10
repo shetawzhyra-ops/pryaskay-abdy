@@ -1570,19 +1570,29 @@ function triggerQuestionReveal(questionId) {
     }))
   };
 
-  const sysMsg = messages.create(
-    q.admin_id,
-    'سیستەم',
-    'سیستەم',
-    'revealed_submissions',
-    JSON.stringify(payload),
-    'revealed_submissions',
-    q.id
-  );
+  const targetRooms = resolveTargetRoomIds(q.target_room_ids, 1);
+  const revealedMsgs = [];
+  for (const rId of targetRooms) {
+    const sysMsg = messages.create(
+      q.admin_id,
+      'سیستەم',
+      'سیستەم',
+      'revealed_submissions',
+      JSON.stringify(payload),
+      'revealed_submissions',
+      q.id,
+      null,
+      'none',
+      null,
+      rId
+    );
+    revealedMsgs.push(sysMsg);
+    io.emit('new_message', sysMsg);
+  }
 
-  io.emit('new_message', sysMsg);
   io.emit('question_revealed', {
     question_id: q.id,
+    target_room_ids: targetRooms,
     payload,
     submissions,
     non_responding_students: nonResponding
@@ -1667,19 +1677,31 @@ function triggerQuestionPublish(questionId) {
     has_model_answer: !!(updatedQ.correct_answer || updatedQ.answer_image_url || updatedQ.answer_video_url || updatedQ.answer_audio_url)
   });
 
-  const questionMsg = messages.create(
-    updatedQ.admin_id,
-    updatedQ.admin_name,
-    updatedQ.admin_name,
-    'admin',
-    msgContent,
-    'question',
-    updatedQ.id
-  );
+  const targetRooms = resolveTargetRoomIds(updatedQ.target_room_ids, 1);
+  const createdMsgs = [];
+  for (const rId of targetRooms) {
+    const questionMsg = messages.create(
+      updatedQ.admin_id,
+      updatedQ.admin_name,
+      updatedQ.admin_name,
+      'admin',
+      msgContent,
+      'question',
+      updatedQ.id,
+      null,
+      'none',
+      null,
+      rId
+    );
+    createdMsgs.push(questionMsg);
+    io.emit('new_message', questionMsg);
+  }
 
   io.emit('new_question', {
     question: updatedQ,
-    message: questionMsg
+    message: createdMsgs[0] || null,
+    messages: createdMsgs,
+    target_room_ids: targetRooms
   });
 
   sendPushNotificationToAll({
@@ -6208,7 +6230,8 @@ app.post('/api/chat/lock', authMiddleware, (req, res) => {
 // 12. Get Active Question and Today's Questions
 app.get('/api/chat/active-question', authMiddleware, (req, res) => {
   const todayStart = getTodayStartTimestamp();
-  const todayQuestions = questions.getTodayQuestions(todayStart);
+  const roomId = req.query.room_id ? parseInt(req.query.room_id, 10) : null;
+  const todayQuestions = questions.getTodayQuestions(todayStart, roomId);
 
   const canSeeAnswer = hasSuperAdminPrivileges(req.user);
 
@@ -6269,13 +6292,49 @@ app.post('/api/chat/question/upload-media', authMiddleware, requireAdmin, (req, 
   });
 });
 
+function resolveTargetRoomIds(rawIds, fallbackRoomId = 1) {
+  let list = [];
+  try {
+    if (Array.isArray(rawIds)) {
+      list = rawIds;
+    } else if (typeof rawIds === 'string' && rawIds.trim()) {
+      list = JSON.parse(rawIds);
+    }
+  } catch (e) {
+    list = [];
+  }
+  let validRoomIds = new Set();
+  try {
+    const allRooms = classrooms.getAll() || [];
+    allRooms.forEach((r) => validRoomIds.add(Number(r.id)));
+  } catch (e) {}
+
+  let clean = Array.from(new Set(
+    list
+      .map((id) => parseInt(id, 10))
+      .filter((id) => Number.isFinite(id) && id > 0 && (validRoomIds.size === 0 || validRoomIds.has(id)))
+  ));
+  if (clean.length === 0) {
+    const fb = parseInt(fallbackRoomId, 10);
+    if (Number.isFinite(fb) && fb > 0 && (validRoomIds.size === 0 || validRoomIds.has(fb))) {
+      clean = [fb];
+    } else {
+      clean = [1];
+    }
+  }
+  return clean;
+}
+
 // 13. Post Question with Timer or Schedule for Future (Admin & Super Admin)
 app.post('/api/chat/question', authMiddleware, requireAdmin, (req, res) => {
   const {
     question_text, correct_answer, duration_minutes = 5, custom_expires_at, publish_at,
     question_image_url, question_video_url, question_audio_url, question_audio_duration,
-    answer_image_url, answer_video_url, answer_audio_url, answer_audio_duration
+    answer_image_url, answer_video_url, answer_audio_url, answer_audio_duration,
+    target_room_ids, room_id
   } = req.body;
+
+  const targetRooms = resolveTargetRoomIds(target_room_ids, room_id || 1);
 
   const qMedia = {
     question_image_url: sanitizeQuestionMediaUrl(question_image_url),
@@ -6285,7 +6344,8 @@ app.post('/api/chat/question', authMiddleware, requireAdmin, (req, res) => {
     answer_image_url: sanitizeQuestionMediaUrl(answer_image_url),
     answer_video_url: sanitizeQuestionMediaUrl(answer_video_url),
     answer_audio_url: sanitizeQuestionMediaUrl(answer_audio_url),
-    answer_audio_duration: Math.max(0, Math.floor(Number(answer_audio_duration || 0) || 0))
+    answer_audio_duration: Math.max(0, Math.floor(Number(answer_audio_duration || 0) || 0)),
+    target_room_ids: targetRooms
   };
 
   const cleanText = String(question_text || '').trim();
@@ -6356,19 +6416,30 @@ app.post('/api/chat/question', authMiddleware, requireAdmin, (req, res) => {
     has_model_answer: !!(q.correct_answer || q.answer_image_url || q.answer_video_url || q.answer_audio_url)
   });
 
-  const questionMsg = messages.create(
-    req.user.id,
-    req.user.username,
-    req.user.full_name,
-    req.user.role,
-    msgContent,
-    'question',
-    q.id
-  );
+  const createdMsgs = [];
+  for (const rId of targetRooms) {
+    const questionMsg = messages.create(
+      req.user.id,
+      req.user.username,
+      req.user.full_name,
+      req.user.role,
+      msgContent,
+      'question',
+      q.id,
+      null,
+      'none',
+      null,
+      rId
+    );
+    createdMsgs.push(questionMsg);
+    io.emit('new_message', questionMsg);
+  }
 
   io.emit('new_question', {
     question: q,
-    message: questionMsg
+    message: createdMsgs[0] || null,
+    messages: createdMsgs,
+    target_room_ids: targetRooms
   });
 
   // Web Push Notification: New Question Created
@@ -6379,7 +6450,7 @@ app.post('/api/chat/question', authMiddleware, requireAdmin, (req, res) => {
     data: { url: '/?action=question&id=' + q.id }
   }, req.user.id);
 
-  res.status(201).json({ success: true, question: q, message: questionMsg });
+  res.status(201).json({ success: true, question: q, message: createdMsgs[0] || null, messages: createdMsgs, target_room_ids: targetRooms });
 });
 
 // Endpoint to publish a scheduled question immediately on demand

@@ -1205,3 +1205,91 @@ test('Timed questions and official answers support optional audio, image, and vi
     }
   }
 });
+
+test('Timed questions can target multiple selected classrooms and reveal across all targeted rooms', async () => {
+  initDb();
+  const jwtSecret = process.env.JWT_SECRET || 'seereen_group_chat_super_secret_key_2026';
+  const suf = Date.now();
+  const createdUserIds = [];
+  const createdQuestionIds = [];
+  const createdRoomIds = [];
+
+  try {
+    let azadUser = db.prepare("SELECT * FROM users WHERE lower(trim(username)) = 'azad' OR id = 6 LIMIT 1").get();
+    if (!azadUser) {
+      const azadRes = db.prepare(`
+        INSERT INTO users (username, password_hash, full_name, gender, role, status, is_blocked, created_at)
+        VALUES (?, 'hash', ?, 'male', 'super_admin', 'approved', 0, ?)
+      `).run('azad', 'ئازادی موعەبیر', suf);
+      createdUserIds.push(Number(azadRes.lastInsertRowid));
+      azadUser = db.prepare('SELECT * FROM users WHERE id = ?').get(Number(azadRes.lastInsertRowid));
+    }
+
+    const r1 = db.prepare("INSERT INTO classrooms (name, description, icon, created_at) VALUES (?, 'test', 'fa-school', ?)").run(`گروپی تاقیکردنەوە ١_${suf}`, suf);
+    const r2 = db.prepare("INSERT INTO classrooms (name, description, icon, created_at) VALUES (?, 'test', 'fa-school', ?)").run(`گروپی تاقیکردنەوە ٢_${suf}`, suf);
+    const r3 = db.prepare("INSERT INTO classrooms (name, description, icon, created_at) VALUES (?, 'test', 'fa-school', ?)").run(`گروپی بێبەش_${suf}`, suf);
+    const roomA = Number(r1.lastInsertRowid);
+    const roomB = Number(r2.lastInsertRowid);
+    const roomC = Number(r3.lastInsertRowid);
+    createdRoomIds.push(roomA, roomB, roomC);
+
+    const azadToken = jwt.sign({ id: azadUser.id, username: azadUser.username, role: azadUser.role }, jwtSecret, { expiresIn: '1h' });
+
+    const qRes = await fetch(`${BASE_URL}/api/chat/question`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${azadToken}` },
+      body: JSON.stringify({
+        question_text: `پرسیاری هاوبەش_${suf}`,
+        duration_minutes: 5,
+        target_room_ids: [roomA, roomB]
+      })
+    });
+    assert.equal(qRes.status, 201);
+    const qData = await qRes.json();
+    const qId = Number(qData.question.id);
+    createdQuestionIds.push(qId);
+    assert.deepEqual(qData.target_room_ids, [roomA, roomB]);
+    assert.equal((qData.messages || []).length, 2);
+
+    // Room A & Room B both see the active question; Room C does not
+    const activeA = await (await fetch(`${BASE_URL}/api/chat/active-question?room_id=${roomA}`, {
+      headers: { 'Authorization': `Bearer ${azadToken}` }
+    })).json();
+    const activeB = await (await fetch(`${BASE_URL}/api/chat/active-question?room_id=${roomB}`, {
+      headers: { 'Authorization': `Bearer ${azadToken}` }
+    })).json();
+    const activeC = await (await fetch(`${BASE_URL}/api/chat/active-question?room_id=${roomC}`, {
+      headers: { 'Authorization': `Bearer ${azadToken}` }
+    })).json();
+
+    assert.ok((activeA.today_questions || []).some(q => Number(q.id) === qId));
+    assert.ok((activeB.today_questions || []).some(q => Number(q.id) === qId));
+    assert.ok(!(activeC.today_questions || []).some(q => Number(q.id) === qId));
+
+    // Reveal creates revealed_submissions message in both Room A and Room B
+    const revRes = await fetch(`${BASE_URL}/api/chat/question/reveal`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${azadToken}` },
+      body: JSON.stringify({ question_id: qId })
+    });
+    assert.equal(revRes.status, 200);
+
+    const revMsgs = db.prepare("SELECT room_id FROM messages WHERE question_id = ? AND type = 'revealed_submissions'").all(qId);
+    const revRoomIds = revMsgs.map(m => Number(m.room_id)).sort((a, b) => a - b);
+    assert.deepEqual(revRoomIds, [roomA, roomB].sort((a, b) => a - b));
+  } finally {
+    for (const qid of createdQuestionIds) {
+      db.prepare('DELETE FROM messages WHERE question_id = ?').run(Number(qid));
+      db.prepare('DELETE FROM star_awards WHERE question_id = ?').run(Number(qid));
+      db.prepare('DELETE FROM question_submissions WHERE question_id = ?').run(Number(qid));
+      db.prepare('DELETE FROM questions WHERE id = ?').run(Number(qid));
+    }
+    for (const rid of createdRoomIds) {
+      db.prepare('DELETE FROM messages WHERE room_id = ?').run(Number(rid));
+      db.prepare('DELETE FROM classrooms WHERE id = ?').run(Number(rid));
+    }
+    for (const id of createdUserIds) {
+      db.prepare('DELETE FROM users WHERE id = ?').run(Number(id));
+    }
+  }
+});

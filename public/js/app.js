@@ -1396,6 +1396,7 @@ function updateUserUI() {
   // Drawer elements
   const drawerStaffSection = document.getElementById('drawerStaffSection');
   const drawerPostQuestionBtn = document.getElementById('drawerPostQuestionBtn');
+  const topPostQuestionBtn = document.getElementById('topPostQuestionBtn');
   const drawerUnansweredBtn = document.getElementById('drawerUnansweredBtn');
   const drawerAdminPanelBtn = document.getElementById('drawerAdminPanelBtn');
   const drawerAiAdvisorBtn = document.getElementById('drawerAiAdvisorBtn');
@@ -1519,6 +1520,10 @@ function updateUserUI() {
   if (isAdmin) {
     if (postQuestionNavBtn) postQuestionNavBtn.classList.remove('hidden');
     if (drawerPostQuestionBtn) drawerPostQuestionBtn.classList.remove('hidden');
+    if (topPostQuestionBtn) {
+      topPostQuestionBtn.classList.remove('hidden');
+      topPostQuestionBtn.classList.add('inline-flex');
+    }
     if (unansweredStatsNavBtn) unansweredStatsNavBtn.classList.remove('hidden');
     if (drawerUnansweredBtn) drawerUnansweredBtn.classList.remove('hidden');
     if (adminMediaTools) {
@@ -1544,6 +1549,10 @@ function updateUserUI() {
   } else {
     if (postQuestionNavBtn) postQuestionNavBtn.classList.add('hidden');
     if (drawerPostQuestionBtn) drawerPostQuestionBtn.classList.add('hidden');
+    if (topPostQuestionBtn) {
+      topPostQuestionBtn.classList.add('hidden');
+      topPostQuestionBtn.classList.remove('inline-flex');
+    }
     if (unansweredStatsNavBtn) unansweredStatsNavBtn.classList.add('hidden');
     if (drawerUnansweredBtn) drawerUnansweredBtn.classList.add('hidden');
     if (adminMediaTools) {
@@ -3521,6 +3530,7 @@ function enterClassroom(roomId) {
   }
 
   loadMessages();
+  loadActiveQuestion();
 }
 
 function enterClassroomAndOpenLive(roomId) {
@@ -6263,7 +6273,8 @@ function formatQuestionPublishTime(timestamp) {
 
 async function loadActiveQuestion() {
   try {
-    const res = await fetch('/api/chat/active-question', {
+    const rId = currentClassroomId || 1;
+    const res = await fetch(`/api/chat/active-question?room_id=${rId}`, {
       headers: { 'Authorization': `Bearer ${token}` }
     });
     const data = await res.json();
@@ -7301,9 +7312,87 @@ function setQuickPublishPreset(preset) {
   input.value = formatDateTimeLocal(d);
 }
 
+let selectedQuestionRoomIds = new Set([1]);
+
+async function loadAndRenderQuestionTargetRooms() {
+  if (!Array.isArray(cachedClassrooms) || cachedClassrooms.length === 0) {
+    try {
+      const res = await fetch('/api/classrooms', { headers: { 'Authorization': `Bearer ${token}` } });
+      const data = await res.json();
+      if (res.ok && Array.isArray(data.classrooms)) {
+        cachedClassrooms = data.classrooms;
+      }
+    } catch (e) {}
+  }
+  renderQuestionTargetRoomsPicker();
+}
+
+function renderQuestionTargetRoomsPicker() {
+  const listEl = document.getElementById('questionTargetRoomsList');
+  if (!listEl) return;
+  const rooms = (Array.isArray(cachedClassrooms) && cachedClassrooms.length > 0)
+    ? cachedClassrooms
+    : [{ id: currentClassroomId || 1, name: 'پریاسکەی سەرەکی', icon: 'fa-school' }];
+
+  listEl.innerHTML = rooms.map((r) => {
+    const rId = Number(r.id);
+    const isSelected = selectedQuestionRoomIds.has(rId);
+    return `
+      <button type="button" onclick="toggleQuestionTargetRoom(${rId})" class="qm-room-pill${isSelected ? ' is-selected' : ''} px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold inline-flex items-center gap-1.5 transition cursor-pointer select-none">
+        <i class="fa-solid ${isSelected ? 'fa-circle-check' : (escapeHtml(r.icon || 'fa-school'))} text-[10px]"></i>
+        <span>${escapeHtml(r.name)}</span>
+      </button>
+    `;
+  }).join('');
+  updateQuestionTargetRoomsCountUI(rooms);
+}
+
+function updateQuestionTargetRoomsCountUI(rooms) {
+  const countEl = document.getElementById('questionTargetRoomsCount');
+  const allBtn = document.getElementById('btnSelectAllQuestionRooms');
+  const total = Array.isArray(rooms) ? rooms.length : (Array.isArray(cachedClassrooms) ? cachedClassrooms.length : 1);
+  const cnt = selectedQuestionRoomIds.size;
+  if (countEl) {
+    countEl.innerText = cnt === total && total > 1 ? `هەموو (${cnt} گروپ)` : `${cnt} گروپ`;
+  }
+  if (allBtn) {
+    allBtn.innerText = (cnt >= total && total > 1) ? 'لادانی هەمووان' : 'هەموویان هەڵبژێرە';
+  }
+}
+
+function toggleQuestionTargetRoom(roomId) {
+  const rId = Number(roomId);
+  if (selectedQuestionRoomIds.has(rId)) {
+    if (selectedQuestionRoomIds.size <= 1) {
+      // Keep at least one group selected or allow deselecting cleanly if another clicked
+      selectedQuestionRoomIds.delete(rId);
+    } else {
+      selectedQuestionRoomIds.delete(rId);
+    }
+  } else {
+    selectedQuestionRoomIds.add(rId);
+  }
+  renderQuestionTargetRoomsPicker();
+}
+
+function toggleSelectAllQuestionRooms() {
+  const rooms = (Array.isArray(cachedClassrooms) && cachedClassrooms.length > 0)
+    ? cachedClassrooms
+    : [{ id: currentClassroomId || 1 }];
+  const allSelected = rooms.every((r) => selectedQuestionRoomIds.has(Number(r.id)));
+  if (allSelected) {
+    selectedQuestionRoomIds = new Set([Number(currentClassroomId) || Number(rooms[0].id) || 1]);
+  } else {
+    selectedQuestionRoomIds = new Set(rooms.map((r) => Number(r.id)));
+  }
+  renderQuestionTargetRoomsPicker();
+}
+
 function openPostQuestionModal() {
   const modal = document.getElementById('questionModal');
   if (modal) modal.classList.remove('hidden');
+  selectedQuestionRoomIds = new Set([Number(currentClassroomId) || 1]);
+  loadAndRenderQuestionTargetRooms();
   setPublishScheduleMode('now');
   switchTimeMode('quick');
   selectQuickQuestionDuration('5');
@@ -7490,8 +7579,16 @@ async function handlePostQuestion(e) {
     return;
   }
 
+  const targetRoomIds = Array.from(selectedQuestionRoomIds).filter((id) => Number.isFinite(id) && id > 0);
+  if (targetRoomIds.length === 0) {
+    alert('تکایە بەلایەنی کەمەوە یەک گروپ هەڵبژێرە بۆ دانانی پرسیارەکە');
+    return;
+  }
+
   const payload = {
-    question_text: text
+    question_text: text,
+    room_id: currentClassroomId || 1,
+    target_room_ids: targetRoomIds
   };
 
   const caInput = document.getElementById('questionCorrectAnswerInput');
@@ -7560,10 +7657,11 @@ async function handlePostQuestion(e) {
     const data = await res.json();
     if (res.ok) {
       closePostQuestionModal();
+      const gCount = Array.isArray(data.target_room_ids) ? data.target_room_ids.length : targetRoomIds.length;
       if (data.scheduled || data.is_scheduled) {
-        showLiveToastNotification('📅 پرسیارەکە بە سەرکەوتوویی میقات کرا و لە کاتی دیاریکراودا بڵاودەبێتەوە', 'emerald');
+        showLiveToastNotification(`📅 پرسیارەکە بە سەرکەوتوویی میقات کرا بۆ ${gCount} گروپ`, 'emerald');
       } else {
-        showLiveToastNotification('✅ پرسیارەکە دەستبەجێ لە گرووپ بڵاوکرایەوە', 'emerald');
+        showLiveToastNotification(gCount > 1 ? `✅ پرسیارەکە لە ${gCount} گروپدا بڵاوکرایەوە` : '✅ پرسیارەکە دەستبەجێ لە گرووپ بڵاوکرایەوە', 'emerald');
       }
     } else {
       alert(data.error || 'هەڵە لە دانانی پرسیار');

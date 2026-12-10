@@ -614,6 +614,7 @@ function initDb() {
   try { db.exec("ALTER TABLE questions ADD COLUMN answer_video_url TEXT DEFAULT ''"); } catch (e) {}
   try { db.exec("ALTER TABLE questions ADD COLUMN answer_audio_url TEXT DEFAULT ''"); } catch (e) {}
   try { db.exec("ALTER TABLE questions ADD COLUMN answer_audio_duration INTEGER DEFAULT 0"); } catch (e) {}
+  try { db.exec("ALTER TABLE questions ADD COLUMN target_room_ids TEXT DEFAULT '[]'"); } catch (e) {}
   try { db.exec("ALTER TABLE question_submissions ADD COLUMN is_correct INTEGER DEFAULT 0"); } catch (e) {}
   try { db.exec("ALTER TABLE dream_sessions ADD COLUMN is_favorite INTEGER NOT NULL DEFAULT 0"); } catch (e) {}
   try { db.exec("ALTER TABLE dream_sessions ADD COLUMN answered_by_name TEXT DEFAULT NULL"); } catch (e) {}
@@ -1633,6 +1634,16 @@ const messages = {
   }
 };
 
+function parseQuestionRoomIds(raw) {
+  try {
+    const arr = Array.isArray(raw) ? raw : JSON.parse(String(raw || '[]'));
+    const clean = Array.from(new Set(arr.map(x => parseInt(x, 10)).filter(n => Number.isFinite(n) && n > 0)));
+    return clean.length > 0 ? clean : [1];
+  } catch (e) {
+    return [1];
+  }
+}
+
 // Question helper methods
 const questions = {
   create(adminId, adminName, questionText, correctAnswer = null, durationMinutes = 5, customExpiresAt = null, publishAt = 0, media = {}) {
@@ -1665,6 +1676,7 @@ const questions = {
     const aVideoUrl = String((media && media.answer_video_url) || '').trim();
     const aAudioUrl = String((media && media.answer_audio_url) || '').trim();
     const aAudioDur = Math.max(0, Math.floor(Number((media && media.answer_audio_duration) || 0) || 0));
+    const targetRoomIds = parseQuestionRoomIds(media && media.target_room_ids);
 
     const stmt = db.prepare(`
       INSERT INTO questions (
@@ -1672,15 +1684,16 @@ const questions = {
         is_revealed, is_active, question_number, publish_at, is_published,
         question_image_url, question_video_url, question_audio_url, question_audio_duration,
         answer_image_url, answer_video_url, answer_audio_url, answer_audio_duration,
-        created_at
+        target_room_ids, created_at
       )
-      VALUES (?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      VALUES (?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `);
     const result = stmt.run(
       adminId, adminName, questionText, correctAnswer ? correctAnswer.trim() : null,
       finalDurationMinutes, expiresAt, isActive, questionNumber, cleanPublishAt, isPublished,
       qImageUrl, qVideoUrl, qAudioUrl, qAudioDur,
       aImageUrl, aVideoUrl, aAudioUrl, aAudioDur,
+      JSON.stringify(targetRoomIds),
       Date.now()
     );
     this.renumberQuestions();
@@ -1727,7 +1740,7 @@ const questions = {
     const stmt = db.prepare('SELECT * FROM questions WHERE is_active = 1 AND is_revealed = 0 AND is_published = 1 AND (expires_at = 0 OR expires_at > ?) ORDER BY created_at DESC LIMIT 1');
     return stmt.get(Date.now());
   },
-  getTodayQuestions(todayStart) {
+  getTodayQuestions(todayStart, roomId = null) {
     const now = Date.now();
     const stmt = db.prepare(`
       SELECT q.*, 
@@ -1736,7 +1749,10 @@ const questions = {
       WHERE q.is_published = 1 AND (q.created_at >= ? OR (q.is_active = 1 AND q.is_revealed = 0 AND (q.expires_at = 0 OR q.expires_at > ?)))
       ORDER BY q.created_at ASC
     `);
-    return stmt.all(todayStart, now);
+    const rows = stmt.all(todayStart, now);
+    if (!roomId) return rows;
+    const rId = Number(roomId) || 1;
+    return rows.filter((q) => parseQuestionRoomIds(q.target_room_ids).includes(rId));
   },
   getStudentConsecutiveMissedCount(userId, checkLimit = 5) {
     const recentRevealed = db.prepare("SELECT id FROM questions WHERE is_revealed = 1 ORDER BY id DESC LIMIT ?").all(checkLimit);

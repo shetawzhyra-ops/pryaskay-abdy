@@ -1819,11 +1819,11 @@ background: rgba(56, 189, 248, 0.85);
 <!-- Experimental Modern Heritage Landing Style (Non-color-changing, clean revertable) -->
   <link id="landingHeritageTestCss" rel="stylesheet" href="/css/landing-heritage-test.css?v=23.0&t=1799600000">
   <!-- Inside Application Modern Heritage / Manuscript Luxe Style -->
-  <link id="appHeritageCss" rel="stylesheet" href="/css/app-heritage.css?v=32.0&t=1800400000">
+  <link id="appHeritageCss" rel="stylesheet" href="/css/app-heritage.css?v=33.0&t=1800500000">
   <!-- Botanical & Pouch Ornamental Overlay for Sage Light Mode -->
   <link rel="stylesheet" href="/css/sage-pattern.css?v=2.0&t=1799800000">
   <!-- Inside Application Nocturnal Emerald-Obsidian Dark Mode -->
-  <link id="appDarkThemeCss" rel="stylesheet" href="/css/app-dark-theme.css?v=26.0&t=1800400000">
+  <link id="appDarkThemeCss" rel="stylesheet" href="/css/app-dark-theme.css?v=27.0&t=1800500000">
 </head>
 <body class="light-theme light-mode bg-slate-950 text-slate-100 min-h-screen flex flex-col antialiased selection:bg-amber-400 selection:text-slate-950 in-landing">
 <!-- ================= QURANIC AYAH INTRO SPLASH ================= -->
@@ -3422,6 +3422,11 @@ title="دروستکردنی پریاسکەی نوێ"
 هەمووی <i class="fa-solid fa-chevron-left text-[9px]"></i>
 </button>
 </div>
+<!-- Post New Timed Question Button (Staff Only, between Leaders & Font Size) -->
+<button type="button" id="topPostQuestionBtn" onclick="openPostQuestionModal()" class="hidden items-center gap-1.5 text-[11px] sm:text-xs font-black transition cursor-pointer select-none px-2.5 py-1 rounded-xl active:scale-95 shrink-0" title="دانانی پرسیاری نوێی بەتەوقیت">
+<i class="fa-solid fa-circle-question text-xs"></i>
+<span>پرسیاری نوێ</span>
+</button>
 <!-- Group Chat Font Size Controls (+ / -) -->
 <div id="chatFontControlBar" class="flex items-center shrink-0">
 <div class="cfc-pill" role="group" aria-label="کۆنترۆڵی قەبارەی نوسینی چات">
@@ -4750,6 +4755,22 @@ class="w-full bg-slate-900 border border-slate-700 rounded-xl pr-9 pl-3 py-2 tex
 <button type="button" onclick="setQuickDateTimePreset('plus_24h')" class="qm-chip px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 text-[10.5px] font-bold inline-flex items-center gap-1 cursor-pointer transition"><i class="fa-regular fa-hourglass-half text-[10px]"></i> دوای ٢٤ کاتژمێر</button>
 </div>
 </div>
+</div>
+</div>
+<!-- 2B. Target Groups Multi-Selector (Post Same Question to Selected Groups) -->
+<div id="questionTargetRoomsCard" class="qm-card p-3 bg-slate-950/65 border border-slate-800/90 rounded-2xl space-y-2">
+<div class="flex items-center justify-between gap-2 flex-wrap">
+<label class="text-xs font-extrabold text-slate-200 flex items-center gap-1.5">
+<i class="fa-solid fa-layer-group text-emerald-500"></i>
+<span>لە چ گروپەکاندا دابنرێت؟</span>
+<span id="questionTargetRoomsCount" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">١ گروپ</span>
+</label>
+<button type="button" id="btnSelectAllQuestionRooms" onclick="toggleSelectAllQuestionRooms()" class="qm-chip px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 text-[10.5px] font-bold cursor-pointer transition">
+هەموویان هەڵبژێرە
+</button>
+</div>
+<div id="questionTargetRoomsList" class="flex flex-wrap gap-1.5">
+<!-- Dynamically populated by renderQuestionTargetRoomsPicker() -->
 </div>
 </div>
 <!-- 3. Progressive Optional Correct Answer -->
@@ -8622,7 +8643,7 @@ class="w-full bg-slate-950/80 border border-slate-700 rounded-xl px-3 py-2 text-
 <!-- Interactive Kurdish, Hijri & Gregorian Calendar Widget -->
 <script src="/js/triple-calendar.js?v=1.0&t=1800300000" defer></script>
 <!-- Main Application Logic -->
-<script src="/js/app.js?v=182.0&t=1800400000" defer></script>
+<script src="/js/app.js?v=183.0&t=1800500000" defer></script>
 <!-- Store Compliance (Account Deletion, UGC Report & User Blocking) -->
 <script src="/js/compliance.js?v=1.0&t=1796090000" defer></script>
   <!-- PWA & Android App Installation Controller -->
