@@ -13689,3 +13689,31 @@ body.light-mode .classroom-lobby-card:hover h3 {
   color: #92400e !important;
   -webkit-text-fill-color: #92400e !important;
 }
+
+/* Mobile / PWA Safe-Area Insets for Public Section Fixed Headers & Footers */
+@supports (padding-top: env(safe-area-inset-top)) {
+  #dreamsHeader,
+  #poemsHeader,
+  #articlesHeader,
+  #faqHeader {
+    padding-top: env(safe-area-inset-top, 0px) !important;
+  }
+  #dreamsHeader + div[aria-hidden="true"],
+  #poemsHeader + div[aria-hidden="true"],
+  #faqHeader + div[aria-hidden="true"] {
+    height: calc(4rem + env(safe-area-inset-top, 0px)) !important;
+  }
+  #articlesHeader + main {
+    padding-top: calc(6rem + env(safe-area-inset-top, 0px)) !important;
+  }
+  @media (min-width: 640px) {
+    #dreamsHeader + div[aria-hidden="true"],
+    #poemsHeader + div[aria-hidden="true"],
+    #faqHeader + div[aria-hidden="true"] {
+      height: calc(5rem + env(safe-area-inset-top, 0px)) !important;
+    }
+    #articlesHeader + main {
+      padding-top: calc(7rem + env(safe-area-inset-top, 0px)) !important;
+    }
+  }
+}

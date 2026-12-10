@@ -85,6 +85,7 @@ html, body {
   position: sticky;
   top: 0;
   z-index: 40;
+  padding-top: env(safe-area-inset-top, 0px);
   background: var(--exam-header-bg);
   border-bottom: 1px solid var(--exam-header-border);
   backdrop-filter: blur(16px);

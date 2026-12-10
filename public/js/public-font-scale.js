@@ -46,7 +46,7 @@
       /* Guard fixed headers on narrow mobile screens so scaled rem text never overflows header */
       @media (max-width: 639px) {
         html:not(.in-app-mode)[data-public-font-scaled="1"] #landingHeader {
-          padding: 9px 12px !important;
+          padding: calc(9px + env(safe-area-inset-top, 0px)) 12px 9px !important;
         }
         html:not(.in-app-mode)[data-public-font-scaled="1"] #landingHeader > div {
           height: 40px !important;
@@ -82,7 +82,13 @@
           font-size: 13px !important;
         }
         html:not(.in-app-mode)[data-public-font-scaled="1"] #landingPage main {
-          padding-top: 66px !important;
+          padding-top: calc(68px + env(safe-area-inset-top, 0px)) !important;
+        }
+        html:not(.in-app-mode)[data-public-font-scaled="1"] #poemsHeader,
+        html:not(.in-app-mode)[data-public-font-scaled="1"] #articlesHeader,
+        html:not(.in-app-mode)[data-public-font-scaled="1"] #faqHeader,
+        html:not(.in-app-mode)[data-public-font-scaled="1"] #dreamsHeader {
+          padding-top: env(safe-area-inset-top, 0px) !important;
         }
         html:not(.in-app-mode)[data-public-font-scaled="1"] #poemsHeader > div,
         html:not(.in-app-mode)[data-public-font-scaled="1"] #articlesHeader > div,
@@ -92,6 +98,14 @@
           padding-left: 10px !important;
           padding-right: 10px !important;
           gap: 6px !important;
+        }
+        html:not(.in-app-mode)[data-public-font-scaled="1"] #poemsHeader + div[aria-hidden="true"],
+        html:not(.in-app-mode)[data-public-font-scaled="1"] #faqHeader + div[aria-hidden="true"],
+        html:not(.in-app-mode)[data-public-font-scaled="1"] #dreamsHeader + div[aria-hidden="true"] {
+          height: calc(56px + env(safe-area-inset-top, 0px)) !important;
+        }
+        html:not(.in-app-mode)[data-public-font-scaled="1"] #articlesHeader + main {
+          padding-top: calc(74px + env(safe-area-inset-top, 0px)) !important;
         }
         html:not(.in-app-mode)[data-public-font-scaled="1"] #poemsHeader .brand-title,
         html:not(.in-app-mode)[data-public-font-scaled="1"] #articlesHeader .brand-title,

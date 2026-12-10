@@ -24,17 +24,30 @@
   -webkit-mask-image: radial-gradient(ellipse at 50% 35%, rgba(0, 0, 0, 0.85) 20%, transparent 80%);
 }
 
+:root {
+  --pryaska-safe-top: env(safe-area-inset-top, 0px);
+  --pryaska-safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
 /* 2. TOP NAVIGATION BAR — CLEAN MANUSCRIPT HEADER */
 #landingHeader.landing-navbar-premium {
-  background: rgba(238, 224, 204, 0.95) !important;
-  backdrop-filter: blur(22px) saturate(160%) !important;
-  -webkit-backdrop-filter: blur(22px) saturate(160%) !important;
+  background: rgba(238, 224, 204, 0.96) !important;
+  backdrop-filter: blur(22px) saturate(165%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(165%) !important;
   border-bottom: 1px solid rgba(156, 120, 78, 0.34) !important;
   box-shadow:
+    inset 0 1px 0 rgba(255, 252, 244, 0.72),
     inset 0 -1px 0 rgba(255, 251, 244, 0.55),
     0 10px 28px -10px rgba(42, 24, 10, 0.16) !important;
-  padding-top: 0.72rem !important;
-  padding-bottom: 0.72rem !important;
+  padding-top: calc(0.68rem + var(--pryaska-safe-top)) !important;
+  padding-bottom: 0.68rem !important;
+}
+
+@media (max-width: 639px) {
+  #landingHeader.landing-navbar-premium {
+    padding-left: 0.85rem !important;
+    padding-right: 0.85rem !important;
+  }
 }
 
 /* Exquisite Islamic Calligraphic Brand Word "پریاسکە" Sliding & Emerging from Emblem */
@@ -208,12 +221,12 @@ html body #landingHeader .landing-brand-word::after {
 
 /* 3. HERO STAGE — QURAN.COM INSPIRED FRAMELESS CALLIGRAPHIC CENTERPIECE */
 html body #landingPage main {
-  padding-top: 4.15rem !important;
+  padding-top: calc(4.45rem + var(--pryaska-safe-top)) !important;
 }
 
 @media (min-width: 640px) {
   html body #landingPage main {
-    padding-top: 4.7rem !important;
+    padding-top: calc(4.95rem + var(--pryaska-safe-top)) !important;
   }
 }
 
@@ -798,7 +811,7 @@ body.dark-theme #announcementsSection #emptyPostSlot i {
   border-top: 1px solid rgba(156, 120, 78, 0.34) !important;
   box-shadow: inset 0 1px 0 rgba(255, 251, 244, 0.6) !important;
   padding-top: 1.45rem !important;
-  padding-bottom: 1.45rem !important;
+  padding-bottom: calc(1.45rem + var(--pryaska-safe-bottom)) !important;
 }
 
 /* Enforce .hidden on explicit controls without breaking Tailwind responsive hidden classes */
@@ -850,12 +863,13 @@ body.dark-mode #landingPage .landing-grid-pattern {
 html.dark #landingHeader.landing-navbar-premium,
 body.dark-theme #landingHeader.landing-navbar-premium,
 body.dark-mode #landingHeader.landing-navbar-premium {
-  background: rgba(14, 23, 18, 0.94) !important;
+  background: rgba(14, 23, 18, 0.95) !important;
   backdrop-filter: blur(24px) saturate(180%) !important;
   -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
   border-bottom: 1px solid rgba(245, 158, 11, 0.22) !important;
   box-shadow:
-    inset 0 -1px 0 rgba(255, 255, 255, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    inset 0 -1px 0 rgba(245, 158, 11, 0.12),
     0 10px 28px -10px rgba(0, 0, 0, 0.65) !important;
 }
 

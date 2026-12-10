@@ -2472,15 +2472,29 @@ html:not(.dark) #dreamAdminBackBtn {
   background: #ffe4e6 !important;
 }
 
-/* Native Mobile / Capacitor iOS & Android Safe-Area Insets */
+/* Native Mobile / Capacitor / PWA iOS & Android Safe-Area Insets */
 @supports (padding-top: env(safe-area-inset-top)) {
-  #mainApp > header,
+  #mainApp > header {
+    padding-top: calc(0.45rem + env(safe-area-inset-top, 0px)) !important;
+    min-height: calc(50px + env(safe-area-inset-top, 0px)) !important;
+  }
   #landingHeader,
+  #landingHeader.landing-navbar-premium {
+    padding-top: calc(0.68rem + env(safe-area-inset-top, 0px)) !important;
+  }
   #mainMenuDrawerPanel > div:first-child {
-    padding-top: max(0.5rem, env(safe-area-inset-top)) !important;
+    padding-top: calc(0.85rem + env(safe-area-inset-top, 0px)) !important;
+  }
+  #dreamAdminModalHeader {
+    padding-top: calc(0.55rem + env(safe-area-inset-top, 0px)) !important;
+  }
+  #authScreen {
+    padding-top: calc(0.85rem + env(safe-area-inset-top, 0px)) !important;
+    padding-bottom: calc(0.85rem + env(safe-area-inset-bottom, 0px)) !important;
   }
   #chatInputBar,
+  #dreamAdminInputBar,
   #mainMenuDrawerPanel > div.border-t {
-    padding-bottom: max(0.75rem, env(safe-area-inset-bottom)) !important;
+    padding-bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px)) !important;
   }
 }

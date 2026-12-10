@@ -11796,6 +11796,14 @@ function applyTheme(theme) {
   }
   localStorage.setItem('seereen_theme', theme);
 
+  // Keep mobile browser/PWA status bar color synced with active header surface
+  try {
+    const themeMeta = document.querySelector('meta[name="theme-color"]');
+    if (themeMeta) {
+      themeMeta.setAttribute('content', theme === 'dark' ? '#0e1712' : '#ede0cc');
+    }
+  } catch (e) {}
+
   // Top navbar toggle button
   const icon = document.getElementById('themeToggleIcon');
   const text = document.getElementById('themeToggleText');

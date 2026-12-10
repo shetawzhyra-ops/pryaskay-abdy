@@ -77,6 +77,10 @@
           document.documentElement.classList.add('light-theme', 'light-mode');
           document.documentElement.classList.remove('dark', 'dark-theme', 'dark-mode');
         }
+        var themeMetaInit = document.querySelector('meta[name="theme-color"]');
+        if (themeMetaInit) {
+          themeMetaInit.setAttribute('content', savedTheme === 'dark' ? '#0e1712' : '#ede0cc');
+        }
 
 
 
@@ -1534,12 +1538,12 @@ body.light-theme #mainMenuDrawerPanel .overflow-y-auto button:not(#drawerCreateG
   <link rel="icon" type="image/png" sizes="192x192" href="/images/icon-192.png?v=6">
   <link rel="icon" type="image/png" sizes="512x512" href="/images/icon-512.png?v=6">
   <link rel="manifest" href="/manifest.json">
-  <meta name="theme-color" content="#334032">
+  <meta name="theme-color" content="#ede0cc">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="pryaska">
-  <script src="/js/public-font-scale.js?v=3.0&t=1797980000"></script>
+  <script src="/js/public-font-scale.js?v=3.1&t=1800500000"></script>
 <!-- Tailwind CSS -->
 <link rel="stylesheet" href="/css/tailwind.built.css?v=2.0">
 <!-- FontAwesome Icons (Non-blocking) -->
@@ -1558,7 +1562,7 @@ body.light-theme #mainMenuDrawerPanel .overflow-y-auto button:not(#drawerCreateG
         .catch(function() { return null; });
     } catch (e) {}
   </script>
-<link rel="stylesheet" href="/css/style.css?v=114.0&t=1798100000">
+<link rel="stylesheet" href="/css/style.css?v=115.0&t=1800500000">
 <style>
 /* Pre-render instant visibility rules: prevent landing page from flashing on refresh */
 html.in-app-mode #landingPage,
@@ -1817,7 +1821,7 @@ background: rgba(56, 189, 248, 0.85);
 }
 </style>
 <!-- Experimental Modern Heritage Landing Style (Non-color-changing, clean revertable) -->
-  <link id="landingHeritageTestCss" rel="stylesheet" href="/css/landing-heritage-test.css?v=23.0&t=1799600000">
+  <link id="landingHeritageTestCss" rel="stylesheet" href="/css/landing-heritage-test.css?v=24.0&t=1800500000">
   <!-- Inside Application Modern Heritage / Manuscript Luxe Style -->
   <link id="appHeritageCss" rel="stylesheet" href="/css/app-heritage.css?v=33.0&t=1800500000">
   <!-- Botanical & Pouch Ornamental Overlay for Sage Light Mode -->
