@@ -275,17 +275,17 @@ function getUserDisplayName(userOrMsg, options = {}) {
 
   if (options.inline) {
     if (canSee && isDifferent) {
-      return `<span class="user-nickname-text">${escapeHtml(nickname)}</span> <span class="text-[10px] text-slate-400/80 font-normal select-none opacity-80 font-sans" title="ناوی سیانی: ${escapeHtml(realName)}">(${escapeHtml(realName)})</span>`;
+      return `<span class="user-nickname-text">${escapeHtml(nickname)}</span> <span class="user-realname-sub text-[10.5px] font-normal select-none font-sans" title="ناوی سیانی: ${escapeHtml(realName)}">(${escapeHtml(realName)})</span>`;
     }
     return `<span class="user-nickname-text">${escapeHtml(nickname)}</span>`;
   }
 
-  // Default: vertical layout (nickname on top, faint 3-part name underneath)
+  // Default: vertical layout (nickname on top, crisp legible 3-part name underneath)
   if (canSee && isDifferent) {
     return `
       <div class="inline-flex flex-col text-right leading-tight select-text align-middle">
         <span class="user-nickname-text leading-tight">${escapeHtml(nickname)}</span>
-        <span class="text-[10px] text-slate-400/80 font-normal leading-tight opacity-75 mt-0.5 select-none" title="ناوی سیانی: ${escapeHtml(realName)}">${escapeHtml(realName)}</span>
+        <span class="user-realname-sub text-[10.5px] font-medium leading-tight mt-0.5 select-none" title="ناوی سیانی: ${escapeHtml(realName)}">${escapeHtml(realName)}</span>
       </div>
     `;
   }
@@ -338,15 +338,12 @@ function renderRoleBadge(role, gender) {
     return `<span class="badge-guest px-2 py-0.5 rounded-md text-[10px] font-bold inline-flex items-center gap-1 shadow">👁️ میوان</span>`;
   } else {
     const badgeClass = isGirl ? 'badge-student-girl' : 'badge-student';
-    return `<span class="${badgeClass} px-2 py-0.5 rounded-md text-[10px] font-bold inline-flex items-center gap-1 shadow"><i class="fa-solid fa-graduation-cap text-[9px]"></i> بەشداربوو</span>`;
+    return `<span class="${badgeClass} px-2 py-0.5 rounded-full text-[9.5px] font-bold inline-flex items-center gap-1 select-none"><i class="fa-solid fa-graduation-cap text-[8.5px]"></i> بەشداربوو</span>`;
   }
 }
 
 function renderStarBadge(correctCount, role = 'student') {
-  if (role === 'super_admin') {
-    return '';
-  }
-  if (role && role !== 'student' && (!correctCount || Number(correctCount) <= 0)) {
+  if (role === 'super_admin' || !correctCount || Number(correctCount) <= 0) {
     return '';
   }
   const info = calculateStars(correctCount);
@@ -4873,9 +4870,9 @@ function appendMessage(msg, scroll = true) {
   msgElem.className = `chat-msg-item flex flex-col ${isMe ? 'items-end' : 'items-start'} group`;
 
   const replyActionBtn = `
-    <button onclick="setReplyToMessage(${msg.id}, '${escapeHtml(msg.username || msg.full_name).replace(/'/g, "\\'")}', '${escapeHtml((msg.content || '').substring(0, 80)).replace(/'/g, "\\'")}', '${msg.attachment_type || ''}')" class="text-indigo-400 hover:text-indigo-300 text-xs px-1.5 py-0.5 rounded hover:bg-slate-700 flex items-center gap-1 font-bold" title="وەڵامدانەوە (Reply)">
+    <button onclick="setReplyToMessage(${msg.id}, '${escapeHtml(msg.username || msg.full_name).replace(/'/g, "\\'")}', '${escapeHtml((msg.content || '').substring(0, 80)).replace(/'/g, "\\'")}', '${msg.attachment_type || ''}')" class="msg-action-btn is-reply" title="وەڵامدانەوە (Reply)">
       <i class="fa-solid fa-reply fa-flip-horizontal"></i>
-      <span class="text-[10px]">وەڵام</span>
+      <span>وەڵام</span>
     </button>
   `;
 
@@ -4887,7 +4884,7 @@ function appendMessage(msg, scroll = true) {
     const muteBtnHtml = !isMsgSuperAdmin ? `
       <button onclick="toggleUserMuteFromMsg(${msg.user_id}, '${escapeHtml(msg.full_name)}', event)" 
         data-userid="${msg.user_id}" 
-        class="msg-mute-btn text-xs px-2 py-0.5 rounded hover:bg-slate-700 font-bold transition flex items-center gap-1 ${isTargetMuted ? 'text-emerald-400 hover:text-emerald-300' : 'text-rose-400 hover:text-rose-300'}" 
+        class="msg-mute-btn msg-action-btn ${isTargetMuted ? 'is-unmute' : 'is-mute'}" 
         title="${isTargetMuted ? 'لابردنی سڕکردن' : 'سڕکردن'}">
         <i class="fa-solid ${isTargetMuted ? 'fa-microphone' : 'fa-microphone-slash'}"></i>
         <span>${isTargetMuted ? 'لابردنی سڕکردن' : 'سڕکردن'}</span>
@@ -4895,27 +4892,28 @@ function appendMessage(msg, scroll = true) {
     ` : '';
 
     messageActionsHtml = `
-      <div id="msg-actions-${msg.id}" class="msg-actions-bar hidden md:flex md:opacity-0 md:group-hover:opacity-100 transition duration-150 items-center gap-1 mt-1 bg-slate-800/95 border border-slate-700/80 px-2 py-0.5 rounded-xl shadow-lg z-10">
+      <div id="msg-actions-${msg.id}" class="msg-actions-bar hidden md:flex md:opacity-0 md:group-hover:opacity-100 transition duration-150 items-center gap-1 mt-1 px-2 py-0.5 rounded-full z-10">
         ${replyActionBtn}
         ${isSuperAdmin && !isMsgSuperAdmin ? `
-          <button onclick="quickAwardStar(${msg.user_id}, '${escapeHtml(msg.full_name)}')" class="text-amber-400 hover:text-amber-300 text-xs px-1.5 py-0.5 rounded hover:bg-slate-700" title="وەڵامی دروستە ⭐ (ئەدمین)">
-            <i class="fa-solid fa-star"></i> ئەستێرە
+          <button onclick="quickAwardStar(${msg.user_id}, '${escapeHtml(msg.full_name)}')" class="msg-action-btn is-star" title="وەڵامی دروستە ⭐ (ئەدمین)">
+            <i class="fa-solid fa-star"></i>
+            <span>ئەستێرە</span>
           </button>
         ` : ''}
         ${muteBtnHtml}
-        <button onclick="deleteMessage(${msg.id})" class="text-rose-400 hover:text-rose-300 text-xs px-1.5 py-0.5 rounded hover:bg-rose-950/60 flex items-center gap-1 font-bold" title="سڕینەوەی پەیام">
+        <button onclick="deleteMessage(${msg.id})" class="msg-action-btn is-delete" title="سڕینەوەی پەیام">
           <i class="fa-solid fa-trash-can"></i>
-          <span class="text-[10px]">سڕینەوە</span>
+          <span>سڕینەوە</span>
         </button>
       </div>
     `;
   } else if (isMe || isChatMod) {
     messageActionsHtml = `
-      <div id="msg-actions-${msg.id}" class="msg-actions-bar hidden md:flex md:opacity-0 md:group-hover:opacity-100 transition duration-150 items-center gap-1 mt-1 bg-slate-800/95 border border-slate-700/80 px-2 py-0.5 rounded-xl shadow-lg z-10">
+      <div id="msg-actions-${msg.id}" class="msg-actions-bar hidden md:flex md:opacity-0 md:group-hover:opacity-100 transition duration-150 items-center gap-1 mt-1 px-2 py-0.5 rounded-full z-10">
         ${replyActionBtn}
-        <button onclick="deleteMessage(${msg.id})" class="text-rose-400 hover:text-rose-300 text-xs px-1.5 py-0.5 rounded hover:bg-rose-950/60 flex items-center gap-1 font-bold" title="سڕینەوەی پەیام">
+        <button onclick="deleteMessage(${msg.id})" class="msg-action-btn is-delete" title="سڕینەوەی پەیام">
           <i class="fa-solid fa-trash-can"></i>
-          <span class="text-[10px]">سڕینەوە</span>
+          <span>سڕینەوە</span>
         </button>
       </div>
     `;
@@ -4923,13 +4921,13 @@ function appendMessage(msg, scroll = true) {
     const safeSenderName = escapeHtml(msg.username || msg.full_name || '').replace(/'/g, "\\'");
     const safeSnippet = escapeHtml((msg.content || '').substring(0, 120)).replace(/'/g, "\\'");
     const reportActionBtn = !isMe && !isMsgSuperAdmin ? `
-      <button onclick="openContentReportModal({ targetType: 'message', targetId: ${msg.id}, reportedUserId: ${msg.user_id || 0}, reportedName: '${safeSenderName}', preview: '${safeSnippet}' })" class="text-rose-400 hover:text-rose-300 text-xs px-1.5 py-0.5 rounded hover:bg-slate-700 flex items-center gap-1 font-bold" title="ڕاپۆرتکردنی پەیام">
+      <button onclick="openContentReportModal({ targetType: 'message', targetId: ${msg.id}, reportedUserId: ${msg.user_id || 0}, reportedName: '${safeSenderName}', preview: '${safeSnippet}' })" class="msg-action-btn is-report" title="ڕاپۆرتکردنی پەیام">
         <i class="fa-regular fa-flag"></i>
-        <span class="text-[10px]">ڕاپۆرت</span>
+        <span>ڕاپۆرت</span>
       </button>
     ` : '';
     messageActionsHtml = `
-      <div id="msg-actions-${msg.id}" class="msg-actions-bar hidden md:flex md:opacity-0 md:group-hover:opacity-100 transition duration-150 items-center gap-1 mt-1 bg-slate-800/95 border border-slate-700/80 px-2 py-0.5 rounded-xl shadow-lg z-10">
+      <div id="msg-actions-${msg.id}" class="msg-actions-bar hidden md:flex md:opacity-0 md:group-hover:opacity-100 transition duration-150 items-center gap-1 mt-1 px-2 py-0.5 rounded-full z-10">
         ${replyActionBtn}
         ${reportActionBtn}
       </div>
@@ -4952,12 +4950,12 @@ function appendMessage(msg, scroll = true) {
   let bubbleBg = '';
   if (isMsgSuperAdmin) {
     bubbleBg = isMe 
-      ? 'bg-slate-900/95 border border-amber-400/80 shadow-lg shadow-amber-500/25 rounded-tl-sm' 
-      : 'bg-slate-900/95 border border-amber-400/80 shadow-lg shadow-amber-500/25 rounded-tr-sm';
+      ? 'bg-slate-900/95 border border-amber-400/80 shadow-lg shadow-amber-500/25 rounded-tl-md' 
+      : 'bg-slate-900/95 border border-amber-400/80 shadow-lg shadow-amber-500/25 rounded-tr-md';
   } else if (isMe) {
-    bubbleBg = 'bg-gradient-to-r from-indigo-600 to-indigo-700 text-white rounded-tl-sm';
+    bubbleBg = 'bg-gradient-to-r from-indigo-600 to-indigo-700 text-white rounded-tl-md';
   } else {
-    bubbleBg = 'bg-slate-800/90 text-slate-100 border border-slate-700/60 rounded-tr-sm';
+    bubbleBg = 'bg-slate-800/90 text-slate-100 border border-slate-700/60 rounded-tr-md';
   }
 
   if (isMentionAllMsg) {
@@ -4982,9 +4980,9 @@ function appendMessage(msg, scroll = true) {
   const bubbleMetaTextColor = 'text-[#785336] dark:text-slate-400';
 
   msgElem.innerHTML = `
-    <div id="msg-bubble-${msg.id}" onclick="handleMessageBubbleClick(${msg.id}, event)" class="chat-msg-bubble w-fit max-w-[92%] sm:max-w-xl rounded-2xl px-4 py-2.5 sm:px-4 sm:py-3 text-sm sm:text-[15.5px] leading-[1.85] shadow-md break-words ${bubbleBg} cursor-pointer transition-transform duration-150 active:scale-[0.99] group/bubble">
+    <div id="msg-bubble-${msg.id}" onclick="handleMessageBubbleClick(${msg.id}, event)" class="chat-msg-bubble w-fit min-w-[235px] sm:min-w-[285px] max-w-[95%] sm:max-w-[78%] lg:max-w-2xl rounded-2xl px-3.5 py-2 sm:px-4 sm:py-2.5 text-sm sm:text-[15.5px] leading-[1.7] shadow-md break-words ${bubbleBg} cursor-pointer transition-transform duration-150 active:scale-[0.99] group/bubble">
       <!-- Integrated Header Strip inside Bubble -->
-      <div class="chat-msg-header-strip flex items-center justify-between gap-3 pb-1.5 mb-2 border-b border-[#9c784e]/20 dark:border-amber-500/20 flex-wrap">
+      <div class="chat-msg-header-strip flex items-center justify-between gap-2.5 pb-1 mb-1.5 border-b border-[#9c784e]/20 dark:border-amber-500/20 flex-wrap">
         <div class="flex items-center gap-1.5 flex-wrap min-w-0">
           <span onclick="event.stopPropagation(); openUserProfileModal(${msg.user_id})" data-interactive="1" data-sender-user-id="${msg.user_id}" class="msg-sender-name text-xs sm:text-[13px] cursor-pointer hover:underline ${nameColorClass} ${isStarGlowing ? 'user-name-star-glow' : ''}">${getUserDisplayName(msg)}</span>
           ${roleBadge}
@@ -4992,17 +4990,17 @@ function appendMessage(msg, scroll = true) {
           ${starGlowPillBadge}
           ${mentionAllBadge}
         </div>
-        <div class="flex items-center gap-1 shrink-0 ${bubbleMetaTextColor}">
-          <span class="text-[10px] font-mono opacity-85 select-none" title="کاتی پەیام">${timeInfo.shortTime}</span>
+        <div class="chat-msg-meta flex items-center gap-1 shrink-0 ${bubbleMetaTextColor}">
+          <span class="msg-time-label text-[10px] font-mono select-none" title="کاتی پەیام">${timeInfo.shortTime}</span>
           <span id="msg-time-badge-${msg.id}" class="hidden msg-faint-time text-[10px] font-mono items-center gap-1 opacity-75 select-none animate-fadeIn" title="بەرواری پەیام">
             <span class="opacity-40">•</span>
             <span>${timeInfo.shortDate}</span>
           </span>
-          <button type="button" onclick="toggleReactionPicker(${msg.id}, event)" class="chat-msg-icon-btn w-6 h-6 inline-flex items-center justify-center rounded-lg text-[12px] opacity-75 hover:opacity-100 hover:bg-amber-900/10 dark:hover:bg-slate-800 transition cursor-pointer" title="کارلێک بە ئیمۆجی">
+          <button type="button" onclick="toggleReactionPicker(${msg.id}, event)" class="chat-msg-icon-btn w-6 h-6 inline-flex items-center justify-center rounded-lg text-[12px] transition cursor-pointer" title="کارلێک بە ئیمۆجی">
             <i class="fa-regular fa-face-smile"></i>
           </button>
           ${translateBtnHtml}
-          <button type="button" onclick="event.stopPropagation(); toggleMsgActions(${msg.id}, event)" class="chat-msg-icon-btn md:hidden w-6 h-6 inline-flex items-center justify-center rounded-lg text-[11px] opacity-75 hover:opacity-100 hover:bg-amber-900/10 dark:hover:bg-slate-800 transition msg-actions-trigger cursor-pointer" title="کردارەکان">
+          <button type="button" onclick="event.stopPropagation(); toggleMsgActions(${msg.id}, event)" class="chat-msg-icon-btn md:hidden w-6 h-6 inline-flex items-center justify-center rounded-lg text-[11px] transition msg-actions-trigger cursor-pointer" title="کردارەکان">
             <i class="fa-solid fa-ellipsis"></i>
           </button>
         </div>
@@ -5024,9 +5022,7 @@ function appendMessage(msg, scroll = true) {
     </div>
 
     <!-- Reactions Container -->
-    <div id="msg-reactions-${msg.id}" class="flex items-center gap-1 mt-1 flex-wrap">
-      ${renderMessageReactionsHtml(msg.reactions || [], msg.id)}
-    </div>
+    <div id="msg-reactions-${msg.id}" class="chat-msg-reactions flex items-center gap-1 flex-wrap empty:hidden">${renderMessageReactionsHtml(msg.reactions || [], msg.id).trim()}</div>
 
     ${messageActionsHtml}
   `;

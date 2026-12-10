@@ -550,7 +550,55 @@ html.dark .chat-msg-item [id^="msg-bubble-"].bg-gradient-to-r.from-indigo-600 {
 
 html.dark .chat-msg-item [id^="msg-bubble-"] [id^="msg-content-"] {
   font-size: calc(clamp(14px, 2.2vw, 15.5px) * var(--chat-font-scale, 1)) !important;
-  line-height: 1.85 !important;
+  line-height: 1.7 !important;
+}
+
+html.dark .chat-msg-item .user-realname-sub {
+  color: #b4cbbf !important;
+  opacity: 0.88 !important;
+}
+
+html.dark .chat-msg-item .msg-time-label {
+  color: #9bb8a8 !important;
+}
+
+html.dark .chat-msg-item .msg-actions-bar {
+  background: rgba(15, 25, 20, 0.96) !important;
+  border: 1px solid rgba(52, 211, 153, 0.24) !important;
+  box-shadow: 0 6px 18px -6px rgba(0, 0, 0, 0.65) !important;
+  border-radius: 999px !important;
+}
+
+html.dark .chat-msg-item .msg-action-btn.is-reply {
+  color: #93c5fd;
+}
+html.dark .chat-msg-item .msg-action-btn.is-reply:hover {
+  background: rgba(147, 197, 253, 0.12);
+}
+
+html.dark .chat-msg-item .msg-action-btn.is-star {
+  color: #fbbf24;
+}
+html.dark .chat-msg-item .msg-action-btn.is-star:hover {
+  background: rgba(251, 191, 36, 0.14);
+}
+
+html.dark .chat-msg-item .msg-action-btn.is-mute,
+html.dark .chat-msg-item .msg-action-btn.is-delete,
+html.dark .chat-msg-item .msg-action-btn.is-report {
+  color: #fda4af;
+}
+html.dark .chat-msg-item .msg-action-btn.is-mute:hover,
+html.dark .chat-msg-item .msg-action-btn.is-delete:hover,
+html.dark .chat-msg-item .msg-action-btn.is-report:hover {
+  background: rgba(251, 113, 133, 0.14);
+}
+
+html.dark .chat-msg-item .msg-action-btn.is-unmute {
+  color: #6ee7b7;
+}
+html.dark .chat-msg-item .msg-action-btn.is-unmute:hover {
+  background: rgba(52, 211, 153, 0.14);
 }
 
 html.dark .chat-msg-item [id^="msg-bubble-"] .msg-text-super-admin {

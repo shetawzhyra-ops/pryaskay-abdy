@@ -852,23 +852,27 @@ body.light-mode #membersSidebar {
   border-color: rgba(180, 83, 9, 0.45) !important;
 }
 
-/* Harmonized Role & Star Badges (Replacing Neon Blue & Neon Yellow) */
+/* Harmonized Role & Star Badges (Sleek Compact Pills - Preserved for Clarity) */
 .badge-student {
-  background: linear-gradient(135deg, #e2f0e7 0%, #cee5d7 100%) !important;
-  border: 1px solid rgba(61, 122, 89, 0.40) !important;
-  color: #1e5237 !important;
+  background: linear-gradient(135deg, #e7f4ec 0%, #d4eadc 100%) !important;
+  border: 1px solid rgba(53, 114, 80, 0.34) !important;
+  color: #1b4d33 !important;
   box-shadow: none !important;
   border-radius: 999px !important;
-  padding: 0.15rem 0.6rem !important;
+  padding: 0.08rem 0.48rem !important;
+  font-size: calc(9.5px * (1 + (var(--chat-font-scale, 1) - 1) * 0.45)) !important;
+  line-height: 1.35 !important;
 }
 
 .badge-student-girl {
-  background: linear-gradient(135deg, #fbeae8 0%, #f5d8d5 100%) !important;
-  border: 1px solid rgba(190, 24, 93, 0.28) !important;
+  background: linear-gradient(135deg, #fdf0ef 0%, #f7dfdf 100%) !important;
+  border: 1px solid rgba(180, 38, 86, 0.28) !important;
   color: #881337 !important;
   box-shadow: none !important;
   border-radius: 999px !important;
-  padding: 0.15rem 0.6rem !important;
+  padding: 0.08rem 0.48rem !important;
+  font-size: calc(9.5px * (1 + (var(--chat-font-scale, 1) - 1) * 0.45)) !important;
+  line-height: 1.35 !important;
 }
 
 .badge-new-student,
@@ -1140,18 +1144,140 @@ html:not(.dark) .chat-msg-item [id^="msg-bubble-"].bg-gradient-to-r.from-indigo-
 }
 
 html:not(.dark) .chat-msg-item [id^="msg-bubble-"] .chat-msg-header-strip {
-  border-bottom-color: rgba(156, 120, 78, 0.24) !important;
+  border-bottom-color: rgba(156, 120, 78, 0.20) !important;
+}
+
+/* High-Contrast Sender & Triple-Name Typography in Light Heritage Mode */
+html:not(.dark) .chat-msg-item .user-name-boy {
+  color: #0e5a78 !important;
+  font-weight: 800 !important;
+  text-shadow: none !important;
+}
+
+html:not(.dark) .chat-msg-item .user-name-girl {
+  color: #9d174d !important;
+  font-weight: 800 !important;
+  text-shadow: none !important;
+}
+
+html:not(.dark) .chat-msg-item .user-name-super-admin {
+  color: #92400e !important;
+  font-weight: 900 !important;
+  text-shadow: none !important;
+}
+
+html:not(.dark) .chat-msg-item .user-name-teacher {
+  color: #1e5237 !important;
+  font-weight: 800 !important;
+  text-shadow: none !important;
+}
+
+html:not(.dark) .chat-msg-item .user-name-admin {
+  color: #6d28d9 !important;
+  font-weight: 800 !important;
+  text-shadow: none !important;
+}
+
+html:not(.dark) .chat-msg-item .user-name-guest {
+  color: #57534e !important;
+  font-weight: 700 !important;
+}
+
+html:not(.dark) .chat-msg-item .user-realname-sub {
+  color: #5d432c !important;
+  opacity: 0.9 !important;
+}
+
+html:not(.dark) .chat-msg-item .msg-time-label {
+  color: #6f4e31 !important;
+  opacity: 0.92 !important;
+}
+
+/* Balanced Proportional Font Scaling Across Bubble Header & Body */
+.chat-msg-item .msg-sender-name .user-nickname-text {
+  font-size: calc(clamp(12px, 1.8vw, 13.5px) * (1 + (var(--chat-font-scale, 1) - 1) * 0.6)) !important;
+}
+
+.chat-msg-item .user-realname-sub {
+  font-size: calc(10.5px * (1 + (var(--chat-font-scale, 1) - 1) * 0.5)) !important;
+}
+
+.chat-msg-item .msg-time-label {
+  font-size: calc(10px * (1 + (var(--chat-font-scale, 1) - 1) * 0.4)) !important;
+}
+
+.chat-msg-reactions:not(:empty) {
+  margin-top: 0.3rem;
 }
 
 html:not(.dark) .chat-msg-item [id^="msg-bubble-"] .chat-msg-icon-btn {
-  color: #785336 !important;
-  background: transparent !important;
-  border: none !important;
+  color: #6f4e31 !important;
+  background: rgba(156, 120, 78, 0.08) !important;
+  border: 1px solid rgba(156, 120, 78, 0.16) !important;
+  opacity: 0.85 !important;
 }
 
 html:not(.dark) .chat-msg-item [id^="msg-bubble-"] .chat-msg-icon-btn:hover {
   color: #b45309 !important;
-  background: rgba(180, 83, 9, 0.10) !important;
+  background: rgba(180, 83, 9, 0.14) !important;
+  border-color: rgba(180, 83, 9, 0.32) !important;
+  opacity: 1 !important;
+}
+
+/* Harmonized Floating Message Action Bar (Light Heritage Mode) */
+html:not(.dark) .chat-msg-item .msg-actions-bar {
+  background: rgba(251, 246, 236, 0.97) !important;
+  border: 1px solid rgba(156, 120, 78, 0.34) !important;
+  box-shadow: 0 4px 14px -4px rgba(42, 24, 10, 0.18) !important;
+  border-radius: 999px !important;
+}
+
+.chat-msg-item .msg-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.22rem 0.55rem;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, transform 0.12s ease;
+}
+
+.chat-msg-item .msg-action-btn:active {
+  transform: scale(0.95);
+}
+
+html:not(.dark) .chat-msg-item .msg-action-btn.is-reply {
+  color: #2b547e;
+}
+html:not(.dark) .chat-msg-item .msg-action-btn.is-reply:hover {
+  background: rgba(43, 84, 126, 0.10);
+}
+
+html:not(.dark) .chat-msg-item .msg-action-btn.is-star {
+  color: #9a5108;
+}
+html:not(.dark) .chat-msg-item .msg-action-btn.is-star:hover {
+  background: rgba(217, 119, 6, 0.14);
+}
+
+html:not(.dark) .chat-msg-item .msg-action-btn.is-mute,
+html:not(.dark) .chat-msg-item .msg-action-btn.is-delete,
+html:not(.dark) .chat-msg-item .msg-action-btn.is-report {
+  color: #9f1239;
+}
+html:not(.dark) .chat-msg-item .msg-action-btn.is-mute:hover,
+html:not(.dark) .chat-msg-item .msg-action-btn.is-delete:hover,
+html:not(.dark) .chat-msg-item .msg-action-btn.is-report:hover {
+  background: rgba(190, 18, 60, 0.10);
+}
+
+html:not(.dark) .chat-msg-item .msg-action-btn.is-unmute {
+  color: #1e5237;
+}
+html:not(.dark) .chat-msg-item .msg-action-btn.is-unmute:hover {
+  background: rgba(30, 82, 55, 0.12);
 }
 
 html:not(.dark) .chat-msg-item [id^="msg-bubble-"] [id^="msg-content-"],
@@ -1164,7 +1290,7 @@ html:not(.dark) .chat-msg-item .msg-text-student {
   text-shadow: none !important;
   font-weight: 500 !important;
   font-size: calc(clamp(14px, 2.2vw, 15.5px) * var(--chat-font-scale, 1)) !important;
-  line-height: 1.85 !important;
+  line-height: 1.7 !important;
 }
 
 #messagesContainer [id^="translated-box-"],
