@@ -180,7 +180,11 @@
     editDreamInputTitle: document.getElementById('editDreamInputTitle'),
     editDreamInputText: document.getElementById('editDreamInputText'),
     editDreamInputInterpretation: document.getElementById('editDreamInputInterpretation'),
-    editDreamInputImage: document.getElementById('editDreamInputImage')
+    editDreamInputImage: document.getElementById('editDreamInputImage'),
+    editDreamImageFileInput: document.getElementById('editDreamImageFileInput'),
+    editDreamImagePreviewBox: document.getElementById('editDreamImagePreviewBox'),
+    editDreamImagePreview: document.getElementById('editDreamImagePreview'),
+    btnClearEditDreamImage: document.getElementById('btnClearEditDreamImage')
   };
 
   // --- SOUND EFFECTS (Acoustic & Luxurious UI Feedback) ---
@@ -982,6 +986,20 @@
   }
 
   // --- EDIT DREAM POST (Admin) ---
+  function setEditDreamImagePreview(src) {
+    const cleanSrc = String(src || '').trim();
+    if (el.editDreamImagePreview) {
+      el.editDreamImagePreview.src = cleanSrc || '';
+    }
+    if (el.editDreamImagePreviewBox) {
+      el.editDreamImagePreviewBox.classList.toggle('hidden', !cleanSrc);
+    }
+    if (el.btnClearEditDreamImage) {
+      el.btnClearEditDreamImage.classList.toggle('hidden', !cleanSrc);
+      el.btnClearEditDreamImage.style.display = cleanSrc ? 'inline-flex' : 'none';
+    }
+  }
+
   function openEditDreamModal(postId) {
     const post = state.cachedDreamPosts.find(p => p.id === postId);
     if (!post || !el.modalEditDreamPost) return;
@@ -991,6 +1009,8 @@
     if (el.editDreamInputText) el.editDreamInputText.value = post.dream_text || '';
     if (el.editDreamInputInterpretation) el.editDreamInputInterpretation.value = post.interpretation || '';
     if (el.editDreamInputImage) el.editDreamInputImage.value = post.image_url || '';
+    if (el.editDreamImageFileInput) el.editDreamImageFileInput.value = '';
+    setEditDreamImagePreview(post.image_url || '');
 
     el.modalEditDreamPost.classList.remove('hidden');
     if (el.editDreamInputTitle) el.editDreamInputTitle.focus();
@@ -1000,6 +1020,8 @@
     if (!el.modalEditDreamPost) return;
     el.modalEditDreamPost.classList.add('hidden');
     if (el.formEditDreamPost) el.formEditDreamPost.reset();
+    if (el.editDreamImageFileInput) el.editDreamImageFileInput.value = '';
+    setEditDreamImagePreview('');
   }
 
   // --- PUBLISHER PERMISSION & UI HELPERS ---
@@ -1421,29 +1443,91 @@
       });
     }
 
-    // Edit Modal Buttons
+    // Edit Modal Buttons & Image Controls
     if (el.btnCloseEditDreamModal) {
       el.btnCloseEditDreamModal.addEventListener('click', closeEditDreamModal);
     }
     if (el.btnCancelEditDream) {
       el.btnCancelEditDream.addEventListener('click', closeEditDreamModal);
     }
+    if (el.editDreamImageFileInput) {
+      el.editDreamImageFileInput.addEventListener('change', () => {
+        if (el.editDreamImageFileInput.files && el.editDreamImageFileInput.files[0]) {
+          setEditDreamImagePreview(URL.createObjectURL(el.editDreamImageFileInput.files[0]));
+        } else {
+          setEditDreamImagePreview(el.editDreamInputImage?.value.trim() || '');
+        }
+      });
+    }
+    if (el.editDreamInputImage) {
+      el.editDreamInputImage.addEventListener('input', () => {
+        const hasFile = el.editDreamImageFileInput && el.editDreamImageFileInput.files && el.editDreamImageFileInput.files[0];
+        if (!hasFile) {
+          setEditDreamImagePreview(el.editDreamInputImage.value.trim());
+        }
+      });
+    }
+    if (el.btnClearEditDreamImage) {
+      el.btnClearEditDreamImage.addEventListener('click', () => {
+        if (el.editDreamImageFileInput) el.editDreamImageFileInput.value = '';
+        if (el.editDreamInputImage) el.editDreamInputImage.value = '';
+        setEditDreamImagePreview('');
+      });
+    }
+    document.querySelectorAll('.btn-preset-edit-dream-img').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const presetUrl = btn.getAttribute('data-img') || '';
+        if (el.editDreamImageFileInput) el.editDreamImageFileInput.value = '';
+        if (el.editDreamInputImage) el.editDreamInputImage.value = presetUrl;
+        setEditDreamImagePreview(presetUrl);
+      });
+    });
 
     // Submit Edit Dream Post Form
     if (el.formEditDreamPost) {
       el.formEditDreamPost.addEventListener('submit', async (e) => {
         e.preventDefault();
-        const d = DIALECTS[state.currentDialect] || DIALECTS.sorani;
         const postId = parseInt(el.editDreamPostId?.value, 10);
         if (!postId) return;
 
+        const existingPost = state.cachedDreamPosts.find(p => p.id === postId);
         const title = el.editDreamInputTitle?.value.trim();
         const dream_text = el.editDreamInputText?.value.trim();
         const interpretation = el.editDreamInputInterpretation?.value.trim();
-        const image_url = el.editDreamInputImage?.value.trim() || '';
+        let image_url = el.editDreamInputImage?.value.trim() || '';
+
+        const submitBtn = document.getElementById('btnSubmitEditDream');
+        const submitBtnText = document.getElementById('btnSubmitEditDreamText');
+        if (submitBtn) submitBtn.disabled = true;
 
         try {
-          const token = localStorage.getItem('ferga_token') || localStorage.getItem('seereen_token');
+          const token = localStorage.getItem('ferga_token') || localStorage.getItem('seereen_token') || '';
+          const imgFileInput = el.editDreamImageFileInput;
+          if (imgFileInput && imgFileInput.files && imgFileInput.files[0]) {
+            if (submitBtnText) submitBtnText.textContent = 'بارکردنی وێنە...';
+            const fd = new FormData();
+            fd.append('media', imgFileInput.files[0]);
+            const upRes = await fetch('/api/dreams/upload-media', {
+              method: 'POST',
+              headers: token ? { 'Authorization': `Bearer ${token}` } : {},
+              body: fd
+            });
+            const upData = await upRes.json();
+            if (!upRes.ok || !upData.success) {
+              throw new Error(upData.error || 'هەڵە لە بارکردنی وێنە');
+            }
+            image_url = upData.url;
+          }
+
+          if (submitBtnText) submitBtnText.textContent = 'پاشەکەوتکردن...';
+
+          let nextMediaType = existingPost?.media_type;
+          if (image_url && (!nextMediaType || nextMediaType === 'text')) {
+            nextMediaType = 'image';
+          } else if (!image_url && nextMediaType === 'image') {
+            nextMediaType = 'text';
+          }
+
           const res = await fetch(`/api/dreams/posts/${postId}`, {
             method: 'PUT',
             headers: {
@@ -1454,7 +1538,8 @@
               title,
               dream_text,
               interpretation,
-              image_url
+              image_url,
+              media_type: nextMediaType
             })
           });
 
@@ -1471,7 +1556,10 @@
             showToast(data.error || 'پاشەکەوتکردن سەرکەوتوو نەبوو', 'error');
           }
         } catch (err) {
-          showToast('هەڵەیەک لە پەیوەندی بە سێرڤەر ڕوویدا', 'error');
+          showToast(err.message || 'هەڵەیەک لە پەیوەندی بە سێرڤەر ڕوویدا', 'error');
+        } finally {
+          if (submitBtn) submitBtn.disabled = false;
+          if (submitBtnText) submitBtnText.textContent = 'پاشەکەوتکردنی گۆڕانکاری';
         }
       });
     }
