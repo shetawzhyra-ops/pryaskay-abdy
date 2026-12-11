@@ -666,7 +666,7 @@
   }
 
   const TICKER_SEQUENCE = [
-    { key: 'hi', label: 'هجری', tagClass: 'is-hi' },
+    { key: 'hi', label: 'کۆچی', tagClass: 'is-hi' },
     { key: 'ku', label: 'کوردی', tagClass: 'is-ku' },
     { key: 'gr', label: 'زاینی', tagClass: 'is-gr' }
   ];
@@ -674,7 +674,7 @@
 
   let isExpanded = false;
   let activeMode = 'ku';
-  let tickerIndex = 0; // Starts at هجری -> کوردی -> زاینی every 3s
+  let tickerIndex = 0; // Starts at کۆچی -> کوردی -> زاینی every 3s
   let tickerTimer = null;
   let tickerPaused = false;
   let todayDate = getTodayLocalParts();
@@ -761,7 +761,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-[#9c784e]/20 dark:border-amber-500/20">
             <div class="ptc-tabs" role="tablist">
               <button type="button" data-ptc-mode="ku" class="ptc-tab${activeMode === 'ku' ? ' is-active' : ''}">کوردی</button>
-              <button type="button" data-ptc-mode="hi" class="ptc-tab${activeMode === 'hi' ? ' is-active' : ''}">هجری</button>
+              <button type="button" data-ptc-mode="hi" class="ptc-tab${activeMode === 'hi' ? ' is-active' : ''}">کۆچی</button>
               <button type="button" data-ptc-mode="gr" class="ptc-tab${activeMode === 'gr' ? ' is-active' : ''}">زاینی</button>
             </div>
             <div class="flex items-center gap-1.5">
@@ -809,7 +809,7 @@
           type="button"
           data-ptc-cycle="1"
           class="ptc-ticker-btn"
-          title="کلیک بکە بۆ گۆڕینی بەروار (هجری / کوردی / زاینی)"
+          title="کلیک بکە بۆ گۆڕینی بەروار (کۆچی / کوردی / زاینی)"
           aria-live="polite"
         >
           <span id="ptcTickerStage" class="ptc-ticker-stage">
