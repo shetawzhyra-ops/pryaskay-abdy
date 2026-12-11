@@ -1616,8 +1616,8 @@ html.dark main :is(p, .faq-body-text, .poem-verse-text, .article-content, .artic
   color: #dbe7df !important;
 }
 
-html.dark main input[type="search"],
-html.dark main input[type="text"],
+html.dark main input[type="search"]:not(#heroInlineSearchInput):not(.quran-hero-search-input),
+html.dark main input[type="text"]:not(#heroInlineSearchInput):not(.quran-hero-search-input),
 html.dark main textarea,
 html.dark main select {
   background: #16241c !important;
