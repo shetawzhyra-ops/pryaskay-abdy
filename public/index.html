@@ -1821,7 +1821,7 @@ background: rgba(56, 189, 248, 0.85);
 }
 </style>
 <!-- Experimental Modern Heritage Landing Style (Non-color-changing, clean revertable) -->
-  <link id="landingHeritageTestCss" rel="stylesheet" href="/css/landing-heritage-test.css?v=26.0&t=1801100000">
+  <link id="landingHeritageTestCss" rel="stylesheet" href="/css/landing-heritage-test.css?v=27.0&t=1801200000">
   <!-- Inside Application Modern Heritage / Manuscript Luxe Style -->
   <link id="appHeritageCss" rel="stylesheet" href="/css/app-heritage.css?v=35.0&t=1800700000">
   <!-- Botanical & Pouch Ornamental Overlay for Sage Light Mode -->
@@ -2211,15 +2211,15 @@ class="quran-hero-pill-outline px-3 sm:px-4 py-2 rounded-full text-xs sm:text-[1
 <div id="landingTripleCalendar"></div>
 </section>
 <!-- Reserved Space for Posts, Publications & Announcements (بۆشایی بڵاوکراوە و ئاگادارییەکان) -->
-<section id="announcementsSection" class="space-y-3">
-<!-- Section Header with Integrated Font Scale & Sequential Carousel Controls -->
-<div class="landing-section-header flex flex-col sm:flex-row sm:items-center justify-between pb-3 gap-2.5">
-<div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+<section id="announcementsSection" class="space-y-1.5 sm:space-y-2">
+<!-- Section Header with Compact Font Scale Pill -->
+<div class="landing-section-header ann-header-row flex flex-wrap items-center justify-between gap-2 pb-1.5 sm:pb-2">
+<div class="ann-header-title-wrap flex items-center gap-2 sm:gap-3 min-w-0">
 <div class="landing-section-icon-badge landing-badge-sapphire shrink-0">
 <i class="fa-solid fa-bullhorn text-xs"></i>
 </div>
 <div class="min-w-0">
-<h3 id="postsHeaderTitle" class="text-base sm:text-xl font-black text-white flex items-center gap-2 truncate">
+<h3 id="postsHeaderTitle" class="text-base sm:text-xl font-black text-white flex items-center gap-2">
 <span>بڵاوکراوە و ئاگادارییەکان</span>
 </h3>
 <span id="postsHeaderSubtitle" class="text-[11px] sm:text-xs text-slate-400 font-medium hidden md:inline-block mt-0.5">
@@ -2227,10 +2227,10 @@ class="quran-hero-pill-outline px-3 sm:px-4 py-2 rounded-full text-xs sm:text-[1
 </span>
 </div>
 </div>
-<!-- Carousel Controls, Font Control Pill & Admin Actions -->
-<div class="flex items-center justify-between sm:justify-end gap-2 flex-wrap w-full sm:w-auto">
+<!-- Font Control Pill & Admin Add Action -->
+<div class="ann-header-right-tools flex items-center justify-end gap-2 shrink-0">
 <!-- Outer-Site Accessible Font Size Controls (+ / -) integrated cleanly in header -->
-<div id="publicFontControlBar" class="flex items-center">
+<div id="publicFontControlBar" class="flex items-center shrink-0">
 <div class="pfc-pill" role="group" aria-label="کۆنترۆڵی قەبارەی نووسین">
 <span class="pfc-label select-none">
 <i class="fa-solid fa-text-height pfc-icon"></i>
@@ -2248,43 +2248,17 @@ class="quran-hero-pill-outline px-3 sm:px-4 py-2 rounded-full text-xs sm:text-[1
 </button>
 </div>
 </div>
-<div class="flex items-center gap-2 shrink-0">
-<!-- Counter Badge & Prev / Next Arrows (hidden when <= 1 announcement) -->
-<div id="annNavArrowsGroup" class="flex items-center gap-1.5">
-<span id="annCounter" class="landing-counter-pill text-xs font-latin px-2.5 py-1 rounded-full font-bold" title="ژمارەی بڵاوکراوەکان">
-1 / 1
-</span>
-<button 
-id="btnPrevAnn" 
-type="button" 
-onclick="prevAnnouncement()"
-class="landing-carousel-arrow w-8 h-8 rounded-xl flex items-center justify-center transition-all cursor-pointer" 
-title="بڵاوکراوەی پێشوو"
->
-<i class="fa-solid fa-chevron-right text-xs"></i>
-</button>
-<button 
-id="btnNextAnn" 
-type="button" 
-onclick="nextAnnouncement()"
-class="landing-carousel-arrow w-8 h-8 rounded-xl flex items-center justify-center transition-all cursor-pointer" 
-title="بڵاوکراوەی دواتر"
->
-<i class="fa-solid fa-chevron-left text-xs"></i>
-</button>
-</div>
 <!-- Admin-only Add Announcement Button -->
 <button 
 id="btnAdminAddAnn" style="display:none;" 
 type="button" 
 onclick="openAnnouncementModal(false)"
-class="hidden btn-primary-gradient px-3 sm:px-3.5 py-1.5 text-xs font-bold gap-1.5 shadow-md cursor-pointer rounded-xl"
+class="hidden btn-primary-gradient px-3 sm:px-3.5 py-1.5 text-xs font-bold gap-1.5 shadow-md cursor-pointer rounded-xl shrink-0"
 title="زیادکردنی بڵاوکراوەی نوێ"
 >
 <i class="fa-solid fa-plus text-[10px]"></i>
 <span>بڵاوکراوەی نوێ</span>
 </button>
-</div>
 </div>
 </div>
 <!-- Sequential Display Area: Shows announcements one by one -->
@@ -2323,14 +2297,43 @@ title="زیادکردنی بڵاوکراوەی نوێ"
 </div>
 </div>
 </div>
-<div class="mt-1 pt-2.5 border-t border-white/10 flex items-center justify-between text-xs text-slate-400 flex-wrap gap-2">
+<div class="ann-card-footer mt-1 pt-2.5 border-t border-white/10 flex items-center justify-between text-xs text-slate-400 flex-wrap gap-2">
 <span class="landing-ann-author flex items-center gap-2 font-bold">
 <i class="fa-solid fa-shield-halved text-xs"></i>
 <span id="annActiveAuthor">سەرپەرشتیاری پریاسکەی عەبدی</span>
 </span>
+<!-- Integrated Pager & Dots inside Card Footer -->
+<div class="ann-card-nav-cluster flex items-center gap-2">
 <!-- Dots Indicator: Shows sequence [●] [○] [○] -->
 <div id="annDotsContainer" class="flex items-center gap-1.5">
 <span class="ann-dot active"></span>
+</div>
+<!-- Counter Badge & Prev / Next Arrows (hidden when <= 1 announcement) -->
+<div id="annNavArrowsGroup" class="ann-card-pager flex items-center gap-1">
+<button 
+id="btnPrevAnn" 
+type="button" 
+onclick="prevAnnouncement()"
+class="landing-carousel-arrow w-7 h-7 rounded-full flex items-center justify-center transition-all cursor-pointer" 
+title="بڵاوکراوەی پێشوو"
+aria-label="بڵاوکراوەی پێشوو"
+>
+<i class="fa-solid fa-chevron-right text-[11px]"></i>
+</button>
+<span id="annCounter" dir="ltr" class="landing-counter-pill text-xs font-latin px-2 py-0.5 rounded-full font-bold" title="ژمارەی بڵاوکراوەکان">
+1 / 1
+</span>
+<button 
+id="btnNextAnn" 
+type="button" 
+onclick="nextAnnouncement()"
+class="landing-carousel-arrow w-7 h-7 rounded-full flex items-center justify-center transition-all cursor-pointer" 
+title="بڵاوکراوەی دواتر"
+aria-label="بڵاوکراوەی دواتر"
+>
+<i class="fa-solid fa-chevron-left text-[11px]"></i>
+</button>
+</div>
 </div>
 <!-- Admin controls for active card (Edit / Delete) -->
 <div id="annAdminCardActions" style="display:none;" class="hidden flex items-center gap-2">

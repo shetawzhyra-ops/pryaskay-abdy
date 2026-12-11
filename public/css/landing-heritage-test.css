@@ -669,15 +669,16 @@ body.dark-mode #heroSubtitle .hero-tw-cursor {
 
 /* 5. ANNOUNCEMENTS SECTION — HARMONIZED WARM PARCHMENT & BRONZE */
 #announcementsSection .landing-section-header {
-  border-bottom: 1px solid rgba(40, 22, 10, 0.16) !important;
-  padding-bottom: 0.95rem !important;
+  border-bottom: none !important;
+  padding-bottom: 0.38rem !important;
+  gap: 0.5rem !important;
 }
 
 /* Replace stray blue megaphone icon badge with Warm Beige Frosted Glass Emblem */
 #announcementsSection .landing-section-icon-badge.landing-badge-sapphire {
-  width: 2.65rem !important;
-  height: 2.65rem !important;
-  border-radius: 0.9rem !important;
+  width: 2.5rem !important;
+  height: 2.5rem !important;
+  border-radius: 0.85rem !important;
   background: linear-gradient(155deg, rgba(252, 246, 236, 0.78) 0%, rgba(240, 226, 204, 0.68) 100%) !important;
   backdrop-filter: blur(14px) saturate(150%) !important;
   -webkit-backdrop-filter: blur(14px) saturate(150%) !important;
@@ -691,10 +692,11 @@ body.dark-mode #heroSubtitle .hero-tw-cursor {
 
 #announcementsSection #postsHeaderTitle {
   font-family: 'Amiri', 'Noto Naskh Arabic', serif !important;
-  font-size: 1.45rem !important;
+  font-size: 1.4rem !important;
   color: #241307 !important;
   font-weight: 700 !important;
   text-shadow: 0 1px 0 rgba(255, 255, 255, 0.25);
+  white-space: nowrap !important;
 }
 
 #announcementsSection #postsHeaderSubtitle {
@@ -704,38 +706,98 @@ body.dark-mode #heroSubtitle .hero-tw-cursor {
   font-weight: 500 !important;
 }
 
-/* Replace stray teal counter pill and pure white arrows with Frosted Beige Glass controls */
-#announcementsSection #annCounter.landing-counter-pill {
-  background: linear-gradient(155deg, rgba(252, 246, 236, 0.78), rgba(240, 226, 204, 0.68)) !important;
-  backdrop-filter: blur(14px) saturate(150%) !important;
-  -webkit-backdrop-filter: blur(14px) saturate(150%) !important;
-  border: 1px solid rgba(255, 250, 240, 0.65) !important;
-  color: #361c0c !important;
-  box-shadow:
-    0 6px 14px -4px rgba(24, 48, 34, 0.16),
-    inset 0 1px 0 rgba(255, 255, 255, 0.85),
-    inset 0 0 0 1px rgba(156, 120, 78, 0.18) !important;
-  padding: 0.32rem 0.85rem !important;
-  font-weight: 800 !important;
+@media (max-width: 639px) {
+  #announcementsSection .landing-section-header {
+    padding-bottom: 0.3rem !important;
+    gap: 0.45rem !important;
+  }
+  #announcementsSection .landing-section-icon-badge.landing-badge-sapphire {
+    width: 34px !important;
+    height: 34px !important;
+    border-radius: 10px !important;
+    font-size: 13px !important;
+  }
+  #announcementsSection #postsHeaderTitle {
+    font-size: clamp(16px, 4.35vw, 19px) !important;
+    line-height: 1.3 !important;
+  }
+  #announcementsSection .ann-header-right-tools {
+    display: contents !important;
+  }
+  #announcementsSection #btnAdminAddAnn:not(.hidden) {
+    margin-inline-start: auto !important;
+  }
+  #announcementsSection #publicFontControlBar .pfc-label,
+  #announcementsSection #publicFontControlBar .pfc-divider {
+    display: none !important;
+  }
+  #announcementsSection #publicFontControlBar .pfc-pill {
+    padding: 3px 4px !important;
+    gap: 3px !important;
+    border-radius: 9999px !important;
+  }
+  #announcementsSection #publicFontControlBar .pfc-btn {
+    width: 26px !important;
+    height: 26px !important;
+    font-size: 11px !important;
+  }
+  #announcementsSection #publicFontControlBar .pfc-percent {
+    min-width: 38px !important;
+    height: 26px !important;
+    padding: 0 5px !important;
+    font-size: 11px !important;
+  }
 }
 
-#announcementsSection .landing-carousel-arrow {
-  width: 2.2rem !important;
-  height: 2.2rem !important;
-  border-radius: 0.75rem !important;
-  background: linear-gradient(155deg, rgba(252, 246, 236, 0.78), rgba(240, 226, 204, 0.68)) !important;
-  backdrop-filter: blur(14px) saturate(150%) !important;
-  -webkit-backdrop-filter: blur(14px) saturate(150%) !important;
-  border: 1px solid rgba(255, 250, 240, 0.65) !important;
-  color: #361c0c !important;
+/* Integrated Card Footer Pager — Frosted Beige Glass Capsule */
+#announcementsSection .ann-card-nav-cluster {
+  margin-inline-start: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+#announcementsSection #annNavArrowsGroup.ann-card-pager:not(.hidden) {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 2px !important;
+  padding: 3px !important;
+  border-radius: 9999px !important;
+  background: rgba(242, 229, 207, 0.74) !important;
+  backdrop-filter: blur(12px) saturate(145%) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(145%) !important;
+  border: 1px solid rgba(156, 120, 78, 0.30) !important;
   box-shadow:
-    0 6px 14px -4px rgba(24, 48, 34, 0.16),
     inset 0 1px 0 rgba(255, 255, 255, 0.85),
-    inset 0 0 0 1px rgba(156, 120, 78, 0.18) !important;
+    0 4px 10px -4px rgba(24, 48, 34, 0.14) !important;
+}
+
+#announcementsSection .ann-card-pager #annCounter.landing-counter-pill {
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: #5c3415 !important;
+  padding: 0 7px !important;
+  font-size: 12px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.02em !important;
+  unicode-bidi: isolate;
+}
+
+#announcementsSection .ann-card-pager .landing-carousel-arrow {
+  width: 28px !important;
+  height: 28px !important;
+  border-radius: 9999px !important;
+  background: linear-gradient(180deg, #fffdf9 0%, #f5ebd9 100%) !important;
+  border: 1px solid rgba(156, 120, 78, 0.34) !important;
+  color: #361c0c !important;
+  box-shadow: 0 2px 5px rgba(42, 24, 10, 0.08) !important;
   transition: all 0.2s ease !important;
 }
 
-#announcementsSection .landing-carousel-arrow:hover {
+#announcementsSection .ann-card-pager .landing-carousel-arrow:hover {
   background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%) !important;
   border-color: rgba(180, 83, 9, 0.5) !important;
   color: #2b1406 !important;
@@ -1218,7 +1280,7 @@ body.dark-mode #announcementsSection #annActiveDate {
 html.dark #announcementsSection .landing-section-header,
 body.dark-theme #announcementsSection .landing-section-header,
 body.dark-mode #announcementsSection .landing-section-header {
-  border-bottom-color: rgba(245, 158, 11, 0.22) !important;
+  border-bottom: none !important;
 }
 
 html.dark #announcementsSection .landing-section-icon-badge,
@@ -1245,20 +1307,36 @@ body.dark-mode #announcementsSection #postsHeaderSubtitle {
   -webkit-text-fill-color: #cbd5e1 !important;
 }
 
-html.dark #announcementsSection #annCounter.landing-counter-pill,
-html.dark #announcementsSection .landing-carousel-arrow,
-body.dark-theme #announcementsSection #annCounter.landing-counter-pill,
-body.dark-theme #announcementsSection .landing-carousel-arrow,
-body.dark-mode #announcementsSection #annCounter.landing-counter-pill,
-body.dark-mode #announcementsSection .landing-carousel-arrow {
-  background: rgba(22, 36, 28, 0.95) !important;
-  border: 1px solid rgba(245, 158, 11, 0.36) !important;
-  color: #fef3c7 !important;
-  box-shadow: 0 6px 14px -4px rgba(0, 0, 0, 0.55) !important;
+html.dark #announcementsSection #annNavArrowsGroup.ann-card-pager:not(.hidden),
+body.dark-theme #announcementsSection #annNavArrowsGroup.ann-card-pager:not(.hidden),
+body.dark-mode #announcementsSection #annNavArrowsGroup.ann-card-pager:not(.hidden) {
+  background: rgba(13, 23, 17, 0.88) !important;
+  border: 1px solid rgba(245, 158, 11, 0.34) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 6px 14px -4px rgba(0, 0, 0, 0.52) !important;
 }
 
-html.dark #announcementsSection .landing-carousel-arrow:hover,
-body.dark-theme #announcementsSection .landing-carousel-arrow:hover {
+html.dark #announcementsSection .ann-card-pager #annCounter.landing-counter-pill,
+body.dark-theme #announcementsSection .ann-card-pager #annCounter.landing-counter-pill,
+body.dark-mode #announcementsSection .ann-card-pager #annCounter.landing-counter-pill {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: #fef3c7 !important;
+}
+
+html.dark #announcementsSection .ann-card-pager .landing-carousel-arrow,
+body.dark-theme #announcementsSection .ann-card-pager .landing-carousel-arrow,
+body.dark-mode #announcementsSection .ann-card-pager .landing-carousel-arrow {
+  background: rgba(24, 39, 30, 0.96) !important;
+  border: 1px solid rgba(245, 158, 11, 0.38) !important;
+  color: #fde68a !important;
+  box-shadow: 0 3px 8px -2px rgba(0, 0, 0, 0.5) !important;
+}
+
+html.dark #announcementsSection .ann-card-pager .landing-carousel-arrow:hover,
+body.dark-theme #announcementsSection .ann-card-pager .landing-carousel-arrow:hover {
   background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%) !important;
   color: #261204 !important;
 }
