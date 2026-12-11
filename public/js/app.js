@@ -26305,6 +26305,327 @@ if (document.readyState === 'loading') {
   startHeroSubtitleTypewriter();
 }
 
+function initHeroMoonlightOrbit() {
+  if (window.__heroOrbitInit) return;
+  window.__heroOrbitInit = true;
+
+  const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (prefersReduced) return;
+
+  const landingPage = document.getElementById('landingPage');
+  if (!landingPage) return;
+
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  let svg = document.getElementById('heroMoonCometLayer');
+  if (!svg) {
+    svg = document.createElementNS(SVG_NS, 'svg');
+    svg.id = 'heroMoonCometLayer';
+    svg.setAttribute('aria-hidden', 'true');
+    svg.innerHTML = `
+      <defs>
+        <linearGradient id="heroCometGradLight" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.15"/>
+          <stop offset="55%" stop-color="#d97706" stop-opacity="0.72"/>
+          <stop offset="100%" stop-color="#fffbeb" stop-opacity="1"/>
+        </linearGradient>
+        <linearGradient id="heroOrbitGradLight" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.18"/>
+          <stop offset="60%" stop-color="#d97706" stop-opacity="0.88"/>
+          <stop offset="100%" stop-color="#fffdf5" stop-opacity="1"/>
+        </linearGradient>
+        <linearGradient id="heroCometGradDark" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.18"/>
+          <stop offset="55%" stop-color="#fbbf24" stop-opacity="0.82"/>
+          <stop offset="100%" stop-color="#ffffff" stop-opacity="1"/>
+        </linearGradient>
+        <linearGradient id="heroOrbitGradDark" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.22"/>
+          <stop offset="60%" stop-color="#fde68a" stop-opacity="0.92"/>
+          <stop offset="100%" stop-color="#ffffff" stop-opacity="1"/>
+        </linearGradient>
+      </defs>
+      <path id="heroFlightTrail" class="comet-tail" fill="none" stroke-width="2.4" stroke-linecap="round" pathLength="100" style="opacity:0"/>
+      <rect id="heroPillOrbitRect" class="comet-orbit" fill="none" stroke-width="2.6" stroke-linecap="round" pathLength="100" style="opacity:0"/>
+      <g id="heroCometHead" style="opacity:0">
+        <circle class="comet-halo" r="7.5" cx="0" cy="0"/>
+        <path class="comet-star" d="M 0 -6.4 L 1.5 -1.5 L 6.4 0 L 1.5 1.5 L 0 6.4 L -1.5 1.5 L -6.4 0 L -1.5 -1.5 Z"/>
+        <circle class="comet-core" r="2.4" cx="0" cy="0"/>
+      </g>
+    `;
+    landingPage.appendChild(svg);
+  }
+
+  const flightTrail = svg.getElementById('heroFlightTrail');
+  const orbitRect = svg.getElementById('heroPillOrbitRect');
+  const cometHead = svg.getElementById('heroCometHead');
+  const starEl = cometHead ? cometHead.querySelector('.comet-star') : null;
+
+  let activeRaf = null;
+  let waitTimer = null;
+  let litPills = [];
+
+  function clearVisuals() {
+    if (flightTrail) flightTrail.style.opacity = '0';
+    if (orbitRect) orbitRect.style.opacity = '0';
+    if (cometHead) cometHead.style.opacity = '0';
+    const logo = document.querySelector('#landingHeader .landing-emblem-box');
+    if (logo) logo.classList.remove('hero-logo-spark');
+    document.querySelectorAll('#landingPage .hero-pill-led-lit, #landingPage .hero-moon-kiss').forEach((node) => {
+      node.classList.remove('hero-pill-led-lit', 'hero-moon-kiss');
+    });
+    litPills = [];
+  }
+
+  function isSceneReady() {
+    if (document.hidden) return false;
+    if (document.documentElement.classList.contains('in-app-mode')) return false;
+    const lp = document.getElementById('landingPage');
+    if (!lp || getComputedStyle(lp).display === 'none') return false;
+    const splash = document.getElementById('quranIntroSplash');
+    if (splash && getComputedStyle(splash).display !== 'none' && getComputedStyle(splash).opacity !== '0') return false;
+    const pillsRow = document.querySelector('#landingPage .quran-hero-pills-row');
+    if (!pillsRow) return false;
+    const rowRect = pillsRow.getBoundingClientRect();
+    if (rowRect.width === 0 || rowRect.height === 0) return false;
+    if (rowRect.bottom < 30 || rowRect.top > window.innerHeight - 20) return false;
+    return true;
+  }
+
+  function easeInOutSine(t) {
+    return -(Math.cos(Math.PI * t) - 1) / 2;
+  }
+
+  function easeInOutCubic(t) {
+    return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  }
+
+  function setHeadTransform(pt, angleDeg, opacity) {
+    if (!cometHead || !pt) return;
+    cometHead.style.opacity = String(opacity);
+    cometHead.setAttribute('transform', `translate(${pt.x.toFixed(2)}, ${pt.y.toFixed(2)})`);
+    if (starEl) {
+      starEl.setAttribute('transform', `rotate(${angleDeg.toFixed(1)})`);
+    }
+  }
+
+  function animateFlight(fromPt, toPt, durationMs, curveFactor, onDone) {
+    const dx = toPt.x - fromPt.x;
+    const dy = toPt.y - fromPt.y;
+    const c1x = fromPt.x + dx * 0.25 - Math.abs(dy) * curveFactor;
+    const c1y = fromPt.y + dy * 0.42;
+    const c2x = toPt.x - dx * 0.15 + Math.abs(dy) * (curveFactor * 0.45);
+    const c2y = toPt.y - Math.abs(dy) * 0.18;
+
+    const d = `M ${fromPt.x.toFixed(1)} ${fromPt.y.toFixed(1)} C ${c1x.toFixed(1)} ${c1y.toFixed(1)}, ${c2x.toFixed(1)} ${c2y.toFixed(1)}, ${toPt.x.toFixed(1)} ${toPt.y.toFixed(1)}`;
+    flightTrail.setAttribute('d', d);
+    const totalLen = flightTrail.getTotalLength() || 1;
+    const tailLen = 30;
+    flightTrail.setAttribute('stroke-dasharray', `${tailLen} 140`);
+    flightTrail.style.opacity = '1';
+    orbitRect.style.opacity = '0';
+
+    const t0 = performance.now();
+    function frame(now) {
+      if (!isSceneReady()) {
+        clearVisuals();
+        waitTimer = setTimeout(runCycle, 650);
+        return;
+      }
+      const raw = Math.min(1, (now - t0) / durationMs);
+      const eased = easeInOutCubic(raw);
+      const p = eased * 100;
+      flightTrail.setAttribute('stroke-dashoffset', (tailLen - p).toFixed(2));
+      const pt = flightTrail.getPointAtLength(eased * totalLen);
+      const headOpacity = raw < 0.08 ? raw / 0.08 : (raw > 0.9 ? Math.max(0.55, 1 - (raw - 0.9) * 3.5) : 1);
+      setHeadTransform(pt, raw * 320, headOpacity);
+
+      if (raw < 1) {
+        activeRaf = requestAnimationFrame(frame);
+      } else {
+        flightTrail.style.opacity = '0';
+        onDone();
+      }
+    }
+    activeRaf = requestAnimationFrame(frame);
+  }
+
+  function animatePillOrbit(pill, durationMs, onDone) {
+    const r = pill.getBoundingClientRect();
+    if (!r.width || !r.height) {
+      onDone({ x: 0, y: 0 });
+      return;
+    }
+    const rx = Math.min(r.height / 2, r.width / 2);
+    orbitRect.setAttribute('x', r.left.toFixed(1));
+    orbitRect.setAttribute('y', r.top.toFixed(1));
+    orbitRect.setAttribute('width', r.width.toFixed(1));
+    orbitRect.setAttribute('height', r.height.toFixed(1));
+    orbitRect.setAttribute('rx', rx.toFixed(1));
+    orbitRect.setAttribute('ry', rx.toFixed(1));
+
+    const totalLen = orbitRect.getTotalLength() || 1;
+    const tailLen = 24;
+    orbitRect.setAttribute('stroke-dasharray', `${tailLen} 140`);
+    orbitRect.style.opacity = '1';
+    flightTrail.style.opacity = '0';
+
+    let litAdded = false;
+    let litRemoved = false;
+    const t0 = performance.now();
+
+    function frame(now) {
+      if (!isSceneReady()) {
+        clearVisuals();
+        waitTimer = setTimeout(runCycle, 650);
+        return;
+      }
+      const raw = Math.min(1, (now - t0) / durationMs);
+      const eased = easeInOutSine(raw);
+      // Travel from 0 to 100 (full perimeter) + tailLen (tail retracts cleanly)
+      const p = eased * (100 + tailLen);
+      orbitRect.setAttribute('stroke-dashoffset', (tailLen - p).toFixed(2));
+
+      if (!litAdded && p >= 4) {
+        litAdded = true;
+        pill.classList.add('hero-pill-led-lit');
+        litPills.push(pill);
+      }
+      if (!litRemoved && p >= 94) {
+        litRemoved = true;
+        pill.classList.remove('hero-pill-led-lit');
+      }
+
+      const lenPos = Math.min(1, p / 100) * totalLen;
+      const pt = orbitRect.getPointAtLength(lenPos);
+      let headOpacity = 1;
+      if (p < 8) headOpacity = p / 8;
+      else if (p > 98) headOpacity = Math.max(0, 1 - (p - 98) / tailLen);
+      setHeadTransform(pt, 180 + raw * 380, headOpacity);
+
+      if (raw < 1) {
+        activeRaf = requestAnimationFrame(frame);
+      } else {
+        pill.classList.remove('hero-pill-led-lit');
+        orbitRect.style.opacity = '0';
+        const exitPt = orbitRect.getPointAtLength(0);
+        onDone(exitPt);
+      }
+    }
+    activeRaf = requestAnimationFrame(frame);
+  }
+
+  function runCycle() {
+    if (waitTimer) {
+      clearTimeout(waitTimer);
+      waitTimer = null;
+    }
+    if (activeRaf) {
+      cancelAnimationFrame(activeRaf);
+      activeRaf = null;
+    }
+
+    if (!isSceneReady()) {
+      clearVisuals();
+      waitTimer = setTimeout(runCycle, 650);
+      return;
+    }
+
+    const logoEl = document.querySelector('#landingHeader .landing-emblem-box');
+    const primaryPill = document.querySelector('#landingPage .quran-hero-pills-row > .quran-hero-pill-primary');
+    const secondaryPills = Array.from(document.querySelectorAll('#landingPage .quran-hero-pills-row > .quran-hero-pill-outline'));
+    const allPills = primaryPill ? [primaryPill, ...secondaryPills] : secondaryPills;
+
+    if (!logoEl || allPills.length === 0) {
+      waitTimer = setTimeout(runCycle, 900);
+      return;
+    }
+
+    const logoRect = logoEl.getBoundingClientRect();
+    const logoCenter = {
+      x: logoRect.left + logoRect.width / 2,
+      y: logoRect.top + logoRect.height / 2
+    };
+
+    const firstPill = allPills[0];
+    const moonIcon = firstPill.querySelector('.fa-moon');
+    const targetRect = (moonIcon || firstPill).getBoundingClientRect();
+    const moonTarget = {
+      x: targetRect.left + targetRect.width / 2,
+      y: targetRect.top + targetRect.height / 2
+    };
+
+    // Awakening spark on logo emblem
+    logoEl.classList.add('hero-logo-spark');
+
+    waitTimer = setTimeout(() => {
+      if (!isSceneReady()) {
+        clearVisuals();
+        waitTimer = setTimeout(runCycle, 650);
+        return;
+      }
+      // Stage 0: Arc smoothly from Logo Emblem into Crescent Moon inside primary button
+      animateFlight(logoCenter, moonTarget, 900, 0.24, () => {
+        logoEl.classList.remove('hero-logo-spark');
+        firstPill.classList.add('hero-moon-kiss');
+
+        const firstRect = firstPill.getBoundingClientRect();
+        const firstEntry = {
+          x: firstRect.left + Math.min(firstRect.height / 2, firstRect.width / 2),
+          y: firstRect.top
+        };
+
+        // Short hop from Moon center to perimeter entry, then sequential orbit across all buttons
+        animateFlight(moonTarget, firstEntry, 240, 0.08, () => {
+          setTimeout(() => firstPill.classList.remove('hero-moon-kiss'), 260);
+
+          let idx = 0;
+          function orbitNext(prevExitPt) {
+            if (idx >= allPills.length) {
+              clearVisuals();
+              waitTimer = setTimeout(runCycle, 2600);
+              return;
+            }
+            const currPill = allPills[idx];
+            const dur = idx === 0 ? 1280 : 960;
+            animatePillOrbit(currPill, dur, (exitPt) => {
+              idx++;
+              if (idx >= allPills.length) {
+                clearVisuals();
+                waitTimer = setTimeout(runCycle, 2600);
+                return;
+              }
+              const nextPill = allPills[idx];
+              const nr = nextPill.getBoundingClientRect();
+              const nextEntry = {
+                x: nr.left + Math.min(nr.height / 2, nr.width / 2),
+                y: nr.top
+              };
+              animateFlight(exitPt, nextEntry, 280, 0.10, () => {
+                orbitNext(nextEntry);
+              });
+            });
+          }
+
+          orbitNext(firstEntry);
+        });
+      });
+    }, 280);
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) clearVisuals();
+  });
+
+  // Start gracefully after landing elements settle
+  waitTimer = setTimeout(runCycle, 700);
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initHeroMoonlightOrbit);
+} else {
+  initHeroMoonlightOrbit();
+}
+
 function selectLandingDialect(dialect) {
   currentLandingDialect = dialect;
   localStorage.setItem('ferga_dialect', dialect);

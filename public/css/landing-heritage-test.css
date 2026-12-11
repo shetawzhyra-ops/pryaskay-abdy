@@ -1569,3 +1569,157 @@ body.dark-mode #landingPage #landingQuranHero {
   background-color: transparent !important;
   background-image: none !important;
 }
+
+/* ============================================================================
+ * 10. MOONLIGHT COMET & SEQUENTIAL LED PILL ORBIT ("پەیامی مانگەشەو")
+ * ============================================================================ */
+#heroMoonCometLayer {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 42;
+  overflow: visible;
+}
+
+#landingHeader .landing-emblem-box {
+  transition: box-shadow 0.45s ease, transform 0.3s ease, border-color 0.45s ease;
+}
+
+#landingHeader .landing-emblem-box.hero-logo-spark {
+  box-shadow:
+    0 0 0 2px rgba(251, 191, 36, 0.72),
+    0 0 22px 4px rgba(245, 158, 11, 0.58) !important;
+  transform: scale(1.06);
+}
+
+#landingPage .quran-hero-pill-primary,
+#landingPage .quran-hero-pill-outline {
+  transition:
+    box-shadow 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.45s ease,
+    transform 0.25s ease !important;
+}
+
+#landingPage .quran-hero-pill-primary .fa-moon {
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), color 0.4s ease, text-shadow 0.45s ease;
+}
+
+#landingPage .quran-hero-pill-primary.hero-moon-kiss .fa-moon {
+  transform: scale(1.26) rotate(-14deg);
+  color: #fffbeb !important;
+  text-shadow: 0 0 12px rgba(255, 251, 235, 0.95);
+}
+
+/* Light Heritage Active LED Glow */
+#landingPage .quran-hero-pill-primary.hero-pill-led-lit {
+  border-color: rgba(254, 243, 199, 0.92) !important;
+  box-shadow:
+    0 0 0 1.5px rgba(251, 191, 36, 0.55),
+    0 0 24px 3px rgba(245, 158, 11, 0.52),
+    0 10px 24px -6px rgba(180, 83, 9, 0.48),
+    inset 0 1px 0 rgba(255, 253, 240, 0.9) !important;
+}
+
+#landingPage .quran-hero-pill-outline.hero-pill-led-lit {
+  border-color: rgba(217, 119, 6, 0.72) !important;
+  box-shadow:
+    0 0 0 1px rgba(245, 158, 11, 0.38),
+    0 0 18px 2px rgba(245, 158, 11, 0.34),
+    0 10px 22px -8px rgba(24, 48, 34, 0.22),
+    inset 0 0 12px rgba(251, 191, 36, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+}
+
+/* Dark Mode Active LED Glow */
+html.dark #landingPage .quran-hero-pill-primary.hero-pill-led-lit,
+body.dark-theme #landingPage .quran-hero-pill-primary.hero-pill-led-lit,
+body.dark-mode #landingPage .quran-hero-pill-primary.hero-pill-led-lit {
+  border-color: rgba(254, 249, 195, 0.95) !important;
+  box-shadow:
+    0 0 0 1.5px rgba(251, 191, 36, 0.72),
+    0 0 28px 4px rgba(245, 158, 11, 0.56),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
+}
+
+html.dark #landingPage .quran-hero-pill-outline.hero-pill-led-lit,
+body.dark-theme #landingPage .quran-hero-pill-outline.hero-pill-led-lit,
+body.dark-mode #landingPage .quran-hero-pill-outline.hero-pill-led-lit {
+  border-color: rgba(251, 191, 36, 0.86) !important;
+  box-shadow:
+    0 0 0 1px rgba(251, 191, 36, 0.45),
+    0 0 22px 3px rgba(245, 158, 11, 0.42),
+    0 8px 22px -6px rgba(0, 0, 0, 0.55),
+    inset 0 0 12px rgba(251, 191, 36, 0.14) !important;
+}
+
+/* Comet SVG Color Palette Adapts to Light / Dark */
+#heroMoonCometLayer .comet-tail {
+  stroke: url(#heroCometGradLight);
+  filter: drop-shadow(0 0 5px rgba(217, 119, 6, 0.65));
+}
+
+#heroMoonCometLayer .comet-orbit {
+  stroke: url(#heroOrbitGradLight);
+  filter: drop-shadow(0 0 5px rgba(217, 119, 6, 0.75));
+}
+
+#heroMoonCometLayer .comet-halo {
+  fill: rgba(245, 158, 11, 0.45);
+}
+
+#heroMoonCometLayer .comet-core {
+  fill: #fffdf5;
+  stroke: #d97706;
+  stroke-width: 1.1;
+}
+
+#heroMoonCometLayer .comet-star {
+  fill: #fffbeb;
+  stroke: #d97706;
+  stroke-width: 0.7;
+}
+
+html.dark #heroMoonCometLayer .comet-tail,
+body.dark-theme #heroMoonCometLayer .comet-tail,
+body.dark-mode #heroMoonCometLayer .comet-tail {
+  stroke: url(#heroCometGradDark);
+  filter: drop-shadow(0 0 7px rgba(251, 191, 36, 0.85));
+}
+
+html.dark #heroMoonCometLayer .comet-orbit,
+body.dark-theme #heroMoonCometLayer .comet-orbit,
+body.dark-mode #heroMoonCometLayer .comet-orbit {
+  stroke: url(#heroOrbitGradDark);
+  filter: drop-shadow(0 0 7px rgba(251, 191, 36, 0.9));
+}
+
+html.dark #heroMoonCometLayer .comet-halo,
+body.dark-theme #heroMoonCometLayer .comet-halo,
+body.dark-mode #heroMoonCometLayer .comet-halo {
+  fill: rgba(251, 191, 36, 0.52);
+}
+
+html.dark #heroMoonCometLayer .comet-core,
+body.dark-theme #heroMoonCometLayer .comet-core,
+body.dark-mode #heroMoonCometLayer .comet-core {
+  fill: #ffffff;
+  stroke: #fde68a;
+  stroke-width: 1.2;
+}
+
+html.dark #heroMoonCometLayer .comet-star,
+body.dark-theme #heroMoonCometLayer .comet-star,
+body.dark-mode #heroMoonCometLayer .comet-star {
+  fill: #ffffff;
+  stroke: #fbbf24;
+  stroke-width: 0.6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #heroMoonCometLayer {
+    display: none !important;
+  }
+}
