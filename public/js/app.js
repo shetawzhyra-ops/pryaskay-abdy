@@ -26193,6 +26193,118 @@ function toggleLandingDialect(event) {
   }
 }
 
+function startHeroSubtitleTypewriter(customText) {
+  const el = document.getElementById('heroSubtitle');
+  if (!el) return;
+
+  const existingGhost = el.querySelector('.hero-tw-ghost');
+  const fullText = String(
+    customText !== undefined && customText !== null
+      ? customText
+      : (existingGhost ? existingGhost.textContent : el.textContent)
+  ).trim();
+  if (!fullText) return;
+
+  if (window.__heroTwTimer) {
+    clearTimeout(window.__heroTwTimer);
+    window.__heroTwTimer = null;
+  }
+
+  const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (prefersReduced) {
+    el.classList.remove('hero-typewriter-active');
+    el.textContent = fullText;
+    return;
+  }
+
+  let clusters;
+  try {
+    if (typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function') {
+      const seg = new Intl.Segmenter('ckb', { granularity: 'grapheme' });
+      clusters = Array.from(seg.segment(fullText), (s) => s.segment);
+    } else {
+      clusters = Array.from(fullText);
+    }
+  } catch (e) {
+    clusters = Array.from(fullText);
+  }
+
+  el.classList.add('hero-typewriter-active');
+  el.innerHTML = '';
+
+  const ghost = document.createElement('span');
+  ghost.className = 'hero-tw-ghost';
+  ghost.setAttribute('aria-hidden', 'true');
+  ghost.textContent = fullText;
+
+  const live = document.createElement('span');
+  live.className = 'hero-tw-live';
+
+  const textSpan = document.createElement('span');
+  const cursor = document.createElement('span');
+  cursor.className = 'hero-tw-cursor';
+  cursor.setAttribute('aria-hidden', 'true');
+
+  live.appendChild(textSpan);
+  live.appendChild(cursor);
+  el.appendChild(ghost);
+  el.appendChild(live);
+
+  const runId = (window.__heroTwRunId || 0) + 1;
+  window.__heroTwRunId = runId;
+
+  let idx = 0;
+  let erasing = false;
+
+  function step() {
+    if (window.__heroTwRunId !== runId) return;
+    if (!document.body.contains(el)) return;
+
+    // Wait softly if splash screen is active, page hidden, or inside logged-in workspace
+    const splash = document.getElementById('quranIntroSplash');
+    const splashVisible = splash && getComputedStyle(splash).display !== 'none' && getComputedStyle(splash).opacity !== '0';
+    if (document.hidden || document.documentElement.classList.contains('in-app-mode') || splashVisible) {
+      window.__heroTwTimer = setTimeout(step, 350);
+      return;
+    }
+
+    if (!erasing) {
+      if (idx < clusters.length) {
+        idx++;
+        textSpan.textContent = clusters.slice(0, idx).join('');
+        cursor.classList.remove('is-blinking');
+        const ch = clusters[idx - 1];
+        const delay = ch === ' ' ? 28 : 48;
+        window.__heroTwTimer = setTimeout(step, delay);
+      } else {
+        cursor.classList.add('is-blinking');
+        erasing = true;
+        window.__heroTwTimer = setTimeout(step, 4200);
+      }
+    } else {
+      if (idx > 0) {
+        idx--;
+        textSpan.textContent = clusters.slice(0, idx).join('');
+        cursor.classList.remove('is-blinking');
+        window.__heroTwTimer = setTimeout(step, 20);
+      } else {
+        cursor.classList.add('is-blinking');
+        erasing = false;
+        window.__heroTwTimer = setTimeout(step, 450);
+      }
+    }
+  }
+
+  window.__heroTwTimer = setTimeout(step, 260);
+}
+window.startHeroSubtitleTypewriter = startHeroSubtitleTypewriter;
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', () => startHeroSubtitleTypewriter());
+} else {
+  startHeroSubtitleTypewriter();
+}
+
 function selectLandingDialect(dialect) {
   currentLandingDialect = dialect;
   localStorage.setItem('ferga_dialect', dialect);
@@ -26206,7 +26318,13 @@ function selectLandingDialect(dialect) {
   if (heroTitle) heroTitle.textContent = d.heroTitle;
 
   const heroSubtitle = document.getElementById('heroSubtitle');
-  if (heroSubtitle && d.heroSubtitle) heroSubtitle.textContent = d.heroSubtitle;
+  if (heroSubtitle && d.heroSubtitle) {
+    if (typeof window.startHeroSubtitleTypewriter === 'function') {
+      window.startHeroSubtitleTypewriter(d.heroSubtitle);
+    } else {
+      heroSubtitle.textContent = d.heroSubtitle;
+    }
+  }
 
   const heroBtnText = document.getElementById('btnHeroLoginText');
   if (heroBtnText) heroBtnText.textContent = d.heroBtn;

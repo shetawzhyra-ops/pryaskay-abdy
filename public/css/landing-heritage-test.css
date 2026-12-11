@@ -304,6 +304,52 @@ html body #landingPage #landingQuranHero #heroSubtitle.quran-hero-subtitle {
   margin-top: 0.12rem !important;
 }
 
+#heroSubtitle.hero-typewriter-active {
+  display: grid !important;
+  place-items: center !important;
+}
+
+#heroSubtitle .hero-tw-ghost {
+  grid-area: 1 / 1;
+  visibility: hidden;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#heroSubtitle .hero-tw-live {
+  grid-area: 1 / 1;
+  width: 100%;
+  text-align: center;
+}
+
+#heroSubtitle .hero-tw-cursor {
+  display: inline-block;
+  width: 2px;
+  height: 1.05em;
+  margin-inline-start: 3px;
+  vertical-align: -0.18em;
+  border-radius: 2px;
+  background-color: #92400e;
+  box-shadow: 0 0 6px rgba(180, 83, 9, 0.35);
+}
+
+#heroSubtitle .hero-tw-cursor.is-blinking {
+  animation: heroTypeCursorBlink 0.9s steps(2, start) infinite;
+}
+
+html.dark #heroSubtitle .hero-tw-cursor,
+body.dark-theme #heroSubtitle .hero-tw-cursor,
+body.dark-mode #heroSubtitle .hero-tw-cursor {
+  background-color: #fbbf24;
+  box-shadow: 0 0 8px rgba(251, 191, 36, 0.58);
+}
+
+@keyframes heroTypeCursorBlink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
 /* Wide Rounded-Full Search Bar (Warm Beige Frosted Glass Pill) */
 #landingPage .quran-hero-search-bar {
   background: linear-gradient(160deg, rgba(252, 246, 236, 0.78) 0%, rgba(240, 226, 204, 0.68) 100%) !important;
