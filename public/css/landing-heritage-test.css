@@ -7,13 +7,11 @@
  * ============================================================================
  */
 
-/* 1. VELVETY SAGE CANVAS DEPTH (Same #86b89c color, richer tactile finish) */
+/* 1. TRANSPARENT SCROLL SHELL OVER FIXED STATIONARY CANVAS */
 #landingPage {
-  background-color: #86b89c !important;
-  background-image:
-    radial-gradient(ellipse 85% 55% at 50% 18%, rgba(255, 252, 240, 0.08) 0%, transparent 65%),
-    radial-gradient(ellipse 100% 70% at 50% 100%, rgba(28, 56, 40, 0.14) 0%, transparent 60%) !important;
-  background-attachment: fixed !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
 }
 
 #landingPage .landing-grid-pattern {
@@ -29,16 +27,16 @@
   --pryaska-safe-bottom: env(safe-area-inset-bottom, 0px);
 }
 
-/* 2. TOP NAVIGATION BAR — CLEAN MANUSCRIPT HEADER */
+/* 2. TOP NAVIGATION BAR — FROSTED WARM BEIGE GLASS HEADER */
 #landingHeader.landing-navbar-premium {
-  background: rgba(238, 224, 204, 0.96) !important;
+  background: linear-gradient(180deg, rgba(249, 241, 229, 0.80) 0%, rgba(238, 224, 202, 0.72) 100%) !important;
   backdrop-filter: blur(22px) saturate(165%) !important;
   -webkit-backdrop-filter: blur(22px) saturate(165%) !important;
-  border-bottom: 1px solid rgba(156, 120, 78, 0.34) !important;
+  border-bottom: 1px solid rgba(255, 250, 240, 0.56) !important;
   box-shadow:
-    inset 0 1px 0 rgba(255, 252, 244, 0.72),
-    inset 0 -1px 0 rgba(255, 251, 244, 0.55),
-    0 10px 28px -10px rgba(42, 24, 10, 0.16) !important;
+    inset 0 1px 0 rgba(255, 253, 248, 0.78),
+    inset 0 -1px 0 rgba(156, 120, 78, 0.18),
+    0 10px 28px -10px rgba(24, 48, 34, 0.18) !important;
   padding-top: calc(0.68rem + var(--pryaska-safe-top)) !important;
   padding-bottom: 0.68rem !important;
 }
@@ -261,7 +259,7 @@ html:not(.dark) #landingPage #landingQuranHero .quran-hero-calligraphy-wrap {
   display: inline-block !important;
   max-width: 100% !important;
   padding: 0.35rem 1.75rem 0.45rem !important;
-  background: radial-gradient(ellipse 68% 78% at 50% 50%, rgba(134, 184, 156, 0.92) 26%, rgba(134, 184, 156, 0.52) 66%, transparent 100%) !important;
+  background: radial-gradient(ellipse 68% 78% at 50% 50%, rgba(134, 184, 156, 0.32) 0%, transparent 72%) !important;
   border-radius: 9999px !important;
 }
 
@@ -306,14 +304,17 @@ html body #landingPage #landingQuranHero #heroSubtitle.quran-hero-subtitle {
   margin-top: 0.12rem !important;
 }
 
-/* Wide Rounded-Full Search Bar (Quran.com Hero Search Pill) */
+/* Wide Rounded-Full Search Bar (Warm Beige Frosted Glass Pill) */
 #landingPage .quran-hero-search-bar {
-  background: linear-gradient(166deg, rgba(247, 238, 224, 0.98) 0%, rgba(235, 220, 198, 0.97) 100%) !important;
-  border: 1.5px solid rgba(156, 120, 78, 0.46) !important;
+  background: linear-gradient(160deg, rgba(252, 246, 236, 0.78) 0%, rgba(240, 226, 204, 0.68) 100%) !important;
+  backdrop-filter: blur(16px) saturate(155%) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(155%) !important;
+  border: 1px solid rgba(255, 250, 240, 0.66) !important;
   box-shadow:
-    0 18px 40px -12px rgba(28, 16, 6, 0.24),
-    0 4px 12px -3px rgba(28, 16, 6, 0.10),
-    inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
+    0 16px 36px -12px rgba(24, 48, 34, 0.22),
+    0 4px 12px -3px rgba(28, 16, 6, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.86),
+    inset 0 0 0 1px rgba(156, 120, 78, 0.20) !important;
   color: #361c0c !important;
 }
 
@@ -419,17 +420,20 @@ html body #landingPage #landingQuranHero #heroSubtitle.quran-hero-subtitle {
 }
 
 #landingPage .quran-hero-pill-outline {
-  background: rgba(244, 233, 216, 0.88) !important;
+  background: linear-gradient(160deg, rgba(252, 246, 236, 0.76) 0%, rgba(239, 225, 202, 0.66) 100%) !important;
+  backdrop-filter: blur(14px) saturate(155%) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(155%) !important;
   color: #361c0c !important;
-  border: 1.5px solid rgba(156, 120, 78, 0.46) !important;
+  border: 1px solid rgba(255, 250, 240, 0.66) !important;
   box-shadow:
-    0 8px 18px -6px rgba(34, 20, 8, 0.16),
-    inset 0 1px 0 rgba(255, 255, 255, 0.75) !important;
+    0 10px 22px -8px rgba(24, 48, 34, 0.20),
+    inset 0 1px 0 rgba(255, 255, 255, 0.84),
+    inset 0 0 0 1px rgba(156, 120, 78, 0.20) !important;
 }
 
 #landingPage .quran-hero-pill-outline:hover {
-  background: rgba(249, 241, 228, 0.98) !important;
-  border-color: rgba(180, 83, 9, 0.58) !important;
+  background: linear-gradient(160deg, rgba(254, 250, 244, 0.88) 0%, rgba(245, 234, 216, 0.80) 100%) !important;
+  border-color: rgba(255, 252, 246, 0.85) !important;
   transform: translateY(-1.5px) !important;
 }
 
@@ -454,12 +458,15 @@ html body #landingPage #landingQuranHero #heroSubtitle.quran-hero-subtitle {
   gap: 0.95rem !important;
   padding: 1.25rem 1.3rem !important;
   border-radius: 1.45rem !important;
-  background: linear-gradient(165deg, rgba(244, 233, 216, 0.98) 0%, rgba(228, 211, 187, 0.97) 100%) !important;
-  border: 1px solid rgba(156, 120, 78, 0.38) !important;
+  background: linear-gradient(155deg, rgba(250, 243, 231, 0.78) 0%, rgba(236, 221, 198, 0.68) 100%) !important;
+  backdrop-filter: blur(18px) saturate(155%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(155%) !important;
+  border: 1px solid rgba(255, 250, 240, 0.62) !important;
   box-shadow:
-    0 16px 34px -12px rgba(34, 22, 10, 0.22),
+    0 18px 40px -12px rgba(24, 48, 34, 0.22),
     0 4px 10px -3px rgba(34, 22, 10, 0.08),
-    inset 0 1px 0 rgba(255, 255, 255, 0.72) !important;
+    inset 0 1px 0 rgba(255, 255, 255, 0.82),
+    inset 0 0 0 1px rgba(156, 120, 78, 0.18) !important;
   transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.28s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.28s ease !important;
   position: relative !important;
   min-height: 148px !important;
@@ -620,17 +627,20 @@ html body #landingPage #landingQuranHero #heroSubtitle.quran-hero-subtitle {
   padding-bottom: 0.95rem !important;
 }
 
-/* Replace stray blue megaphone icon badge with Warm Parchment Emblem */
+/* Replace stray blue megaphone icon badge with Warm Beige Frosted Glass Emblem */
 #announcementsSection .landing-section-icon-badge.landing-badge-sapphire {
   width: 2.65rem !important;
   height: 2.65rem !important;
   border-radius: 0.9rem !important;
-  background: linear-gradient(145deg, rgba(244, 233, 216, 0.98) 0%, rgba(228, 211, 188, 0.96) 100%) !important;
-  border: 1px solid rgba(156, 120, 78, 0.42) !important;
+  background: linear-gradient(155deg, rgba(252, 246, 236, 0.78) 0%, rgba(240, 226, 204, 0.68) 100%) !important;
+  backdrop-filter: blur(14px) saturate(150%) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(150%) !important;
+  border: 1px solid rgba(255, 250, 240, 0.65) !important;
   color: #b45309 !important;
   box-shadow:
-    0 6px 14px -4px rgba(34, 22, 10, 0.16),
-    inset 0 1px 0 rgba(255, 255, 255, 0.7) !important;
+    0 8px 18px -6px rgba(24, 48, 34, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    inset 0 0 0 1px rgba(156, 120, 78, 0.18) !important;
 }
 
 #announcementsSection #postsHeaderTitle {
@@ -648,14 +658,17 @@ html body #landingPage #landingQuranHero #heroSubtitle.quran-hero-subtitle {
   font-weight: 500 !important;
 }
 
-/* Replace stray teal counter pill and pure white arrows with Warm Parchment controls */
+/* Replace stray teal counter pill and pure white arrows with Frosted Beige Glass controls */
 #announcementsSection #annCounter.landing-counter-pill {
-  background: linear-gradient(145deg, rgba(244, 233, 216, 0.98), rgba(228, 211, 188, 0.96)) !important;
-  border: 1px solid rgba(156, 120, 78, 0.38) !important;
+  background: linear-gradient(155deg, rgba(252, 246, 236, 0.78), rgba(240, 226, 204, 0.68)) !important;
+  backdrop-filter: blur(14px) saturate(150%) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(150%) !important;
+  border: 1px solid rgba(255, 250, 240, 0.65) !important;
   color: #361c0c !important;
   box-shadow:
-    0 4px 10px -3px rgba(34, 22, 10, 0.14),
-    inset 0 1px 0 rgba(255, 255, 255, 0.7) !important;
+    0 6px 14px -4px rgba(24, 48, 34, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    inset 0 0 0 1px rgba(156, 120, 78, 0.18) !important;
   padding: 0.32rem 0.85rem !important;
   font-weight: 800 !important;
 }
@@ -664,12 +677,15 @@ html body #landingPage #landingQuranHero #heroSubtitle.quran-hero-subtitle {
   width: 2.2rem !important;
   height: 2.2rem !important;
   border-radius: 0.75rem !important;
-  background: linear-gradient(145deg, rgba(244, 233, 216, 0.98), rgba(228, 211, 188, 0.96)) !important;
-  border: 1px solid rgba(156, 120, 78, 0.38) !important;
+  background: linear-gradient(155deg, rgba(252, 246, 236, 0.78), rgba(240, 226, 204, 0.68)) !important;
+  backdrop-filter: blur(14px) saturate(150%) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(150%) !important;
+  border: 1px solid rgba(255, 250, 240, 0.65) !important;
   color: #361c0c !important;
   box-shadow:
-    0 4px 10px -3px rgba(34, 22, 10, 0.14),
-    inset 0 1px 0 rgba(255, 255, 255, 0.7) !important;
+    0 6px 14px -4px rgba(24, 48, 34, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    inset 0 0 0 1px rgba(156, 120, 78, 0.18) !important;
   transition: all 0.2s ease !important;
 }
 
@@ -680,16 +696,19 @@ html body #landingPage #landingQuranHero #heroSubtitle.quran-hero-subtitle {
   transform: translateY(-1px) !important;
 }
 
-/* Manuscript Editorial Announcement Card */
+/* Manuscript Editorial Announcement Card — Warm Beige Frosted Glass */
 #announcementsSection #announcementActiveCard.landing-ann-card {
-  background: linear-gradient(166deg, rgba(244, 233, 216, 0.99) 0%, rgba(229, 212, 188, 0.97) 100%) !important;
-  border: 1px solid rgba(156, 120, 78, 0.38) !important;
+  background: linear-gradient(155deg, rgba(250, 243, 231, 0.78) 0%, rgba(236, 221, 198, 0.68) 100%) !important;
+  backdrop-filter: blur(18px) saturate(155%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(155%) !important;
+  border: 1px solid rgba(255, 250, 240, 0.62) !important;
   border-right: 4px solid #d97706 !important;
   border-radius: 1.5rem !important;
   box-shadow:
-    0 20px 46px -14px rgba(34, 22, 10, 0.22),
+    0 20px 46px -14px rgba(24, 48, 34, 0.24),
     0 6px 14px -4px rgba(34, 22, 10, 0.08),
-    inset 0 1px 0 rgba(255, 255, 255, 0.75) !important;
+    inset 0 1px 0 rgba(255, 255, 255, 0.82),
+    inset 0 0 0 1px rgba(156, 120, 78, 0.16) !important;
   position: relative !important;
 }
 
@@ -805,11 +824,15 @@ body.dark-theme #announcementsSection #emptyPostSlot i {
   border-top-color: rgba(156, 120, 78, 0.22) !important;
 }
 
-/* 6. FOOTER POLISH */
+/* 6. FOOTER POLISH — FROSTED BEIGE GLASS */
 #landingPage footer.landing-footer {
-  background: rgba(238, 224, 204, 0.96) !important;
-  border-top: 1px solid rgba(156, 120, 78, 0.34) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 251, 244, 0.6) !important;
+  background: linear-gradient(180deg, rgba(246, 237, 222, 0.78) 0%, rgba(236, 221, 198, 0.72) 100%) !important;
+  backdrop-filter: blur(20px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(160%) !important;
+  border-top: 1px solid rgba(255, 250, 240, 0.56) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 253, 248, 0.72),
+    0 -8px 24px -10px rgba(24, 48, 34, 0.14) !important;
   padding-top: 1.45rem !important;
   padding-bottom: calc(1.45rem + var(--pryaska-safe-bottom)) !important;
 }
@@ -859,16 +882,16 @@ body.dark-mode #landingPage .landing-grid-pattern {
   -webkit-mask-image: radial-gradient(ellipse at 50% 35%, rgba(0, 0, 0, 0.9) 20%, transparent 80%);
 }
 
-/* TOP NAVBAR DARK */
+/* TOP NAVBAR DARK — FROSTED EMERALD GLASS */
 html.dark #landingHeader.landing-navbar-premium,
 body.dark-theme #landingHeader.landing-navbar-premium,
 body.dark-mode #landingHeader.landing-navbar-premium {
-  background: rgba(14, 23, 18, 0.95) !important;
-  backdrop-filter: blur(24px) saturate(180%) !important;
-  -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
-  border-bottom: 1px solid rgba(245, 158, 11, 0.22) !important;
+  background: linear-gradient(180deg, rgba(16, 29, 22, 0.80) 0%, rgba(11, 21, 16, 0.72) 100%) !important;
+  backdrop-filter: blur(22px) saturate(165%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(165%) !important;
+  border-bottom: 1px solid rgba(245, 158, 11, 0.24) !important;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
     inset 0 -1px 0 rgba(245, 158, 11, 0.12),
     0 10px 28px -10px rgba(0, 0, 0, 0.65) !important;
 }
@@ -964,12 +987,14 @@ body.dark-mode #landingPage #landingQuranHero #heroSubtitle.quran-hero-subtitle 
 html.dark #landingPage .quran-hero-search-bar,
 body.dark-theme #landingPage .quran-hero-search-bar,
 body.dark-mode #landingPage .quran-hero-search-bar {
-  background: linear-gradient(166deg, rgba(22, 36, 28, 0.98) 0%, rgba(15, 25, 20, 0.98) 100%) !important;
-  border: 1.5px solid rgba(245, 158, 11, 0.42) !important;
+  background: linear-gradient(160deg, rgba(22, 36, 28, 0.78) 0%, rgba(14, 24, 19, 0.70) 100%) !important;
+  backdrop-filter: blur(16px) saturate(155%) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(155%) !important;
+  border: 1.5px solid rgba(245, 158, 11, 0.36) !important;
   box-shadow:
     0 20px 45px -10px rgba(0, 0, 0, 0.65),
     0 4px 12px rgba(0, 0, 0, 0.35),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+    inset 0 1px 0 rgba(255, 255, 255, 0.10) !important;
   color: #fff8eb !important;
 }
 
@@ -1027,12 +1052,14 @@ body.dark-mode #landingPage #heroInlineSearchResults .search-result-item:hover {
 html.dark #landingPage .quran-hero-pill-outline,
 body.dark-theme #landingPage .quran-hero-pill-outline,
 body.dark-mode #landingPage .quran-hero-pill-outline {
-  background: rgba(20, 34, 26, 0.88) !important;
+  background: linear-gradient(160deg, rgba(22, 38, 29, 0.76) 0%, rgba(14, 24, 19, 0.68) 100%) !important;
+  backdrop-filter: blur(14px) saturate(155%) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(155%) !important;
   color: #fef3c7 !important;
-  border: 1.5px solid rgba(245, 158, 11, 0.38) !important;
+  border: 1px solid rgba(245, 158, 11, 0.34) !important;
   box-shadow:
     0 8px 20px -6px rgba(0, 0, 0, 0.5),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+    inset 0 1px 0 rgba(255, 255, 255, 0.09) !important;
 }
 
 html.dark #landingPage .quran-hero-pill-outline:hover,
@@ -1107,13 +1134,15 @@ body.dark-mode #landingFeaturedDualSection p {
 html.dark #announcementsSection #announcementActiveCard.landing-ann-card,
 body.dark-theme #announcementsSection #announcementActiveCard.landing-ann-card,
 body.dark-mode #announcementsSection #announcementActiveCard.landing-ann-card {
-  background: linear-gradient(166deg, rgba(20, 34, 26, 0.99) 0%, rgba(13, 23, 17, 0.98) 100%) !important;
-  border: 1px solid rgba(245, 158, 11, 0.36) !important;
+  background: linear-gradient(155deg, rgba(20, 34, 26, 0.76) 0%, rgba(12, 22, 17, 0.70) 100%) !important;
+  backdrop-filter: blur(18px) saturate(155%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(155%) !important;
+  border: 1px solid rgba(245, 158, 11, 0.32) !important;
   border-right: 4px solid #f59e0b !important;
   box-shadow:
     0 20px 46px -14px rgba(0, 0, 0, 0.75),
     0 6px 14px -4px rgba(0, 0, 0, 0.35),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+    inset 0 1px 0 rgba(255, 255, 255, 0.09) !important;
 }
 
 html.dark #announcementsSection #announcementActiveCard.landing-ann-card::before,
@@ -1252,9 +1281,11 @@ body.dark-mode #dreamsGatewaySection #dreamGatewayDesc {
 html.dark #landingPage footer.landing-footer,
 body.dark-theme #landingPage footer.landing-footer,
 body.dark-mode #landingPage footer.landing-footer {
-  background: rgba(13, 22, 17, 0.96) !important;
-  border-top: 1px solid rgba(245, 158, 11, 0.25) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
+  background: linear-gradient(180deg, rgba(15, 26, 20, 0.78) 0%, rgba(10, 19, 14, 0.74) 100%) !important;
+  backdrop-filter: blur(20px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(160%) !important;
+  border-top: 1px solid rgba(245, 158, 11, 0.24) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
   color: #cbd5e1 !important;
 }
 
@@ -1329,15 +1360,18 @@ body.dark-mode #landingPage footer.landing-footer p {
   }
 }
 
-/* Light mode unified look for both icon buttons */
+/* Light mode unified look for both icon buttons (Frosted Beige Glass) */
 html:not(.dark) #landingHeader #btnLandingThemeToggle.landing-nav-icon-btn,
 html:not(.dark) #landingHeader #btnDialectDropdown.landing-nav-icon-btn {
-  background: rgba(235, 219, 198, 0.92) !important;
-  border: 1px solid rgba(156, 120, 78, 0.38) !important;
+  background: linear-gradient(160deg, rgba(252, 246, 236, 0.78) 0%, rgba(240, 226, 204, 0.68) 100%) !important;
+  backdrop-filter: blur(12px) saturate(150%) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(150%) !important;
+  border: 1px solid rgba(255, 250, 240, 0.68) !important;
   color: #361c0c !important;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.7),
-    0 3px 8px -2px rgba(42, 24, 10, 0.14) !important;
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    inset 0 0 0 1px rgba(156, 120, 78, 0.18),
+    0 4px 10px -3px rgba(24, 48, 34, 0.16) !important;
 }
 
 /* Dark mode high-specificity styling for BOTH #btnDialectDropdown & #btnLandingThemeToggle */
@@ -1398,6 +1432,9 @@ body.dark-mode.in-landing {
   background: #0e1713 !important;
 }
 
+html.dark #landingPage,
+body.dark-theme #landingPage,
+body.dark-mode #landingPage,
 html.dark #landingPage main,
 body.dark-theme #landingPage main,
 body.dark-mode #landingPage main,

@@ -150,11 +150,14 @@
         gap: 6px;
         padding: 4px 8px;
         border-radius: 14px;
-        background: linear-gradient(166deg, rgba(250, 243, 232, 0.97) 0%, rgba(235, 221, 198, 0.96) 100%);
-        border: 1px solid rgba(156, 120, 78, 0.38);
+        background: linear-gradient(160deg, rgba(252, 246, 236, 0.78) 0%, rgba(240, 226, 204, 0.68) 100%);
+        backdrop-filter: blur(16px) saturate(155%);
+        -webkit-backdrop-filter: blur(16px) saturate(155%);
+        border: 1px solid rgba(255, 250, 240, 0.66);
         box-shadow:
-          0 8px 20px -8px rgba(42, 24, 10, 0.18),
-          inset 0 1px 0 rgba(255, 255, 255, 0.88);
+          0 8px 20px -8px rgba(24, 48, 34, 0.20),
+          inset 0 1px 0 rgba(255, 255, 255, 0.88),
+          inset 0 0 0 1px rgba(156, 120, 78, 0.18);
         max-width: 100%;
       }
       #publicFontControlBar.pfc-section-bar .pfc-pill {
@@ -174,11 +177,13 @@
       html.dark #publicFontControlBar .pfc-pill,
       body.dark-theme #publicFontControlBar .pfc-pill,
       body.dark-mode #publicFontControlBar .pfc-pill {
-        background: linear-gradient(166deg, rgba(22, 39, 29, 0.96) 0%, rgba(13, 24, 18, 0.97) 100%);
+        background: linear-gradient(160deg, rgba(22, 39, 29, 0.76) 0%, rgba(13, 24, 18, 0.68) 100%);
+        backdrop-filter: blur(16px) saturate(155%);
+        -webkit-backdrop-filter: blur(16px) saturate(155%);
         border-color: rgba(245, 158, 11, 0.36);
         box-shadow:
           0 10px 24px -8px rgba(0, 0, 0, 0.58),
-          inset 0 1px 0 rgba(255, 255, 255, 0.06);
+          inset 0 1px 0 rgba(255, 255, 255, 0.08);
       }
       #publicFontControlBar .pfc-label {
         display: inline-flex;

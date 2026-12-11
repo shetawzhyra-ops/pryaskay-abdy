@@ -66,9 +66,11 @@
         gap: 0.4rem 0.55rem;
         padding: 0.42rem 0.95rem;
         border-radius: 9999px;
-        background: rgba(247, 240, 228, 0.94) !important;
-        border: 1px solid rgba(156, 120, 78, 0.3) !important;
-        box-shadow: 0 3px 12px -4px rgba(54, 28, 12, 0.1) !important;
+        background: linear-gradient(160deg, rgba(252, 246, 236, 0.78) 0%, rgba(240, 226, 204, 0.68) 100%) !important;
+        backdrop-filter: blur(14px) saturate(150%) !important;
+        -webkit-backdrop-filter: blur(14px) saturate(150%) !important;
+        border: 1px solid rgba(255, 250, 240, 0.66) !important;
+        box-shadow: 0 6px 16px -6px rgba(24, 48, 34, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.85), inset 0 0 0 1px rgba(156, 120, 78, 0.18) !important;
         color: #54371f !important;
         font-size: 11.5px;
         line-height: 1.5;
@@ -78,9 +80,11 @@
       html.dark footer .pryaska-site-stats-pill,
       body.dark-theme footer .pryaska-site-stats-pill,
       html.dark .pryaska-site-stats-pill {
-        background: rgba(16, 29, 22, 0.95) !important;
+        background: linear-gradient(160deg, rgba(18, 33, 25, 0.76) 0%, rgba(12, 23, 17, 0.68) 100%) !important;
+        backdrop-filter: blur(14px) saturate(150%) !important;
+        -webkit-backdrop-filter: blur(14px) saturate(150%) !important;
         border: 1px solid rgba(245, 158, 11, 0.28) !important;
-        box-shadow: 0 4px 16px -6px rgba(0, 0, 0, 0.5) !important;
+        box-shadow: 0 4px 16px -6px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
         color: #cbd5e1 !important;
       }
       .pryaska-site-stats-pill .site-stat-eye {

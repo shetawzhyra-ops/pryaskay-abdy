@@ -1,11 +1,12 @@
 /**
  * ============================================================================
- * PRYASKAY ABDY — SEAMLESS GEOMETRIC, BOTANICAL & POUCH HERITAGE PATTERN
- * Uses true seamless vector asset `/images/pryaska-sage-pattern.svg` over the
- * signature Sufi Sage (#86b89c) backdrop without altering Dark Mode (#0e1713).
+ * PRYASKAY ABDY — FIXED STATIONARY BACKDROP & WARM BEIGE FROSTED GLASS (OUTER)
+ * Keeps the outer Sage/Pattern (Light) & Nocturnal (Dark) canvas stationary
+ * while outer cards, bars, and pills glide smoothly over it as frosted glass.
  * ============================================================================
  */
 
+/* Base fallback overscroll color */
 html:not(.dark),
 html:not(.dark) body,
 html.light-theme,
@@ -17,28 +18,76 @@ body.light-mode:not(.dark-theme):not(.dark-mode) {
   background-color: #86b89c !important;
 }
 
-html:not(.dark) body,
-body.light-theme:not(.dark-theme):not(.dark-mode),
-body.light-mode:not(.dark-theme):not(.dark-mode),
+/* Outer pages (Landing, Dreams, Poems, Articles, FAQ, Legal): transparent scroll shells over fixed canvas */
+html:not(.dark) body:not(.in-app),
+html.light-theme body:not(.in-app),
+html.light-mode body:not(.in-app),
 html:not(.dark) body.in-landing,
-html:not(.dark) #landingPage {
-  background-color: #86b89c !important;
-  background-image:
-    radial-gradient(ellipse 110% 70% at 50% 25%, rgba(255, 252, 240, 0.08) 0%, transparent 72%),
-    radial-gradient(ellipse 110% 75% at 50% 100%, rgba(24, 54, 38, 0.10) 0%, transparent 65%),
-    url('/images/pryaska-sage-pattern.svg?v=3') !important;
-  background-repeat: no-repeat, no-repeat, repeat !important;
-  background-position: center top, center bottom, center top !important;
-  background-size: 100% 100%, 100% 100%, 420px 420px !important;
-  background-attachment: scroll, scroll, scroll !important;
-}
-
-/* Prevent double-layering inside nested landing shells & inner workspace wrappers */
-html:not(.dark) #landingPage .landing-grid-pattern {
+html:not(.dark) #landingPage,
+html:not(.dark) body:not(.in-app) main,
+html.dark #landingPage,
+body.dark-theme #landingPage,
+body.dark-mode #landingPage {
   background-image: none !important;
-  opacity: 0 !important;
+  background-attachment: scroll !important;
 }
 
+html:not(.dark) body:not(.in-app) #landingPage,
+html:not(.dark) body:not(.in-app) main,
+html.dark body:not(.in-app) #landingPage,
+html.dark body:not(.in-app) main {
+  background: transparent !important;
+  background-color: transparent !important;
+}
+
+/* Fixed stationary backdrop layer (60fps smooth on iOS Safari, Android WebView & Desktop) */
+html:not(.dark) body:not(.in-app)::before,
+html.light-theme body:not(.in-app)::before,
+html.light-mode body:not(.in-app)::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-color: #86b89c;
+  background-image:
+    radial-gradient(ellipse 100% 62% at 50% 18%, rgba(255, 252, 240, 0.14) 0%, transparent 72%),
+    radial-gradient(ellipse 110% 72% at 50% 100%, rgba(24, 54, 38, 0.12) 0%, transparent 65%),
+    url('/images/pryaska-sage-pattern.svg?v=3');
+  background-repeat: no-repeat, no-repeat, repeat;
+  background-position: center top, center bottom, center top;
+  background-size: 100% 100%, 100% 100%, 420px 420px;
+  transform: translateZ(0);
+  will-change: transform;
+}
+
+html.dark body:not(.in-app)::before,
+body.dark-theme:not(.in-app)::before,
+body.dark-mode:not(.in-app)::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-color: #0e1713;
+  background-image:
+    radial-gradient(ellipse 85% 55% at 50% 10%, rgba(16, 185, 129, 0.12) 0%, transparent 68%),
+    radial-gradient(ellipse 90% 65% at 50% 100%, rgba(245, 158, 11, 0.06) 0%, transparent 65%);
+  background-repeat: no-repeat, no-repeat;
+  transform: translateZ(0);
+  will-change: transform;
+}
+
+/* Ensure outer content stacks cleanly above the fixed backdrop */
+body:not(.in-app) > main,
+body:not(.in-app) > footer,
+#landingPage > main,
+#landingPage > footer {
+  position: relative;
+  z-index: 10;
+}
+
+/* Keep inside-app chat stage clean */
 html:not(.dark) body.light-theme #mainApp,
 html:not(.dark) body.light-theme #classroomsLobbyView,
 html:not(.dark) body.light-theme #chatView,
@@ -49,14 +98,69 @@ html:not(.dark) main {
   background-image: none !important;
 }
 
-/* Smooth mobile rendering */
+/* Prevent double-layering inside nested landing shells */
+html:not(.dark) #landingPage .landing-grid-pattern {
+  background-image: none !important;
+  opacity: 0 !important;
+}
+
+/* Warm Beige Frosted Glass across outer section pages (/dreams, /poems, /articles, /faq, /privacy, /terms) */
+html:not(.dark) body:not(.in-app) :is(#dreamsHeader, #poemsHeader, #articlesHeader, #faqHeader) {
+  background: linear-gradient(180deg, rgba(248, 240, 228, 0.80) 0%, rgba(238, 224, 202, 0.72) 100%) !important;
+  backdrop-filter: blur(20px) saturate(165%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(165%) !important;
+  border-bottom: 1px solid rgba(255, 250, 240, 0.56) !important;
+  box-shadow:
+    inset 0 -1px 0 rgba(156, 120, 78, 0.18),
+    0 10px 28px -10px rgba(24, 48, 34, 0.18) !important;
+}
+
+html:not(.dark) body:not(.in-app) :is(#dreamsHeader, #poemsHeader, #articlesHeader, #faqHeader) :is(#btnBackToHome, #btnDialectDropdown, #dialectDropdownBtn, .pgs-trigger-btn) {
+  background: linear-gradient(160deg, rgba(252, 246, 236, 0.78) 0%, rgba(240, 226, 204, 0.68) 100%) !important;
+  backdrop-filter: blur(12px) saturate(150%) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(150%) !important;
+  border: 1px solid rgba(255, 250, 240, 0.68) !important;
+  box-shadow:
+    0 6px 14px -6px rgba(24, 48, 34, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    inset 0 0 0 1px rgba(156, 120, 78, 0.18) !important;
+}
+
+html:not(.dark) body:not(.in-app) :is(#dreamsHeroCard, .glass-card, .poem-card, .article-card, .fb-post-card, .faq-index-item, .legal-card) {
+  background: linear-gradient(155deg, rgba(250, 243, 231, 0.78) 0%, rgba(236, 221, 198, 0.68) 100%) !important;
+  backdrop-filter: blur(18px) saturate(155%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(155%) !important;
+  border: 1px solid rgba(255, 250, 240, 0.62) !important;
+  box-shadow:
+    0 18px 40px -12px rgba(24, 48, 34, 0.22),
+    0 6px 14px -4px rgba(42, 24, 10, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.82),
+    inset 0 0 0 1px rgba(156, 120, 78, 0.18) !important;
+}
+
+html:not(.dark) body:not(.in-app) main :is(input[type="text"], input[type="search"]) {
+  background: rgba(252, 247, 239, 0.78) !important;
+  backdrop-filter: blur(14px) saturate(145%) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(145%) !important;
+  border: 1px solid rgba(255, 250, 240, 0.68) !important;
+  box-shadow:
+    0 10px 24px -10px rgba(24, 48, 34, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    inset 0 0 0 1px rgba(156, 120, 78, 0.20) !important;
+}
+
+html:not(.dark) body:not(.in-app) > footer {
+  background: linear-gradient(180deg, rgba(246, 237, 222, 0.78) 0%, rgba(236, 221, 198, 0.74) 100%) !important;
+  backdrop-filter: blur(18px) saturate(155%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(155%) !important;
+  border-top: 1px solid rgba(255, 250, 240, 0.56) !important;
+}
+
+/* Smooth mobile pattern sizing */
 @media (max-width: 767px) {
-  html:not(.dark) body,
-  body.light-theme:not(.dark-theme):not(.dark-mode),
-  body.light-mode:not(.dark-theme):not(.dark-mode),
-  html:not(.dark) body.in-landing,
-  html:not(.dark) #landingPage {
-    background-size: 100% 100%, 100% 100%, 300px 300px !important;
-    background-attachment: scroll, scroll, scroll !important;
+  html:not(.dark) body:not(.in-app)::before,
+  html.light-theme body:not(.in-app)::before,
+  html.light-mode body:not(.in-app)::before {
+    background-size: 100% 100%, 100% 100%, 300px 300px;
   }
 }

@@ -1576,9 +1576,11 @@ html.dark body.dark-mode {
 }
 
 html.dark :is(#faqHeader, #poemsHeader, #articlesHeader, #dreamsHeader) {
-  background: rgba(12, 21, 16, 0.94) !important;
+  background: linear-gradient(180deg, rgba(16, 29, 22, 0.80) 0%, rgba(11, 21, 16, 0.72) 100%) !important;
+  backdrop-filter: blur(20px) saturate(165%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(165%) !important;
   border-bottom: 1px solid rgba(245, 158, 11, 0.24) !important;
-  box-shadow: 0 8px 24px -6px rgba(0, 0, 0, 0.55) !important;
+  box-shadow: 0 8px 24px -6px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
 }
 
 html.dark :is(#faqHeader, #poemsHeader, #articlesHeader, #dreamsHeader) .brand-title,
@@ -1598,10 +1600,12 @@ html.dark :is(#faqHeader, #poemsHeader, #articlesHeader, #dreamsHeader) :is(#btn
 }
 
 html.dark main :is(.glass-card, .faq-card, .poem-card, .article-card, .dream-post-card, .modal-content) {
-  background: linear-gradient(166deg, rgba(20, 34, 26, 0.97) 0%, rgba(12, 21, 16, 0.98) 100%) !important;
+  background: linear-gradient(155deg, rgba(20, 34, 26, 0.76) 0%, rgba(12, 21, 16, 0.70) 100%) !important;
+  backdrop-filter: blur(18px) saturate(155%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(155%) !important;
   border-color: rgba(245, 158, 11, 0.28) !important;
   color: #fff8eb !important;
-  box-shadow: 0 18px 42px -12px rgba(0, 0, 0, 0.55) !important;
+  box-shadow: 0 18px 42px -12px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
 }
 
 html.dark main :is(h1, h2, h3, h4, .faq-title, .poem-title, .article-title) {
@@ -1674,7 +1678,9 @@ html.dark #dreamAuthModal #dreamerProfessionInput {
 /* Subpages (/dreams, /poems, /faq, /articles): Inner Boxes, Hero, Badges & Footer */
 html.dark #dreamsHeroCard,
 html.dark main .glass-card {
-  background: linear-gradient(166deg, rgba(20, 34, 26, 0.97) 0%, rgba(12, 21, 16, 0.98) 100%) !important;
+  background: linear-gradient(155deg, rgba(20, 34, 26, 0.76) 0%, rgba(12, 21, 16, 0.70) 100%) !important;
+  backdrop-filter: blur(18px) saturate(155%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(155%) !important;
   border-color: rgba(245, 158, 11, 0.28) !important;
   color: #fff8eb !important;
 }

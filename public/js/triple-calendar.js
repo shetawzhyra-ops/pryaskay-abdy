@@ -255,20 +255,25 @@
         gap: 0.5rem;
         padding: 0.36rem 0.5rem 0.36rem 0.45rem;
         border-radius: 9999px;
-        background: linear-gradient(166deg, rgba(252, 248, 240, 0.96) 0%, rgba(239, 226, 204, 0.95) 100%);
-        border: 1px solid rgba(156, 120, 78, 0.36);
+        background: linear-gradient(160deg, rgba(251, 245, 234, 0.76) 0%, rgba(238, 224, 202, 0.66) 100%);
+        backdrop-filter: blur(16px) saturate(155%);
+        -webkit-backdrop-filter: blur(16px) saturate(155%);
+        border: 1px solid rgba(255, 250, 240, 0.65);
         box-shadow:
-          0 8px 20px -10px rgba(34, 22, 10, 0.18),
-          inset 0 1px 0 rgba(255, 255, 255, 0.88);
+          0 12px 28px -10px rgba(24, 48, 34, 0.20),
+          inset 0 1px 0 rgba(255, 255, 255, 0.86),
+          inset 0 0 0 1px rgba(156, 120, 78, 0.18);
         color: #361c0c;
         transition: all 0.2s ease;
       }
       html.dark .ptc-bar {
-        background: linear-gradient(166deg, rgba(18, 33, 25, 0.96) 0%, rgba(12, 23, 17, 0.97) 100%);
+        background: linear-gradient(160deg, rgba(18, 33, 25, 0.76) 0%, rgba(12, 23, 17, 0.68) 100%);
+        backdrop-filter: blur(16px) saturate(155%);
+        -webkit-backdrop-filter: blur(16px) saturate(155%);
         border-color: rgba(245, 158, 11, 0.30);
         box-shadow:
           0 10px 24px -12px rgba(0, 0, 0, 0.6),
-          inset 0 1px 0 rgba(255, 255, 255, 0.05);
+          inset 0 1px 0 rgba(255, 255, 255, 0.08);
         color: #f8fafc;
       }
       .ptc-top-row {
@@ -463,15 +468,22 @@
         margin-top: 0.55rem;
         padding: 0.9rem;
         border-radius: 22px;
-        background: linear-gradient(166deg, rgba(253, 250, 244, 0.99) 0%, rgba(242, 230, 211, 0.98) 100%);
-        border: 1px solid rgba(156, 120, 78, 0.38);
-        box-shadow: 0 20px 44px -14px rgba(34, 22, 10, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+        background: linear-gradient(155deg, rgba(251, 245, 234, 0.82) 0%, rgba(238, 224, 202, 0.74) 100%);
+        backdrop-filter: blur(20px) saturate(160%);
+        -webkit-backdrop-filter: blur(20px) saturate(160%);
+        border: 1px solid rgba(255, 250, 240, 0.65);
+        box-shadow:
+          0 20px 44px -14px rgba(24, 48, 34, 0.24),
+          inset 0 1px 0 rgba(255, 255, 255, 0.86),
+          inset 0 0 0 1px rgba(156, 120, 78, 0.18);
         color: #361c0c;
       }
       html.dark .ptc-panel {
-        background: linear-gradient(166deg, rgba(16, 30, 23, 0.98) 0%, rgba(11, 21, 16, 0.99) 100%);
+        background: linear-gradient(155deg, rgba(16, 30, 23, 0.80) 0%, rgba(11, 21, 16, 0.74) 100%);
+        backdrop-filter: blur(20px) saturate(160%);
+        -webkit-backdrop-filter: blur(20px) saturate(160%);
         border-color: rgba(245, 158, 11, 0.30);
-        box-shadow: 0 24px 48px -16px rgba(0, 0, 0, 0.65);
+        box-shadow: 0 24px 48px -16px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
         color: #f8fafc;
       }
       .ptc-tabs {
