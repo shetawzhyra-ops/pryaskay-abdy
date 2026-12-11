@@ -252,13 +252,13 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 0.5rem;
-        padding: 0.36rem 0.5rem 0.36rem 0.45rem;
+        gap: 0.45rem;
+        padding: 0.34rem 0.42rem;
         border-radius: 9999px;
-        background: linear-gradient(160deg, rgba(251, 245, 234, 0.76) 0%, rgba(238, 224, 202, 0.66) 100%);
+        background: linear-gradient(160deg, rgba(251, 245, 234, 0.78) 0%, rgba(238, 224, 202, 0.68) 100%);
         backdrop-filter: blur(16px) saturate(155%);
         -webkit-backdrop-filter: blur(16px) saturate(155%);
-        border: 1px solid rgba(255, 250, 240, 0.65);
+        border: 1px solid rgba(255, 250, 240, 0.66);
         box-shadow:
           0 12px 28px -10px rgba(24, 48, 34, 0.20),
           inset 0 1px 0 rgba(255, 255, 255, 0.86),
@@ -267,32 +267,20 @@
         transition: all 0.2s ease;
       }
       html.dark .ptc-bar {
-        background: linear-gradient(160deg, rgba(18, 33, 25, 0.76) 0%, rgba(12, 23, 17, 0.68) 100%);
+        background: linear-gradient(160deg, rgba(18, 33, 25, 0.78) 0%, rgba(12, 23, 17, 0.70) 100%);
         backdrop-filter: blur(16px) saturate(155%);
         -webkit-backdrop-filter: blur(16px) saturate(155%);
-        border-color: rgba(245, 158, 11, 0.30);
+        border-color: rgba(245, 158, 11, 0.32);
         box-shadow:
           0 10px 24px -12px rgba(0, 0, 0, 0.6),
           inset 0 1px 0 rgba(255, 255, 255, 0.08);
         color: #f8fafc;
       }
-      .ptc-top-row {
-        display: flex;
-        align-items: center;
-        gap: 0.45rem;
-        min-width: 0;
-      }
-      .ptc-sub-row {
-        display: flex;
-        align-items: center;
-        gap: 0.45rem;
-        min-width: 0;
-      }
       .ptc-weekday-pill {
         display: inline-flex;
         align-items: center;
-        gap: 0.3rem;
-        padding: 0.2rem 0.58rem;
+        gap: 0.28rem;
+        padding: 0.24rem 0.58rem;
         border-radius: 9999px;
         background: linear-gradient(135deg, #4d8565 0%, #3a6b4f 100%);
         color: #ffffff;
@@ -305,51 +293,131 @@
       html.dark .ptc-weekday-pill {
         background: linear-gradient(135deg, #10b981 0%, #059669 100%);
       }
-      .ptc-date-item {
+      .ptc-ticker-btn {
+        flex: 1;
+        min-width: 0;
         display: inline-flex;
         align-items: center;
-        gap: 0.28rem;
-        font-size: 0.74rem;
-        font-weight: 700;
-        color: #3b2210;
-        white-space: nowrap;
-        min-width: 0;
+        justify-content: center;
+        gap: 0.4rem;
+        padding: 0.16rem 0.4rem;
+        border-radius: 9999px;
+        border: 0;
+        background: transparent;
+        cursor: pointer;
+        color: inherit;
+        transition: background-color 0.2s ease;
+        overflow: hidden;
       }
-      html.dark .ptc-date-item {
-        color: #e2e8f0;
+      .ptc-ticker-btn:hover {
+        background: rgba(217, 119, 6, 0.08);
+      }
+      html.dark .ptc-ticker-btn:hover {
+        background: rgba(245, 158, 11, 0.10);
+      }
+      .ptc-ticker-stage {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.36rem;
+        min-width: 0;
+        white-space: nowrap;
+      }
+      .ptc-ticker-stage.is-animating {
+        animation: ptcTickerSlideIn 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      @keyframes ptcTickerSlideIn {
+        0% {
+          opacity: 0;
+          transform: translateY(6px);
+        }
+        100% {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .ptc-date-text {
+        font-size: 0.78rem;
+        font-weight: 800;
+        color: #361c0c;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      html.dark .ptc-date-text {
+        color: #fef3c7;
       }
       .ptc-date-tag {
-        font-size: 0.64rem;
+        font-size: 0.65rem;
         font-weight: 800;
         color: #85430e;
         background: rgba(217, 119, 6, 0.12);
-        border: 1px solid rgba(180, 83, 9, 0.22);
-        padding: 0.05rem 0.36rem;
+        border: 1px solid rgba(180, 83, 9, 0.24);
+        padding: 0.08rem 0.42rem;
         border-radius: 9999px;
         flex-shrink: 0;
         line-height: 1.35;
       }
+      .ptc-date-tag.is-hi {
+        color: #26543a;
+        background: rgba(77, 133, 101, 0.14);
+        border-color: rgba(58, 107, 79, 0.28);
+      }
+      .ptc-date-tag.is-gr {
+        color: #6b4423;
+        background: rgba(156, 120, 78, 0.14);
+        border-color: rgba(156, 120, 78, 0.28);
+      }
       html.dark .ptc-date-tag {
         color: #fde68a;
-        background: rgba(245, 158, 11, 0.14);
-        border-color: rgba(245, 158, 11, 0.28);
+        background: rgba(245, 158, 11, 0.16);
+        border-color: rgba(245, 158, 11, 0.30);
       }
-      .ptc-sep {
-        width: 1px;
-        height: 14px;
-        background: rgba(156, 120, 78, 0.28);
+      html.dark .ptc-date-tag.is-hi {
+        color: #6ee7b7;
+        background: rgba(16, 185, 129, 0.16);
+        border-color: rgba(16, 185, 129, 0.30);
+      }
+      html.dark .ptc-date-tag.is-gr {
+        color: #e2e8f0;
+        background: rgba(148, 163, 184, 0.16);
+        border-color: rgba(148, 163, 184, 0.28);
+      }
+      .ptc-ticker-dots {
+        display: none;
+        align-items: center;
+        gap: 3px;
         flex-shrink: 0;
       }
-      html.dark .ptc-sep {
-        background: rgba(245, 158, 11, 0.22);
+      .ptc-ticker-dot {
+        width: 4px;
+        height: 4px;
+        border-radius: 9999px;
+        background: rgba(156, 120, 78, 0.35);
+        transition: all 0.25s ease;
+      }
+      .ptc-ticker-dot.is-active {
+        width: 11px;
+        background: #b45309;
+      }
+      html.dark .ptc-ticker-dot {
+        background: rgba(245, 158, 11, 0.28);
+      }
+      html.dark .ptc-ticker-dot.is-active {
+        background: #fbbf24;
+      }
+      @media (min-width: 640px) {
+        .ptc-ticker-dots {
+          display: inline-flex;
+        }
       }
       .ptc-toggle-btn {
         display: inline-flex;
         align-items: center;
         gap: 0.28rem;
-        padding: 0.22rem 0.6rem;
+        padding: 0.24rem 0.62rem;
         border-radius: 9999px;
-        font-size: 0.7rem;
+        font-size: 0.72rem;
         font-weight: 800;
         border: 1px solid rgba(156, 120, 78, 0.36);
         background: rgba(255, 252, 246, 0.96);
@@ -376,90 +444,33 @@
         background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
         color: #0b1410;
       }
-      @media (min-width: 768px) {
-        .ptc-bar-dates {
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          gap: 0.5rem;
-          flex: 1;
-          min-width: 0;
-        }
-      }
-      @media (max-width: 767px) {
+      @media (max-width: 639px) {
         .ptc-bar {
-          flex-direction: column;
-          align-items: stretch;
-          gap: 0.32rem;
-          padding: 0.42rem 0.6rem;
-          border-radius: 16px;
-        }
-        .ptc-bar-dates {
-          display: flex;
-          flex-direction: column;
-          gap: 0.32rem;
-          width: 100%;
-        }
-        .ptc-top-row {
-          width: 100%;
-          justify-content: space-between;
-          gap: 0.35rem;
-        }
-        .ptc-top-left {
-          display: flex;
-          align-items: center;
-          gap: 0.35rem;
-          min-width: 0;
-          flex: 1;
-        }
-        .ptc-top-sep {
-          display: none;
-        }
-        .ptc-sub-row {
-          width: 100%;
-          justify-content: space-between;
-          padding-top: 0.28rem;
-          border-top: 1px solid rgba(156, 120, 78, 0.18);
-          gap: 0.35rem;
-        }
-        html.dark .ptc-sub-row {
-          border-top-color: rgba(245, 158, 11, 0.16);
-        }
-        .ptc-sub-row .ptc-sep {
-          height: 12px;
+          gap: 0.28rem;
+          padding: 0.28rem 0.34rem;
         }
         .ptc-weekday-pill {
-          font-size: 0.68rem;
-          padding: 0.16rem 0.5rem;
-        }
-        .ptc-date-item {
-          font-size: clamp(0.64rem, 2.8vw, 0.72rem);
+          font-size: 0.66rem;
+          padding: 0.2rem 0.46rem;
           gap: 0.22rem;
+        }
+        .ptc-ticker-btn {
+          padding: 0.12rem 0.2rem;
+        }
+        .ptc-ticker-stage {
+          gap: 0.28rem;
         }
         .ptc-date-tag {
-          font-size: 0.58rem;
-          padding: 0.03rem 0.3rem;
+          font-size: 0.6rem;
+          padding: 0.05rem 0.34rem;
+        }
+        .ptc-date-text {
+          font-size: clamp(0.66rem, 3vw, 0.76rem);
         }
         .ptc-toggle-btn {
-          font-size: 0.64rem;
-          padding: 0.16rem 0.48rem;
-          gap: 0.22rem;
-        }
-        .ptc-toggle-mobile-slot {
-          display: inline-flex;
-          flex-shrink: 0;
-        }
-        .ptc-toggle-desktop-slot {
-          display: none;
-        }
-      }
-      @media (min-width: 768px) {
-        .ptc-toggle-mobile-slot {
-          display: none;
-        }
-        .ptc-toggle-desktop-slot {
-          display: inline-flex;
-          flex-shrink: 0;
+          font-size: 0.65rem;
+          padding: 0.2rem 0.46rem;
+          gap: 0.2rem;
         }
       }
 
@@ -654,11 +665,57 @@
     document.head.appendChild(style);
   }
 
+  const TICKER_SEQUENCE = [
+    { key: 'hi', label: 'هجری', tagClass: 'is-hi' },
+    { key: 'ku', label: 'کوردی', tagClass: 'is-ku' },
+    { key: 'gr', label: 'زاینی', tagClass: 'is-gr' }
+  ];
+  const TICKER_INTERVAL_MS = 3000;
+
   let isExpanded = false;
   let activeMode = 'ku';
+  let tickerIndex = 0; // Starts at هجری -> کوردی -> زاینی every 3s
+  let tickerTimer = null;
+  let tickerPaused = false;
   let todayDate = getTodayLocalParts();
   let viewAnchor = todayDate;
   let selectedDate = todayDate;
+
+  function buildTickerInnerHtml(todayInfo) {
+    const item = TICKER_SEQUENCE[tickerIndex % TICKER_SEQUENCE.length];
+    const part = todayInfo[item.key];
+    return `
+      <span class="ptc-date-tag ${item.tagClass}">${item.label}</span>
+      <span class="ptc-date-text">${part ? part.formatted : ''}</span>
+    `;
+  }
+
+  function updateTickerDom(animate) {
+    const stage = document.getElementById('ptcTickerStage');
+    const host = document.getElementById(HOST_ID);
+    if (!stage || !host) return;
+    const todayInfo = getAllDates(todayDate);
+    stage.innerHTML = buildTickerInnerHtml(todayInfo);
+    if (animate) {
+      stage.classList.remove('is-animating');
+      void stage.offsetWidth; // trigger reflow for crisp transition
+      stage.classList.add('is-animating');
+    }
+    host.querySelectorAll('.ptc-ticker-dot').forEach((dot, idx) => {
+      dot.classList.toggle('is-active', idx === (tickerIndex % TICKER_SEQUENCE.length));
+    });
+  }
+
+  function startTickerLoop() {
+    if (tickerTimer) clearInterval(tickerTimer);
+    tickerTimer = setInterval(() => {
+      if (tickerPaused || document.hidden || document.documentElement.classList.contains('in-app-mode')) return;
+      const splash = document.getElementById('quranIntroSplash');
+      if (splash && getComputedStyle(splash).display !== 'none' && getComputedStyle(splash).opacity !== '0') return;
+      tickerIndex = (tickerIndex + 1) % TICKER_SEQUENCE.length;
+      updateTickerDom(true);
+    }, TICKER_INTERVAL_MS);
+  }
 
   function render() {
     const host = document.getElementById(HOST_ID);
@@ -743,35 +800,26 @@
     `;
 
     host.innerHTML = `
-      <div class="ptc-bar" aria-label="ڕۆژژمێری کوردی و هجری و زاینی">
-        <div class="ptc-bar-dates">
-          <div class="ptc-top-row">
-            <div class="ptc-top-left">
-              <span class="ptc-weekday-pill">
-                <i class="fa-regular fa-calendar-check text-[10px]"></i>
-                <span>${todayInfo.weekday}</span>
-              </span>
-              <div class="ptc-date-item">
-                <span class="ptc-date-tag">کوردی</span>
-                <span>${todayInfo.ku.formatted}</span>
-              </div>
-            </div>
-            <span class="ptc-toggle-mobile-slot">${toggleBtnMarkup}</span>
-          </div>
-          <span class="ptc-sep ptc-top-sep" aria-hidden="true"></span>
-          <div class="ptc-sub-row">
-            <div class="ptc-date-item">
-              <span class="ptc-date-tag">هجری</span>
-              <span>${todayInfo.hi.formatted}</span>
-            </div>
-            <span class="ptc-sep" aria-hidden="true"></span>
-            <div class="ptc-date-item">
-              <span class="ptc-date-tag">زاینی</span>
-              <span>${todayInfo.gr.formatted}</span>
-            </div>
-          </div>
-        </div>
-        <span class="ptc-toggle-desktop-slot">${toggleBtnMarkup}</span>
+      <div class="ptc-bar" aria-label="ڕۆژژمێری کۆچی و کوردی و زاینی">
+        <span class="ptc-weekday-pill">
+          <i class="fa-regular fa-calendar-check text-[10px]"></i>
+          <span>${todayInfo.weekday}</span>
+        </span>
+        <button
+          type="button"
+          data-ptc-cycle="1"
+          class="ptc-ticker-btn"
+          title="کلیک بکە بۆ گۆڕینی بەروار (هجری / کوردی / زاینی)"
+          aria-live="polite"
+        >
+          <span id="ptcTickerStage" class="ptc-ticker-stage">
+            ${buildTickerInnerHtml(todayInfo)}
+          </span>
+          <span class="ptc-ticker-dots" aria-hidden="true">
+            ${TICKER_SEQUENCE.map((_, idx) => `<span class="ptc-ticker-dot${idx === (tickerIndex % TICKER_SEQUENCE.length) ? ' is-active' : ''}"></span>`).join('')}
+          </span>
+        </button>
+        ${toggleBtnMarkup}
       </div>
       ${panelHtml}
     `;
@@ -782,7 +830,16 @@
     if (!host || host.dataset.ptcBound) return;
     host.dataset.ptcBound = '1';
 
+    host.addEventListener('mouseenter', () => { tickerPaused = true; });
+    host.addEventListener('mouseleave', () => { tickerPaused = false; });
+
     host.addEventListener('click', (e) => {
+      if (e.target.closest('[data-ptc-cycle]')) {
+        tickerIndex = (tickerIndex + 1) % TICKER_SEQUENCE.length;
+        updateTickerDom(true);
+        startTickerLoop();
+        return;
+      }
       if (e.target.closest('[data-ptc-toggle]')) {
         isExpanded = !isExpanded;
         render();
@@ -825,6 +882,7 @@
     if (!document.getElementById(HOST_ID)) return;
     render();
     bindEvents();
+    startTickerLoop();
     setInterval(() => {
       const fresh = getTodayLocalParts();
       if (!sameDay(fresh, todayDate)) {
