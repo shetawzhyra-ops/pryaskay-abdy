@@ -244,39 +244,58 @@
       #landingTripleCalendar {
         position: relative;
         z-index: 25;
+        max-width: 50rem;
+        margin-left: auto;
+        margin-right: auto;
       }
       .ptc-bar {
         display: flex;
-        flex-wrap: wrap;
         align-items: center;
-        justify-content: center;
-        gap: 0.45rem 0.75rem;
-        padding: 0.55rem 0.9rem;
-        border-radius: 18px;
-        background: linear-gradient(166deg, rgba(252, 248, 240, 0.96) 0%, rgba(240, 227, 206, 0.95) 100%);
+        justify-content: space-between;
+        gap: 0.5rem;
+        padding: 0.36rem 0.5rem 0.36rem 0.45rem;
+        border-radius: 9999px;
+        background: linear-gradient(166deg, rgba(252, 248, 240, 0.96) 0%, rgba(239, 226, 204, 0.95) 100%);
         border: 1px solid rgba(156, 120, 78, 0.36);
-        box-shadow: 0 10px 24px -10px rgba(34, 22, 10, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+        box-shadow:
+          0 8px 20px -10px rgba(34, 22, 10, 0.18),
+          inset 0 1px 0 rgba(255, 255, 255, 0.88);
         color: #361c0c;
         transition: all 0.2s ease;
       }
       html.dark .ptc-bar {
         background: linear-gradient(166deg, rgba(18, 33, 25, 0.96) 0%, rgba(12, 23, 17, 0.97) 100%);
-        border-color: rgba(245, 158, 11, 0.28);
-        box-shadow: 0 12px 26px -12px rgba(0, 0, 0, 0.55);
+        border-color: rgba(245, 158, 11, 0.30);
+        box-shadow:
+          0 10px 24px -12px rgba(0, 0, 0, 0.6),
+          inset 0 1px 0 rgba(255, 255, 255, 0.05);
         color: #f8fafc;
+      }
+      .ptc-top-row {
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+        min-width: 0;
+      }
+      .ptc-sub-row {
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+        min-width: 0;
       }
       .ptc-weekday-pill {
         display: inline-flex;
         align-items: center;
-        gap: 0.35rem;
-        padding: 0.22rem 0.65rem;
+        gap: 0.3rem;
+        padding: 0.2rem 0.58rem;
         border-radius: 9999px;
         background: linear-gradient(135deg, #4d8565 0%, #3a6b4f 100%);
         color: #ffffff;
-        font-size: 0.74rem;
+        font-size: 0.72rem;
         font-weight: 800;
         box-shadow: 0 3px 8px -3px rgba(58, 107, 79, 0.45);
         flex-shrink: 0;
+        line-height: 1.25;
       }
       html.dark .ptc-weekday-pill {
         background: linear-gradient(135deg, #10b981 0%, #059669 100%);
@@ -284,64 +303,56 @@
       .ptc-date-item {
         display: inline-flex;
         align-items: center;
-        gap: 0.35rem;
-        font-size: 0.78rem;
+        gap: 0.28rem;
+        font-size: 0.74rem;
         font-weight: 700;
         color: #3b2210;
         white-space: nowrap;
+        min-width: 0;
       }
       html.dark .ptc-date-item {
         color: #e2e8f0;
       }
       .ptc-date-tag {
-        font-size: 0.68rem;
+        font-size: 0.64rem;
         font-weight: 800;
         color: #85430e;
         background: rgba(217, 119, 6, 0.12);
         border: 1px solid rgba(180, 83, 9, 0.22);
-        padding: 0.08rem 0.42rem;
-        border-radius: 7px;
+        padding: 0.05rem 0.36rem;
+        border-radius: 9999px;
+        flex-shrink: 0;
+        line-height: 1.35;
       }
       html.dark .ptc-date-tag {
         color: #fde68a;
         background: rgba(245, 158, 11, 0.14);
-        border-color: rgba(245, 158, 11, 0.26);
+        border-color: rgba(245, 158, 11, 0.28);
       }
       .ptc-sep {
         width: 1px;
-        height: 15px;
+        height: 14px;
         background: rgba(156, 120, 78, 0.28);
         flex-shrink: 0;
       }
       html.dark .ptc-sep {
         background: rgba(245, 158, 11, 0.22);
       }
-      @media (max-width: 767px) {
-        .ptc-sep {
-          display: none;
-        }
-        .ptc-bar {
-          padding: 0.55rem 0.65rem;
-          gap: 0.4rem 0.6rem;
-        }
-        .ptc-date-item {
-          font-size: 0.74rem;
-        }
-      }
       .ptc-toggle-btn {
         display: inline-flex;
         align-items: center;
-        gap: 0.35rem;
-        padding: 0.24rem 0.65rem;
+        gap: 0.28rem;
+        padding: 0.22rem 0.6rem;
         border-radius: 9999px;
-        font-size: 0.72rem;
+        font-size: 0.7rem;
         font-weight: 800;
         border: 1px solid rgba(156, 120, 78, 0.36);
-        background: rgba(255, 252, 246, 0.94);
+        background: rgba(255, 252, 246, 0.96);
         color: #54371f;
         cursor: pointer;
         transition: all 0.16s ease;
         flex-shrink: 0;
+        box-shadow: 0 2px 6px -2px rgba(42, 24, 10, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.8);
       }
       .ptc-toggle-btn:hover,
       .ptc-toggle-btn.is-open {
@@ -351,13 +362,100 @@
       }
       html.dark .ptc-toggle-btn {
         background: rgba(23, 41, 32, 0.95);
-        border-color: rgba(245, 158, 11, 0.32);
+        border-color: rgba(245, 158, 11, 0.34);
         color: #fde68a;
+        box-shadow: none;
       }
       html.dark .ptc-toggle-btn:hover,
       html.dark .ptc-toggle-btn.is-open {
         background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
         color: #0b1410;
+      }
+      @media (min-width: 768px) {
+        .ptc-bar-dates {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 0.5rem;
+          flex: 1;
+          min-width: 0;
+        }
+      }
+      @media (max-width: 767px) {
+        .ptc-bar {
+          flex-direction: column;
+          align-items: stretch;
+          gap: 0.32rem;
+          padding: 0.42rem 0.6rem;
+          border-radius: 16px;
+        }
+        .ptc-bar-dates {
+          display: flex;
+          flex-direction: column;
+          gap: 0.32rem;
+          width: 100%;
+        }
+        .ptc-top-row {
+          width: 100%;
+          justify-content: space-between;
+          gap: 0.35rem;
+        }
+        .ptc-top-left {
+          display: flex;
+          align-items: center;
+          gap: 0.35rem;
+          min-width: 0;
+          flex: 1;
+        }
+        .ptc-top-sep {
+          display: none;
+        }
+        .ptc-sub-row {
+          width: 100%;
+          justify-content: space-between;
+          padding-top: 0.28rem;
+          border-top: 1px solid rgba(156, 120, 78, 0.18);
+          gap: 0.35rem;
+        }
+        html.dark .ptc-sub-row {
+          border-top-color: rgba(245, 158, 11, 0.16);
+        }
+        .ptc-sub-row .ptc-sep {
+          height: 12px;
+        }
+        .ptc-weekday-pill {
+          font-size: 0.68rem;
+          padding: 0.16rem 0.5rem;
+        }
+        .ptc-date-item {
+          font-size: clamp(0.64rem, 2.8vw, 0.72rem);
+          gap: 0.22rem;
+        }
+        .ptc-date-tag {
+          font-size: 0.58rem;
+          padding: 0.03rem 0.3rem;
+        }
+        .ptc-toggle-btn {
+          font-size: 0.64rem;
+          padding: 0.16rem 0.48rem;
+          gap: 0.22rem;
+        }
+        .ptc-toggle-mobile-slot {
+          display: inline-flex;
+          flex-shrink: 0;
+        }
+        .ptc-toggle-desktop-slot {
+          display: none;
+        }
+      }
+      @media (min-width: 768px) {
+        .ptc-toggle-mobile-slot {
+          display: none;
+        }
+        .ptc-toggle-desktop-slot {
+          display: inline-flex;
+          flex-shrink: 0;
+        }
       }
 
       /* Expandable Full Month Drawer */
@@ -624,31 +722,44 @@
       `;
     }
 
+    const toggleBtnMarkup = `
+      <button type="button" data-ptc-toggle="1" class="ptc-toggle-btn${isExpanded ? ' is-open' : ''}" aria-expanded="${isExpanded}">
+        <i class="fa-solid fa-calendar-days text-[10px]"></i>
+        <span>${isExpanded ? 'داخستن' : 'ڕۆژژمێر'}</span>
+        <i class="fa-solid fa-chevron-${isExpanded ? 'up' : 'down'} text-[8px]"></i>
+      </button>
+    `;
+
     host.innerHTML = `
       <div class="ptc-bar" aria-label="ڕۆژژمێری کوردی و هجری و زاینی">
-        <span class="ptc-weekday-pill">
-          <i class="fa-regular fa-calendar-check text-[11px]"></i>
-          <span>${todayInfo.weekday}</span>
-        </span>
-        <div class="ptc-date-item">
-          <span class="ptc-date-tag">کوردی</span>
-          <span>${todayInfo.ku.formatted}</span>
+        <div class="ptc-bar-dates">
+          <div class="ptc-top-row">
+            <div class="ptc-top-left">
+              <span class="ptc-weekday-pill">
+                <i class="fa-regular fa-calendar-check text-[10px]"></i>
+                <span>${todayInfo.weekday}</span>
+              </span>
+              <div class="ptc-date-item">
+                <span class="ptc-date-tag">کوردی</span>
+                <span>${todayInfo.ku.formatted}</span>
+              </div>
+            </div>
+            <span class="ptc-toggle-mobile-slot">${toggleBtnMarkup}</span>
+          </div>
+          <span class="ptc-sep ptc-top-sep" aria-hidden="true"></span>
+          <div class="ptc-sub-row">
+            <div class="ptc-date-item">
+              <span class="ptc-date-tag">هجری</span>
+              <span>${todayInfo.hi.formatted}</span>
+            </div>
+            <span class="ptc-sep" aria-hidden="true"></span>
+            <div class="ptc-date-item">
+              <span class="ptc-date-tag">زاینی</span>
+              <span>${todayInfo.gr.formatted}</span>
+            </div>
+          </div>
         </div>
-        <span class="ptc-sep" aria-hidden="true"></span>
-        <div class="ptc-date-item">
-          <span class="ptc-date-tag">هجری</span>
-          <span>${todayInfo.hi.formatted}</span>
-        </div>
-        <span class="ptc-sep" aria-hidden="true"></span>
-        <div class="ptc-date-item">
-          <span class="ptc-date-tag">زاینی</span>
-          <span>${todayInfo.gr.formatted}</span>
-        </div>
-        <button type="button" data-ptc-toggle="1" class="ptc-toggle-btn${isExpanded ? ' is-open' : ''}" aria-expanded="${isExpanded}">
-          <i class="fa-solid fa-calendar-days text-[11px]"></i>
-          <span>${isExpanded ? 'داخستن' : 'ڕۆژژمێر'}</span>
-          <i class="fa-solid fa-chevron-${isExpanded ? 'up' : 'down'} text-[9px]"></i>
-        </button>
+        <span class="ptc-toggle-desktop-slot">${toggleBtnMarkup}</span>
       </div>
       ${panelHtml}
     `;
