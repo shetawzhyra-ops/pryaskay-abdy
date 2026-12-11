@@ -571,7 +571,7 @@
       }
 
       return `
-        <article class="fb-post-card" data-post-id="${post.id}">
+        <article class="fb-post-card" data-post-id="${post.id}" data-view-entity="dream:${post.id}">
           <!-- Post Header -->
           <div class="p-4 sm:p-5 pb-3 flex items-center justify-between">
             <div class="flex items-center gap-3">
@@ -669,15 +669,26 @@
               </button>
             </div>
 
-            <button 
-              type="button" 
-              class="btn-share-post px-3.5 py-1.5 rounded-full bg-[#e4d4bd]/85 hover:bg-[#d9c4a6] border border-[#9c784e]/30 text-[#361c0c] font-bold transition-all active:scale-95 inline-flex items-center gap-1.5 cursor-pointer shadow-sm"
-              data-post-id="${post.id}"
-              data-post-title="${escapeHtml(post.title)}"
-            >
-              <i class="fa-solid fa-share-nodes text-[11px] text-[#b45309]"></i>
-              <span>${escapeHtml(d.btnShareText || 'هاوبەشکردن')}</span>
-            </button>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span
+                class="dream-views-pill px-3.5 py-1.5 rounded-full bg-[#fbf7f0]/90 border border-[#9c784e]/30 text-[#54371f] font-bold inline-flex items-center gap-1.5 shadow-sm"
+                title="ژمارەی بینەرانی ڕاستەقینە"
+              >
+                <i class="fa-regular fa-eye text-[11px] text-[#b45309]"></i>
+                <span data-view-count="dream:${post.id}" class="font-latin text-xs">${post.views || 0}</span>
+                <span>بینەر</span>
+              </span>
+
+              <button 
+                type="button" 
+                class="btn-share-post px-3.5 py-1.5 rounded-full bg-[#e4d4bd]/85 hover:bg-[#d9c4a6] border border-[#9c784e]/30 text-[#361c0c] font-bold transition-all active:scale-95 inline-flex items-center gap-1.5 cursor-pointer shadow-sm"
+                data-post-id="${post.id}"
+                data-post-title="${escapeHtml(post.title)}"
+              >
+                <i class="fa-solid fa-share-nodes text-[11px] text-[#b45309]"></i>
+                <span>${escapeHtml(d.btnShareText || 'هاوبەشکردن')}</span>
+              </button>
+            </div>
           </div>
         </article>
       `;

@@ -632,6 +632,7 @@ function initDb() {
   try { db.exec("ALTER TABLE poems ADD COLUMN views INTEGER NOT NULL DEFAULT 0"); } catch (e) {}
   try { db.exec("ALTER TABLE articles ADD COLUMN views INTEGER NOT NULL DEFAULT 0"); } catch (e) {}
   try { db.exec("ALTER TABLE faq_posts ADD COLUMN views INTEGER NOT NULL DEFAULT 0"); } catch (e) {}
+  try { db.exec("ALTER TABLE dream_posts ADD COLUMN views INTEGER NOT NULL DEFAULT 0"); } catch (e) {}
   try { db.exec("ALTER TABLE exam_questions ADD COLUMN correct_answer TEXT NOT NULL DEFAULT ''"); } catch (e) {}
   try {
     db.exec(`
@@ -4053,11 +4054,13 @@ const dreamPostsDb = {
       reactions_heart: 0,
       total_reactions: 0,
       user_reaction: null,
+      views: 0,
       created_at: now
     };
   },
   deleteDreamPost(id) {
     db.prepare('DELETE FROM dream_reactions WHERE post_id = ?').run(id);
+    db.prepare("DELETE FROM post_views WHERE entity_type = 'dream' AND entity_id = ?").run(id);
     return db.prepare('DELETE FROM dream_posts WHERE id = ?').run(id);
   },
   updateDreamPost(id, updates) {

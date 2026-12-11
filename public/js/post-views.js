@@ -4,6 +4,7 @@
  *   - /articles (پریاسکەی وتار -> 'article')
  *   - /poems    (پریاسکەی عەبدی -> 'poem')
  *   - /faq      (وەڵامی پرسیارە باوەکان -> 'faq')
+ *   - /dreams   (خەونە لێکدراوەکان -> 'dream')
  */
 (function () {
   'use strict';
@@ -14,7 +15,8 @@
   const FEED_CONFIG = [
     { feedId: 'articlesFeed', type: 'article' },
     { feedId: 'poemsFeed', type: 'poem' },
-    { feedId: 'faqFeed', type: 'faq' }
+    { feedId: 'faqFeed', type: 'faq' },
+    { feedId: 'dreamPostsFeed', type: 'dream' }
   ];
 
   const DWELL_MS = 650;
