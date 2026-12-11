@@ -1,7 +1,7 @@
 /**
  * ============================================================================
- * PRYASKAY ABDY — BOTANICAL & POUCH ORNAMENTAL PATTERN OVERLAY (SAGE LIGHT MODE)
- * Uses cleaned seamless asset `/images/pryaska-sage-pattern.webp` over the
+ * PRYASKAY ABDY — SEAMLESS GEOMETRIC, BOTANICAL & POUCH HERITAGE PATTERN
+ * Uses true seamless vector asset `/images/pryaska-sage-pattern.svg` over the
  * signature Sufi Sage (#86b89c) backdrop without altering Dark Mode (#0e1713).
  * ============================================================================
  */
@@ -24,12 +24,12 @@ html:not(.dark) body.in-landing,
 html:not(.dark) #landingPage {
   background-color: #86b89c !important;
   background-image:
-    radial-gradient(ellipse 88% 52% at 50% 6%, rgba(255, 252, 240, 0.14) 0%, transparent 64%),
-    radial-gradient(ellipse 100% 68% at 50% 100%, rgba(28, 56, 40, 0.13) 0%, transparent 60%),
-    url('/images/pryaska-sage-pattern.webp?v=2') !important;
+    radial-gradient(ellipse 110% 70% at 50% 25%, rgba(255, 252, 240, 0.08) 0%, transparent 72%),
+    radial-gradient(ellipse 110% 75% at 50% 100%, rgba(24, 54, 38, 0.10) 0%, transparent 65%),
+    url('/images/pryaska-sage-pattern.svg?v=3') !important;
   background-repeat: no-repeat, no-repeat, repeat !important;
   background-position: center top, center bottom, center top !important;
-  background-size: 100% 100%, 100% 100%, 880px auto !important;
+  background-size: 100% 100%, 100% 100%, 420px 420px !important;
   background-attachment: scroll, scroll, scroll !important;
 }
 
@@ -56,7 +56,7 @@ html:not(.dark) main {
   body.light-mode:not(.dark-theme):not(.dark-mode),
   html:not(.dark) body.in-landing,
   html:not(.dark) #landingPage {
-    background-size: 100% 100%, 100% 100%, 540px auto !important;
+    background-size: 100% 100%, 100% 100%, 300px 300px !important;
     background-attachment: scroll, scroll, scroll !important;
   }
 }

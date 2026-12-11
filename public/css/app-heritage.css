@@ -914,11 +914,22 @@ html:not(.dark) #mainApp #chatMessagesArea,
 #chatMessagesArea {
   background-color: #86b89c !important;
   background-image:
-    radial-gradient(ellipse 85% 55% at 50% 0%, rgba(255, 252, 240, 0.12) 0%, transparent 65%),
-    radial-gradient(ellipse 100% 70% at 50% 100%, rgba(28, 56, 40, 0.14) 0%, transparent 60%),
-    url('/images/pryaska-sage-pattern.webp?v=2') !important;
-  background-size: 100% 100%, 100% 100%, 880px auto !important;
+    radial-gradient(ellipse 110% 70% at 50% 25%, rgba(255, 252, 240, 0.08) 0%, transparent 72%),
+    radial-gradient(ellipse 110% 75% at 50% 100%, rgba(24, 54, 38, 0.10) 0%, transparent 65%),
+    url('/images/pryaska-sage-pattern.svg?v=3') !important;
+  background-size: 100% 100%, 100% 100%, 420px 420px !important;
   background-repeat: no-repeat, no-repeat, repeat !important;
+}
+
+@media (max-width: 767px) {
+  html:not(.dark) #mainApp #classroomChatStage,
+  html:not(.dark) #mainApp #messagesContainer,
+  html:not(.dark) #mainApp #chatMessagesArea,
+  #classroomChatStage,
+  #messagesContainer,
+  #chatMessagesArea {
+    background-size: 100% 100%, 100% 100%, 300px 300px !important;
+  }
 }
 
 /* Top Podium Ribbon & Mobile Active Room Badge inside Classroom Chat */
