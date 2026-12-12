@@ -1472,7 +1472,7 @@ body.light-theme #mainMenuDrawerPanel .overflow-y-auto button:not(#drawerCreateG
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="pryaska">
   <link rel="preload" href="/css/tailwind.built.css?v=2.0" as="style">
-  <link rel="preload" href="/css/style.min.css?v=116.0&t=1801900000" as="style">
+  <link rel="preload" href="/css/style.min.css?v=117.0&t=1802000000" as="style">
   <link rel="preload" href="/js/app.min.js?v=187.0&t=1801900000" as="script">
   <link rel="preload" href="/js/triple-calendar.min.js?v=3.2&t=1801900000" as="script">
   <script src="/js/public-font-scale.min.js?v=3.4&t=1801900000" defer></script>
@@ -1494,7 +1494,7 @@ body.light-theme #mainMenuDrawerPanel .overflow-y-auto button:not(#drawerCreateG
         .catch(function() { return null; });
     } catch (e) {}
   </script>
-<link rel="stylesheet" href="/css/style.min.css?v=116.0&t=1801900000">
+<link rel="stylesheet" href="/css/style.min.css?v=117.0&t=1802000000">
 <style>
 /* Pre-render instant visibility rules: prevent landing page from flashing on refresh */
 html.in-app-mode #landingPage,
@@ -1807,33 +1807,29 @@ background: rgba(56, 189, 248, 0.85);
   </div>
 <script>
     (function() {
+      // Check immediately if user has navigated to other sections during this session or is already inside app
       var splash = document.getElementById('quranIntroSplash');
-      var skipImmediately = document.documentElement.classList.contains('in-app-mode');
+      var hasVisitedSection = document.documentElement.classList.contains('in-app-mode');
       try {
-        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-          skipImmediately = true;
+        if (!hasVisitedSection) {
+          hasVisitedSection = sessionStorage.getItem('has_visited_section') === 'true';
         }
-        if (!skipImmediately && (sessionStorage.getItem('has_visited_section') === 'true' || sessionStorage.getItem('pryaska_intro_seen') === '1')) {
-          skipImmediately = true;
-        }
-        if (!skipImmediately && document.referrer) {
+        if (!hasVisitedSection && document.referrer) {
           var refUrl = new URL(document.referrer);
           if (refUrl.origin === window.location.origin && refUrl.pathname !== '/' && refUrl.pathname !== '') {
-            skipImmediately = true;
+            hasVisitedSection = true;
             sessionStorage.setItem('has_visited_section', 'true');
           }
         }
       } catch (e) {}
 
-      if (skipImmediately) {
+      if (hasVisitedSection) {
         if (splash) {
           splash.style.display = 'none';
           splash.remove();
         }
         return;
       }
-
-      try { sessionStorage.setItem('pryaska_intro_seen', '1'); } catch (e) {}
 
       // Track whenever user clicks any link to another section or page
       document.addEventListener('click', function(e) {
@@ -1857,6 +1853,7 @@ background: rgba(56, 189, 248, 0.85);
         var skipBtn = document.getElementById('skipQuranIntro');
         
         var ayahText = 'هَٰذَا تَأْوِيلُ رُؤْيَايَ مِن قَبْلُ قَدْ جَعَلَهَا رَبِّي حَقًّا ۖ';
+        // Match base character plus combining marks (harakat/diacritics)
         var regex = /.[ً-ٰٟۖ-ۭ]*/gu;
         var clusters = ayahText.match(regex) || ayahText.split('');
         
@@ -1878,11 +1875,13 @@ background: rgba(56, 189, 248, 0.85);
             } catch (e) {
               splash.style.display = 'none';
             }
-          }, 420);
+          }, 950);
         }
         
-        splash.addEventListener('click', function() { dismiss(); });
-        splash.addEventListener('touchstart', function() { dismiss(); }, { passive: true });
+        // Skip on click anywhere
+        splash.addEventListener('click', function() {
+          dismiss();
+        });
         
         if (skipBtn) {
           skipBtn.addEventListener('click', function(e) {
@@ -1891,6 +1890,7 @@ background: rgba(56, 189, 248, 0.85);
           });
         }
         
+        // Skip on key press
         window.addEventListener('keydown', function onKey(e) {
           if (e.key === 'Escape' || e.key === ' ' || e.key === 'Enter') {
             dismiss();
@@ -1898,7 +1898,7 @@ background: rgba(56, 189, 248, 0.85);
           }
         });
         
-        // Crisp 1st-visit typewriter animation (~1.9s total instead of ~6s)
+        // Begin typewriter animation
         setTimeout(function() {
           function typeNext() {
             if (isDismissed) return;
@@ -1906,25 +1906,34 @@ background: rgba(56, 189, 248, 0.85);
               textEl.textContent += clusters[currentIndex];
               currentIndex++;
               var isSpace = clusters[currentIndex - 1] === ' ';
-              typeTimer = setTimeout(typeNext, isSpace ? 12 : 20);
+              var delay = isSpace ? 35 : 55;
+              typeTimer = setTimeout(typeNext, delay);
             } else {
+              // Typing complete
               if (cursorEl) cursorEl.style.display = 'none';
               if (bracketEnd) {
                 bracketEnd.classList.remove('opacity-0');
                 bracketEnd.classList.add('opacity-100');
               }
+              
+              // Reveal Surah & Ayah badge smoothly
               setTimeout(function() {
                 if (isDismissed) return;
                 if (metaEl) {
                   metaEl.classList.remove('opacity-0', 'translate-y-3');
                   metaEl.classList.add('opacity-100', 'translate-y-0');
                 }
-                autoDismissTimer = setTimeout(dismiss, 900);
-              }, 120);
+                
+                // Allow user 2.2 seconds to read before auto-fading
+                autoDismissTimer = setTimeout(function() {
+                  dismiss();
+                }, 2200);
+              }, 300);
             }
           }
+          
           typeNext();
-        }, 80);
+        }, 350);
       }
       
       if (document.readyState === 'loading') {
