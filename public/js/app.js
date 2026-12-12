@@ -418,8 +418,6 @@ window.addEventListener('DOMContentLoaded', async () => {
   initAppFontSize();
   initChatFontScale();
   initDrawerSettingsState();
-  fetchDreamAvailability();
-  loadLandingPoems();
   checkAzadPoemPrivilege();
   if (typeof initAuthLanguageNotice === 'function') {
     initAuthLanguageNotice();
@@ -26094,6 +26092,7 @@ function showLandingPage() {
   selectLandingDialect(currentLandingDialect);
   loadSections();
   loadAnnouncements();
+  fetchDreamAvailability();
   updateLandingAdminState();
   updateLandingLoginButton();
 

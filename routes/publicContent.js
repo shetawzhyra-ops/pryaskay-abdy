@@ -1,5 +1,6 @@
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 const jwt = require('jsonwebtoken');
 
 function escapeHtmlAttr(str) {
@@ -315,38 +316,67 @@ function registerPublicPlatformRoutes(app, { db, dbPath, jwtSecret, searchEngine
     return JSON.stringify(graph).replace(/<\//g, '<\\/');
   }
 
+  const htmlSeoCache = new Map();
+
+  function buildRenderedHtml(filePath, req, pageKey) {
+    let html = fs.readFileSync(filePath, 'utf8');
+    const meta = buildSeoMeta(req, pageKey);
+    const seoBlock = [
+      `  <link rel="canonical" href="${escapeHtmlAttr(meta.url)}">`,
+      `  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">`,
+      `  <meta name="author" content="ئازاد عەبدی — پریاسکەی عەبدی">`,
+      `  <meta name="keywords" content="${escapeHtmlAttr(meta.keywords)}">`,
+      `  <meta name="description" content="${escapeHtmlAttr(meta.description)}">`,
+      `  <meta property="og:locale" content="ckb_IQ">`,
+      `  <meta property="og:site_name" content="پریاسکەی عەبدی">`,
+      `  <meta property="og:type" content="${req.query && req.query.id ? 'article' : 'website'}">`,
+      `  <meta property="og:title" content="${escapeHtmlAttr(meta.title)}">`,
+      `  <meta property="og:description" content="${escapeHtmlAttr(meta.description)}">`,
+      `  <meta property="og:image" content="${escapeHtmlAttr(meta.image)}">`,
+      `  <meta property="og:url" content="${escapeHtmlAttr(meta.url)}">`,
+      `  <meta name="twitter:card" content="summary_large_image">`,
+      `  <meta name="twitter:title" content="${escapeHtmlAttr(meta.title)}">`,
+      `  <meta name="twitter:description" content="${escapeHtmlAttr(meta.description)}">`,
+      `  <meta name="twitter:image" content="${escapeHtmlAttr(meta.image)}">`,
+      `  <script type="application/ld+json">${buildJsonLd(meta)}</script>`
+    ].join('\n');
+
+    html = html.replace(/<title>[^<]*<\/title>/i, `<title>${escapeHtmlAttr(meta.title)}</title>`);
+    if (!html.includes('property="og:title"')) {
+      html = html.replace('</head>', `${seoBlock}\n</head>`);
+    }
+    const etag = `"seo-${crypto.createHash('sha1').update(html).digest('hex').slice(0, 16)}"`;
+    return { html, etag };
+  }
+
   function serveHtmlWithSeo(req, res, filename, pageKey) {
-    res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+    res.setHeader('Cache-Control', 'no-cache, must-revalidate');
     const filePath = path.join(publicDir, filename);
     try {
-      let html = fs.readFileSync(filePath, 'utf8');
-      const meta = buildSeoMeta(req, pageKey);
-      const seoBlock = [
-        `  <link rel="canonical" href="${escapeHtmlAttr(meta.url)}">`,
-        `  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">`,
-        `  <meta name="author" content="ئازاد عەبدی — پریاسکەی عەبدی">`,
-        `  <meta name="keywords" content="${escapeHtmlAttr(meta.keywords)}">`,
-        `  <meta name="description" content="${escapeHtmlAttr(meta.description)}">`,
-        `  <meta property="og:locale" content="ckb_IQ">`,
-        `  <meta property="og:site_name" content="پریاسکەی عەبدی">`,
-        `  <meta property="og:type" content="${req.query.id ? 'article' : 'website'}">`,
-        `  <meta property="og:title" content="${escapeHtmlAttr(meta.title)}">`,
-        `  <meta property="og:description" content="${escapeHtmlAttr(meta.description)}">`,
-        `  <meta property="og:image" content="${escapeHtmlAttr(meta.image)}">`,
-        `  <meta property="og:url" content="${escapeHtmlAttr(meta.url)}">`,
-        `  <meta name="twitter:card" content="summary_large_image">`,
-        `  <meta name="twitter:title" content="${escapeHtmlAttr(meta.title)}">`,
-        `  <meta name="twitter:description" content="${escapeHtmlAttr(meta.description)}">`,
-        `  <meta name="twitter:image" content="${escapeHtmlAttr(meta.image)}">`,
-        `  <script type="application/ld+json">${buildJsonLd(meta)}</script>`
-      ].join('\n');
+      const hasItemQuery = Boolean(req.query && req.query.id);
+      let entry = null;
 
-      html = html.replace(/<title>[^<]*<\/title>/i, `<title>${escapeHtmlAttr(meta.title)}</title>`);
-      if (!html.includes('property="og:title"')) {
-        html = html.replace('</head>', `${seoBlock}\n</head>`);
+      if (!hasItemQuery) {
+        const stat = fs.statSync(filePath);
+        const cached = htmlSeoCache.get(pageKey);
+        if (cached && cached.mtimeMs === stat.mtimeMs) {
+          entry = cached;
+        } else {
+          const built = buildRenderedHtml(filePath, req, pageKey);
+          entry = { html: built.html, etag: built.etag, mtimeMs: stat.mtimeMs };
+          htmlSeoCache.set(pageKey, entry);
+        }
+      } else {
+        entry = buildRenderedHtml(filePath, req, pageKey);
+      }
+
+      res.setHeader('ETag', entry.etag);
+      const ifNoneMatch = req.headers['if-none-match'];
+      if (ifNoneMatch && ifNoneMatch === entry.etag) {
+        return res.status(304).end();
       }
       res.setHeader('Content-Type', 'text/html; charset=utf-8');
-      return res.send(html);
+      return res.send(entry.html);
     } catch (err) {
       return res.sendFile(filePath);
     }

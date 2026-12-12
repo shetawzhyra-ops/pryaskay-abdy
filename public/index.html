@@ -3,108 +3,36 @@
 <head>
 <meta charset="UTF-8">
 <script>
-
-
-
-
-
-
-
-    (function() {
-
-
-
-
-
-
-
+  (function() {
+    try {
+      var token = localStorage.getItem('seereen_token') || localStorage.getItem('ferga_token');
+      var view = localStorage.getItem('ferga_view');
+      if (token || view === 'app') {
+        document.documentElement.classList.add('in-app-mode');
+      }
+      var savedScale = parseFloat(localStorage.getItem('pryaska_public_font_scale'));
+      if (isFinite(savedScale) && savedScale >= 0.8 && savedScale <= 1.4 && Math.abs(savedScale - 1) > 0.01) {
+        document.documentElement.style.setProperty('--pryaska-public-scale', String(savedScale));
+        document.documentElement.setAttribute('data-public-font-scaled', '1');
+      }
+      var savedTheme = 'light';
       try {
-
-
-
-
-
-
-
-        var token = localStorage.getItem('seereen_token') || localStorage.getItem('ferga_token');
-
-
-
-
-
-
-
-        var view = localStorage.getItem('ferga_view');
-
-
-
-
-
-
-
-        if (token || view === 'app') {
-
-
-
-
-
-
-
-          document.documentElement.classList.add('in-app-mode');
-
-
-
-
-
-
-
-        }
-
-
-
-
-
-
-
-        var savedTheme = 'light';
-        try {
-          savedTheme = localStorage.getItem('seereen_theme') || (localStorage.getItem('ferga_light_mode') === '0' ? 'dark' : 'light');
-        } catch(e) {}
-        if (savedTheme === 'dark') {
-          document.documentElement.classList.add('dark', 'dark-theme', 'dark-mode');
-          document.documentElement.classList.remove('light-theme', 'light-mode');
-        } else {
-          document.documentElement.classList.add('light-theme', 'light-mode');
-          document.documentElement.classList.remove('dark', 'dark-theme', 'dark-mode');
-        }
-        var themeMetaInit = document.querySelector('meta[name="theme-color"]');
-        if (themeMetaInit) {
-          themeMetaInit.setAttribute('content', savedTheme === 'dark' ? '#0e1712' : '#ede0cc');
-        }
-
-
-
-
-
-
-
+        savedTheme = localStorage.getItem('seereen_theme') || (localStorage.getItem('ferga_light_mode') === '0' ? 'dark' : 'light');
       } catch(e) {}
-
-
-
-
-
-
-
-    })();
-
-
-
-
-
-
-
-  </script>
+      if (savedTheme === 'dark') {
+        document.documentElement.classList.add('dark', 'dark-theme', 'dark-mode');
+        document.documentElement.classList.remove('light-theme', 'light-mode');
+      } else {
+        document.documentElement.classList.add('light-theme', 'light-mode');
+        document.documentElement.classList.remove('dark', 'dark-theme', 'dark-mode');
+      }
+      var themeMetaInit = document.querySelector('meta[name="theme-color"]');
+      if (themeMetaInit) {
+        themeMetaInit.setAttribute('content', savedTheme === 'dark' ? '#0e1712' : '#ede0cc');
+      }
+    } catch(e) {}
+  })();
+</script>
 <style id="permanentSufiSageStyle">
 :root {
 --bg-sufi-sage: #86b89c;
@@ -1543,7 +1471,11 @@ body.light-theme #mainMenuDrawerPanel .overflow-y-auto button:not(#drawerCreateG
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="pryaska">
-  <script src="/js/public-font-scale.js?v=3.3&t=1800900000"></script>
+  <link rel="preload" href="/css/tailwind.built.css?v=2.0" as="style">
+  <link rel="preload" href="/css/style.min.css?v=116.0&t=1801900000" as="style">
+  <link rel="preload" href="/js/app.min.js?v=187.0&t=1801900000" as="script">
+  <link rel="preload" href="/js/triple-calendar.min.js?v=3.2&t=1801900000" as="script">
+  <script src="/js/public-font-scale.min.js?v=3.4&t=1801900000" defer></script>
 <!-- Tailwind CSS -->
 <link rel="stylesheet" href="/css/tailwind.built.css?v=2.0">
 <!-- FontAwesome Icons (Non-blocking) -->
@@ -1562,11 +1494,12 @@ body.light-theme #mainMenuDrawerPanel .overflow-y-auto button:not(#drawerCreateG
         .catch(function() { return null; });
     } catch (e) {}
   </script>
-<link rel="stylesheet" href="/css/style.css?v=115.0&t=1800500000">
+<link rel="stylesheet" href="/css/style.min.css?v=116.0&t=1801900000">
 <style>
 /* Pre-render instant visibility rules: prevent landing page from flashing on refresh */
 html.in-app-mode #landingPage,
-html.in-app-mode body.in-landing #landingPage {
+html.in-app-mode body.in-landing #landingPage,
+html.in-app-mode #quranIntroSplash {
 display: none !important;
 }
 html.in-app-mode #mainApp,
@@ -1821,13 +1754,13 @@ background: rgba(56, 189, 248, 0.85);
 }
 </style>
 <!-- Experimental Modern Heritage Landing Style (Non-color-changing, clean revertable) -->
-  <link id="landingHeritageTestCss" rel="stylesheet" href="/css/landing-heritage-test.css?v=28.0&t=1801300000">
+  <link id="landingHeritageTestCss" rel="stylesheet" href="/css/landing-heritage-test.min.css?v=29.0&t=1801900000">
   <!-- Inside Application Modern Heritage / Manuscript Luxe Style -->
-  <link id="appHeritageCss" rel="stylesheet" href="/css/app-heritage.css?v=35.0&t=1800700000">
+  <link id="appHeritageCss" rel="stylesheet" href="/css/app-heritage.min.css?v=36.0&t=1801900000">
   <!-- Botanical & Pouch Ornamental Overlay for Sage Light Mode -->
   <link rel="stylesheet" href="/css/sage-pattern.css?v=4.1&t=1801000000">
   <!-- Inside Application Nocturnal Emerald-Obsidian Dark Mode -->
-  <link id="appDarkThemeCss" rel="stylesheet" href="/css/app-dark-theme.css?v=29.1&t=1801000000">
+  <link id="appDarkThemeCss" rel="stylesheet" href="/css/app-dark-theme.min.css?v=30.0&t=1801900000">
 </head>
 <body class="light-theme light-mode bg-slate-950 text-slate-100 min-h-screen flex flex-col antialiased selection:bg-amber-400 selection:text-slate-950 in-landing">
 <!-- ================= QURANIC AYAH INTRO SPLASH ================= -->
@@ -1844,7 +1777,7 @@ background: rgba(56, 189, 248, 0.85);
     <div class="quran-card animate-quran-card">
       <!-- Brand Logo Top (پریاسکەی عەبدی) -->
       <div class="quran-arch-ornament flex justify-center items-center">
-        <img src="/images/pryaska_icon.png?v=6" alt="پریاسکەی عەبدی" class="h-16 sm:h-20 w-auto object-contain mx-auto drop-shadow-[0_0_12px_rgba(212,175,55,0.4)] transition-transform duration-300 hover:scale-105">
+        <img src="/images/pryaska_icon.webp?v=6" decoding="async" alt="پریاسکەی عەبدی" class="h-16 sm:h-20 w-auto object-contain mx-auto drop-shadow-[0_0_12px_rgba(212,175,55,0.4)] transition-transform duration-300 hover:scale-105">
       </div>
 <!-- Bismillah -->
       <div class="quran-bismillah">
@@ -1874,27 +1807,33 @@ background: rgba(56, 189, 248, 0.85);
   </div>
 <script>
     (function() {
-      // Check immediately if user has navigated to other sections during this session
       var splash = document.getElementById('quranIntroSplash');
-      var hasVisitedSection = false;
+      var skipImmediately = document.documentElement.classList.contains('in-app-mode');
       try {
-        hasVisitedSection = sessionStorage.getItem('has_visited_section') === 'true';
-        if (!hasVisitedSection && document.referrer) {
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          skipImmediately = true;
+        }
+        if (!skipImmediately && (sessionStorage.getItem('has_visited_section') === 'true' || sessionStorage.getItem('pryaska_intro_seen') === '1')) {
+          skipImmediately = true;
+        }
+        if (!skipImmediately && document.referrer) {
           var refUrl = new URL(document.referrer);
           if (refUrl.origin === window.location.origin && refUrl.pathname !== '/' && refUrl.pathname !== '') {
-            hasVisitedSection = true;
+            skipImmediately = true;
             sessionStorage.setItem('has_visited_section', 'true');
           }
         }
       } catch (e) {}
 
-      if (hasVisitedSection) {
+      if (skipImmediately) {
         if (splash) {
           splash.style.display = 'none';
           splash.remove();
         }
         return;
       }
+
+      try { sessionStorage.setItem('pryaska_intro_seen', '1'); } catch (e) {}
 
       // Track whenever user clicks any link to another section or page
       document.addEventListener('click', function(e) {
@@ -1918,7 +1857,6 @@ background: rgba(56, 189, 248, 0.85);
         var skipBtn = document.getElementById('skipQuranIntro');
         
         var ayahText = 'هَٰذَا تَأْوِيلُ رُؤْيَايَ مِن قَبْلُ قَدْ جَعَلَهَا رَبِّي حَقًّا ۖ';
-        // Match base character plus combining marks (harakat/diacritics)
         var regex = /.[ً-ٰٟۖ-ۭ]*/gu;
         var clusters = ayahText.match(regex) || ayahText.split('');
         
@@ -1940,13 +1878,11 @@ background: rgba(56, 189, 248, 0.85);
             } catch (e) {
               splash.style.display = 'none';
             }
-          }, 950);
+          }, 420);
         }
         
-        // Skip on click anywhere
-        splash.addEventListener('click', function(e) {
-          dismiss();
-        });
+        splash.addEventListener('click', function() { dismiss(); });
+        splash.addEventListener('touchstart', function() { dismiss(); }, { passive: true });
         
         if (skipBtn) {
           skipBtn.addEventListener('click', function(e) {
@@ -1955,7 +1891,6 @@ background: rgba(56, 189, 248, 0.85);
           });
         }
         
-        // Skip on key press
         window.addEventListener('keydown', function onKey(e) {
           if (e.key === 'Escape' || e.key === ' ' || e.key === 'Enter') {
             dismiss();
@@ -1963,7 +1898,7 @@ background: rgba(56, 189, 248, 0.85);
           }
         });
         
-        // Begin typewriter animation
+        // Crisp 1st-visit typewriter animation (~1.9s total instead of ~6s)
         setTimeout(function() {
           function typeNext() {
             if (isDismissed) return;
@@ -1971,34 +1906,25 @@ background: rgba(56, 189, 248, 0.85);
               textEl.textContent += clusters[currentIndex];
               currentIndex++;
               var isSpace = clusters[currentIndex - 1] === ' ';
-              var delay = isSpace ? 35 : 55;
-              typeTimer = setTimeout(typeNext, delay);
+              typeTimer = setTimeout(typeNext, isSpace ? 12 : 20);
             } else {
-              // Typing complete
               if (cursorEl) cursorEl.style.display = 'none';
               if (bracketEnd) {
                 bracketEnd.classList.remove('opacity-0');
                 bracketEnd.classList.add('opacity-100');
               }
-              
-              // Reveal Surah & Ayah badge smoothly
               setTimeout(function() {
                 if (isDismissed) return;
                 if (metaEl) {
                   metaEl.classList.remove('opacity-0', 'translate-y-3');
                   metaEl.classList.add('opacity-100', 'translate-y-0');
                 }
-                
-                // Allow user 2.2 seconds to read before auto-fading
-                autoDismissTimer = setTimeout(function() {
-                  dismiss();
-                }, 2200);
-              }, 300);
+                autoDismissTimer = setTimeout(dismiss, 900);
+              }, 120);
             }
           }
-          
           typeNext();
-        }, 350);
+        }, 80);
       }
       
       if (document.readyState === 'loading') {
@@ -2023,7 +1949,7 @@ background: rgba(56, 189, 248, 0.85);
 <!-- Right in RTL: Academy Emblem & Brand Word -->
 <button type="button" onclick="showLogoPopupAnimation(this)" class="logo-brand-container relative flex items-center gap-2.5 sm:gap-3 select-none group cursor-pointer active:scale-95 transition-transform bg-transparent border-0 p-0 text-right focus:outline-none" title="کلیک بکە بۆ گەورەکردنی لۆگۆ">
 <div class="logo-box landing-emblem-box relative z-20 w-10 h-10 sm:w-11 sm:h-11 rounded-2xl flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:scale-105 overflow-hidden p-0.5">
-<img src="/images/logo.jpg?v=1796050000" alt="پریاسکەی ئازادی موعەبیر" class="w-full h-full object-cover rounded-[14px]">
+<img src="/images/logo.webp?v=1796050000" decoding="async" fetchpriority="high" alt="پریاسکەی ئازادی موعەبیر" class="w-full h-full object-cover rounded-[14px]">
 <span class="logo-mini-shimmer" aria-hidden="true"></span>
 </div>
 <div class="logo-text-wrapper relative z-10 flex items-center">
@@ -2581,7 +2507,7 @@ Change language here • تغيير لغة الموقع من هنا
 <div class="text-center mb-6">
 <div class="relative inline-block mb-3">
 <div class="absolute -inset-1.5 bg-gradient-to-tr from-amber-400 via-sky-400 to-amber-300 rounded-3xl blur-md opacity-75"></div>
-<img src="/images/logo.jpg?v=1796050000" alt="پریاسکەی عەبدی" class="relative w-24 h-24 rounded-3xl object-cover shadow-2xl border-2 border-amber-200/80 mx-auto">
+<img src="/images/logo.webp?v=1796050000" loading="lazy" decoding="async" alt="پریاسکەی عەبدی" class="relative w-24 h-24 rounded-3xl object-cover shadow-2xl border-2 border-amber-200/80 mx-auto">
 </div>
 <h1 class="text-2xl md:text-3xl font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-l from-white via-amber-100 to-[#fcd34d] drop-shadow-[0_2px_12px_rgba(245,158,11,0.25)]">پریاسکەی عەبدی</h1>
 </div>
@@ -2821,7 +2747,7 @@ Change language here • تغيير لغة الموقع من هنا
 <div class="flex items-center gap-1.5 sm:gap-2.5 min-w-0 shrink">
 <div onclick="showLogoPopupAnimation(this)" class="flex items-center gap-1.5 sm:gap-2 shrink-0 cursor-pointer active:scale-95 transition group" title="کلیک بکە بۆ گەورەکردنی لۆگۆ و بینینی زانیاری">
 <div class="relative shrink-0 overflow-hidden rounded-xl">
-<img src="/images/logo.jpg?v=1796050000" alt="پریاسکەی ئازادی موعەبیر" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl object-cover border border-amber-400/60 shadow-md shadow-amber-500/25 ring-1 ring-amber-400/35 bg-white transition-transform duration-300 group-hover:scale-105">
+<img src="/images/logo.webp?v=1796050000" decoding="async" alt="پریاسکەی ئازادی موعەبیر" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl object-cover border border-amber-400/60 shadow-md shadow-amber-500/25 ring-1 ring-amber-400/35 bg-white transition-transform duration-300 group-hover:scale-105">
 <span class="logo-mini-shimmer" aria-hidden="true"></span>
 </div>
 <div id="headerBrandBlock" class="shrink-0 leading-tight">
@@ -5806,7 +5732,7 @@ class="w-full bg-slate-800/90 border border-slate-700/70 rounded-xl pr-8 pl-3 py
 <!-- Header -->
 <div id="dreamAdminModalHeader" class="px-3.5 md:px-5 py-2.5 bg-slate-950 border-b border-purple-500/30 flex items-center justify-between gap-2.5 shrink-0">
 <div class="flex items-center gap-2.5 min-w-0 shrink-0">
-<img src="/images/logo.jpg?v=1796050000" alt="پریاسکەی عەبدی" class="w-9 h-9 md:w-10 md:h-10 rounded-xl object-cover border border-amber-400/50 shadow-sm shrink-0">
+<img src="/images/logo.webp?v=1796050000" loading="lazy" decoding="async" alt="پریاسکەی عەبدی" class="w-9 h-9 md:w-10 md:h-10 rounded-xl object-cover border border-amber-400/50 shadow-sm shrink-0">
 <span class="font-black text-sm md:text-base text-[#361c0c] dark:text-amber-100 truncate">بەڕێوەبردنی خەونەکان</span>
 </div>
 <div class="flex items-center gap-1.5 sm:gap-2 shrink-0 flex-wrap justify-end">
@@ -6005,7 +5931,7 @@ class="flex-1 min-w-0 w-full px-3 py-2 bg-[#ffffff] border border-[#9c784e]/35 r
 <!-- Pulsing Circle Avatar -->
 <div class="relative w-28 h-28 mx-auto mb-6 flex items-center justify-center">
 <div id="callPulseCircle" class="absolute inset-0 rounded-full bg-amber-400/30 animate-ping"></div>
-<img src="/images/logo.jpg?v=1796050000" alt="پریاسکەی عەبدی" class="w-24 h-24 rounded-full object-cover shadow-2xl border-2 border-amber-400 relative z-10">
+<img src="/images/logo.webp?v=1796050000" loading="lazy" decoding="async" alt="پریاسکەی عەبدی" class="w-24 h-24 rounded-full object-cover shadow-2xl border-2 border-amber-400 relative z-10">
 </div>
 <h3 id="callPeerName" class="font-black text-lg md:text-xl text-white mb-1">ناوی پەیوەندیکەر</h3>
 <p id="callStatusText" class="text-xs font-bold text-purple-300 mb-6">پەیوەندی دەبەسترێت...</p>
@@ -6517,7 +6443,7 @@ class="flex-1 min-w-0 w-full px-3 py-2 bg-[#ffffff] border border-[#9c784e]/35 r
 <div id="logoPopupModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-md" onclick="closeLogoPopupAnimation()">
 <div id="logoPopupCard" class="logo-popup-card rounded-3xl p-5 sm:p-7 max-w-sm w-full text-center relative flex flex-col items-center gap-3.5" onclick="event.stopPropagation()">
 <div class="logo-popup-emblem-frame w-52 h-52 sm:w-60 sm:h-60 rounded-3xl overflow-hidden p-2 bg-white shadow-lg">
-<img src="/images/logo.jpg?v=1796050000" alt="پریاسکەی ئازادی موعەبیر" class="w-full h-full rounded-2xl object-contain">
+<img src="/images/logo.webp?v=1796050000" loading="lazy" decoding="async" alt="پریاسکەی ئازادی موعەبیر" class="w-full h-full rounded-2xl object-contain">
 </div>
 <div class="space-y-2 px-1 w-full">
 <h3 class="logo-popup-title font-black text-lg sm:text-xl leading-snug">
@@ -8640,21 +8566,21 @@ class="w-full bg-slate-950/80 border border-slate-700 rounded-xl px-3 py-2 text-
 <!-- Socket.io Client (Same-origin instant load) -->
 <script src="/socket.io/socket.io.js" defer></script>
 <!-- Shared Palettes & Themes -->
-<script src="/js/palettes.js?v=100.0&t=1798200000" defer></script>
+<script src="/js/palettes.min.js?v=101.0&t=1801900000" defer></script>
 <!-- Shared Poem Media Helper -->
-<script src="/js/poem-media.js?v=6.0&t=1800200000" defer></script>
+<script src="/js/poem-media.min.js?v=6.1&t=1801900000" defer></script>
 <!-- Sacred Quran & Hadith Typography Helper -->
 <script src="/js/sacred-text.js?v=1.0&t=1799400000" defer></script>
 <!-- Shared Share Sheet Helper -->
 <script src="/js/share-sheet.js?v=1.0&t=1799300000" defer></script>
 <!-- Interactive Kurdish, Hijri & Gregorian Calendar Widget -->
-<script src="/js/triple-calendar.js?v=3.1&t=1801800000" defer></script>
+<script src="/js/triple-calendar.min.js?v=3.2&t=1801900000" defer></script>
 <!-- Main Application Logic -->
-<script src="/js/app.js?v=186.0&t=1801300000" defer></script>
+<script src="/js/app.min.js?v=187.0&t=1801900000" defer></script>
 <!-- Store Compliance (Account Deletion, UGC Report & User Blocking) -->
 <script src="/js/compliance.js?v=1.0&t=1796090000" defer></script>
   <!-- PWA & Android App Installation Controller -->
-  <script src="/js/pwa-install.js?v=7.0&t=1797000000" defer></script>
+  <script src="/js/pwa-install.min.js?v=7.1&t=1801900000" defer></script>
 <!-- ================= MODAL: ADD POEM (تایبەت بە م. ئازاد) ================= -->
 <div id="addPoemModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/70 backdrop-blur-md">
 <div class="glass-card rounded-3xl w-full max-w-lg border border-amber-900/25 p-5 sm:p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto bg-[#fdf6ee]">
@@ -8995,7 +8921,7 @@ title="دانانی شیعری نوێ"
   </div>
 </div>
 
-<script src="/js/site-stats.js?v=2.0&t=1800900000" defer></script>
-<script src="/js/global-search.js?v=4.0&t=1795720000" defer></script>
+<script src="/js/site-stats.js?v=2.1&t=1801900000" defer></script>
+<script src="/js/global-search.js?v=4.1&t=1801900000" defer></script>
 </body>
 </html>

@@ -2,7 +2,7 @@
  * Service Worker for پریاسکەی عەبدی (PWA, Offline Fallback & Background Push Notifications)
  */
 
-const CACHE_NAME = 'pryaska-cache-v29';
+const CACHE_NAME = 'pryaska-cache-v30';
 const STATIC_ASSETS = [
   '/',
   '/offline.html',
@@ -10,12 +10,12 @@ const STATIC_ASSETS = [
   '/terms.html',
   '/manifest.json',
   '/css/tailwind.built.css',
-  '/css/style.css',
-  '/css/landing-heritage-test.css',
-  '/css/app-heritage.css',
-  '/css/app-dark-theme.css',
+  '/css/style.min.css',
+  '/css/landing-heritage-test.min.css',
+  '/css/app-heritage.min.css',
+  '/css/app-dark-theme.min.css',
   '/css/sage-pattern.css',
-  '/css/dreams-heritage.css',
+  '/css/dreams-heritage.min.css',
   '/images/pryaska-sage-pattern.svg?v=3',
   '/images/pryaska-sage-pattern.webp?v=3',
   '/exams.html',
@@ -26,13 +26,14 @@ const STATIC_ASSETS = [
   '/js/hezara.js',
   '/js/sacred-text.js',
   '/js/share-sheet.js',
-  '/js/triple-calendar.js',
+  '/js/triple-calendar.min.js',
   '/js/site-stats.js',
-  '/js/post-views.js',
+  '/js/post-views.min.js',
   '/js/compliance.js',
   '/js/global-search.js',
+  '/images/logo.webp?v=1796050000',
   '/images/logo.jpg?v=1796050000',
-  '/images/pryaska_icon.png?v=6',
+  '/images/pryaska_icon.webp?v=6',
   '/images/avatar_male.svg?v=3.0',
   '/images/avatar_female.svg?v=3.0',
   '/images/icon-192.png?v=6',
