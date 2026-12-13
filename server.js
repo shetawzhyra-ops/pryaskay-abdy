@@ -16,6 +16,7 @@ const { registerExamRoutes } = require('./routes/exams');
 const { registerHezaraRoutes } = require('./routes/hezara');
 const { registerComplianceRoutes } = require('./routes/compliance');
 const { registerFaqRoutes } = require('./routes/faq');
+const { registerFeedbackRoutes } = require('./routes/feedback');
 let compression;
 try { compression = require('compression'); } catch(e) {}
 const http = require('http');
@@ -30,7 +31,7 @@ let archiver;
 try { archiver = require('archiver'); } catch (e) {}
 let DatabaseSync;
 try { DatabaseSync = require('node:sqlite').DatabaseSync; } catch (e) {}
-const { db, dbPath, classrooms, initDb, users, poemsDb, articlesDb, faqDb, messages, questions, library, dreamSessions, dreamMessages, settings, passwordResets, privateMessages, messageReactions, profileChangeRequests, pushSubscriptions, calculateStars, liveRecordings, recordedLessons, lessonTeachers, lessonFolders, lessonProgress, getDreamTeacherAlias, aiSecurity, advisorDb, buttonClicks, customGroups, pollsDb, alarmsDb, complaints, attendanceDb, examsDb, hezaraDb, complianceDb, getAnnouncements, createAnnouncement, updateAnnouncement, deleteAnnouncement, getDreamPosts, reactToDreamPost, createDreamPost, deleteDreamPost, updateDreamPost } = require('./db');
+const { db, dbPath, classrooms, initDb, users, poemsDb, articlesDb, faqDb, feedbackDb, messages, questions, library, dreamSessions, dreamMessages, settings, passwordResets, privateMessages, messageReactions, profileChangeRequests, pushSubscriptions, calculateStars, liveRecordings, recordedLessons, lessonTeachers, lessonFolders, lessonProgress, getDreamTeacherAlias, aiSecurity, advisorDb, buttonClicks, customGroups, pollsDb, alarmsDb, complaints, attendanceDb, examsDb, hezaraDb, complianceDb, getAnnouncements, createAnnouncement, updateAnnouncement, deleteAnnouncement, getDreamPosts, reactToDreamPost, createDreamPost, deleteDreamPost, updateDreamPost } = require('./db');
 
 const DEFAULT_DEV_JWT = 'seereen_group_chat_super_secret_key_2026';
 if (process.env.NODE_ENV === 'production' && (!process.env.JWT_SECRET || process.env.JWT_SECRET === DEFAULT_DEV_JWT)) {
@@ -255,6 +256,7 @@ app.use('/api/dreams/posts/:id/react', publicWriteLimiter);
 app.use('/api/poems/:id/react', publicWriteLimiter);
 app.use('/api/articles/:id/react', publicWriteLimiter);
 app.use('/api/faq/:id/react', publicWriteLimiter);
+app.use('/api/feedback/:id/react', publicWriteLimiter);
 app.use(express.json({ limit: '25mb' }));
 app.use(express.urlencoded({ extended: true, limit: '25mb' }));
 if (compression) {
@@ -1344,6 +1346,17 @@ registerFaqRoutes(app, {
   users,
   jwtSecret: JWT_SECRET,
   isHemnOrAzadUser,
+  upload,
+  optimizeSingleFile,
+  scheduleSearchReindex,
+  io
+});
+
+// Dream Course Participant Feedback Routes (ڕاو سەرنجی بەشداربوانی خولەکانی زانستی تەعبیر)
+registerFeedbackRoutes(app, {
+  feedbackDb,
+  users,
+  jwtSecret: JWT_SECRET,
   upload,
   optimizeSingleFile,
   scheduleSearchReindex,

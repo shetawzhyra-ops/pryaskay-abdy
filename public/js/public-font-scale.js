@@ -93,12 +93,14 @@
         html:not(.in-app-mode)[data-public-font-scaled="1"] #poemsHeader,
         html:not(.in-app-mode)[data-public-font-scaled="1"] #articlesHeader,
         html:not(.in-app-mode)[data-public-font-scaled="1"] #faqHeader,
+        html:not(.in-app-mode)[data-public-font-scaled="1"] #feedbackHeader,
         html:not(.in-app-mode)[data-public-font-scaled="1"] #dreamsHeader {
           padding-top: env(safe-area-inset-top, 0px) !important;
         }
         html:not(.in-app-mode)[data-public-font-scaled="1"] #poemsHeader > div,
         html:not(.in-app-mode)[data-public-font-scaled="1"] #articlesHeader > div,
         html:not(.in-app-mode)[data-public-font-scaled="1"] #faqHeader > div,
+        html:not(.in-app-mode)[data-public-font-scaled="1"] #feedbackHeader > div,
         html:not(.in-app-mode)[data-public-font-scaled="1"] #dreamsHeader > div {
           height: 56px !important;
           padding-left: 10px !important;
@@ -107,6 +109,7 @@
         }
         html:not(.in-app-mode)[data-public-font-scaled="1"] #poemsHeader + div[aria-hidden="true"],
         html:not(.in-app-mode)[data-public-font-scaled="1"] #faqHeader + div[aria-hidden="true"],
+        html:not(.in-app-mode)[data-public-font-scaled="1"] #feedbackHeader + div[aria-hidden="true"],
         html:not(.in-app-mode)[data-public-font-scaled="1"] #dreamsHeader + div[aria-hidden="true"] {
           height: calc(56px + env(safe-area-inset-top, 0px)) !important;
         }
@@ -116,16 +119,19 @@
         html:not(.in-app-mode)[data-public-font-scaled="1"] #poemsHeader .brand-title,
         html:not(.in-app-mode)[data-public-font-scaled="1"] #articlesHeader .brand-title,
         html:not(.in-app-mode)[data-public-font-scaled="1"] #faqHeader .brand-title,
+        html:not(.in-app-mode)[data-public-font-scaled="1"] #feedbackHeader .brand-title,
         html:not(.in-app-mode)[data-public-font-scaled="1"] #dreamsHeader .brand-title {
           font-size: 14px !important;
         }
         html:not(.in-app-mode)[data-public-font-scaled="1"] #poemsHeader button,
         html:not(.in-app-mode)[data-public-font-scaled="1"] #articlesHeader button,
         html:not(.in-app-mode)[data-public-font-scaled="1"] #faqHeader button,
+        html:not(.in-app-mode)[data-public-font-scaled="1"] #feedbackHeader button,
         html:not(.in-app-mode)[data-public-font-scaled="1"] #dreamsHeader button,
         html:not(.in-app-mode)[data-public-font-scaled="1"] #poemsHeader #btnBackToHome,
         html:not(.in-app-mode)[data-public-font-scaled="1"] #articlesHeader #btnBackToHome,
         html:not(.in-app-mode)[data-public-font-scaled="1"] #faqHeader #btnBackToHome,
+        html:not(.in-app-mode)[data-public-font-scaled="1"] #feedbackHeader #btnBackToHome,
         html:not(.in-app-mode)[data-public-font-scaled="1"] #dreamsHeader #btnBackToHome {
           font-size: 12px !important;
           height: 32px !important;

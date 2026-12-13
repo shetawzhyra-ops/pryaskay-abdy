@@ -16,6 +16,7 @@
     { feedId: 'articlesFeed', type: 'article' },
     { feedId: 'poemsFeed', type: 'poem' },
     { feedId: 'faqFeed', type: 'faq' },
+    { feedId: 'feedbackFeed', type: 'feedback' },
     { feedId: 'dreamPostsFeed', type: 'dream' }
   ];
 

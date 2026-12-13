@@ -432,9 +432,13 @@ body.dark-mode #heroSubtitle .hero-tw-cursor {
   width: 100% !important;
 }
 
-#landingPage .quran-hero-pills-row > .quran-hero-pill-primary {
+#landingPage .quran-hero-pills-row > .quran-hero-pill-primary,
+#landingPage .quran-hero-pills-row > .quran-hero-pill-full {
   grid-column: span 2 / span 2 !important;
   width: 100% !important;
+  white-space: normal !important;
+  text-align: center !important;
+  line-height: 1.45 !important;
 }
 
 @media (min-width: 768px) {
@@ -448,6 +452,11 @@ body.dark-mode #heroSubtitle .hero-tw-cursor {
   #landingPage .quran-hero-pills-row > .quran-hero-pill-primary {
     grid-column: auto !important;
     width: auto !important;
+  }
+  #landingPage .quran-hero-pills-row > .quran-hero-pill-full {
+    flex: 0 0 100% !important;
+    max-width: 34rem !important;
+    width: 100% !important;
   }
 }
 

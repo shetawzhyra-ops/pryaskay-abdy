@@ -87,6 +87,7 @@ test('SEO routes /robots.txt and /sitemap.xml return valid content', async () =>
   const robotsTxt = await robotsRes.text();
   assert.ok(robotsTxt.includes('Sitemap:'));
   assert.ok(robotsTxt.includes('Allow: /dreams'));
+  assert.ok(robotsTxt.includes('Allow: /feedback'));
 
   const sitemapRes = await fetch(`${BASE_URL}/sitemap.xml`);
   assert.equal(sitemapRes.status, 200);
@@ -95,10 +96,11 @@ test('SEO routes /robots.txt and /sitemap.xml return valid content', async () =>
   assert.ok(xml.includes('/dreams'));
   assert.ok(xml.includes('/articles'));
   assert.ok(xml.includes('/poems'));
+  assert.ok(xml.includes('/feedback'));
 });
 
 test('Public pages have Open Graph SEO, compiled Tailwind CSS, Global Search, and strict CSP', async () => {
-  for (const route of ['/', '/dreams', '/articles', '/poems']) {
+  for (const route of ['/', '/dreams', '/articles', '/poems', '/faq', '/feedback']) {
     const res = await fetch(`${BASE_URL}${route}`);
     assert.equal(res.status, 200, `${route} should return 200`);
     assert.equal(res.headers.get('x-content-type-options'), 'nosniff');
@@ -637,6 +639,7 @@ test('FAQ, Poems, and Dreams publishing/editing/deleting/uploading are strictly 
   const ts = Date.now();
   const createdUserIds = [];
   const createdFaqIds = [];
+  const createdFeedbackIds = [];
   const createdPoemIds = [];
   const createdDreamPostIds = [];
 
@@ -669,6 +672,10 @@ test('FAQ, Poems, and Dreams publishing/editing/deleting/uploading are strictly 
       { method: 'PUT', path: '/api/faq/999999', body: { title: 't', content: 'c' } },
       { method: 'DELETE', path: '/api/faq/999999' },
       { method: 'POST', path: '/api/faq/upload-media' },
+      { method: 'POST', path: '/api/feedback', body: { title: 't', content: 'c' } },
+      { method: 'PUT', path: '/api/feedback/999999', body: { title: 't', content: 'c' } },
+      { method: 'DELETE', path: '/api/feedback/999999' },
+      { method: 'POST', path: '/api/feedback/upload-media' },
       { method: 'POST', path: '/api/poems', body: { title: 't', content: 'c' } },
       { method: 'PUT', path: '/api/poems/999999', body: { title: 't', content: 'c' } },
       { method: 'DELETE', path: '/api/poems/999999' },
@@ -775,9 +782,41 @@ test('FAQ, Poems, and Dreams publishing/editing/deleting/uploading are strictly 
 
     const dreamDel = await fetch(`${BASE_URL}/api/dreams/posts/${dreamId}`, { method: 'DELETE', headers: azadHeaders });
     assert.equal(dreamDel.status, 200);
+
+    // Mamosta Azad full CRUD: Course Feedback
+    const fbCreate = await fetch(`${BASE_URL}/api/feedback`, {
+      method: 'POST',
+      headers: azadHeaders,
+      body: JSON.stringify({ title: `تێست ڕاو سەرنج ${ts}`, content: 'سەرنجی تێست', author: 'بەشداربووی تێست' })
+    });
+    assert.equal(fbCreate.status, 200);
+    const fbCreated = await fbCreate.json();
+    const fbId = fbCreated.feedback.id;
+    createdFeedbackIds.push(fbId);
+
+    const fbUpdate = await fetch(`${BASE_URL}/api/feedback/${fbId}`, {
+      method: 'PUT',
+      headers: azadHeaders,
+      body: JSON.stringify({ title: `تێست ڕاو سەرنج نوێ ${ts}`, content: 'سەرنجی نوێ' })
+    });
+    assert.equal(fbUpdate.status, 200);
+
+    const fbReact = await fetch(`${BASE_URL}/api/feedback/${fbId}/react`, {
+      method: 'POST',
+      headers: { 'x-client-id': `fb_client_${ts}` }
+    });
+    assert.equal(fbReact.status, 200);
+    const fbReactData = await fbReact.json();
+    assert.equal(fbReactData.likes, 1);
+
+    const fbDel = await fetch(`${BASE_URL}/api/feedback/${fbId}`, { method: 'DELETE', headers: azadHeaders });
+    assert.equal(fbDel.status, 200);
   } finally {
     for (const id of createdFaqIds) {
       db.prepare('DELETE FROM faq_posts WHERE id = ?').run(id);
+    }
+    for (const id of createdFeedbackIds) {
+      db.prepare('DELETE FROM feedback_posts WHERE id = ?').run(id);
     }
     for (const id of createdPoemIds) {
       db.prepare('DELETE FROM poems WHERE id = ?').run(id);
@@ -1037,8 +1076,8 @@ test('Site visitor statistics track online now, today, total visits with bot fil
   const browserUA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36';
 
   try {
-    // Public pages load site-stats.js and sage-pattern.css, and omit public comments widget across all 4 sections
-    for (const route of ['/', '/faq', '/dreams', '/poems', '/articles']) {
+    // Public pages load site-stats.js and sage-pattern.css, and omit public comments widget across all 5 subpage sections
+    for (const route of ['/', '/faq', '/feedback', '/dreams', '/poems', '/articles']) {
       const html = await (await fetch(`${BASE_URL}${route}`)).text();
       assert.ok(html.includes('/js/site-stats.js'), `${route} missing /js/site-stats.js`);
       assert.ok(html.includes('/css/sage-pattern.css'), `${route} missing /css/sage-pattern.css`);

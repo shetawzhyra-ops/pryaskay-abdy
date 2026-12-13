@@ -17,6 +17,7 @@
     article: { label: 'وتارەکان', icon: 'fa-feather-pointed' },
     poem: { label: 'شیعرەکان', icon: 'fa-scroll' },
     faq: { label: 'پرسیارە باوەکان', icon: 'fa-circle-question' },
+    feedback: { label: 'ڕاو سەرنجی بەشداربوان', icon: 'fa-comments' },
     announcement: { label: 'ئاگاداری', icon: 'fa-bullhorn' },
     book: { label: 'کتێبخانە', icon: 'fa-book-open' },
     lesson: { label: 'وانەکان', icon: 'fa-headphones' }
@@ -537,10 +538,10 @@
       return btn;
     };
 
-    // Mount cleanly inside subpage action containers (/dreams, /articles, /poems, /faq)
+    // Mount cleanly inside subpage action containers (/dreams, /articles, /poems, /faq, /feedback)
     const subpageActions =
-      document.querySelector('#dreamsHeaderActions, #articlesHeaderActions, #poemsHeaderActions, #faqHeaderActions') ||
-      document.querySelector('#dreamsHeader .flex.items-center.gap-2, #articlesHeader .flex.items-center.gap-2, #poemsHeader .flex.items-center.gap-2, #faqHeader .flex.items-center.gap-2');
+      document.querySelector('#dreamsHeaderActions, #articlesHeaderActions, #poemsHeaderActions, #faqHeaderActions, #feedbackHeaderActions') ||
+      document.querySelector('#dreamsHeader .flex.items-center.gap-2, #articlesHeader .flex.items-center.gap-2, #poemsHeader .flex.items-center.gap-2, #faqHeader .flex.items-center.gap-2, #feedbackHeader .flex.items-center.gap-2');
     if (subpageActions) {
       subpageActions.prepend(makeBtn('globalSearchTriggerBtn'));
     }

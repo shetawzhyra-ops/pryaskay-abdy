@@ -1599,7 +1599,7 @@ html.dark body.dark-mode {
   color: #fff8eb !important;
 }
 
-html.dark :is(#faqHeader, #poemsHeader, #articlesHeader, #dreamsHeader) {
+html.dark :is(#faqHeader, #feedbackHeader, #poemsHeader, #articlesHeader, #dreamsHeader) {
   background: linear-gradient(180deg, rgba(16, 29, 22, 0.80) 0%, rgba(11, 21, 16, 0.72) 100%) !important;
   backdrop-filter: blur(20px) saturate(165%) !important;
   -webkit-backdrop-filter: blur(20px) saturate(165%) !important;
@@ -1607,23 +1607,23 @@ html.dark :is(#faqHeader, #poemsHeader, #articlesHeader, #dreamsHeader) {
   box-shadow: 0 8px 24px -6px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
 }
 
-html.dark :is(#faqHeader, #poemsHeader, #articlesHeader, #dreamsHeader) .brand-title,
-html.dark :is(#faqHeader, #poemsHeader, #articlesHeader, #dreamsHeader) .landing-brand-word {
+html.dark :is(#faqHeader, #feedbackHeader, #poemsHeader, #articlesHeader, #dreamsHeader) .brand-title,
+html.dark :is(#faqHeader, #feedbackHeader, #poemsHeader, #articlesHeader, #dreamsHeader) .landing-brand-word {
   color: #fef3c7 !important;
   -webkit-text-fill-color: #fef3c7 !important;
 }
 
-html.dark :is(#faqHeader, #poemsHeader, #articlesHeader, #dreamsHeader) :is(#btnBackToHome, #btnDialectDropdown, #dialectDropdownBtn) {
+html.dark :is(#faqHeader, #feedbackHeader, #poemsHeader, #articlesHeader, #dreamsHeader) :is(#btnBackToHome, #btnDialectDropdown, #dialectDropdownBtn) {
   background: rgba(24, 39, 31, 0.95) !important;
   border: 1px solid rgba(245, 158, 11, 0.34) !important;
   color: #fef3c7 !important;
 }
 
-html.dark :is(#faqHeader, #poemsHeader, #articlesHeader, #dreamsHeader) :is(#btnBackToHome i, #btnDialectDropdown i, #dialectDropdownBtn i) {
+html.dark :is(#faqHeader, #feedbackHeader, #poemsHeader, #articlesHeader, #dreamsHeader) :is(#btnBackToHome i, #btnDialectDropdown i, #dialectDropdownBtn i) {
   color: #fbbf24 !important;
 }
 
-html.dark main :is(.glass-card, .faq-card, .poem-card, .article-card, .dream-post-card, .modal-content) {
+html.dark main :is(.glass-card, .faq-card, .feedback-card, .poem-card, .article-card, .dream-post-card, .modal-content) {
   background: linear-gradient(155deg, rgba(20, 34, 26, 0.76) 0%, rgba(12, 21, 16, 0.70) 100%) !important;
   backdrop-filter: blur(18px) saturate(155%) !important;
   -webkit-backdrop-filter: blur(18px) saturate(155%) !important;
@@ -1712,6 +1712,7 @@ html.dark main .glass-card {
 html.dark #dreamsPageTitle,
 html.dark #poemsPageTitle,
 html.dark #faqPageTitle,
+html.dark #feedbackPageTitle,
 html.dark #articlesPageTitle,
 html.dark #dreamsHeader .logo-text-animated,
 html.dark #dreamsHeader .landing-brand-word {
@@ -1722,11 +1723,12 @@ html.dark #dreamsHeader .landing-brand-word {
 
 html.dark #dreamsPageSubtitle,
 html.dark #poemsPageSubtitle,
-html.dark #faqPageSubtitle {
+html.dark #faqPageSubtitle,
+html.dark #feedbackPageSubtitle {
   color: #cbd5e1 !important;
 }
 
-html.dark :is(#dreamsCountBadge, #dreamsExpertBadgePill, #poemsCountBadge, #faqCountBadge, #articlesCountBadge, #faqSortOrderBtn) {
+html.dark :is(#dreamsCountBadge, #dreamsExpertBadgePill, #poemsCountBadge, #faqCountBadge, #feedbackCountBadge, #articlesCountBadge, #faqSortOrderBtn) {
   background: rgba(24, 39, 31, 0.96) !important;
   border-color: rgba(245, 158, 11, 0.34) !important;
   color: #fde68a !important;

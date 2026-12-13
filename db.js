@@ -142,6 +142,29 @@ function initDb() {
       UNIQUE(faq_id, client_id)
     );
 
+    CREATE TABLE IF NOT EXISTS feedback_posts (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      title TEXT NOT NULL,
+      content TEXT NOT NULL DEFAULT '',
+      author TEXT NOT NULL DEFAULT 'م. ئازاد',
+      image_url TEXT NOT NULL DEFAULT '',
+      video_url TEXT NOT NULL DEFAULT '',
+      audio_url TEXT NOT NULL DEFAULT '',
+      audio_duration INTEGER NOT NULL DEFAULT 0,
+      text_align TEXT NOT NULL DEFAULT 'right',
+      likes INTEGER NOT NULL DEFAULT 0,
+      views INTEGER NOT NULL DEFAULT 0,
+      created_at INTEGER NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS feedback_reactions (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      feedback_id INTEGER NOT NULL,
+      client_id TEXT NOT NULL,
+      created_at INTEGER NOT NULL,
+      UNIQUE(feedback_id, client_id)
+    );
+
     CREATE TABLE IF NOT EXISTS post_views (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       entity_type TEXT NOT NULL,
@@ -634,6 +657,7 @@ function initDb() {
   try { db.exec("ALTER TABLE poems ADD COLUMN views INTEGER NOT NULL DEFAULT 0"); } catch (e) {}
   try { db.exec("ALTER TABLE articles ADD COLUMN views INTEGER NOT NULL DEFAULT 0"); } catch (e) {}
   try { db.exec("ALTER TABLE faq_posts ADD COLUMN views INTEGER NOT NULL DEFAULT 0"); } catch (e) {}
+  try { db.exec("ALTER TABLE feedback_posts ADD COLUMN views INTEGER NOT NULL DEFAULT 0"); } catch (e) {}
   try { db.exec("ALTER TABLE dream_posts ADD COLUMN views INTEGER NOT NULL DEFAULT 0"); } catch (e) {}
   try { db.exec("ALTER TABLE exam_questions ADD COLUMN correct_answer TEXT NOT NULL DEFAULT ''"); } catch (e) {}
   try {
@@ -4379,91 +4403,97 @@ function normalizeFaqAlign(val) {
   return (s === 'right' || s === 'left' || s === 'center') ? s : 'right';
 }
 
-const faqDb = {
-  getAll(clientId = null) {
-    try {
-      const rows = db.prepare('SELECT * FROM faq_posts ORDER BY id DESC').all();
-      const likedSet = getClientLikedIds('faq_reactions', 'faq_id', clientId);
-      return rows.map(r => ({ ...r, user_liked: likedSet.has(Number(r.id)) ? 1 : 0 }));
-    } catch (e) {
-      return [];
+function createCuratedPostsDb(tableName, reactionsTable, reactionFkCol, viewEntityType) {
+  return {
+    getAll(clientId = null) {
+      try {
+        const rows = db.prepare(`SELECT * FROM ${tableName} ORDER BY id DESC`).all();
+        const likedSet = getClientLikedIds(reactionsTable, reactionFkCol, clientId);
+        return rows.map(r => ({ ...r, user_liked: likedSet.has(Number(r.id)) ? 1 : 0 }));
+      } catch (e) {
+        return [];
+      }
+    },
+    getById(id) {
+      try {
+        return db.prepare(`SELECT * FROM ${tableName} WHERE id = ?`).get(id);
+      } catch (e) {
+        return null;
+      }
+    },
+    create(title, content = '', author = 'م. ئازاد', media = {}) {
+      const now = Date.now();
+      const imageUrl = String((media && media.image_url) || '').trim();
+      const videoUrl = String((media && media.video_url) || '').trim();
+      const audioUrl = String((media && media.audio_url) || '').trim();
+      const audioDuration = Math.max(0, Number((media && media.audio_duration) || 0) || 0);
+      const textAlign = normalizeFaqAlign(media && media.text_align);
+      const cleanContent = String(content || '').trim();
+      const res = db.prepare(
+        `INSERT INTO ${tableName} (title, content, author, image_url, video_url, audio_url, audio_duration, text_align, likes, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, ?)`
+      ).run(title, cleanContent, author, imageUrl, videoUrl, audioUrl, audioDuration, textAlign, now);
+      return {
+        id: Number(res.lastInsertRowid),
+        title,
+        content: cleanContent,
+        author,
+        image_url: imageUrl,
+        video_url: videoUrl,
+        audio_url: audioUrl,
+        audio_duration: audioDuration,
+        text_align: textAlign,
+        likes: 0,
+        views: 0,
+        created_at: now
+      };
+    },
+    update(id, { title, content, author, image_url, video_url, audio_url, audio_duration, text_align }) {
+      try {
+        const existing = this.getById(id);
+        if (!existing) return null;
+        const nextTitle = title !== undefined ? String(title).trim() : existing.title;
+        const nextContent = content !== undefined ? String(content).trim() : (existing.content || '');
+        const nextAuthor = (author !== undefined && String(author).trim()) ? String(author).trim() : (existing.author || 'م. ئازاد');
+        const nextImage = image_url !== undefined ? String(image_url || '').trim() : (existing.image_url || '');
+        const nextVideo = video_url !== undefined ? String(video_url || '').trim() : (existing.video_url || '');
+        const nextAudio = audio_url !== undefined ? String(audio_url || '').trim() : (existing.audio_url || '');
+        const nextDuration = audio_duration !== undefined ? (Math.max(0, Number(audio_duration) || 0)) : (Number(existing.audio_duration) || 0);
+        const nextAlign = text_align !== undefined ? normalizeFaqAlign(text_align) : normalizeFaqAlign(existing.text_align);
+        db.prepare(
+          `UPDATE ${tableName} SET title = ?, content = ?, author = ?, image_url = ?, video_url = ?, audio_url = ?, audio_duration = ?, text_align = ? WHERE id = ?`
+        ).run(nextTitle, nextContent, nextAuthor, nextImage, nextVideo, nextAudio, nextDuration, nextAlign, id);
+        return this.getById(id);
+      } catch (e) {
+        return null;
+      }
+    },
+    delete(id) {
+      try {
+        db.prepare(`DELETE FROM ${reactionsTable} WHERE ${reactionFkCol} = ?`).run(id);
+        db.prepare('DELETE FROM post_views WHERE entity_type = ? AND entity_id = ?').run(viewEntityType, id);
+        return db.prepare(`DELETE FROM ${tableName} WHERE id = ?`).run(id);
+      } catch (e) {
+        return false;
+      }
+    },
+    like(postId, clientId) {
+      try {
+        db.prepare(`INSERT INTO ${reactionsTable} (${reactionFkCol}, client_id, created_at) VALUES (?, ?, ?)`).run(postId, clientId, Date.now());
+        db.prepare(`UPDATE ${tableName} SET likes = likes + 1 WHERE id = ?`).run(postId);
+        const row = db.prepare(`SELECT likes FROM ${tableName} WHERE id = ?`).get(postId);
+        return { success: true, likes: row ? row.likes : 0, liked: true };
+      } catch (e) {
+        db.prepare(`DELETE FROM ${reactionsTable} WHERE ${reactionFkCol} = ? AND client_id = ?`).run(postId, clientId);
+        db.prepare(`UPDATE ${tableName} SET likes = MAX(0, likes - 1) WHERE id = ?`).run(postId);
+        const row = db.prepare(`SELECT likes FROM ${tableName} WHERE id = ?`).get(postId);
+        return { success: true, likes: row ? row.likes : 0, liked: false };
+      }
     }
-  },
-  getById(id) {
-    try {
-      return db.prepare('SELECT * FROM faq_posts WHERE id = ?').get(id);
-    } catch (e) {
-      return null;
-    }
-  },
-  create(title, content = '', author = 'م. ئازاد', media = {}) {
-    const now = Date.now();
-    const imageUrl = String((media && media.image_url) || '').trim();
-    const videoUrl = String((media && media.video_url) || '').trim();
-    const audioUrl = String((media && media.audio_url) || '').trim();
-    const audioDuration = Math.max(0, Number((media && media.audio_duration) || 0) || 0);
-    const textAlign = normalizeFaqAlign(media && media.text_align);
-    const cleanContent = String(content || '').trim();
-    const res = db.prepare(
-      'INSERT INTO faq_posts (title, content, author, image_url, video_url, audio_url, audio_duration, text_align, likes, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, ?)'
-    ).run(title, cleanContent, author, imageUrl, videoUrl, audioUrl, audioDuration, textAlign, now);
-    return {
-      id: Number(res.lastInsertRowid),
-      title,
-      content: cleanContent,
-      author,
-      image_url: imageUrl,
-      video_url: videoUrl,
-      audio_url: audioUrl,
-      audio_duration: audioDuration,
-      text_align: textAlign,
-      likes: 0,
-      created_at: now
-    };
-  },
-  update(id, { title, content, author, image_url, video_url, audio_url, audio_duration, text_align }) {
-    try {
-      const existing = this.getById(id);
-      if (!existing) return null;
-      const nextTitle = title !== undefined ? String(title).trim() : existing.title;
-      const nextContent = content !== undefined ? String(content).trim() : (existing.content || '');
-      const nextAuthor = (author !== undefined && String(author).trim()) ? String(author).trim() : (existing.author || 'م. ئازاد');
-      const nextImage = image_url !== undefined ? String(image_url || '').trim() : (existing.image_url || '');
-      const nextVideo = video_url !== undefined ? String(video_url || '').trim() : (existing.video_url || '');
-      const nextAudio = audio_url !== undefined ? String(audio_url || '').trim() : (existing.audio_url || '');
-      const nextDuration = audio_duration !== undefined ? (Math.max(0, Number(audio_duration) || 0)) : (Number(existing.audio_duration) || 0);
-      const nextAlign = text_align !== undefined ? normalizeFaqAlign(text_align) : normalizeFaqAlign(existing.text_align);
-      db.prepare(
-        'UPDATE faq_posts SET title = ?, content = ?, author = ?, image_url = ?, video_url = ?, audio_url = ?, audio_duration = ?, text_align = ? WHERE id = ?'
-      ).run(nextTitle, nextContent, nextAuthor, nextImage, nextVideo, nextAudio, nextDuration, nextAlign, id);
-      return this.getById(id);
-    } catch (e) {
-      return null;
-    }
-  },
-  delete(id) {
-    try {
-      db.prepare('DELETE FROM faq_reactions WHERE faq_id = ?').run(id);
-      db.prepare("DELETE FROM post_views WHERE entity_type = 'faq' AND entity_id = ?").run(id);
-      return db.prepare('DELETE FROM faq_posts WHERE id = ?').run(id);
-    } catch (e) {
-      return false;
-    }
-  },
-  like(faqId, clientId) {
-    try {
-      db.prepare('INSERT INTO faq_reactions (faq_id, client_id, created_at) VALUES (?, ?, ?)').run(faqId, clientId, Date.now());
-      db.prepare('UPDATE faq_posts SET likes = likes + 1 WHERE id = ?').run(faqId);
-      const row = db.prepare('SELECT likes FROM faq_posts WHERE id = ?').get(faqId);
-      return { success: true, likes: row ? row.likes : 0, liked: true };
-    } catch (e) {
-      db.prepare('DELETE FROM faq_reactions WHERE faq_id = ? AND client_id = ?').run(faqId, clientId);
-      db.prepare('UPDATE faq_posts SET likes = MAX(0, likes - 1) WHERE id = ?').run(faqId);
-      const row = db.prepare('SELECT likes FROM faq_posts WHERE id = ?').get(faqId);
-      return { success: true, likes: row ? row.likes : 0, liked: false };
-    }
-  }
-};
+  };
+}
+
+const faqDb = createCuratedPostsDb('faq_posts', 'faq_reactions', 'faq_id', 'faq');
+const feedbackDb = createCuratedPostsDb('feedback_posts', 'feedback_reactions', 'feedback_id', 'feedback');
 
 // ================= ELECTRONIC EXAMS SYSTEM (سیستەمی ئیمتیحانی ئەلکترۆنی) =================
 function safeParseJsonArray(raw) {
@@ -5181,6 +5211,7 @@ module.exports = {
   poemsDb,
   poems: poemsDb,
   faqDb,
+  feedbackDb,
   db,
   dbPath,
   classrooms,

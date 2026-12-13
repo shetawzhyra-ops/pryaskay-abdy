@@ -23,6 +23,7 @@ const JS_FILES = [
   'public/js/poems.js',
   'public/js/articles.js',
   'public/js/faq.js',
+  'public/js/feedback.js',
   'public/js/pwa-install.js',
   'public/js/post-views.js',
   'public/js/post-comments.js'
