@@ -2019,3 +2019,27 @@ html.dark #landingPage #landingQuranHero #heroSubtitle.quran-hero-subtitle {
   -webkit-text-fill-color: #e2e8f0 !important;
   text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7) !important;
 }
+
+/* Custom Group Modal: Select All Members Pill (Dark Mode) */
+html.dark #createCustomGroupModal .group-select-all-btn {
+  background: rgba(24, 39, 31, 0.96) !important;
+  border-color: rgba(245, 158, 11, 0.34) !important;
+  color: #fde68a !important;
+}
+
+html.dark #createCustomGroupModal .group-select-all-btn:hover:not(:disabled) {
+  background: rgba(34, 54, 43, 0.98) !important;
+  border-color: rgba(251, 191, 36, 0.6) !important;
+  color: #fef3c7 !important;
+}
+
+html.dark #createCustomGroupModal .group-select-all-btn.is-all-selected {
+  background: linear-gradient(135deg, #d97706 0%, #b45309 100%) !important;
+  border-color: rgba(251, 191, 36, 0.75) !important;
+  color: #fff8eb !important;
+}
+
+html.dark #createCustomGroupModal .group-select-all-btn.is-all-selected i,
+html.dark #createCustomGroupModal .group-select-all-btn.is-all-selected span {
+  color: #fff8eb !important;
+}

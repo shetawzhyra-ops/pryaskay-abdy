@@ -2609,6 +2609,32 @@ html:not(.dark) #dreamAdminBackBtn {
   background: #ffe4e6 !important;
 }
 
+/* Custom Group Modal: Select All Members Pill (Light Heritage) */
+html:not(.dark) #createCustomGroupModal .group-select-all-btn {
+  background: #f8f1e4 !important;
+  border: 1px solid rgba(156, 120, 78, 0.34) !important;
+  color: #54371f !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72) !important;
+}
+
+html:not(.dark) #createCustomGroupModal .group-select-all-btn:hover:not(:disabled) {
+  background: #efe2cc !important;
+  border-color: rgba(156, 120, 78, 0.52) !important;
+  color: #361c0c !important;
+}
+
+html:not(.dark) #createCustomGroupModal .group-select-all-btn.is-all-selected {
+  background: linear-gradient(135deg, #4d8565 0%, #3a6b4f 100%) !important;
+  border-color: #3a6b4f !important;
+  color: #ffffff !important;
+  box-shadow: 0 3px 8px -3px rgba(58, 107, 79, 0.42) !important;
+}
+
+html:not(.dark) #createCustomGroupModal .group-select-all-btn.is-all-selected i,
+html:not(.dark) #createCustomGroupModal .group-select-all-btn.is-all-selected span {
+  color: #ffffff !important;
+}
+
 /* Native Mobile / Capacitor / PWA iOS & Android Safe-Area Insets */
 @supports (padding-top: env(safe-area-inset-top)) {
   #mainApp > header {

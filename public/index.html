@@ -1473,7 +1473,7 @@ body.light-theme #mainMenuDrawerPanel .overflow-y-auto button:not(#drawerCreateG
   <meta name="apple-mobile-web-app-title" content="pryaska">
   <link rel="preload" href="/css/tailwind.built.css?v=2.0" as="style">
   <link rel="preload" href="/css/style.min.css?v=117.0&t=1802000000" as="style">
-  <link rel="preload" href="/js/app.min.js?v=192.0&t=1802500000" as="script">
+  <link rel="preload" href="/js/app.min.js?v=193.0&t=1802800000" as="script">
   <link rel="preload" href="/js/triple-calendar.min.js?v=3.2&t=1801900000" as="script">
   <script src="/js/public-font-scale.min.js?v=3.5&t=1802600000" defer></script>
 <!-- Tailwind CSS -->
@@ -1756,11 +1756,11 @@ background: rgba(56, 189, 248, 0.85);
 <!-- Experimental Modern Heritage Landing Style (Non-color-changing, clean revertable) -->
   <link id="landingHeritageTestCss" rel="stylesheet" href="/css/landing-heritage-test.min.css?v=30.0&t=1802600000">
   <!-- Inside Application Modern Heritage / Manuscript Luxe Style -->
-  <link id="appHeritageCss" rel="stylesheet" href="/css/app-heritage.min.css?v=36.0&t=1801900000">
+  <link id="appHeritageCss" rel="stylesheet" href="/css/app-heritage.min.css?v=37.0&t=1802800000">
   <!-- Botanical & Pouch Ornamental Overlay for Sage Light Mode -->
   <link rel="stylesheet" href="/css/sage-pattern.css?v=4.1&t=1801000000">
   <!-- Inside Application Nocturnal Emerald-Obsidian Dark Mode -->
-  <link id="appDarkThemeCss" rel="stylesheet" href="/css/app-dark-theme.min.css?v=34.0&t=1802700000">
+  <link id="appDarkThemeCss" rel="stylesheet" href="/css/app-dark-theme.min.css?v=35.0&t=1802800000">
 </head>
 <body class="light-theme light-mode bg-slate-950 text-slate-100 min-h-screen flex flex-col antialiased selection:bg-amber-400 selection:text-slate-950 in-landing">
 <!-- ================= QURANIC AYAH INTRO SPLASH ================= -->
@@ -5228,9 +5228,15 @@ class="w-full pr-9 pl-8 py-2 bg-slate-800/90 border border-slate-700/80 rounded-
 </div>
 <!-- Member Search & Selection -->
 <div>
-<div class="flex items-center justify-between mb-1.5">
+<div class="flex items-center justify-between gap-2 mb-1.5 flex-wrap">
 <label class="block text-xs font-black text-slate-200">هەڵبژاردنی ئەندامانی ناو گروپ</label>
+<div class="flex items-center gap-1.5 shrink-0">
+<button type="button" id="toggleSelectAllGroupMembersBtn" onclick="toggleSelectAllNewGroupMembers()" class="group-select-all-btn text-[10px] px-2.5 py-0.5 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 font-bold inline-flex items-center gap-1 cursor-pointer transition active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed">
+<i class="fa-regular fa-square-check text-[10px]"></i>
+<span>دیاریکردنی هەموو</span>
+</button>
 <span id="selectedMembersCountBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-mono font-bold">٠ هەڵبژێردراو</span>
+</div>
 </div>
 <div class="relative mb-2">
 <i class="fa-solid fa-magnifying-glass absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 text-xs"></i>
@@ -8627,7 +8633,7 @@ class="w-full bg-slate-950/80 border border-slate-700 rounded-xl px-3 py-2 text-
 <!-- Interactive Kurdish, Hijri & Gregorian Calendar Widget -->
 <script src="/js/triple-calendar.min.js?v=3.2&t=1801900000" defer></script>
 <!-- Main Application Logic -->
-<script src="/js/app.min.js?v=192.0&t=1802500000" defer></script>
+<script src="/js/app.min.js?v=193.0&t=1802800000" defer></script>
 <!-- Store Compliance (Account Deletion, UGC Report & User Blocking) -->
 <script src="/js/compliance.js?v=1.0&t=1796090000" defer></script>
   <!-- PWA & Android App Installation Controller -->

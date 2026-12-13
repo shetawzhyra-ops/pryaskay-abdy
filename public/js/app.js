@@ -23446,6 +23446,8 @@ let customGroupVoiceInterval = null;
 let customGroupVoiceDurationSecs = 0;
 let customGroupVoiceBlob = null;
 let allUsersForGroupChecklistCache = [];
+let visibleNewGroupMemberUsers = [];
+let selectedNewGroupMemberIds = new Set();
 let currentPlayingCustomGroupVoiceId = null;
 
 // 1. Load user custom groups from server
@@ -24111,6 +24113,8 @@ async function openCreateCustomGroupModal() {
   const searchInput = document.getElementById('newGroupMemberSearchInput');
   if (nameInput) nameInput.value = '';
   if (searchInput) searchInput.value = '';
+  selectedNewGroupMemberIds.clear();
+  visibleNewGroupMemberUsers = [];
   updateSelectedMembersBadge();
 
   if (modal) modal.classList.remove('hidden');
@@ -24145,12 +24149,17 @@ function renderNewGroupMembersChecklist(usersList) {
   const container = document.getElementById('newGroupMembersChecklist');
   if (!container) return;
 
-  if (!usersList.length) {
+  visibleNewGroupMemberUsers = Array.isArray(usersList) ? usersList : [];
+
+  if (!visibleNewGroupMemberUsers.length) {
     container.innerHTML = '<p class="text-xs text-slate-500 text-center py-6 font-bold">هیچ ئەندامێک نەدۆزرایەوە.</p>';
+    updateSelectedMembersBadge();
     return;
   }
 
-  container.innerHTML = usersList.map(u => {
+  container.innerHTML = visibleNewGroupMemberUsers.map(u => {
+    const uid = Number(u.id);
+    const isChecked = selectedNewGroupMemberIds.has(uid);
     const nameClass = typeof getUserNameClass === 'function' ? getUserNameClass(u) : 'user-name-boy';
     const roleBadge = typeof renderRoleBadge === 'function' ? renderRoleBadge(u.role, u.gender || 'male') : '';
     const specialBadgeHtml = typeof renderSpecialBadgeHtml === 'function' ? renderSpecialBadgeHtml(u.special_badge) : '';
@@ -24161,7 +24170,7 @@ function renderNewGroupMembersChecklist(usersList) {
     return `
       <label class="p-2.5 rounded-2xl bg-slate-800/80 hover:bg-slate-800 border border-slate-700/60 flex items-center justify-between gap-2.5 transition shadow-sm cursor-pointer select-none group">
         <div class="flex items-center gap-2.5 min-w-0 flex-1">
-          <input type="checkbox" name="selectedGroupMembers" value="${u.id}" onchange="updateSelectedMembersBadge()" class="w-4 h-4 rounded text-amber-500 focus:ring-amber-500 bg-slate-900 border-slate-700 shrink-0">
+          <input type="checkbox" name="selectedGroupMembers" value="${uid}" ${isChecked ? 'checked' : ''} onchange="toggleNewGroupMemberSelection(${uid}, this.checked)" class="w-4 h-4 rounded text-amber-500 focus:ring-amber-500 bg-slate-900 border-slate-700 shrink-0">
           <div class="w-10 h-10 rounded-xl bg-slate-700/80 flex items-center justify-center text-sm font-black text-slate-300 shrink-0 shadow-inner border border-slate-600/40 overflow-hidden">
             ${avatarHtml}
           </div>
@@ -24175,12 +24184,46 @@ function renderNewGroupMembersChecklist(usersList) {
             </div>
           </div>
         </div>
-        <button type="button" onclick="event.preventDefault(); event.stopPropagation(); openUserProfileModal(${u.id})" class="w-7 h-7 flex items-center justify-center text-slate-400 hover:text-indigo-400 text-xs rounded-lg hover:bg-slate-700/60 transition shrink-0" title="زانیاری">
+        <button type="button" onclick="event.preventDefault(); event.stopPropagation(); openUserProfileModal(${uid})" class="w-7 h-7 flex items-center justify-center text-slate-400 hover:text-indigo-400 text-xs rounded-lg hover:bg-slate-700/60 transition shrink-0" title="زانیاری">
           <i class="fa-solid fa-circle-info"></i>
         </button>
       </label>
     `;
   }).join('');
+
+  updateSelectedMembersBadge();
+}
+
+function toggleNewGroupMemberSelection(userId, isChecked) {
+  const uid = Number(userId);
+  if (!Number.isFinite(uid) || uid <= 0) return;
+  if (isChecked) {
+    selectedNewGroupMemberIds.add(uid);
+  } else {
+    selectedNewGroupMemberIds.delete(uid);
+  }
+  updateSelectedMembersBadge();
+}
+
+function toggleSelectAllNewGroupMembers() {
+  const visibleIds = visibleNewGroupMemberUsers
+    .map(u => Number(u.id))
+    .filter(id => Number.isFinite(id) && id > 0);
+  if (!visibleIds.length) return;
+
+  const allVisibleSelected = visibleIds.every(id => selectedNewGroupMemberIds.has(id));
+  if (allVisibleSelected) {
+    visibleIds.forEach(id => selectedNewGroupMemberIds.delete(id));
+  } else {
+    visibleIds.forEach(id => selectedNewGroupMemberIds.add(id));
+  }
+
+  document.querySelectorAll('#newGroupMembersChecklist input[name="selectedGroupMembers"]').forEach(cb => {
+    const uid = Number(cb.value);
+    cb.checked = selectedNewGroupMemberIds.has(uid);
+  });
+
+  updateSelectedMembersBadge();
 }
 
 function filterNewGroupMembersList() {
@@ -24197,9 +24240,23 @@ function filterNewGroupMembersList() {
 }
 
 function updateSelectedMembersBadge() {
-  const checkboxes = document.querySelectorAll('input[name="selectedGroupMembers"]:checked');
   const badge = document.getElementById('selectedMembersCountBadge');
-  if (badge) badge.innerText = `${checkboxes.length} هەڵبژێردراو`;
+  if (badge) badge.innerText = `${selectedNewGroupMemberIds.size} هەڵبژێردراو`;
+
+  const selectAllBtn = document.getElementById('toggleSelectAllGroupMembersBtn');
+  if (!selectAllBtn) return;
+
+  const visibleIds = visibleNewGroupMemberUsers
+    .map(u => Number(u.id))
+    .filter(id => Number.isFinite(id) && id > 0);
+  const hasVisible = visibleIds.length > 0;
+  const allVisibleSelected = hasVisible && visibleIds.every(id => selectedNewGroupMemberIds.has(id));
+
+  selectAllBtn.disabled = !hasVisible;
+  selectAllBtn.classList.toggle('is-all-selected', allVisibleSelected);
+  selectAllBtn.innerHTML = allVisibleSelected
+    ? '<i class="fa-solid fa-square-check text-[10px]"></i><span>لادانی هەموو</span>'
+    : '<i class="fa-regular fa-square-check text-[10px]"></i><span>دیاریکردنی هەموو</span>';
 }
 
 async function handleCreateCustomGroupSubmit(e) {
@@ -24207,8 +24264,7 @@ async function handleCreateCustomGroupSubmit(e) {
   const name = document.getElementById('newGroupNameInput')?.value.trim();
   if (!name) return alert('تکایە ناوی گروپ بنووسە');
 
-  const checkboxes = document.querySelectorAll('input[name="selectedGroupMembers"]:checked');
-  const memberIds = Array.from(checkboxes).map(cb => parseInt(cb.value, 10));
+  const memberIds = Array.from(selectedNewGroupMemberIds);
 
   const btn = document.getElementById('createGroupSubmitBtn');
   if (btn) btn.disabled = true;
