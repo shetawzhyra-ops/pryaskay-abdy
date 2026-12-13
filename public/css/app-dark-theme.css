@@ -957,6 +957,23 @@ html.dark #dreamChatModal #dreamerVoiceOnlyBar p {
   color: #cbd5e1 !important;
 }
 
+html.dark #dreamChatModal #dreamerTextInput {
+  background: #16241c !important;
+  border-color: rgba(245, 158, 11, 0.34) !important;
+  color: #fff8eb !important;
+}
+
+html.dark #dreamChatModal #dreamerTextInput::placeholder {
+  color: #94b8a6 !important;
+  opacity: 0.9 !important;
+}
+
+html.dark #dreamChatModal #dreamRecordVoiceUnlockedBtn {
+  background: rgba(245, 158, 11, 0.18) !important;
+  border-color: rgba(245, 158, 11, 0.42) !important;
+  color: #fcd34d !important;
+}
+
 html.dark #dreamAdminModal > div > div > aside,
 html.dark #dreamAdminModal #dreamAdminSessionsSidebar,
 html.dark #dreamSubmissionsSidebar,

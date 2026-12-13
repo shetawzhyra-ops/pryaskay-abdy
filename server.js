@@ -9222,7 +9222,7 @@ app.post('/api/dream/start', (req, res) => {
 • تەمەن: ${session.dreamer_age} ساڵ | باری خێزانی: ${maritalLabel}
 • شار: ${session.dreamer_city} | پیشە: ${session.dreamer_profession}
 
-🎙️ ئاگاداری گرنگ: لەم بەشەدا ناردنی نامەی نووسین ناچالاکە؛ تکایە خەونەکەت تەنها بە نامەی دەنگی (ڤۆیس) تۆمار بکە و بینێرە بۆ مامۆستا.
+🎙️ ئاگاداری گرنگ: یەکەم نامەی خەونەکەت دەبێت بە دەنگ (ڤۆیس) تۆمار بکەیت و بینێریت؛ دوای ناردنی یەکەم ڤۆیس، چاتی نووسینیش بۆت دەکرێتەوە.
 📞 تێبینی: گەر مامۆستا پەیوەندی کارا بوو (لەسەر هێڵ بوو)، دەتوانیت پەیوەندی دەنگیی ڕاستەوخۆ بکەیت.`;
 
       dreamMessages.create(
@@ -9247,6 +9247,7 @@ app.post('/api/dream/start', (req, res) => {
     }
 
     const msgs = dreamMessages.getBySessionForDreamer(session.id);
+    const hasSentVoice = dreamMessages.hasDreamerVoice(session.id);
     res.json({
       success: true,
       token: session.dreamer_token,
@@ -9259,6 +9260,7 @@ app.post('/api/dream/start', (req, res) => {
         dreamer_city: session.dreamer_city,
         dreamer_profession: session.dreamer_profession,
         profileComplete: isDreamProfileComplete(session),
+        hasSentVoice,
         status: session.status
       },
       messages: msgs
@@ -9279,6 +9281,7 @@ app.get('/api/dream/session', (req, res) => {
 
     // Note: getBySessionForDreamer filters out secret call recordings!
     const msgs = dreamMessages.getBySessionForDreamer(session.id);
+    const hasSentVoice = dreamMessages.hasDreamerVoice(session.id);
     res.json({
       session: {
         id: session.id,
@@ -9289,6 +9292,7 @@ app.get('/api/dream/session', (req, res) => {
         dreamer_city: session.dreamer_city,
         dreamer_profession: session.dreamer_profession,
         profileComplete: isDreamProfileComplete(session),
+        hasSentVoice,
         status: session.status
       },
       messages: msgs
@@ -9298,30 +9302,39 @@ app.get('/api/dream/session', (req, res) => {
   }
 });
 
-// 3. Send Message in Dream Chat (Staff text/voice; Dreamers strictly VOICE ONLY)
+// 3. Send Message in Dream Chat (Staff always allowed; Dreamer's first message MUST be voice, then text unlocks)
 app.post('/api/dream/message', async (req, res) => {
   try {
     const dreamToken = req.headers['x-dream-token'];
     const authHeader = req.headers['authorization'];
     const { sessionId, content } = req.body;
 
-    if (dreamToken) {
-      // Strictly reject text messages from dreamers — voice messages are mandatory
-      const session = dreamSessions.findByToken(dreamToken);
-      if (!session) return res.status(403).json({ error: 'ڕێگاپێدراو نییە' });
-      return res.status(403).json({
-        error: 'ناردنی نامەی نووسین قەدەغەیە؛ تکایە خەونەکەت تەنها بە نامەی دەنگی (ڤۆیس) بنێرە 🎙️',
-        voiceOnly: true
-      });
-    }
-
-    if (!content || !content.trim()) return res.status(400).json({ error: 'پەیام بەتاڵە' });
-
     let senderType = '';
     let senderName = '';
     let targetSessionId = null;
+    let session = null;
 
-    if (authHeader) {
+    if (dreamToken) {
+      session = dreamSessions.findByToken(dreamToken);
+      if (!session) return res.status(403).json({ error: 'ڕێگاپێدراو نییە' });
+      if (!isDreamProfileComplete(session)) {
+        return res.status(400).json({
+          error: 'تکایە سەرەتا تەواوی زانیارییە داواکراوەکان (ناو، تەمەن، باری خێزانی، شار، پیشە و ڕەگەز) پڕبکەرەوە.',
+          profileIncomplete: true
+        });
+      }
+      if (!dreamMessages.hasDreamerVoice(session.id)) {
+        return res.status(403).json({
+          error: 'سەرەتا دەبێت یەکەم نامەی خەونەکەت بە دەنگ (ڤۆیس) بنێریت؛ دوای ناردنی یەکەم ڤۆیس چاتی نووسینیش بۆت دەکرێتەوە 🎙️',
+          voiceOnly: true
+        });
+      }
+      if (!content || !content.trim()) return res.status(400).json({ error: 'پەیام بەتاڵە' });
+      targetSessionId = session.id;
+      senderType = 'dreamer';
+      senderName = session.dreamer_name;
+    } else if (authHeader) {
+      if (!content || !content.trim()) return res.status(400).json({ error: 'پەیام بەتاڵە' });
       // Sent by logged in staff user
       const token = authHeader.split(' ')[1];
       if (!token) return res.status(401).json({ error: 'تکایە سەرەتا بچۆ ژوورەوە' });
@@ -9336,12 +9349,11 @@ app.post('/api/dream/message', async (req, res) => {
       targetSessionId = parseInt(sessionId);
       senderType = hasSuperAdminPrivileges(user) ? 'super_admin' : 'dream_interpreter';
       senderName = (user.full_name && user.full_name.trim()) ? user.full_name.trim() : (user.username || 'لێکدەرەوەی خەون');
+      session = dreamSessions.findById(targetSessionId);
+      if (!session) return res.status(404).json({ error: 'دانیشتن نەدۆزرایەوە' });
     } else {
       return res.status(401).json({ error: 'ڕێگاپێدراو نییە' });
     }
-
-    const session = dreamSessions.findById(targetSessionId);
-    if (!session) return res.status(404).json({ error: 'دانیشتن نەدۆزرایەوە' });
 
     // AI Guardian check on dream messages
     if (senderType === 'dreamer') {
@@ -9397,7 +9409,7 @@ app.post('/api/dream/message', async (req, res) => {
       }
     }
 
-    // Automated greeting reply and questionnaire for dreamer
+    // Automated greeting reply for dreamer follow-up text messages
     const autoMessages = [];
     if (senderType === 'dreamer') {
       const lowerText = content.trim().toLowerCase();
@@ -9409,23 +9421,6 @@ app.post('/api/dream/message', async (req, res) => {
         io.to(`dream_${targetSessionId}`).emit('dream_new_message', reply);
         emitToDreamAdmins('dream_admin_new_message', { sessionId: targetSessionId, message: reply });
         emitToDreamAdmins('dream_session_updated', { sessionId: targetSessionId, lastMessage: reply.content });
-      }
-
-      if (!dreamMessages.hasAutoQuestions(targetSessionId)) {
-        const autoQ = `بەخێربێیت بۆ بەشی لێکدانەوەی خەونەکان
-
-تکایە بۆ ئەوەی خەونەکەت بە جوانترین شێوە لێکبدرێتەوە، ئەم زانیارییانەمان بۆ بنێرە:
-🎙️ ١. خەونەکەت بە نامەیەکی دەنگی (ڤۆیس) بە تەواوی باس بکە.
-👤 ٢. ناو و تەمەنت بڵێ.
-💍 ٣. ئایا هاوسەرگیریت کردووە یان نا؟
-💼 ٤. پیشە و ئیشت چییە؟
-
-📞 تێبینی: گەر ئێمە پەیوەندیمان کارا بوو (لەسەر هێڵ بووین)، دەتوانیت تەلەفۆن (تێل) ڕاستەوخۆ بکەیت.`;
-        const qMsg = dreamMessages.create(targetSessionId, 'system', 'سیستەمی سیرین', autoQ, 'text');
-        autoMessages.push(qMsg);
-        io.to(`dream_${targetSessionId}`).emit('dream_new_message', qMsg);
-        emitToDreamAdmins('dream_admin_new_message', { sessionId: targetSessionId, message: qMsg });
-        emitToDreamAdmins('dream_session_updated', { sessionId: targetSessionId, lastMessage: 'پرسیارەکانی لێکدانەوەی خەون' });
       }
     }
 
@@ -9521,8 +9516,9 @@ app.post('/api/dream/upload-voice', upload.single('voice'), (req, res) => {
 
     // No redundant questionnaire needed because profile is required before entering dream chat
     const autoMessages = [];
+    const hasSentVoice = senderType === 'dreamer' ? true : dreamMessages.hasDreamerVoice(targetSessionId);
 
-    res.json({ success: true, message: msg, auto_messages: autoMessages });
+    res.json({ success: true, message: msg, auto_messages: autoMessages, hasSentVoice });
   } catch (err) {
     console.error('Dream voice error:', err);
     res.status(500).json({ error: 'هەڵە لە ناردنی دەنگ' });

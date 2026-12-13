@@ -2515,6 +2515,24 @@ const dreamMessages = {
       return false;
     }
   },
+  hasDreamerVoice(sessionId) {
+    try {
+      const row = db.prepare(`
+        SELECT COUNT(*) as count
+        FROM dream_messages
+        WHERE session_id = ?
+          AND sender_type = 'dreamer'
+          AND (
+            type = 'voice'
+            OR (attachment_url IS NOT NULL AND (attachment_url LIKE '%.webm%' OR attachment_url LIKE '%.ogg%' OR attachment_url LIKE '%.mp3%' OR attachment_url LIKE '%.m4a%' OR attachment_url LIKE '%.mp4%'))
+            OR content LIKE '%.webm%' OR content LIKE '%.ogg%' OR content LIKE '%.mp3%' OR content LIKE '%.m4a%'
+          )
+      `).get(sessionId);
+      return Boolean(row && row.count > 0);
+    } catch (e) {
+      return false;
+    }
+  },
   getBySessionForAdmin(sessionId) {
     // Admin / Teacher sees ALL messages including secret call recordings
     const stmt = db.prepare('SELECT * FROM dream_messages WHERE session_id = ? ORDER BY created_at ASC');

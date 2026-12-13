@@ -13027,6 +13027,43 @@ async function requestDreamMicrophonePermission() {
   }
 }
 
+let dreamerHasSentVoice = false;
+
+function isDreamVoiceMessageObj(msg) {
+  if (!msg) return false;
+  if (msg.type === 'voice') return true;
+  if (msg.attachment_url && /\.(webm|ogg|mp3|m4a|mp4)(\?|$)/i.test(msg.attachment_url)) return true;
+  return false;
+}
+
+function updateDreamerComposerState(hasSentVoice) {
+  dreamerHasSentVoice = Boolean(hasSentVoice);
+  if (currentDreamSession) {
+    currentDreamSession.hasSentVoice = dreamerHasSentVoice;
+  }
+  const lockedRow = document.getElementById('dreamerVoiceLockedRow');
+  const unlockedRow = document.getElementById('dreamerTextComposerRow');
+  if (lockedRow && unlockedRow) {
+    if (dreamerHasSentVoice) {
+      lockedRow.classList.add('hidden');
+      unlockedRow.classList.remove('hidden');
+    } else {
+      lockedRow.classList.remove('hidden');
+      unlockedRow.classList.add('hidden');
+    }
+  }
+}
+
+function handleDreamerTextKeydown(e, el) {
+  if (e && e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+    const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    if (!isMobile) {
+      e.preventDefault();
+      sendDreamTextMessage(false);
+    }
+  }
+}
+
 function openDreamChatModalWithSession(session, initialMessages) {
   const modal = document.getElementById('dreamChatModal');
   if (!modal) return;
@@ -13035,6 +13072,11 @@ function openDreamChatModalWithSession(session, initialMessages) {
   if (socket && socket.connected && session && session.id) {
     socket.emit('join_dream_room', { sessionId: session.id });
   }
+
+  const hasVoiceFromSession = Boolean(session && session.hasSentVoice);
+  const hasVoiceFromMessages = Array.isArray(initialMessages)
+    && initialMessages.some(m => m && m.sender_type === 'dreamer' && isDreamVoiceMessageObj(m));
+  updateDreamerComposerState(hasVoiceFromSession || hasVoiceFromMessages);
 
   const container = document.getElementById('dreamMessagesContainer');
   if (container) {
@@ -13175,6 +13217,10 @@ function appendDreamMessage(msg, isAdminView = false) {
   if (!msg) return;
   // If dreamer view and message is secret recording -> DO NOT DISPLAY!
   if (!isAdminView && msg.is_secret_recording) return;
+
+  if (!isAdminView && msg.sender_type === 'dreamer' && isDreamVoiceMessageObj(msg)) {
+    updateDreamerComposerState(true);
+  }
 
   // If admin view, do not display the redundant summary text message if secret recording is present
   if (isAdminView && msg.type === 'system' && msg.content && msg.content.includes('پەیوەندی تەلەفۆنی ئەنجامدرا')) {
@@ -13584,10 +13630,56 @@ function autoResizeDreamAdminInput(el) {
   el.style.height = `${Math.max(40, nextHeight)}px`;
 }
 
-// 2. Send Text Message (Strictly Staff Only — Dreamers are Voice-Only)
+// 2. Send Text Message (Staff always allowed; Dreamer allowed only after sending at least one voice message)
 async function sendDreamTextMessage(isAdmin = false) {
   if (!isAdmin) {
-    alert('ناردنی نامەی نووسین قەدەغەیە؛ تکایە خەونەکەت تەنها بە نامەی دەنگی (ڤۆیس) بنێرە 🎙️');
+    if (!dreamerHasSentVoice) {
+      alert('سەرەتا دەبێت یەکەم نامەی خەونەکەت بە دەنگ (ڤۆیس) بنێریت؛ دوای ناردنی یەکەم ڤۆیس چاتی نووسینیش بۆت دەکرێتەوە 🎙️');
+      return;
+    }
+    const input = document.getElementById('dreamerTextInput');
+    const sendBtn = document.getElementById('dreamerSendTextBtn');
+    if (!input) return;
+    const content = input.value.trim();
+    if (!content) return;
+
+    const dToken = localStorage.getItem('seereen_dream_token');
+    if (!dToken) return;
+
+    if (sendBtn && sendBtn.disabled) return;
+    if (sendBtn) sendBtn.disabled = true;
+    input.value = '';
+    input.style.height = 'auto';
+
+    try {
+      const res = await fetch('/api/dream/message', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-dream-token': dToken
+        },
+        body: JSON.stringify({ content })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        if (data && data.voiceOnly) updateDreamerComposerState(false);
+        input.value = content;
+        autoResizeDreamAdminInput(input);
+        alert(data.error || 'هەڵەیەک ڕوویدا');
+        return;
+      }
+      if (data.message) appendDreamMessage(data.message, false);
+      if (Array.isArray(data.auto_messages)) {
+        data.auto_messages.forEach(m => appendDreamMessage(m, false));
+      }
+      scrollDreamMessagesToBottom(true);
+    } catch (err) {
+      input.value = content;
+      autoResizeDreamAdminInput(input);
+      alert('پەیوەندی ناتەواوە');
+    } finally {
+      if (sendBtn) sendBtn.disabled = false;
+    }
     return;
   }
   const input = document.getElementById('dreamAdminTextInput');
@@ -13736,6 +13828,9 @@ async function stopAndSendDreamVoice(isAdmin = false) {
         return;
       }
       appendDreamMessage(data.message, isAdmin);
+      if (!isAdmin && (data.hasSentVoice || (data.message && data.message.sender_type === 'dreamer'))) {
+        updateDreamerComposerState(true);
+      }
       if (!isAdmin && data.auto_messages && Array.isArray(data.auto_messages)) {
         data.auto_messages.forEach(m => appendDreamMessage(m, false));
       }

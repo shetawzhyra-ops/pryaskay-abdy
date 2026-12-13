@@ -287,7 +287,7 @@ test('Dream profile validator strictly enforces max 15 chars for name/city/profe
   assert.equal(validateDreamProfilePayload({ ...validProfile, gender: '' }).field, 'gender');
 });
 
-test('Dream API rejects incomplete profile and blocks dreamer text messages (voice-only required)', async () => {
+test('Dream API rejects incomplete profile, blocks text before first voice, and unlocks text chat after first voice', async () => {
   const badRes = await fetch(`${BASE_URL}/api/dream/start`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -312,9 +312,11 @@ test('Dream API rejects incomplete profile and blocks dreamer text messages (voi
   const startData = await startRes.json();
   assert.equal(startData.success, true);
   assert.equal(startData.session.profileComplete, true);
+  assert.equal(startData.session.hasSentVoice, false);
 
   try {
-    const msgRes = await fetch(`${BASE_URL}/api/dream/message`, {
+    // 1. Text message MUST be blocked before first voice message
+    const blockedRes = await fetch(`${BASE_URL}/api/dream/message`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -322,10 +324,40 @@ test('Dream API rejects incomplete profile and blocks dreamer text messages (voi
       },
       body: JSON.stringify({ content: 'سڵاو ئەمە دەقە' })
     });
-    assert.equal(msgRes.status, 403);
-    const msgData = await msgRes.json();
-    assert.equal(msgData.voiceOnly, true);
+    assert.equal(blockedRes.status, 403);
+    const blockedData = await blockedRes.json();
+    assert.equal(blockedData.voiceOnly, true);
+
+    // 2. Record a dreamer voice message in the session
+    db.prepare(`
+      INSERT INTO dream_messages (session_id, sender_type, sender_name, content, type, attachment_url, is_secret_recording, created_at)
+      VALUES (?, 'dreamer', 'تێستی_خەون', 'پەیامی دەنگی (0:05)', 'voice', '/uploads/test-voice.webm', 0, ?)
+    `).run(startData.session.id, Date.now());
+
+    // 3. Session state should now report hasSentVoice: true
+    const sessionRes = await fetch(`${BASE_URL}/api/dream/session`, {
+      headers: { 'x-dream-token': startData.token }
+    });
+    assert.equal(sessionRes.status, 200);
+    const sessionData = await sessionRes.json();
+    assert.equal(sessionData.session.hasSentVoice, true);
+
+    // 4. Follow-up dreamer text message MUST now succeed
+    const textRes = await fetch(`${BASE_URL}/api/dream/message`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-dream-token': startData.token
+      },
+      body: JSON.stringify({ content: 'ئەمە پرسیاری نووسراوە دوای ناردنی ڤۆیس' })
+    });
+    assert.equal(textRes.status, 200);
+    const textData = await textRes.json();
+    assert.equal(textData.success, true);
+    assert.equal(textData.message.type, 'text');
+    assert.equal(textData.message.sender_type, 'dreamer');
   } finally {
+    db.prepare('DELETE FROM dream_messages WHERE session_id = ?').run(startData.session.id);
     db.prepare('DELETE FROM dream_sessions WHERE id = ?').run(startData.session.id);
   }
 });
