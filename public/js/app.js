@@ -2890,12 +2890,23 @@ function initSocket() {
         const s = dreamAdminSessionsCache.find(x => x.id === data.sessionId);
         if (s) {
           s.is_interpreted = data.is_interpreted;
+          if (data.interpreted_at !== undefined) s.interpreted_at = data.interpreted_at;
+          if (data.answered_by_name === null) {
+            s.answered_by_name = null;
+            s.answered_by_role = null;
+          }
           if (data.total_interpreted != null) s.total_interpreted = data.total_interpreted;
           if (data.interpreted_count != null) s.interpreted_count = data.interpreted_count;
         }
         if (typeof renderDreamAdminSessionsCards === 'function') renderDreamAdminSessionsCards();
         if (activeDreamAdminSessionId === data.sessionId) {
           syncDreamInterpretButton(!!data.is_interpreted);
+          if (data.answered_by_name === null) {
+            const statusElem = document.getElementById('dreamAdminChatStatus');
+            if (statusElem) {
+              statusElem.innerHTML = `<span class="text-amber-800 dark:text-amber-300 font-bold">چاوەڕوانی وەڵامە ⏳</span>`;
+            }
+          }
           const countBadge = document.getElementById('dreamAdminInterpretedCountBadge');
           const countNum = document.getElementById('dreamAdminInterpretedCountNum');
           if (countBadge && countNum && data.total_interpreted != null) {
@@ -13214,15 +13225,15 @@ function syncDreamInterpretButton(isInterpreted) {
   const interpLabel = document.getElementById('dreamAdminInterpretLabel');
   if (!interpBtn || !interpIcon) return;
   if (isInterpreted) {
-    interpBtn.className = 'px-2.5 py-1.5 text-emerald-800 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-950/70 border border-emerald-400 dark:border-emerald-500 rounded-xl transition shrink-0 inline-flex items-center gap-1.5 text-xs font-bold shadow-sm cursor-pointer';
-    interpIcon.className = 'fa-solid fa-circle-check text-xs text-emerald-700 dark:text-emerald-400';
-    if (interpLabel) interpLabel.innerText = 'لێکدراوەتەوە';
-    interpBtn.title = 'لێکدانەوە تەواوکراوە (کلیک بکە بۆ گۆڕین)';
+    interpBtn.className = 'is-answered h-8 px-2.5 text-white bg-emerald-600 hover:bg-emerald-700 border border-emerald-500 rounded-xl transition shrink-0 inline-flex items-center gap-1.5 text-[11px] font-black shadow-sm cursor-pointer';
+    interpIcon.className = 'fa-solid fa-circle-check text-xs text-white';
+    if (interpLabel) interpLabel.innerText = 'وەڵام دراوەتەوە';
+    interpBtn.title = 'وەڵام دراوەتەوە (کلیک بکە بۆ گۆڕین)';
   } else {
-    interpBtn.className = 'px-2.5 py-1.5 text-[#54371f] dark:text-slate-300 hover:text-emerald-800 dark:hover:text-emerald-400 bg-[#fbf7f0] dark:bg-slate-800 rounded-xl border border-[#9c784e]/35 dark:border-slate-700 transition shrink-0 inline-flex items-center gap-1.5 text-xs font-bold cursor-pointer';
+    interpBtn.className = 'h-8 px-2.5 text-[#54371f] dark:text-slate-300 hover:text-emerald-800 dark:hover:text-emerald-400 bg-[#fbf7f0] dark:bg-slate-800 rounded-xl border border-[#9c784e]/35 dark:border-slate-700 transition shrink-0 inline-flex items-center gap-1.5 text-[11px] font-bold cursor-pointer';
     interpIcon.className = 'fa-regular fa-circle-check text-xs';
-    if (interpLabel) interpLabel.innerText = 'لێکنەدراوە';
-    interpBtn.title = 'لێکنەدراوەتەوە (کلیک بکە بۆ تەواوکردن)';
+    if (interpLabel) interpLabel.innerText = 'وەڵام نەدراوەتەوە';
+    interpBtn.title = 'کلیک بکە بۆ دانانی نیشانەی وەڵام دراوەتەوە';
   }
 }
 
@@ -14503,8 +14514,8 @@ function renderDreamAdminSessionsCards() {
     ` : '';
 
     const interpBadge = s.is_interpreted
-      ? `<span class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-500/20 text-emerald-900 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-500/30 font-bold inline-flex items-center gap-1"><i class="fa-solid fa-circle-check text-[8px]"></i> لێکدراوەتەوە</span>`
-      : `<span class="text-[9px] px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-500/20 text-amber-900 dark:text-amber-300 border border-amber-300 dark:border-amber-500/30 font-bold inline-flex items-center gap-1"><i class="fa-regular fa-clock text-[8px]"></i> لێکنەدراوە</span>`;
+      ? `<span class="text-[10px] px-2 py-0.5 rounded-lg bg-emerald-600 text-white font-black inline-flex items-center gap-1 shadow-sm"><i class="fa-solid fa-circle-check text-[9px]"></i> وەڵام دراوەتەوە</span>`
+      : `<span class="text-[10px] px-2 py-0.5 rounded-lg bg-amber-100 dark:bg-amber-500/20 text-amber-900 dark:text-amber-300 border border-amber-400/50 dark:border-amber-500/35 font-bold inline-flex items-center gap-1"><i class="fa-regular fa-clock text-[9px]"></i> وەڵام نەدراوەتەوە</span>`;
 
     const consentCardBadge = s.publish_consent === 'agreed'
       ? `<span class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-600 text-white font-bold inline-flex items-center gap-1 shadow-sm"><i class="fa-solid fa-check text-[8px]"></i> مۆڵەت: ڕازی بووە</span>`
@@ -14568,8 +14579,8 @@ function renderDreamAdminSessionsCards() {
       <div class="mt-2 pt-1.5 border-t border-[#9c784e]/20 dark:border-slate-800/80 flex items-center justify-between text-[10px]">
         ${s.answered_by_name ? `
           <div class="inline-flex items-center gap-1.5 min-w-0">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400 shrink-0"></span>
-            <span class="text-[#54371f] dark:text-slate-300 text-[10px] truncate">وەڵامدراوەتەوە لەلایەن: <strong class="text-emerald-800 dark:text-emerald-400 font-bold">${escapeHtml(s.answered_by_name)}</strong></span>
+            <span class="w-1.5 h-1.5 rounded-full ${s.is_interpreted ? 'bg-emerald-600 dark:bg-emerald-400' : 'bg-amber-600 dark:bg-amber-400'} shrink-0"></span>
+            <span class="text-[#54371f] dark:text-slate-300 text-[10px] truncate">${s.is_interpreted ? 'وەڵامدراوەتەوە لەلایەن:' : 'دوایین پەیام لەلایەن:'} <strong class="${s.is_interpreted ? 'text-emerald-800 dark:text-emerald-400' : 'text-amber-900 dark:text-amber-300'} font-bold">${escapeHtml(s.answered_by_name)}</strong></span>
           </div>
           <span class="text-[9px] px-1.5 py-0.5 rounded font-bold border ${s.answered_by_role === 'teacher' ? 'bg-amber-100 text-amber-900 border-amber-300 dark:bg-amber-500/20 dark:text-amber-300' : s.answered_by_role === 'dream_interpreter' ? 'bg-purple-100 text-purple-900 border-purple-300 dark:bg-purple-500/20 dark:text-purple-300' : 'bg-rose-100 text-rose-800 border-rose-300 dark:bg-rose-500/20 dark:text-rose-300'} shrink-0">
             ${s.answered_by_role === 'teacher' ? 'مامۆستا' : s.answered_by_role === 'dream_interpreter' ? 'لێکدەرەوە' : 'ئەدمین'}
@@ -14825,6 +14836,7 @@ async function toggleActiveDreamInterpret() {
     const session = dreamAdminSessionsCache.find(s => s.id === activeDreamAdminSessionId);
     if (session) {
       session.is_interpreted = data.is_interpreted;
+      if (data.interpreted_at !== undefined) session.interpreted_at = data.interpreted_at;
       if (data.total_interpreted != null) session.total_interpreted = data.total_interpreted;
       if (data.interpreted_count != null) session.interpreted_count = data.interpreted_count;
     }
@@ -14842,7 +14854,7 @@ async function toggleActiveDreamInterpret() {
       }
     }
     renderDreamAdminSessionsCards();
-    showLiveToastNotification(data.is_interpreted ? 'خەونەکە وەک لێکدراوەتەوە دیاریکرا ✅' : 'خەونەکە وەک لێکنەدراوە دیاریکرا ⏳', 'emerald');
+    showLiveToastNotification(data.is_interpreted ? 'لەسەر چاتەکە وەک «وەڵام دراوەتەوە» دانرا ✅' : 'نیشانەی «وەڵام دراوەتەوە» لابرا ⏳', 'emerald');
   } catch (e) {
     console.error('Error toggling interpret:', e);
   }

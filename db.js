@@ -799,7 +799,9 @@ function initDb() {
   // Migrations for Dream Interpretation, Library, and Recorded Lessons
   try { db.exec("ALTER TABLE dream_sessions ADD COLUMN is_interpreted INTEGER NOT NULL DEFAULT 0"); } catch (e) {}
   try { db.exec("ALTER TABLE dream_sessions ADD COLUMN interpreted_count INTEGER NOT NULL DEFAULT 0"); } catch (e) {}
+  try { db.exec("ALTER TABLE dream_sessions ADD COLUMN interpreted_at INTEGER DEFAULT NULL"); } catch (e) {}
   try { db.exec("UPDATE dream_sessions SET interpreted_count = 1 WHERE is_interpreted = 1 AND interpreted_count = 0"); } catch (e) {}
+  try { db.exec("UPDATE dream_sessions SET interpreted_at = COALESCE(answered_at, last_activity, created_at) WHERE is_interpreted = 1 AND interpreted_at IS NULL"); } catch (e) {}
   try { db.exec("ALTER TABLE dream_sessions ADD COLUMN dreamer_age INTEGER DEFAULT NULL"); } catch (e) {}
   try { db.exec("ALTER TABLE dream_sessions ADD COLUMN dreamer_marital_status TEXT DEFAULT NULL"); } catch (e) {}
   try { db.exec("ALTER TABLE dream_sessions ADD COLUMN dreamer_city TEXT DEFAULT NULL"); } catch (e) {}
@@ -2191,8 +2193,16 @@ const dreamSessions = {
              OR (s2.dreamer_token IS NOT NULL AND s2.dreamer_token != '' AND s2.dreamer_token = s.dreamer_token)
              OR (s2.dreamer_name IS NOT NULL AND s2.dreamer_name != '' AND TRIM(LOWER(s2.dreamer_name)) = TRIM(LOWER(s.dreamer_name)))
         ) as total_interpreted,
-        COALESCE(s.answered_by_name, (SELECT sender_name FROM dream_messages m WHERE m.session_id = s.id AND (m.sender_type = 'teacher' OR m.sender_type = 'super_admin') AND m.content NOT LIKE '%🌸 بەخێربێیت%' AND m.content NOT LIKE '%عَلَيْكُمُ السَّلَامُ%' ORDER BY m.created_at DESC LIMIT 1)) as answered_by_name,
-        COALESCE(s.answered_by_role, (SELECT sender_type FROM dream_messages m WHERE m.session_id = s.id AND (m.sender_type = 'teacher' OR m.sender_type = 'super_admin') AND m.content NOT LIKE '%🌸 بەخێربێیت%' AND m.content NOT LIKE '%عَلَيْكُمُ السَّلَامُ%' ORDER BY m.created_at DESC LIMIT 1)) as answered_by_role,
+        CASE
+          WHEN s.answered_by_name IS NOT NULL AND s.answered_by_name != '' THEN s.answered_by_name
+          WHEN s.is_interpreted = 1 OR s.answered_at IS NOT NULL THEN (SELECT sender_name FROM dream_messages m WHERE m.session_id = s.id AND (m.sender_type = 'teacher' OR m.sender_type = 'super_admin') AND m.content NOT LIKE '%🌸 بەخێربێیت%' AND m.content NOT LIKE '%عَلَيْكُمُ السَّلَامُ%' ORDER BY m.created_at DESC LIMIT 1)
+          ELSE NULL
+        END as answered_by_name,
+        CASE
+          WHEN s.answered_by_role IS NOT NULL AND s.answered_by_role != '' THEN s.answered_by_role
+          WHEN s.is_interpreted = 1 OR s.answered_at IS NOT NULL THEN (SELECT sender_type FROM dream_messages m WHERE m.session_id = s.id AND (m.sender_type = 'teacher' OR m.sender_type = 'super_admin') AND m.content NOT LIKE '%🌸 بەخێربێیت%' AND m.content NOT LIKE '%عَلَيْكُمُ السَّلَامُ%' ORDER BY m.created_at DESC LIMIT 1)
+          ELSE NULL
+        END as answered_by_role,
         (SELECT COUNT(*) FROM dream_messages m WHERE m.session_id = s.id) as message_count,
         (SELECT COUNT(*) FROM dream_messages m WHERE m.session_id = s.id AND (m.type = 'voice' OR (m.attachment_url IS NOT NULL AND (m.attachment_url LIKE '%.webm%' OR m.attachment_url LIKE '%.ogg%' OR m.attachment_url LIKE '%.mp3%' OR m.attachment_url LIKE '%.m4a%')) OR m.content LIKE '%.webm%' OR m.content LIKE '%.ogg%' OR m.content LIKE '%.mp3%' OR m.content LIKE '%.m4a%') AND m.sender_type = 'dreamer') as has_voice,
         (SELECT content FROM dream_messages m WHERE m.session_id = s.id ORDER BY m.created_at DESC LIMIT 1) as last_message_content,
@@ -2390,15 +2400,19 @@ const dreamSessions = {
     if (!s) return null;
     const newStatus = s.is_interpreted ? 0 : 1;
     let newCount = Number(s.interpreted_count || 0);
+    let interpretedAt = null;
     if (newStatus === 1) {
       newCount += 1;
+      interpretedAt = Date.now();
     } else if (newStatus === 0 && newCount > 0) {
       newCount = Math.max(0, newCount - 1);
     }
-    db.prepare('UPDATE dream_sessions SET is_interpreted = ?, interpreted_count = ? WHERE id = ?').run(newStatus, newCount, sessionId);
+    db.prepare('UPDATE dream_sessions SET is_interpreted = ?, interpreted_count = ?, interpreted_at = ? WHERE id = ?')
+      .run(newStatus, newCount, interpretedAt, sessionId);
     const updated = this.findById(sessionId);
     return {
       is_interpreted: newStatus,
+      interpreted_at: interpretedAt,
       interpreted_count: newCount,
       total_interpreted: Number(updated ? updated.total_interpreted : newCount)
     };
@@ -2406,12 +2420,20 @@ const dreamSessions = {
   resetInterpretedOnDreamerMessage(sessionId) {
     const s = this.findById(sessionId);
     if (!s) return null;
-    if (s.is_interpreted === 1) {
-      db.prepare('UPDATE dream_sessions SET is_interpreted = 0 WHERE id = ?').run(sessionId);
+    const RESET_AFTER_MS = 24 * 60 * 60 * 1000;
+    const markedAt = Number(s.interpreted_at || s.answered_at || s.created_at || 0);
+    const now = Date.now();
+    const has24HoursPassed = markedAt > 0 && (now - markedAt) >= RESET_AFTER_MS;
+    if (s.is_interpreted === 1 && has24HoursPassed) {
+      db.prepare('UPDATE dream_sessions SET is_interpreted = 0, interpreted_at = NULL, answered_at = NULL, answered_by_name = NULL, answered_by_role = NULL WHERE id = ?')
+        .run(sessionId);
       const updated = this.findById(sessionId);
       return {
         was_reset: true,
         is_interpreted: 0,
+        interpreted_at: null,
+        answered_by_name: null,
+        answered_by_role: null,
         interpreted_count: Number(s.interpreted_count || 0),
         total_interpreted: Number(updated ? updated.total_interpreted : (s.interpreted_count || 0))
       };
@@ -2419,6 +2441,7 @@ const dreamSessions = {
     return {
       was_reset: false,
       is_interpreted: s.is_interpreted || 0,
+      interpreted_at: s.interpreted_at || null,
       interpreted_count: Number(s.interpreted_count || 0),
       total_interpreted: Number(s.total_interpreted || s.interpreted_count || 0)
     };

@@ -1532,6 +1532,13 @@ html.dark #dreamAdminInterpretBtn {
   color: #fef3c7 !important;
 }
 
+html.dark #dreamAdminInterpretBtn.is-answered {
+  background: linear-gradient(135deg, #059669 0%, #047857 100%) !important;
+  border-color: rgba(52, 211, 153, 0.68) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 14px -4px rgba(16, 185, 129, 0.45) !important;
+}
+
 html.dark #dreamAdminModal #dreamAdminInputBar {
   background: rgba(14, 23, 18, 0.98) !important;
   border-top: 1px solid rgba(245, 158, 11, 0.24) !important;

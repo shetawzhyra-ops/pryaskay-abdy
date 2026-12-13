@@ -1473,7 +1473,7 @@ body.light-theme #mainMenuDrawerPanel .overflow-y-auto button:not(#drawerCreateG
   <meta name="apple-mobile-web-app-title" content="pryaska">
   <link rel="preload" href="/css/tailwind.built.css?v=2.0" as="style">
   <link rel="preload" href="/css/style.min.css?v=117.0&t=1802000000" as="style">
-  <link rel="preload" href="/js/app.min.js?v=190.0&t=1802300000" as="script">
+  <link rel="preload" href="/js/app.min.js?v=191.0&t=1802400000" as="script">
   <link rel="preload" href="/js/triple-calendar.min.js?v=3.2&t=1801900000" as="script">
   <script src="/js/public-font-scale.min.js?v=3.4&t=1801900000" defer></script>
 <!-- Tailwind CSS -->
@@ -1760,7 +1760,7 @@ background: rgba(56, 189, 248, 0.85);
   <!-- Botanical & Pouch Ornamental Overlay for Sage Light Mode -->
   <link rel="stylesheet" href="/css/sage-pattern.css?v=4.1&t=1801000000">
   <!-- Inside Application Nocturnal Emerald-Obsidian Dark Mode -->
-  <link id="appDarkThemeCss" rel="stylesheet" href="/css/app-dark-theme.min.css?v=31.0&t=1802200000">
+  <link id="appDarkThemeCss" rel="stylesheet" href="/css/app-dark-theme.min.css?v=32.0&t=1802400000">
 </head>
 <body class="light-theme light-mode bg-slate-950 text-slate-100 min-h-screen flex flex-col antialiased selection:bg-amber-400 selection:text-slate-950 in-landing">
 <!-- ================= QURANIC AYAH INTRO SPLASH ================= -->
@@ -5835,12 +5835,12 @@ class="flex-1 min-w-0 w-full px-3 py-2 bg-[#ffffff] border border-[#9c784e]/35 r
 </button>
 <button id="dreamTabUninterpretedBtn" onclick="switchDreamSessionsTab('uninterpreted')" class="flex-1 py-1.5 rounded-lg text-[#54371f] dark:text-slate-300 hover:text-amber-800 transition flex items-center justify-center gap-1 text-[11px] font-bold cursor-pointer">
 <i class="fa-regular fa-clock text-amber-600 dark:text-amber-400 text-[10px]"></i>
-<span>لێکنەدراوەکان</span>
+<span>وەڵام نەدراوەکان</span>
 <span id="dreamCountUninterpreted" class="text-[10px] bg-amber-500/20 text-amber-900 dark:text-amber-300 px-1.5 py-0.2 rounded-full">0</span>
 </button>
 <button id="dreamTabInterpretedBtn" onclick="switchDreamSessionsTab('interpreted')" class="flex-1 py-1.5 rounded-lg text-[#54371f] dark:text-slate-300 hover:text-emerald-800 transition flex items-center justify-center gap-1 text-[11px] font-bold cursor-pointer">
 <i class="fa-solid fa-circle-check text-emerald-700 dark:text-emerald-400 text-[10px]"></i>
-<span>لێکدراوەکان</span>
+<span>وەڵام دراوەکان</span>
 <span id="dreamCountInterpreted" class="text-[10px] bg-emerald-500/20 text-emerald-900 dark:text-emerald-300 px-1.5 py-0.2 rounded-full">0</span>
 </button>
 </div>
@@ -5881,10 +5881,10 @@ class="flex-1 min-w-0 w-full px-3 py-2 bg-[#ffffff] border border-[#9c784e]/35 r
 </div>
 </div>
 <div class="flex items-center gap-1.5 flex-wrap justify-end w-full md:w-auto md:shrink-0 pt-1.5 md:pt-0 border-t border-[#9c784e]/20 dark:border-slate-800/80 md:border-t-0">
-<!-- Interpret Toggle Button (لێکدراوەتەوە / لێکنەدراوەتەوە) -->
-<button id="dreamAdminInterpretBtn" onclick="toggleActiveDreamInterpret()" class="h-8 px-2.5 text-[#54371f] bg-[#fbf7f0] rounded-xl border border-[#9c784e]/35 transition shrink-0 inline-flex items-center gap-1 text-[11px] font-bold cursor-pointer" title="دیاریکردن وەک لێکدراوەتەوە">
+<!-- Answered / Interpreted Toggle Button (وەڵام دراوەتەوە / وەڵام نەدراوەتەوە) -->
+<button id="dreamAdminInterpretBtn" onclick="toggleActiveDreamInterpret()" class="h-8 px-2.5 text-[#54371f] bg-[#fbf7f0] rounded-xl border border-[#9c784e]/35 transition shrink-0 inline-flex items-center gap-1 text-[11px] font-bold cursor-pointer" title="کلیک بکە بۆ دانانی نیشانەی وەڵام دراوەتەوە">
 <i id="dreamAdminInterpretIcon" class="fa-regular fa-circle-check text-xs"></i>
-<span id="dreamAdminInterpretLabel" class="dream-hdr-label text-[10px]">لێکدراوەتەوە</span>
+<span id="dreamAdminInterpretLabel" class="dream-hdr-label text-[10px]">وەڵام نەدراوەتەوە</span>
 </button>
 <!-- Star / Favorite Button -->
 <button id="dreamAdminFavBtn" onclick="toggleActiveDreamFavorite()" class="w-8 h-8 inline-flex items-center justify-center text-slate-400 hover:text-amber-400 bg-slate-800 rounded-xl border border-slate-700 transition shrink-0 cursor-pointer" title="کردن بە دڵخواز ⭐">
@@ -8620,7 +8620,7 @@ class="w-full bg-slate-950/80 border border-slate-700 rounded-xl px-3 py-2 text-
 <!-- Interactive Kurdish, Hijri & Gregorian Calendar Widget -->
 <script src="/js/triple-calendar.min.js?v=3.2&t=1801900000" defer></script>
 <!-- Main Application Logic -->
-<script src="/js/app.min.js?v=190.0&t=1802300000" defer></script>
+<script src="/js/app.min.js?v=191.0&t=1802400000" defer></script>
 <!-- Store Compliance (Account Deletion, UGC Report & User Blocking) -->
 <script src="/js/compliance.js?v=1.0&t=1796090000" defer></script>
   <!-- PWA & Android App Installation Controller -->

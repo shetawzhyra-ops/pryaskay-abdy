@@ -9409,6 +9409,9 @@ app.post('/api/dream/message', async (req, res) => {
         emitToDreamAdmins('dream_session_interpreted', {
           sessionId: targetSessionId,
           is_interpreted: 0,
+          interpreted_at: null,
+          answered_by_name: null,
+          answered_by_role: null,
           interpreted_count: resetResult.interpreted_count,
           total_interpreted: resetResult.total_interpreted
         });
@@ -9514,6 +9517,9 @@ app.post('/api/dream/upload-voice', upload.single('voice'), (req, res) => {
         emitToDreamAdmins('dream_session_interpreted', {
           sessionId: targetSessionId,
           is_interpreted: 0,
+          interpreted_at: null,
+          answered_by_name: null,
+          answered_by_role: null,
           interpreted_count: resetResult.interpreted_count,
           total_interpreted: resetResult.total_interpreted
         });
@@ -9762,12 +9768,14 @@ app.post('/api/dream/admin/session/:id/interpret', authMiddleware, requireDreamM
     emitToDreamAdmins('dream_session_interpreted', {
       sessionId,
       is_interpreted: result.is_interpreted,
+      interpreted_at: result.interpreted_at,
       interpreted_count: result.interpreted_count,
       total_interpreted: result.total_interpreted
     });
     res.json({
       success: true,
       is_interpreted: result.is_interpreted,
+      interpreted_at: result.interpreted_at,
       interpreted_count: result.interpreted_count,
       total_interpreted: result.total_interpreted
     });

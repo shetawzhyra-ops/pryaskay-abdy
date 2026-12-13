@@ -367,6 +367,112 @@ test('Dream API rejects incomplete profile, blocks text before first voice, and 
   }
 });
 
+test('Dream answered toggle marks session and auto-clears only when a new dreamer message arrives after 24 hours', async () => {
+  try { require('dotenv').config(); } catch (e) {}
+  initDb();
+  const jwtSecret = process.env.JWT_SECRET || 'seereen_group_chat_super_secret_key_2026';
+  const ts = Date.now();
+  const createdUserIds = [];
+
+  let adminUser = db.prepare("SELECT * FROM users WHERE lower(trim(username)) = 'azad' OR role = 'super_admin' LIMIT 1").get();
+  if (!adminUser) {
+    const uid = Number(db.prepare(
+      "INSERT INTO users (username, full_name, password_hash, gender, role, status, created_at) VALUES (?, 'ئەدمین تێست', 'hash', 'male', 'super_admin', 'approved', ?)"
+    ).run(`test_dream_admin_${ts}`, ts).lastInsertRowid);
+    createdUserIds.push(uid);
+    adminUser = db.prepare('SELECT * FROM users WHERE id = ?').get(uid);
+  }
+  const adminToken = jwt.sign({ id: adminUser.id, username: adminUser.username, role: adminUser.role }, jwtSecret, { expiresIn: '1h' });
+
+  const startRes = await fetch(`${BASE_URL}/api/dream/start`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      name: 'تێستی_٢٤سەعات',
+      age: 30,
+      marital_status: 'married',
+      city: 'هەولێر',
+      profession: 'مامۆستا',
+      gender: 'male',
+      isGuestTest: true
+    })
+  });
+  assert.equal(startRes.status, 200);
+  const startData = await startRes.json();
+  const sessionId = startData.session.id;
+
+  try {
+    // Dreamer sends initial voice message so text follow-ups are unlocked
+    db.prepare(`
+      INSERT INTO dream_messages (session_id, sender_type, sender_name, content, type, attachment_url, is_secret_recording, created_at)
+      VALUES (?, 'dreamer', 'تێستی_٢٤سەعات', 'پەیامی دەنگی (0:08)', 'voice', '/uploads/test-24h.webm', 0, ?)
+    `).run(sessionId, ts);
+
+    // 1. Admin sends an interpretation reply & toggles "وەڵام دراوەتەوە" ON
+    const staffReplyRes = await fetch(`${BASE_URL}/api/dream/message`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${adminToken}` },
+      body: JSON.stringify({ sessionId, content: 'لێکدانەوەی خەونەکەت تەواو بوو' })
+    });
+    assert.equal(staffReplyRes.status, 200);
+
+    const toggleRes = await fetch(`${BASE_URL}/api/dream/admin/session/${sessionId}/interpret`, {
+      method: 'POST',
+      headers: { 'Authorization': `Bearer ${adminToken}` }
+    });
+    assert.equal(toggleRes.status, 200);
+    const toggleData = await toggleRes.json();
+    assert.equal(toggleData.is_interpreted, 1);
+    assert.ok(toggleData.interpreted_at > 0);
+
+    // 2. Follow-up message within 24 hours MUST keep "وەڵام دراوەتەوە" (is_interpreted === 1)
+    const within24Res = await fetch(`${BASE_URL}/api/dream/message`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-dream-token': startData.token },
+      body: JSON.stringify({ content: 'زۆر سوپاس مامۆستا گیان' })
+    });
+    assert.equal(within24Res.status, 200);
+
+    const checkWithin = db.prepare('SELECT is_interpreted, answered_by_name FROM dream_sessions WHERE id = ?').get(sessionId);
+    assert.equal(checkWithin.is_interpreted, 1);
+    assert.ok(checkWithin.answered_by_name);
+
+    // 3. Simulate 25 hours passing since marked as answered, then dreamer sends a new message
+    const twentyFiveHoursAgo = Date.now() - (25 * 60 * 60 * 1000);
+    db.prepare('UPDATE dream_sessions SET interpreted_at = ?, answered_at = ? WHERE id = ?')
+      .run(twentyFiveHoursAgo, twentyFiveHoursAgo, sessionId);
+
+    const after24Res = await fetch(`${BASE_URL}/api/dream/message`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-dream-token': startData.token },
+      body: JSON.stringify({ content: 'خەونێکی ترم دیوە دوای ٢٤ سەعات' })
+    });
+    assert.equal(after24Res.status, 200);
+
+    // Both DB and admin sessions list must no longer have "وەڵام دراوەتەوە"
+    const checkAfter = db.prepare('SELECT is_interpreted, interpreted_at, answered_by_name FROM dream_sessions WHERE id = ?').get(sessionId);
+    assert.equal(checkAfter.is_interpreted, 0);
+    assert.equal(checkAfter.interpreted_at, null);
+    assert.equal(checkAfter.answered_by_name, null);
+
+    const adminListRes = await fetch(`${BASE_URL}/api/dream/admin/sessions`, {
+      headers: { 'Authorization': `Bearer ${adminToken}` }
+    });
+    assert.equal(adminListRes.status, 200);
+    const adminListData = await adminListRes.json();
+    const listed = (adminListData.sessions || []).find(s => s.id === sessionId);
+    assert.ok(listed);
+    assert.equal(listed.is_interpreted, 0);
+    assert.equal(listed.answered_by_name, null);
+  } finally {
+    db.prepare('DELETE FROM dream_messages WHERE session_id = ?').run(sessionId);
+    db.prepare('DELETE FROM dream_sessions WHERE id = ?').run(sessionId);
+    for (const id of createdUserIds) {
+      db.prepare('DELETE FROM users WHERE id = ?').run(id);
+    }
+  }
+});
+
 test('Badges are cleared/disabled and all 4 roles (teacher, admin, student, guest) are strictly cosmetic with identical baseline capabilities', async () => {
   try { require('dotenv').config(); } catch (e) {}
   initDb();
