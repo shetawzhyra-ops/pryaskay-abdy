@@ -2758,7 +2758,14 @@ function initSocket() {
 
   socket.on('new_dream_session', () => {
     if (canUserManageDreams(currentUser)) {
-      loadDreamSessionsCount();
+      const modalEl = document.getElementById('dreamAdminModal');
+      const isModalOpen = modalEl && !modalEl.classList.contains('hidden');
+      if (isModalOpen) {
+        localStorage.setItem('seereen_last_dream_visit', String(Date.now()));
+        updateDreamUnreadBadgeUI(0);
+      } else {
+        loadDreamSessionsCount();
+      }
       playSound('message');
       if (typeof loadDreamAdminSessions === 'function') loadDreamAdminSessions();
     }
@@ -2797,13 +2804,20 @@ function initSocket() {
       if (isViewingThisSession && typeof markDreamSessionSeen === 'function') {
         markDreamSessionSeen(sessId, Date.now());
       }
+      if (isModalOpen) {
+        try { localStorage.setItem('seereen_last_dream_visit', String(Date.now())); } catch (e) {}
+        if (typeof markDreamSessionSeen === 'function') markDreamSessionSeen(sessId, Date.now());
+        if (typeof updateDreamUnreadBadgeUI === 'function') updateDreamUnreadBadgeUI(0);
+      }
       if (msg && msg.sender_type === 'dreamer') {
         playSound('message');
         if (!isModalOpen && typeof bumpDreamUnreadBadgeOptimistic === 'function') {
           bumpDreamUnreadBadgeOptimistic();
         }
       }
-      loadDreamSessionsCount();
+      if (!isModalOpen) {
+        loadDreamSessionsCount();
+      }
       if (typeof loadDreamAdminSessions === 'function') {
         loadDreamAdminSessions();
       }
@@ -13733,6 +13747,7 @@ async function sendDreamTextMessage(isAdmin = false) {
       return;
     }
     appendDreamMessage(data.message, true);
+    markDreamSessionLocallyAnswered(activeDreamAdminSessionId);
   } catch (err) {
     alert('پەیوەندی ناتەواوە');
   }
@@ -13852,6 +13867,9 @@ async function stopAndSendDreamVoice(isAdmin = false) {
         return;
       }
       appendDreamMessage(data.message, isAdmin);
+      if (isAdmin) {
+        markDreamSessionLocallyAnswered(activeDreamAdminSessionId);
+      }
       if (!isAdmin && (data.hasSentVoice || (data.message && data.message.sender_type === 'dreamer'))) {
         updateDreamerComposerState(true);
       }
@@ -13887,6 +13905,37 @@ function markDreamSessionSeen(sessionId, timestamp = Date.now()) {
     map[key] = Math.max(prev, Number(timestamp || Date.now()));
     localStorage.setItem('pryaska_dream_seen_map', JSON.stringify(map));
   } catch (e) {}
+}
+
+function markAllDreamSessionsVisited(sessions = null) {
+  try {
+    let maxTs = Date.now();
+    const list = Array.isArray(sessions)
+      ? sessions
+      : (typeof dreamAdminSessionsCache !== 'undefined' && Array.isArray(dreamAdminSessionsCache) ? dreamAdminSessionsCache : []);
+    const map = getDreamSeenMap();
+    list.forEach(s => {
+      if (!s || !s.id) return;
+      const act = Number(s.last_activity || 0);
+      if (act > maxTs) maxTs = act;
+      map[String(s.id)] = Math.max(Number(map[String(s.id)] || 0), act, maxTs);
+    });
+    localStorage.setItem('pryaska_dream_seen_map', JSON.stringify(map));
+    localStorage.setItem('seereen_last_dream_visit', String(maxTs));
+  } catch (e) {}
+}
+
+function markDreamSessionLocallyAnswered(sessionId) {
+  if (!sessionId || typeof dreamAdminSessionsCache === 'undefined' || !Array.isArray(dreamAdminSessionsCache)) return;
+  const s = dreamAdminSessionsCache.find(x => Number(x.id) === Number(sessionId));
+  if (s) {
+    if (!s.answered_by_name) {
+      s.answered_by_name = (currentUser && (currentUser.full_name || currentUser.username)) || 'مامۆستا';
+      s.answered_by_role = (currentUser && currentUser.role) || 'super_admin';
+    }
+    if (!s.answered_at) s.answered_at = Date.now();
+  }
+  if (typeof renderDreamAdminSessionsCards === 'function') renderDreamAdminSessionsCards();
 }
 
 function updateDreamUnreadBadgeUI(unreadCount) {
@@ -13952,15 +14001,17 @@ async function loadDreamSessionsCount() {
       if (!isDreamerLast) return false;
       const act = Number(s.last_activity || 0);
       const seenAt = Number(seenMap[String(s.id)] || 0);
-      if (seenAt > 0) return act > seenAt;
+      const effectiveBaseline = Math.max(baseline, seenAt);
+      if (effectiveBaseline > 0) return act > effectiveBaseline;
       const isUnanswered = !s.answered_at && !Number(s.is_interpreted || 0) && s.status !== 'closed';
-      return isUnanswered || (baseline > 0 && act > baseline);
+      return isUnanswered;
     });
     updateDreamUnreadBadgeUI(unreadSessions.length);
   } catch (e) {}
 }
 
 function openDreamAdminModal() {
+  markAllDreamSessionsVisited();
   updateDreamUnreadBadgeUI(0);
 
   const modal = document.getElementById('dreamAdminModal');
@@ -14004,8 +14055,10 @@ function openDreamAdminModal() {
 }
 
 function closeDreamAdminModal() {
+  markAllDreamSessionsVisited();
   const modal = document.getElementById('dreamAdminModal');
   if (modal) modal.classList.add('hidden');
+  updateDreamUnreadBadgeUI(0);
   loadDreamSessionsCount();
 }
 
@@ -14513,9 +14566,12 @@ function renderDreamAdminSessionsCards() {
       </button>
     ` : '';
 
+    const hasStaffReply = Boolean(s.answered_by_name && String(s.answered_by_name).trim());
     const interpBadge = s.is_interpreted
       ? `<span class="text-[10px] px-2 py-0.5 rounded-lg bg-emerald-600 text-white font-black inline-flex items-center gap-1 shadow-sm"><i class="fa-solid fa-circle-check text-[9px]"></i> وەڵام دراوەتەوە</span>`
-      : `<span class="text-[10px] px-2 py-0.5 rounded-lg bg-amber-100 dark:bg-amber-500/20 text-amber-900 dark:text-amber-300 border border-amber-400/50 dark:border-amber-500/35 font-bold inline-flex items-center gap-1"><i class="fa-regular fa-clock text-[9px]"></i> وەڵام نەدراوەتەوە</span>`;
+      : (!hasStaffReply
+          ? `<span class="text-[10px] px-2 py-0.5 rounded-lg bg-rose-600 text-white font-black inline-flex items-center gap-1 shadow-sm"><i class="fa-solid fa-circle-exclamation text-[9px]"></i> وەڵام نەدراوەتەوە</span>`
+          : '');
 
     const consentCardBadge = s.publish_consent === 'agreed'
       ? `<span class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-600 text-white font-bold inline-flex items-center gap-1 shadow-sm"><i class="fa-solid fa-check text-[8px]"></i> مۆڵەت: ڕازی بووە</span>`
@@ -14586,8 +14642,8 @@ function renderDreamAdminSessionsCards() {
             ${s.answered_by_role === 'teacher' ? 'مامۆستا' : s.answered_by_role === 'dream_interpreter' ? 'لێکدەرەوە' : 'ئەدمین'}
           </span>
         ` : `
-          <div class="inline-flex items-center gap-1.5 text-amber-800 dark:text-amber-300 font-semibold">
-            <span class="w-1.5 h-1.5 rounded-full bg-amber-600 dark:bg-amber-400 animate-pulse shrink-0"></span>
+          <div class="inline-flex items-center gap-1.5 text-rose-700 dark:text-rose-400 font-bold">
+            <span class="w-1.5 h-1.5 rounded-full bg-rose-600 dark:bg-rose-400 animate-pulse shrink-0"></span>
             <span class="text-[10px]">چاوەڕوانی وەڵامە ⏳</span>
           </div>
         `}
@@ -14606,6 +14662,11 @@ async function loadDreamAdminSessions() {
     if (!res.ok) return;
     const data = await res.json();
     dreamAdminSessionsCache = data.sessions || [];
+    const modalEl = document.getElementById('dreamAdminModal');
+    if (modalEl && !modalEl.classList.contains('hidden')) {
+      markAllDreamSessionsVisited(dreamAdminSessionsCache);
+      updateDreamUnreadBadgeUI(0);
+    }
     renderDreamAdminSessionsCards();
     if (dreamAdminSearchQuery) {
       executeDreamAdminSearch(dreamAdminSearchQuery, true);
