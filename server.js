@@ -1797,6 +1797,7 @@ app.post('/api/auth/register', (req, res) => {
       languages,
       profession,
       residence,
+      age,
       certificate,
       attended_courses
     } = check.data;
@@ -1836,6 +1837,7 @@ app.post('/api/auth/register', (req, res) => {
       languages,
       profession,
       residence,
+      age,
       certificate,
       attended_courses
     });
@@ -1850,6 +1852,7 @@ app.post('/api/auth/register', (req, res) => {
       languages,
       profession,
       residence,
+      age,
       certificate,
       attended_courses,
       created_at: Date.now()
@@ -1876,6 +1879,7 @@ app.post('/api/auth/register/send-otp', publicWriteLimiter, async (req, res) => 
       languages: 'کوردی',
       profession: 'قوتابی',
       residence: 'هەولێر',
+      age: 25,
       certificate: 'بەکالۆریۆس',
       username: 'بەکارهێنەری_کاتی',
       password: 'temp_password_123'
@@ -2097,6 +2101,8 @@ app.get('/api/users/:id/profile', authMiddleware, (req, res) => {
     delete profile.profession;
     delete profile.residence;
     delete profile.certificate;
+    delete profile.attended_courses;
+    delete profile.age;
   }
   res.json({ profile });
 });

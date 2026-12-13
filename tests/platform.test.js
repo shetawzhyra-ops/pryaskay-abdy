@@ -151,6 +151,7 @@ test('Registration validator strictly enforces triple Kurdish/Arabic name, non-E
     languages: '٢ زمان (کوردی، عەرەبی)',
     profession: 'قوتابی',
     residence: 'هەولێر',
+    age: '٢٥',
     certificate: 'بەکالۆریۆس',
     username: 'ئەحمەد_تێست',
     password: 'password123'
@@ -159,6 +160,7 @@ test('Registration validator strictly enforces triple Kurdish/Arabic name, non-E
   const ok = validateRegistrationPayload(baseValid);
   assert.equal(ok.valid, true);
   assert.equal(ok.data.phone, '07501234567');
+  assert.equal(ok.data.age, 25);
 
   // Triple name & no-English enforcement
   assert.equal(validateThreePartName('ئەحمەد عەلی').valid, false);
@@ -167,7 +169,7 @@ test('Registration validator strictly enforces triple Kurdish/Arabic name, non-E
   assert.equal(validateRegistrationPayload({ ...baseValid, full_name: 'ئەحمەد علی ahmad' }).valid, false);
   assert.equal(validateRegistrationPayload({ ...baseValid, username: 'ahmad_test' }).valid, false);
 
-  for (const key of ['phone', 'languages', 'profession', 'residence', 'certificate']) {
+  for (const key of ['phone', 'languages', 'profession', 'residence', 'age', 'certificate']) {
     const missing = { ...baseValid, [key]: '' };
     const r = validateRegistrationPayload(missing);
     assert.equal(r.valid, false, `Missing ${key} must fail`);
@@ -179,6 +181,9 @@ test('Registration validator strictly enforces triple Kurdish/Arabic name, non-E
   assert.equal(validateRegistrationPayload({ ...baseValid, phone: '00000000' }).valid, false);
   assert.equal(validateRegistrationPayload({ ...baseValid, profession: '1234' }).valid, false);
   assert.equal(validateRegistrationPayload({ ...baseValid, residence: '...' }).valid, false);
+  assert.equal(validateRegistrationPayload({ ...baseValid, age: 'abc' }).valid, false);
+  assert.equal(validateRegistrationPayload({ ...baseValid, age: '3' }).valid, false);
+  assert.equal(validateRegistrationPayload({ ...baseValid, age: '150' }).valid, false);
   assert.equal(validateRegistrationPayload({ ...baseValid, certificate: '!' }).valid, false);
 });
 

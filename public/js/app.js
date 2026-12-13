@@ -831,6 +831,8 @@ async function handleRegister(e) {
   const languages = (document.getElementById('regLanguages')?.value || '').replace(/\s+/g, ' ').trim();
   const profession = (document.getElementById('regProfession')?.value || '').replace(/\s+/g, ' ').trim();
   const residence = (document.getElementById('regResidence')?.value || '').replace(/\s+/g, ' ').trim();
+  const ageRaw = (document.getElementById('regAge')?.value || '').replace(/\s+/g, ' ').trim();
+  const ageNorm = normalizeAuthDigits(ageRaw);
   const attendedCourses = (document.getElementById('regAttendedCourses')?.value || '').replace(/\s+/g, ' ').trim();
   const certificate = (document.getElementById('regCertificate')?.value || '').replace(/\s+/g, ' ').trim();
   const username = (document.getElementById('regUsername')?.value || '').replace(/\s+/g, ' ').trim();
@@ -895,6 +897,14 @@ async function handleRegister(e) {
 
   if (!validateClientRegisterField('regResidence', residence, (v) => {
     if (!v || v.length < 2 || !hasLetters(v) || isJunk(v)) return 'تکایە شوێنی نیشتەجێبوونت بە دروستی بنووسە (ئیجبارییە).';
+    return '';
+  })) return;
+
+  if (!validateClientRegisterField('regAge', ageNorm, (v) => {
+    if (!v) return 'تکایە تەمەنت بنووسە (ئیجبارییە).';
+    if (!/^\d+$/.test(v)) return 'تەمەن دەبێت تەنها ژمارە بێت.';
+    const n = parseInt(v, 10);
+    if (n < 5 || n > 120) return 'تکایە تەمەنێکی دروست بنووسە (٥ بۆ ١٢٠ ساڵ).';
     return '';
   })) return;
 
@@ -995,6 +1005,7 @@ async function handleRegister(e) {
         languages,
         profession,
         residence,
+        age: parseInt(ageNorm, 10),
         attended_courses: attendedCourses,
         certificate,
         username,
@@ -8392,6 +8403,7 @@ async function openUserProfileModal(userId) {
     if (personalCard && personalGrid) {
       const infoRows = [
         prof.phone ? { icon: 'fa-phone', label: 'ژمارەی تەلەفون', val: prof.phone, ltr: true } : null,
+        prof.age ? { icon: 'fa-cake-candles', label: 'تەمەن', val: `${prof.age} ساڵ` } : null,
         prof.languages ? { icon: 'fa-language', label: 'زمانەکان', val: prof.languages } : null,
         prof.profession ? { icon: 'fa-briefcase', label: 'پیشە', val: prof.profession } : null,
         prof.certificate ? { icon: 'fa-graduation-cap', label: 'بڕوانامە', val: prof.certificate } : null,
@@ -11140,6 +11152,7 @@ async function loadPendingUsersList() {
             </div>
             <div class="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px]">
               ${u.phone ? `<span class="px-2 py-1 rounded-lg bg-[#fbf7f0] border border-[#9c784e]/25 text-[#361c0c] font-bold" dir="ltr"><i class="fa-solid fa-phone text-amber-700 ml-1"></i>${escapeHtml(u.phone)}</span>` : ''}
+              ${u.age ? `<span class="px-2 py-1 rounded-lg bg-[#fbf7f0] border border-[#9c784e]/25 text-[#361c0c] font-bold"><i class="fa-solid fa-cake-candles text-amber-700 ml-1"></i>تەمەن: ${escapeHtml(String(u.age))} ساڵ</span>` : ''}
               ${u.languages ? `<span class="px-2 py-1 rounded-lg bg-[#fbf7f0] border border-[#9c784e]/25 text-[#361c0c] font-bold"><i class="fa-solid fa-language text-amber-700 ml-1"></i>زمان: ${escapeHtml(u.languages)}</span>` : ''}
               ${u.profession ? `<span class="px-2 py-1 rounded-lg bg-[#fbf7f0] border border-[#9c784e]/25 text-[#361c0c] font-bold"><i class="fa-solid fa-briefcase text-amber-700 ml-1"></i>پیشە: ${escapeHtml(u.profession)}</span>` : ''}
               ${u.certificate ? `<span class="px-2 py-1 rounded-lg bg-[#fbf7f0] border border-[#9c784e]/25 text-[#361c0c] font-bold"><i class="fa-solid fa-graduation-cap text-amber-700 ml-1"></i>بڕوانامە: ${escapeHtml(u.certificate)}</span>` : ''}
