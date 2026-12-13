@@ -831,6 +831,7 @@ async function handleRegister(e) {
   const languages = (document.getElementById('regLanguages')?.value || '').replace(/\s+/g, ' ').trim();
   const profession = (document.getElementById('regProfession')?.value || '').replace(/\s+/g, ' ').trim();
   const residence = (document.getElementById('regResidence')?.value || '').replace(/\s+/g, ' ').trim();
+  const attendedCourses = (document.getElementById('regAttendedCourses')?.value || '').replace(/\s+/g, ' ').trim();
   const certificate = (document.getElementById('regCertificate')?.value || '').replace(/\s+/g, ' ').trim();
   const username = (document.getElementById('regUsername')?.value || '').replace(/\s+/g, ' ').trim();
   const password = document.getElementById('regPassword')?.value || '';
@@ -994,6 +995,7 @@ async function handleRegister(e) {
         languages,
         profession,
         residence,
+        attended_courses: attendedCourses,
         certificate,
         username,
         password,
@@ -8393,7 +8395,8 @@ async function openUserProfileModal(userId) {
         prof.languages ? { icon: 'fa-language', label: 'زمانەکان', val: prof.languages } : null,
         prof.profession ? { icon: 'fa-briefcase', label: 'پیشە', val: prof.profession } : null,
         prof.certificate ? { icon: 'fa-graduation-cap', label: 'بڕوانامە', val: prof.certificate } : null,
-        prof.residence ? { icon: 'fa-location-dot', label: 'شوێنی نیشتەجێبوون', val: prof.residence, full: true } : null
+        prof.residence ? { icon: 'fa-location-dot', label: 'شوێنی نیشتەجێبوون', val: prof.residence, full: true } : null,
+        prof.attended_courses ? { icon: 'fa-book-open-reader', label: 'لە چ خولێک بەشداریت کردووە ؟', val: prof.attended_courses, full: true } : null
       ].filter(Boolean);
       if (infoRows.length > 0) {
         personalGrid.innerHTML = infoRows.map(item => `
@@ -11141,6 +11144,7 @@ async function loadPendingUsersList() {
               ${u.profession ? `<span class="px-2 py-1 rounded-lg bg-[#fbf7f0] border border-[#9c784e]/25 text-[#361c0c] font-bold"><i class="fa-solid fa-briefcase text-amber-700 ml-1"></i>پیشە: ${escapeHtml(u.profession)}</span>` : ''}
               ${u.certificate ? `<span class="px-2 py-1 rounded-lg bg-[#fbf7f0] border border-[#9c784e]/25 text-[#361c0c] font-bold"><i class="fa-solid fa-graduation-cap text-amber-700 ml-1"></i>بڕوانامە: ${escapeHtml(u.certificate)}</span>` : ''}
               ${u.residence ? `<span class="sm:col-span-2 px-2 py-1 rounded-lg bg-[#fbf7f0] border border-[#9c784e]/25 text-[#361c0c] font-bold"><i class="fa-solid fa-location-dot text-amber-700 ml-1"></i>نیشتەجێبوون: ${escapeHtml(u.residence)}</span>` : ''}
+              ${u.attended_courses ? `<span class="sm:col-span-2 px-2 py-1 rounded-lg bg-[#fbf7f0] border border-[#9c784e]/25 text-[#361c0c] font-bold"><i class="fa-solid fa-book-open-reader text-amber-700 ml-1"></i>خولی بەشداربوو: ${escapeHtml(u.attended_courses)}</span>` : ''}
             </div>
           </div>
         </div>

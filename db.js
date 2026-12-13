@@ -502,6 +502,7 @@ function initDb() {
   try { db.exec("ALTER TABLE users ADD COLUMN profession TEXT DEFAULT ''"); } catch (e) {}
   try { db.exec("ALTER TABLE users ADD COLUMN residence TEXT DEFAULT ''"); } catch (e) {}
   try { db.exec("ALTER TABLE users ADD COLUMN certificate TEXT DEFAULT ''"); } catch (e) {}
+  try { db.exec("ALTER TABLE users ADD COLUMN attended_courses TEXT DEFAULT ''"); } catch (e) {}
   try { db.exec("ALTER TABLE messages ADD COLUMN room_id INTEGER DEFAULT 1"); } catch (e) {}
 
   // Seed initial classrooms if empty
@@ -1136,8 +1137,8 @@ const users = {
   create(username, passwordHash, fullName, gender = 'male', role = 'student', status = 'pending', extra = {}) {
     const now = Date.now();
     const stmt = db.prepare(`
-      INSERT INTO users (username, password_hash, full_name, gender, role, status, phone, languages, profession, residence, certificate, is_blocked, muted_until, correct_answers_count, created_at, last_active_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 0, 0, ?, ?)
+      INSERT INTO users (username, password_hash, full_name, gender, role, status, phone, languages, profession, residence, certificate, attended_courses, is_blocked, muted_until, correct_answers_count, created_at, last_active_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 0, 0, ?, ?)
     `);
     const result = stmt.run(
       username,
@@ -1151,6 +1152,7 @@ const users = {
       String(extra.profession || ''),
       String(extra.residence || ''),
       String(extra.certificate || ''),
+      String(extra.attended_courses || ''),
       now,
       now
     );
@@ -1182,11 +1184,11 @@ const users = {
     }
   },
   getPendingUsers() {
-    const stmt = db.prepare("SELECT id, username, full_name, gender, role, status, phone, languages, profession, residence, certificate, created_at FROM users WHERE status = 'pending' ORDER BY created_at ASC");
+    const stmt = db.prepare("SELECT id, username, full_name, gender, role, status, phone, languages, profession, residence, certificate, attended_courses, created_at FROM users WHERE status = 'pending' ORDER BY created_at ASC");
     return stmt.all();
   },
   getAllUsers() {
-    const stmt = db.prepare("SELECT id, username, full_name, gender, role, status, phone, languages, profession, residence, certificate, is_blocked, muted_until, correct_answers_count, last_star_awarded_at, avatar_url, special_badge, created_at, last_active_at FROM users ORDER BY role = 'super_admin' DESC, role = 'teacher' DESC, role = 'admin' DESC, role = 'student' DESC, role = 'guest' DESC, correct_answers_count DESC, created_at DESC");
+    const stmt = db.prepare("SELECT id, username, full_name, gender, role, status, phone, languages, profession, residence, certificate, attended_courses, is_blocked, muted_until, correct_answers_count, last_star_awarded_at, avatar_url, special_badge, created_at, last_active_at FROM users ORDER BY role = 'super_admin' DESC, role = 'teacher' DESC, role = 'admin' DESC, role = 'student' DESC, role = 'guest' DESC, correct_answers_count DESC, created_at DESC");
     return stmt.all();
   },
   getAll() {
@@ -1269,6 +1271,7 @@ const users = {
       profession: user.profession || '',
       residence: user.residence || '',
       certificate: user.certificate || '',
+      attended_courses: user.attended_courses || '',
       avatar_url: user.avatar_url || null,
       special_badge: user.special_badge || null,
       is_blocked: user.is_blocked,

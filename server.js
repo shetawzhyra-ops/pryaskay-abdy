@@ -1797,7 +1797,8 @@ app.post('/api/auth/register', (req, res) => {
       languages,
       profession,
       residence,
-      certificate
+      certificate,
+      attended_courses
     } = check.data;
 
     // Require 4-digit WhatsApp OTP verification for the entered phone number
@@ -1835,7 +1836,8 @@ app.post('/api/auth/register', (req, res) => {
       languages,
       profession,
       residence,
-      certificate
+      certificate,
+      attended_courses
     });
     clearOTP(phone);
 
@@ -1849,6 +1851,7 @@ app.post('/api/auth/register', (req, res) => {
       profession,
       residence,
       certificate,
+      attended_courses,
       created_at: Date.now()
     });
 
