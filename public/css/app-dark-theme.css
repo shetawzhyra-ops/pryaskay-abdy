@@ -2079,22 +2079,10 @@ html.dark #dreamAdminMarksList .dream-mark-pill.is-active {
 
 /* Faint Ornamental Watermark Logo Emblem inside Classrooms Lobby (Dark Mode) */
 html.dark #lobbyWatermarkEmblem .lobby-watermark-frame {
-  background: radial-gradient(circle, rgba(245, 158, 11, 0.09) 0%, rgba(16, 185, 129, 0.04) 48%, transparent 72%) !important;
-}
-
-html.dark #lobbyWatermarkEmblem .lobby-watermark-ring-outer {
-  border-color: rgba(251, 191, 36, 0.14) !important;
-}
-
-html.dark #lobbyWatermarkEmblem .lobby-watermark-ring-inner {
-  border-color: rgba(134, 184, 156, 0.12) !important;
+  background: radial-gradient(circle, rgba(14, 23, 19, 0.96) 0%, rgba(14, 23, 19, 0.90) 48%, rgba(14, 23, 19, 0.42) 70%, transparent 88%) !important;
 }
 
 html.dark #lobbyWatermarkEmblem .lobby-watermark-img {
-  opacity: 0.15 !important;
-  filter: brightness(1.35) sepia(0.28) drop-shadow(0 4px 18px rgba(245, 158, 11, 0.12)) !important;
-}
-
-html.dark #lobbyWatermarkEmblem .lobby-watermark-caption {
-  color: rgba(254, 243, 199, 0.20) !important;
+  opacity: 0.17 !important;
+  filter: brightness(1.35) sepia(0.28) drop-shadow(0 6px 20px rgba(245, 158, 11, 0.12)) !important;
 }
