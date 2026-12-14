@@ -2679,6 +2679,50 @@ html:not(.dark) #dreamAdminMarksList .dream-mark-pill.is-active span {
   color: #ffffff !important;
 }
 
+/* Faint Ornamental Watermark Logo Emblem inside Classrooms Lobby */
+#lobbyWatermarkEmblem {
+  min-height: 220px;
+}
+
+#lobbyWatermarkEmblem .lobby-watermark-frame {
+  width: clamp(210px, 56vw, 310px);
+  height: clamp(210px, 56vw, 310px);
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(255, 250, 240, 0.16) 0%, rgba(255, 250, 240, 0.04) 50%, transparent 72%);
+}
+
+#lobbyWatermarkEmblem .lobby-watermark-ring {
+  position: absolute;
+  border-radius: 9999px;
+  pointer-events: none;
+}
+
+#lobbyWatermarkEmblem .lobby-watermark-ring-outer {
+  inset: 4px;
+  border: 1px dashed rgba(74, 47, 22, 0.16);
+}
+
+#lobbyWatermarkEmblem .lobby-watermark-ring-inner {
+  inset: 18px;
+  border: 1px solid rgba(255, 250, 240, 0.22);
+}
+
+#lobbyWatermarkEmblem .lobby-watermark-img {
+  width: 60%;
+  height: 60%;
+  opacity: 0.21;
+  filter: sepia(0.32) contrast(0.95) drop-shadow(0 4px 14px rgba(54, 28, 12, 0.08));
+}
+
+#lobbyWatermarkEmblem .lobby-watermark-caption {
+  font-family: 'Amiri', 'Noto Naskh Arabic', serif;
+  font-size: clamp(0.88rem, 2.2vw, 1.05rem);
+  font-weight: 700;
+  color: rgba(54, 28, 12, 0.24);
+  margin-top: 0.2rem;
+  letter-spacing: 0.015em;
+}
+
 /* Native Mobile / Capacitor / PWA iOS & Android Safe-Area Insets */
 @supports (padding-top: env(safe-area-inset-top)) {
   #mainApp > header {

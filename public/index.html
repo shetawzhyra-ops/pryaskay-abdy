@@ -1756,11 +1756,11 @@ background: rgba(56, 189, 248, 0.85);
 <!-- Experimental Modern Heritage Landing Style (Non-color-changing, clean revertable) -->
   <link id="landingHeritageTestCss" rel="stylesheet" href="/css/landing-heritage-test.min.css?v=30.0&t=1802600000">
   <!-- Inside Application Modern Heritage / Manuscript Luxe Style -->
-  <link id="appHeritageCss" rel="stylesheet" href="/css/app-heritage.min.css?v=38.0&t=1802900000">
+  <link id="appHeritageCss" rel="stylesheet" href="/css/app-heritage.min.css?v=39.0&t=1803000000">
   <!-- Botanical & Pouch Ornamental Overlay for Sage Light Mode -->
   <link rel="stylesheet" href="/css/sage-pattern.css?v=4.1&t=1801000000">
   <!-- Inside Application Nocturnal Emerald-Obsidian Dark Mode -->
-  <link id="appDarkThemeCss" rel="stylesheet" href="/css/app-dark-theme.min.css?v=36.0&t=1802900000">
+  <link id="appDarkThemeCss" rel="stylesheet" href="/css/app-dark-theme.min.css?v=37.0&t=1803000000">
 </head>
 <body class="light-theme light-mode bg-slate-950 text-slate-100 min-h-screen flex flex-col antialiased selection:bg-amber-400 selection:text-slate-950 in-landing">
 <!-- ================= QURANIC AYAH INTRO SPLASH ================= -->
@@ -3358,10 +3358,19 @@ title="دروستکردنی پریاسکەی نوێ"
 </div>
 </div>
 <!-- Classrooms Cards Grid -->
-<div class="p-2.5 sm:p-4 md:p-6 flex-1">
-<div class="max-w-6xl mx-auto">
+<div class="p-2.5 sm:p-4 md:p-6 flex-1 flex flex-col">
+<div class="max-w-6xl mx-auto w-full flex-1 flex flex-col">
 <div id="classroomsGridContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-3 md:gap-4">
 <!-- Dynamically populated by renderClassrooms() -->
+</div>
+<!-- Faint Ornamental Site Logo Watermark in Open Lobby Space -->
+<div id="lobbyWatermarkEmblem" aria-hidden="true" class="lobby-watermark-emblem flex-1 flex items-center justify-center py-8 sm:py-12 pointer-events-none select-none overflow-hidden">
+<div class="lobby-watermark-frame relative flex flex-col items-center justify-center">
+<span class="lobby-watermark-ring lobby-watermark-ring-outer"></span>
+<span class="lobby-watermark-ring lobby-watermark-ring-inner"></span>
+<img src="/images/pryaska_icon.webp?v=6" alt="" decoding="async" draggable="false" class="lobby-watermark-img object-contain pointer-events-none select-none">
+<span class="lobby-watermark-caption">پریاسکەی عەبدی</span>
+</div>
 </div>
 </div>
 </div>
