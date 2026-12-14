@@ -1473,7 +1473,7 @@ body.light-theme #mainMenuDrawerPanel .overflow-y-auto button:not(#drawerCreateG
   <meta name="apple-mobile-web-app-title" content="pryaska">
   <link rel="preload" href="/css/tailwind.built.css?v=2.0" as="style">
   <link rel="preload" href="/css/style.min.css?v=117.0&t=1802000000" as="style">
-  <link rel="preload" href="/js/app.min.js?v=194.0&t=1802900000" as="script">
+  <link rel="preload" href="/js/app.min.js?v=195.0&t=1803200000" as="script">
   <link rel="preload" href="/js/triple-calendar.min.js?v=3.2&t=1801900000" as="script">
   <script src="/js/public-font-scale.min.js?v=3.5&t=1802600000" defer></script>
 <!-- Tailwind CSS -->
@@ -1756,11 +1756,11 @@ background: rgba(56, 189, 248, 0.85);
 <!-- Experimental Modern Heritage Landing Style (Non-color-changing, clean revertable) -->
   <link id="landingHeritageTestCss" rel="stylesheet" href="/css/landing-heritage-test.min.css?v=30.0&t=1802600000">
   <!-- Inside Application Modern Heritage / Manuscript Luxe Style -->
-  <link id="appHeritageCss" rel="stylesheet" href="/css/app-heritage.min.css?v=40.0&t=1803100000">
+  <link id="appHeritageCss" rel="stylesheet" href="/css/app-heritage.min.css?v=41.0&t=1803200000">
   <!-- Botanical & Pouch Ornamental Overlay for Sage Light Mode -->
   <link rel="stylesheet" href="/css/sage-pattern.css?v=4.1&t=1801000000">
   <!-- Inside Application Nocturnal Emerald-Obsidian Dark Mode -->
-  <link id="appDarkThemeCss" rel="stylesheet" href="/css/app-dark-theme.min.css?v=38.0&t=1803100000">
+  <link id="appDarkThemeCss" rel="stylesheet" href="/css/app-dark-theme.min.css?v=39.0&t=1803200000">
 </head>
 <body class="light-theme light-mode bg-slate-950 text-slate-100 min-h-screen flex flex-col antialiased selection:bg-amber-400 selection:text-slate-950 in-landing">
 <!-- ================= QURANIC AYAH INTRO SPLASH ================= -->
@@ -3358,16 +3358,15 @@ title="دروستکردنی پریاسکەی نوێ"
 </div>
 </div>
 <!-- Classrooms Cards Grid -->
-<div class="p-2.5 sm:p-4 md:p-6 flex-1 flex flex-col">
-<div class="max-w-6xl mx-auto w-full flex-1 flex flex-col">
-<div id="classroomsGridContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-3 md:gap-4">
+<div id="lobbyCardsStage" class="p-3 sm:p-5 md:p-6 flex-1 flex flex-col relative">
+<div id="lobbyPatternLayer" aria-hidden="true"></div>
+<div class="max-w-6xl mx-auto w-full flex-1 flex flex-col relative z-10">
+<div id="classroomsGridContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3.5 md:gap-4">
 <!-- Dynamically populated by renderClassrooms() -->
 </div>
 <!-- Faint Ornamental Site Logo Watermark in Open Lobby Space -->
 <div id="lobbyWatermarkEmblem" aria-hidden="true" class="lobby-watermark-emblem flex-1 flex items-center justify-center py-6 sm:py-10 pointer-events-none select-none overflow-hidden">
-<div class="lobby-watermark-frame relative flex items-center justify-center">
-<img src="/images/pryaska_icon.webp?v=6" alt="" decoding="async" draggable="false" class="lobby-watermark-img object-contain pointer-events-none select-none">
-</div>
+<span class="lobby-watermark-img"></span>
 </div>
 </div>
 </div>
@@ -8647,7 +8646,7 @@ class="w-full bg-slate-950/80 border border-slate-700 rounded-xl px-3 py-2 text-
 <!-- Interactive Kurdish, Hijri & Gregorian Calendar Widget -->
 <script src="/js/triple-calendar.min.js?v=3.2&t=1801900000" defer></script>
 <!-- Main Application Logic -->
-<script src="/js/app.min.js?v=194.0&t=1802900000" defer></script>
+<script src="/js/app.min.js?v=195.0&t=1803200000" defer></script>
 <!-- Store Compliance (Account Deletion, UGC Report & User Blocking) -->
 <script src="/js/compliance.js?v=1.0&t=1796090000" defer></script>
   <!-- PWA & Android App Installation Controller -->

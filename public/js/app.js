@@ -3385,6 +3385,31 @@ async function loadClassrooms() {
   }
 }
 
+function syncLobbyWatermarkMask() {
+  const stage = document.getElementById('lobbyCardsStage');
+  const layer = document.getElementById('lobbyPatternLayer');
+  const wm = document.querySelector('#lobbyWatermarkEmblem .lobby-watermark-img');
+  if (!stage || !layer || !wm) return;
+  const stageRect = stage.getBoundingClientRect();
+  const wmRect = wm.getBoundingClientRect();
+  if (!stageRect.width || !stageRect.height || !wmRect.width) return;
+  const cx = Math.round((wmRect.left + wmRect.width / 2) - stageRect.left);
+  const cy = Math.round((wmRect.top + wmRect.height / 2) - stageRect.top);
+  const half = Math.max(wmRect.width, wmRect.height) / 2;
+  layer.style.setProperty('--lobby-wm-x', `${cx}px`);
+  layer.style.setProperty('--lobby-wm-y', `${cy}px`);
+  layer.style.setProperty('--lobby-wm-r0', `${Math.round(half * 0.84)}px`);
+  layer.style.setProperty('--lobby-wm-r1', `${Math.round(half * 1.18)}px`);
+  layer.style.setProperty('--lobby-wm-r2', `${Math.round(half * 1.52)}px`);
+}
+
+if (typeof window !== 'undefined' && !window._lobbyWatermarkResizeBound) {
+  window._lobbyWatermarkResizeBound = true;
+  window.addEventListener('resize', () => {
+    if (typeof syncLobbyWatermarkMask === 'function') syncLobbyWatermarkMask();
+  }, { passive: true });
+}
+
 function renderClassrooms() {
   const container = document.getElementById('classroomsGridContainer');
   if (!container) return;
@@ -3432,24 +3457,22 @@ function renderClassrooms() {
           </div>
 
           <!-- Room Details -->
-          <div class="min-w-0 flex-1 leading-tight space-y-1 text-right">
-            <div class="flex items-center justify-between gap-1.5 min-w-0">
-              <div class="flex items-center gap-1.5 min-w-0 flex-1">
-                <h3 class="font-black text-sm sm:text-base transition-colors truncate min-w-0">
-                  ${escapeHtml(c.name)}
-                </h3>
-                ${hasUnread ? `<span class="w-2 h-2 rounded-full bg-sky-400 animate-pulse shrink-0" title="نامەی نوێ"></span>` : ''}
-                ${isLive ? `<span class="px-1.5 py-0.5 rounded-md bg-rose-600/90 text-white text-[9px] font-black shrink-0 animate-pulse flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-white"></span>لایڤ</span>` : ''}
-              </div>
+          <div class="min-w-0 flex-1 leading-tight space-y-1.5 text-right">
+            <div class="flex items-center gap-1.5 flex-wrap min-w-0">
+              <h3 class="font-black text-sm sm:text-base transition-colors leading-snug">
+                ${escapeHtml(c.name)}
+              </h3>
               ${isDefault ? '<span class="text-[9px] px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/30 font-bold shrink-0">سەرەکی</span>' : ''}
+              ${hasUnread ? `<span class="w-2 h-2 rounded-full bg-sky-400 animate-pulse shrink-0" title="نامەی نوێ"></span>` : ''}
+              ${isLive ? `<span class="px-1.5 py-0.5 rounded-md bg-rose-600/90 text-white text-[9px] font-black shrink-0 animate-pulse flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-white"></span>لایڤ</span>` : ''}
             </div>
 
-            <div class="pryaska-card-teacher flex items-center gap-1.5 text-[10.5px] sm:text-[11px] font-bold">
+            <div class="pryaska-card-teacher flex items-center gap-1.5 text-[11px] font-bold">
               <i class="fa-solid fa-chalkboard-user text-[10px] shrink-0"></i>
               <span class="truncate">${escapeHtml(c.teacher_name || 'دەستەی بەڕێوەبەرایەتی')}</span>
             </div>
 
-            <p class="pryaska-card-desc text-[11px] sm:text-xs leading-relaxed line-clamp-2">
+            <p class="pryaska-card-desc text-[11.5px] sm:text-xs leading-relaxed line-clamp-2">
               ${escapeHtml(c.description || 'ژووری گفتوگۆ و وانەی پەروەردەیی')}
             </p>
           </div>
@@ -3484,6 +3507,12 @@ function renderClassrooms() {
       </div>
     `;
   }).join('');
+
+  if (typeof requestAnimationFrame === 'function') {
+    requestAnimationFrame(() => syncLobbyWatermarkMask());
+  } else {
+    syncLobbyWatermarkMask();
+  }
 }
 
 function handleClassroomsSearch(val) {
@@ -3604,6 +3633,11 @@ function returnToClassroomsLobby() {
   }
 
   loadClassrooms();
+  if (typeof requestAnimationFrame === 'function') {
+    requestAnimationFrame(() => syncLobbyWatermarkMask());
+  } else {
+    syncLobbyWatermarkMask();
+  }
 }
 
 window.enterClassroom = enterClassroom;
