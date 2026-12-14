@@ -826,6 +826,34 @@ function initDb() {
   try { db.exec("ALTER TABLE dream_sessions ADD COLUMN interpreted_at INTEGER DEFAULT NULL"); } catch (e) {}
   try { db.exec("UPDATE dream_sessions SET interpreted_count = 1 WHERE is_interpreted = 1 AND interpreted_count = 0"); } catch (e) {}
   try { db.exec("UPDATE dream_sessions SET interpreted_at = COALESCE(answered_at, last_activity, created_at) WHERE is_interpreted = 1 AND interpreted_at IS NULL"); } catch (e) {}
+  try {
+    db.exec(`
+      CREATE TABLE IF NOT EXISTS dream_interpreted_marks (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        session_id INTEGER NOT NULL,
+        message_id INTEGER DEFAULT NULL,
+        dream_number INTEGER NOT NULL DEFAULT 1,
+        created_at INTEGER NOT NULL,
+        FOREIGN KEY (session_id) REFERENCES dream_sessions(id) ON DELETE CASCADE
+      );
+      CREATE INDEX IF NOT EXISTS idx_dream_interpreted_marks_session ON dream_interpreted_marks(session_id, id);
+      INSERT INTO dream_interpreted_marks (session_id, message_id, dream_number, created_at)
+      SELECT s.id,
+        (
+          SELECT m.id FROM dream_messages m
+          WHERE m.session_id = s.id
+            AND NOT (m.type = 'system' AND m.content LIKE '%پەیوەندی تەلەفۆنی ئەنجامدرا%')
+            AND m.created_at <= COALESCE(s.interpreted_at, s.answered_at, m.created_at)
+          ORDER BY m.created_at DESC, m.id DESC
+          LIMIT 1
+        ),
+        CASE WHEN COALESCE(s.interpreted_count, 0) > 0 THEN s.interpreted_count ELSE 1 END,
+        COALESCE(s.interpreted_at, s.answered_at, s.created_at)
+      FROM dream_sessions s
+      WHERE s.is_interpreted = 1
+        AND NOT EXISTS (SELECT 1 FROM dream_interpreted_marks d WHERE d.session_id = s.id);
+    `);
+  } catch (e) {}
   try { db.exec("ALTER TABLE dream_sessions ADD COLUMN dreamer_age INTEGER DEFAULT NULL"); } catch (e) {}
   try { db.exec("ALTER TABLE dream_sessions ADD COLUMN dreamer_marital_status TEXT DEFAULT NULL"); } catch (e) {}
   try { db.exec("ALTER TABLE dream_sessions ADD COLUMN dreamer_city TEXT DEFAULT NULL"); } catch (e) {}
@@ -2419,6 +2447,51 @@ const dreamSessions = {
     db.prepare('UPDATE dream_sessions SET is_favorite = ? WHERE id = ?').run(newFav, sessionId);
     return newFav;
   },
+  getInterpretedMarks(sessionId) {
+    const s = this.findById(sessionId);
+    if (!s) return [];
+    const rows = db.prepare(`
+      SELECT d.id, d.session_id, d.message_id, d.created_at
+      FROM dream_interpreted_marks d
+      JOIN dream_sessions s2 ON s2.id = d.session_id
+      WHERE s2.id = ?
+         OR (? IS NOT NULL AND ? != '' AND s2.dreamer_token = ?)
+         OR (? IS NOT NULL AND ? != '' AND TRIM(LOWER(s2.dreamer_name)) = TRIM(LOWER(?)))
+      ORDER BY d.created_at ASC, d.id ASC
+    `).all(
+      s.id,
+      s.dreamer_token || null,
+      s.dreamer_token || null,
+      s.dreamer_token || null,
+      s.dreamer_name || null,
+      s.dreamer_name || null,
+      s.dreamer_name || null
+    );
+    const totalInt = Number(s.total_interpreted != null ? s.total_interpreted : (s.interpreted_count || 0));
+    const missingLegacy = Math.max(0, totalInt - rows.length);
+    const result = [];
+    for (let i = 0; i < missingLegacy; i += 1) {
+      result.push({
+        id: null,
+        session_id: s.id,
+        message_id: null,
+        dream_number: i + 1,
+        created_at: null,
+        legacy: true
+      });
+    }
+    rows.forEach((row, idx) => {
+      result.push({
+        id: row.id,
+        session_id: row.session_id,
+        message_id: row.message_id != null ? Number(row.message_id) : null,
+        dream_number: missingLegacy + idx + 1,
+        created_at: row.created_at,
+        legacy: false
+      });
+    });
+    return result;
+  },
   toggleInterpreted(sessionId) {
     const s = this.findById(sessionId);
     if (!s) return null;
@@ -2428,8 +2501,24 @@ const dreamSessions = {
     if (newStatus === 1) {
       newCount += 1;
       interpretedAt = Date.now();
-    } else if (newStatus === 0 && newCount > 0) {
-      newCount = Math.max(0, newCount - 1);
+      const latestMsg = db.prepare(`
+        SELECT id FROM dream_messages
+        WHERE session_id = ?
+          AND NOT (type = 'system' AND content LIKE '%پەیوەندی تەلەفۆنی ئەنجامدرا%')
+        ORDER BY created_at DESC, id DESC
+        LIMIT 1
+      `).get(sessionId);
+      const anchorMsgId = latestMsg ? Number(latestMsg.id) : null;
+      db.prepare(`
+        INSERT INTO dream_interpreted_marks (session_id, message_id, dream_number, created_at)
+        VALUES (?, ?, ?, ?)
+      `).run(sessionId, anchorMsgId, newCount, interpretedAt);
+    } else if (newStatus === 0) {
+      if (newCount > 0) newCount = Math.max(0, newCount - 1);
+      db.prepare(`
+        DELETE FROM dream_interpreted_marks
+        WHERE id = (SELECT id FROM dream_interpreted_marks WHERE session_id = ? ORDER BY id DESC LIMIT 1)
+      `).run(sessionId);
     }
     db.prepare('UPDATE dream_sessions SET is_interpreted = ?, interpreted_count = ?, interpreted_at = ? WHERE id = ?')
       .run(newStatus, newCount, interpretedAt, sessionId);
@@ -2438,7 +2527,31 @@ const dreamSessions = {
       is_interpreted: newStatus,
       interpreted_at: interpretedAt,
       interpreted_count: newCount,
-      total_interpreted: Number(updated ? updated.total_interpreted : newCount)
+      total_interpreted: Number(updated ? updated.total_interpreted : newCount),
+      interpreted_marks: this.getInterpretedMarks(sessionId)
+    };
+  },
+  setInterpretedStatus(sessionId, shouldMark, actorName = null, actorRole = null) {
+    const s = this.findById(sessionId);
+    if (!s) return null;
+    const target = shouldMark ? 1 : 0;
+    if (Number(s.is_interpreted || 0) !== target) {
+      const res = this.toggleInterpreted(sessionId);
+      if (target === 1 && actorName) {
+        db.prepare('UPDATE dream_sessions SET answered_at = ?, answered_by_name = COALESCE(answered_by_name, ?), answered_by_role = COALESCE(answered_by_role, ?) WHERE id = ?')
+          .run(res.interpreted_at || Date.now(), actorName, actorRole || 'super_admin', sessionId);
+      } else if (target === 0) {
+        db.prepare('UPDATE dream_sessions SET answered_at = NULL, answered_by_name = NULL, answered_by_role = NULL WHERE id = ?')
+          .run(sessionId);
+      }
+      return res;
+    }
+    return {
+      is_interpreted: target,
+      interpreted_at: s.interpreted_at || null,
+      interpreted_count: Number(s.interpreted_count || 0),
+      total_interpreted: Number(s.total_interpreted || s.interpreted_count || 0),
+      interpreted_marks: this.getInterpretedMarks(sessionId)
     };
   },
   resetInterpretedOnDreamerMessage(sessionId) {
@@ -2459,7 +2572,8 @@ const dreamSessions = {
         answered_by_name: null,
         answered_by_role: null,
         interpreted_count: Number(s.interpreted_count || 0),
-        total_interpreted: Number(updated ? updated.total_interpreted : (s.interpreted_count || 0))
+        total_interpreted: Number(updated ? updated.total_interpreted : (s.interpreted_count || 0)),
+        interpreted_marks: this.getInterpretedMarks(sessionId)
       };
     }
     return {
@@ -2467,10 +2581,12 @@ const dreamSessions = {
       is_interpreted: s.is_interpreted || 0,
       interpreted_at: s.interpreted_at || null,
       interpreted_count: Number(s.interpreted_count || 0),
-      total_interpreted: Number(s.total_interpreted || s.interpreted_count || 0)
+      total_interpreted: Number(s.total_interpreted || s.interpreted_count || 0),
+      interpreted_marks: this.getInterpretedMarks(sessionId)
     };
   },
   delete(sessionId) {
+    db.prepare('DELETE FROM dream_interpreted_marks WHERE session_id = ?').run(sessionId);
     db.prepare('DELETE FROM dream_messages WHERE session_id = ?').run(sessionId);
     return db.prepare('DELETE FROM dream_sessions WHERE id = ?').run(sessionId);
   },

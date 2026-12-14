@@ -2635,6 +2635,50 @@ html:not(.dark) #createCustomGroupModal .group-select-all-btn.is-all-selected sp
   color: #ffffff !important;
 }
 
+/* Dream Admin Header Count Pill & Interpreted Dream Checkpoint Jump Pills (Light Heritage) */
+html:not(.dark) #dreamAdminInterpretedCountBadge {
+  background: linear-gradient(135deg, #e7f6ee 0%, #d2ecdf 100%) !important;
+  border: 1px solid rgba(58, 107, 79, 0.45) !important;
+  color: #1f4d35 !important;
+}
+
+html:not(.dark) #dreamAdminInterpretedCountBadge span,
+html:not(.dark) #dreamAdminInterpretedCountBadge #dreamAdminInterpretedCountNum {
+  color: #16402a !important;
+}
+
+html:not(.dark) #dreamAdminInterpretedCountBadge i {
+  color: #2f6c4c !important;
+}
+
+html:not(.dark) #dreamAdminMarksBar {
+  background: rgba(248, 241, 228, 0.96) !important;
+  border-bottom-color: rgba(156, 120, 78, 0.28) !important;
+}
+
+html:not(.dark) #dreamAdminMarksList .dream-mark-pill {
+  background: #ffffff !important;
+  border: 1px solid rgba(58, 107, 79, 0.35) !important;
+  color: #26553b !important;
+}
+
+html:not(.dark) #dreamAdminMarksList .dream-mark-pill:hover {
+  background: #eef8f2 !important;
+  border-color: rgba(58, 107, 79, 0.65) !important;
+}
+
+html:not(.dark) #dreamAdminMarksList .dream-mark-pill.is-active {
+  background: linear-gradient(135deg, #4d8565 0%, #3a6b4f 100%) !important;
+  border-color: #3a6b4f !important;
+  color: #ffffff !important;
+  box-shadow: 0 3px 8px -3px rgba(58, 107, 79, 0.45) !important;
+}
+
+html:not(.dark) #dreamAdminMarksList .dream-mark-pill.is-active i,
+html:not(.dark) #dreamAdminMarksList .dream-mark-pill.is-active span {
+  color: #ffffff !important;
+}
+
 /* Native Mobile / Capacitor / PWA iOS & Android Safe-Area Insets */
 @supports (padding-top: env(safe-area-inset-top)) {
   #mainApp > header {

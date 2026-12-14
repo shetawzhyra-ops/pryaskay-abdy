@@ -4841,16 +4841,17 @@ async function executeAdvisorAction(actionName, args, reqUser, ioInstance) {
         if (!s) return { error: `خەونی #${sId} نەدۆزرایەوە.` };
 
         const isInterp = args.status === 'interpreted';
-        if (isInterp) {
-          db.prepare('UPDATE dream_sessions SET is_interpreted = 1, answered_at = ?, answered_by_name = ?, answered_by_role = ? WHERE id = ?')
-            .run(Date.now(), reqUser.full_name, reqUser.role, sId);
-        } else {
-          db.prepare('UPDATE dream_sessions SET is_interpreted = 0, answered_at = NULL, answered_by_name = NULL, answered_by_role = NULL WHERE id = ?')
-            .run(sId);
-        }
+        const interpRes = dreamSessions.setInterpretedStatus(sId, isInterp, reqUser.full_name, reqUser.role);
 
         if (ioInstance) {
-          ioInstance.emit('dream_session_updated', { sessionId: sId, is_interpreted: isInterp ? 1 : 0 });
+          ioInstance.emit('dream_session_interpreted', {
+            sessionId: sId,
+            is_interpreted: isInterp ? 1 : 0,
+            interpreted_at: interpRes ? interpRes.interpreted_at : null,
+            interpreted_count: interpRes ? interpRes.interpreted_count : 0,
+            total_interpreted: interpRes ? interpRes.total_interpreted : 0,
+            interpreted_marks: interpRes ? interpRes.interpreted_marks : []
+          });
         }
         return {
           success: true,
@@ -9426,7 +9427,8 @@ app.post('/api/dream/message', async (req, res) => {
           answered_by_name: null,
           answered_by_role: null,
           interpreted_count: resetResult.interpreted_count,
-          total_interpreted: resetResult.total_interpreted
+          total_interpreted: resetResult.total_interpreted,
+          interpreted_marks: resetResult.interpreted_marks
         });
       }
     }
@@ -9534,7 +9536,8 @@ app.post('/api/dream/upload-voice', upload.single('voice'), (req, res) => {
           answered_by_name: null,
           answered_by_role: null,
           interpreted_count: resetResult.interpreted_count,
-          total_interpreted: resetResult.total_interpreted
+          total_interpreted: resetResult.total_interpreted,
+          interpreted_marks: resetResult.interpreted_marks
         });
       }
     }
@@ -9648,9 +9651,11 @@ app.get('/api/dream/admin/session/:id/messages', authMiddleware, requireDreamMan
 
     // Admin, Teacher & Purple Badge get messages
     const msgs = dreamMessages.getBySessionForAdmin(sessionId);
+    const interpretedMarks = dreamSessions.getInterpretedMarks(sessionId);
     res.json({
       session,
       messages: msgs,
+      interpreted_marks: interpretedMarks,
       canReply: true
     });
   } catch (err) {
@@ -9783,14 +9788,16 @@ app.post('/api/dream/admin/session/:id/interpret', authMiddleware, requireDreamM
       is_interpreted: result.is_interpreted,
       interpreted_at: result.interpreted_at,
       interpreted_count: result.interpreted_count,
-      total_interpreted: result.total_interpreted
+      total_interpreted: result.total_interpreted,
+      interpreted_marks: result.interpreted_marks
     });
     res.json({
       success: true,
       is_interpreted: result.is_interpreted,
       interpreted_at: result.interpreted_at,
       interpreted_count: result.interpreted_count,
-      total_interpreted: result.total_interpreted
+      total_interpreted: result.total_interpreted,
+      interpreted_marks: result.interpreted_marks
     });
   } catch (err) {
     console.error('Toggle interpreted error:', err);

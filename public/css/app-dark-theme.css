@@ -2043,3 +2043,36 @@ html.dark #createCustomGroupModal .group-select-all-btn.is-all-selected i,
 html.dark #createCustomGroupModal .group-select-all-btn.is-all-selected span {
   color: #fff8eb !important;
 }
+
+/* Dream Admin Header Count Pill & Interpreted Dream Checkpoint Jump Pills (Dark Mode) */
+html.dark #dreamAdminInterpretedCountBadge {
+  background: rgba(16, 185, 129, 0.16) !important;
+  border-color: rgba(52, 211, 153, 0.48) !important;
+  color: #a7f3d0 !important;
+}
+
+html.dark #dreamAdminInterpretedCountBadge #dreamAdminInterpretedCountNum {
+  color: #ffffff !important;
+}
+
+html.dark #dreamAdminMarksBar {
+  background: rgba(14, 28, 21, 0.97) !important;
+  border-bottom-color: rgba(52, 211, 153, 0.25) !important;
+}
+
+html.dark #dreamAdminMarksList .dream-mark-pill {
+  background: rgba(24, 39, 31, 0.96) !important;
+  border: 1px solid rgba(52, 211, 153, 0.36) !important;
+  color: #a7f3d0 !important;
+}
+
+html.dark #dreamAdminMarksList .dream-mark-pill:hover {
+  background: rgba(16, 185, 129, 0.22) !important;
+  border-color: rgba(52, 211, 153, 0.65) !important;
+}
+
+html.dark #dreamAdminMarksList .dream-mark-pill.is-active {
+  background: linear-gradient(135deg, #059669 0%, #047857 100%) !important;
+  border-color: rgba(110, 231, 183, 0.7) !important;
+  color: #ffffff !important;
+}

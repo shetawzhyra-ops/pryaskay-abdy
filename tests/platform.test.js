@@ -418,6 +418,10 @@ test('Dream answered toggle marks session and auto-clears only when a new dreame
     });
     assert.equal(staffReplyRes.status, 200);
 
+    const staffReplyData = await staffReplyRes.json();
+    const firstReplyMsgId = Number(staffReplyData?.message?.id);
+    assert.ok(firstReplyMsgId > 0);
+
     const toggleRes = await fetch(`${BASE_URL}/api/dream/admin/session/${sessionId}/interpret`, {
       method: 'POST',
       headers: { 'Authorization': `Bearer ${adminToken}` }
@@ -426,6 +430,11 @@ test('Dream answered toggle marks session and auto-clears only when a new dreame
     const toggleData = await toggleRes.json();
     assert.equal(toggleData.is_interpreted, 1);
     assert.ok(toggleData.interpreted_at > 0);
+    assert.equal(toggleData.interpreted_count, 1);
+    assert.ok(Array.isArray(toggleData.interpreted_marks));
+    assert.equal(toggleData.interpreted_marks.length, 1);
+    assert.equal(toggleData.interpreted_marks[0].dream_number, 1);
+    assert.equal(toggleData.interpreted_marks[0].message_id, firstReplyMsgId);
 
     // 2. Follow-up message within 24 hours MUST keep "وەڵام دراوەتەوە" (is_interpreted === 1)
     const within24Res = await fetch(`${BASE_URL}/api/dream/message`, {
@@ -450,12 +459,52 @@ test('Dream answered toggle marks session and auto-clears only when a new dreame
       body: JSON.stringify({ content: 'خەونێکی ترم دیوە دوای ٢٤ سەعات' })
     });
     assert.equal(after24Res.status, 200);
+    const after24Data = await after24Res.json();
+    const secondDreamMsgId = Number(after24Data?.message?.id);
+    assert.ok(secondDreamMsgId > firstReplyMsgId);
 
     // Both DB and admin sessions list must no longer have "وەڵام دراوەتەوە"
     const checkAfter = db.prepare('SELECT is_interpreted, interpreted_at, answered_by_name FROM dream_sessions WHERE id = ?').get(sessionId);
     assert.equal(checkAfter.is_interpreted, 0);
     assert.equal(checkAfter.interpreted_at, null);
     assert.equal(checkAfter.answered_by_name, null);
+
+    // Toggle "وەڵام دراوەتەوە" ON for the 2nd dream -> preserves Dream 1 checkpoint & adds Dream 2 checkpoint
+    const toggle2Res = await fetch(`${BASE_URL}/api/dream/admin/session/${sessionId}/interpret`, {
+      method: 'POST',
+      headers: { 'Authorization': `Bearer ${adminToken}` }
+    });
+    assert.equal(toggle2Res.status, 200);
+    const toggle2Data = await toggle2Res.json();
+    assert.equal(toggle2Data.is_interpreted, 1);
+    assert.equal(toggle2Data.interpreted_count, 2);
+    assert.equal(toggle2Data.interpreted_marks.length, 2);
+    assert.equal(toggle2Data.interpreted_marks[0].dream_number, 1);
+    assert.equal(toggle2Data.interpreted_marks[0].message_id, firstReplyMsgId);
+    assert.equal(toggle2Data.interpreted_marks[1].dream_number, 2);
+    assert.equal(toggle2Data.interpreted_marks[1].message_id, secondDreamMsgId);
+
+    const msgsRes = await fetch(`${BASE_URL}/api/dream/admin/session/${sessionId}/messages`, {
+      headers: { 'Authorization': `Bearer ${adminToken}` }
+    });
+    assert.equal(msgsRes.status, 200);
+    const msgsData = await msgsRes.json();
+    assert.ok(Array.isArray(msgsData.interpreted_marks));
+    assert.equal(msgsData.interpreted_marks.length, 2);
+    assert.equal(msgsData.interpreted_marks[0].message_id, firstReplyMsgId);
+    assert.equal(msgsData.interpreted_marks[1].message_id, secondDreamMsgId);
+
+    // Toggle 2nd mark OFF again to verify clean decrement + admin list check
+    const undo2Res = await fetch(`${BASE_URL}/api/dream/admin/session/${sessionId}/interpret`, {
+      method: 'POST',
+      headers: { 'Authorization': `Bearer ${adminToken}` }
+    });
+    assert.equal(undo2Res.status, 200);
+    const undo2Data = await undo2Res.json();
+    assert.equal(undo2Data.is_interpreted, 0);
+    assert.equal(undo2Data.interpreted_marks.length, 1);
+    assert.equal(undo2Data.interpreted_marks[0].message_id, firstReplyMsgId);
+    db.prepare('UPDATE dream_sessions SET answered_by_name = NULL, answered_by_role = NULL, answered_at = NULL WHERE id = ?').run(sessionId);
 
     const adminListRes = await fetch(`${BASE_URL}/api/dream/admin/sessions`, {
       headers: { 'Authorization': `Bearer ${adminToken}` }
@@ -467,6 +516,7 @@ test('Dream answered toggle marks session and auto-clears only when a new dreame
     assert.equal(listed.is_interpreted, 0);
     assert.equal(listed.answered_by_name, null);
   } finally {
+    db.prepare('DELETE FROM dream_interpreted_marks WHERE session_id = ?').run(sessionId);
     db.prepare('DELETE FROM dream_messages WHERE session_id = ?').run(sessionId);
     db.prepare('DELETE FROM dream_sessions WHERE id = ?').run(sessionId);
     for (const id of createdUserIds) {
