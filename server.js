@@ -2176,9 +2176,13 @@ app.get('/api/admin/pending', authMiddleware, requireMemberManager, (req, res) =
 });
 
 // 5. Approve user (Super Admin or Green Badge)
-app.post('/api/admin/approve', authMiddleware, requireMemberManager, (req, res) => {
+app.post('/api/admin/approve', authMiddleware, requireMemberManager, async (req, res) => {
   const { user_id, role = 'student' } = req.body;
   if (!user_id) return res.status(400).json({ error: 'ناسنامەی بەکارهێنەر دیارینەکراوە' });
+
+  const existingUser = users.findById(user_id);
+  if (!existingUser) return res.status(404).json({ error: 'بەکارهێنەر نەدۆزرایەوە' });
+  const wasAlreadyApproved = existingUser.status === 'approved';
 
   const validRoles = ['student', 'guest', 'teacher', 'admin'];
   const targetRole = validRoles.includes(role) ? role : 'student';
@@ -2189,7 +2193,15 @@ app.post('/api/admin/approve', authMiddleware, requireMemberManager, (req, res) 
 
   io.emit('user_approved', { user_id, username: user ? user.username : '', role: targetRole });
 
-  res.json({ success: true, message: 'بەکارهێنەر پەسەندکرا' });
+  let whatsapp = { success: false, skipped: true };
+  if (!wasAlreadyApproved && user) {
+    whatsapp = await whatsappGateway.sendWhatsAppApprovalNotice(user).catch((err) => ({
+      success: false,
+      error: err && err.message ? err.message : 'ناردنی نامەی واتساپ سەرکەوتوو نەبوو'
+    }));
+  }
+
+  res.json({ success: true, message: 'بەکارهێنەر پەسەندکرا', whatsapp });
 });
 
 // 6. Reject user (Super Admin or Green Badge)
@@ -3883,13 +3895,19 @@ async function executeAdvisorAction(actionName, args, reqUser, ioInstance) {
       case 'approve_member': {
         const target = findTargetUser(args.username_or_id);
         if (!target) return { error: `بەکارهێنەر «${args.username_or_id}» نەدۆزرایەوە` };
+        const wasAlreadyApproved = target.status === 'approved';
         users.updateStatus(target.id, 'approved');
         if (ioInstance) {
           ioInstance.emit('user_status_updated', { id: target.id, status: 'approved' });
         }
+        let waNote = '';
+        if (!wasAlreadyApproved) {
+          const waRes = await whatsappGateway.sendWhatsAppApprovalNotice(target).catch(() => ({ success: false }));
+          waNote = waRes && waRes.success ? ' و نامەی وەرگیرانیش لە واتساپەوە بۆی نێردرا 📲' : '';
+        }
         return {
           success: true,
-          message: `ئەندام ${target.full_name} (@${target.username}) بە سەرکەوتوویی وەرگیرا و پەسەندکرا بە فەرمانی کاک هێمن.`
+          message: `ئەندام ${target.full_name} (@${target.username}) بە سەرکەوتوویی وەرگیرا و پەسەندکرا بە فەرمانی کاک هێمن${waNote}.`
         };
       }
 
@@ -4754,7 +4772,7 @@ async function executeAdvisorAction(actionName, args, reqUser, ioInstance) {
       }
 
       case 'approve_all_pending_members': {
-        const pendings = db.prepare("SELECT id, full_name, username FROM users WHERE status = 'pending'").all() || [];
+        const pendings = db.prepare("SELECT id, full_name, username, phone FROM users WHERE status = 'pending'").all() || [];
         if (pendings.length === 0) {
           return { success: true, count: 0, message: 'کاک هێمن گیان، لە ئێستادا هیچ ئەندامێکی چاوەڕوانکراو (Pending) نییە لە سیستەمدا.' };
         }
@@ -4765,12 +4783,18 @@ async function executeAdvisorAction(actionName, args, reqUser, ioInstance) {
             ioInstance.emit('user_updated', { id: p.id, status: 'approved' });
           }
         }
+        let waSentCount = 0;
+        for (const p of pendings) {
+          const waRes = await whatsappGateway.sendWhatsAppApprovalNotice(p).catch(() => ({ success: false }));
+          if (waRes && waRes.success) waSentCount += 1;
+        }
         const names = pendings.slice(0, 7).map(p => `«${p.full_name}»`).join('، ');
         const extra = pendings.length > 7 ? ` و (${pendings.length - 7}) کەسی تر` : '';
+        const waSummary = waSentCount > 0 ? ` (${waSentCount} نامەی واتساپ نێردرا 📲)` : '';
         return {
           success: true,
           count: pendings.length,
-          message: `بە فەرمانی کاک هێمن، سەرجەم ئەندامە چاوەڕوانەکان (${pendings.length} ئەندام) پەسەندکران و چوونە ناو سیستم: ${names}${extra} ✨.`
+          message: `بە فەرمانی کاک هێمن، سەرجەم ئەندامە چاوەڕوانەکان (${pendings.length} ئەندام) پەسەندکران و چوونە ناو سیستم: ${names}${extra}${waSummary} ✨.`
         };
       }
 

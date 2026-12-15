@@ -11248,11 +11248,23 @@ async function approveUser(userId, role = 'student') {
       },
       body: JSON.stringify({ user_id: userId, role })
     });
+    const data = await res.json().catch(() => ({}));
     if (res.ok) {
+      if (data.whatsapp && data.whatsapp.success) {
+        showLiveToastNotification('بەکارهێنەر پەسەندکرا و نامەی وەرگیران لە واتساپەوە نێردرا ✅', 'emerald');
+      } else if (data.whatsapp && data.whatsapp.notConnected) {
+        showLiveToastNotification('بەکارهێنەر پەسەندکرا، بەڵام واتساپی سایت نەبەستراوەتەوە بۆ ناردنی نامە ⚠️', 'amber');
+      } else if (data.whatsapp && !data.whatsapp.skipped) {
+        showLiveToastNotification('بەکارهێنەر پەسەندکرا ✅ (نامەی واتساپ نەنێردرا)', 'amber');
+      } else {
+        showLiveToastNotification('بەکارهێنەر پەسەندکرا ✅', 'emerald');
+      }
       loadPendingUsersList();
       checkPendingCount();
       loadAllMembers();
       if (typeof loadAllUsersList === 'function') loadAllUsersList();
+    } else {
+      alert(data.error || 'هەڵەیەک ڕوویدا');
     }
   } catch (e) {
     alert('هەڵەیەک ڕوویدا');

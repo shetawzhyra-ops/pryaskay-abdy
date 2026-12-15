@@ -10,6 +10,7 @@ const { validateRegistrationPayload, validateThreePartName } = require('../lib/r
 const { validateDreamProfilePayload } = require('../lib/dreamProfile');
 const { normalizePhoneNumber, createOTP, verifyOTP, isPhoneVerified, clearOTP } = require('../lib/otp');
 const { addComment, getComments, deleteComment } = require('../lib/comments');
+const { buildApprovalWhatsAppMessage, sendWhatsAppApprovalNotice } = require('../lib/whatsapp');
 const jwt = require('jsonwebtoken');
 const { db, dbPath, initDb, users, dreamSessions, dreamMessages } = require('../db');
 
@@ -1520,6 +1521,82 @@ test('Timed questions can target multiple selected classrooms and reveal across 
       db.prepare('DELETE FROM messages WHERE room_id = ?').run(Number(rid));
       db.prepare('DELETE FROM classrooms WHERE id = ?').run(Number(rid));
     }
+    for (const id of createdUserIds) {
+      db.prepare('DELETE FROM users WHERE id = ?').run(Number(id));
+    }
+  }
+});
+
+test('Approving pending applicant updates role/status and triggers WhatsApp acceptance message cleanly', async () => {
+  try { require('dotenv').config(); } catch (e) {}
+  initDb();
+  const jwtSecret = process.env.JWT_SECRET || 'seereen_group_chat_super_secret_key_2026';
+  const suf = Date.now();
+  const createdUserIds = [];
+
+  try {
+    const sampleUser = {
+      full_name: 'ئارام کوردی مەحمود',
+      username: `خوێندکار_${suf}`,
+      phone: '07701234567'
+    };
+    const msgText = buildApprovalWhatsAppMessage(sampleUser);
+    assert.ok(msgText.includes('وەرگیراویت'));
+    assert.ok(msgText.includes('ئارام کوردی مەحمود'));
+    assert.ok(msgText.includes(sampleUser.username));
+    assert.ok(msgText.includes('https://pryaska.net'));
+
+    const missingPhoneRes = await sendWhatsAppApprovalNotice({ full_name: 'تێست', username: 'تێست', phone: '' });
+    assert.equal(missingPhoneRes.success, false);
+    assert.equal(missingPhoneRes.invalidPhone, true);
+
+    const disconnectedRes = await sendWhatsAppApprovalNotice(sampleUser);
+    assert.equal(disconnectedRes.success, false);
+    assert.equal(disconnectedRes.notConnected, true);
+
+    let adminUser = db.prepare("SELECT * FROM users WHERE role = 'super_admin' LIMIT 1").get();
+    if (!adminUser) {
+      const aRes = db.prepare(`
+        INSERT INTO users (username, password_hash, full_name, gender, role, status, is_blocked, created_at)
+        VALUES (?, 'hash', ?, 'male', 'super_admin', 'approved', 0, ?)
+      `).run(`ئەدمین_واتساپ_${suf}`, 'هێمن طه', suf);
+      createdUserIds.push(Number(aRes.lastInsertRowid));
+      adminUser = db.prepare('SELECT * FROM users WHERE id = ?').get(Number(aRes.lastInsertRowid));
+    }
+    const adminToken = jwt.sign({ id: adminUser.id, username: adminUser.username, role: adminUser.role }, jwtSecret, { expiresIn: '1h' });
+
+    const pendingId = users.create(`تێست_پەسەند_${suf}`, 'hash', 'تێست خوێندکار بەڕێز', 'male', 'student', 'pending', {
+      phone: '07701234567'
+    });
+    createdUserIds.push(Number(pendingId));
+
+    const approveRes = await fetch(`${BASE_URL}/api/admin/approve`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${adminToken}` },
+      body: JSON.stringify({ user_id: pendingId, role: 'student' })
+    });
+    assert.equal(approveRes.status, 200);
+    const approveData = await approveRes.json();
+    assert.equal(approveData.success, true);
+    assert.ok(approveData.whatsapp);
+    assert.equal(approveData.whatsapp.notConnected, true);
+    assert.equal(approveData.whatsapp.skipped, undefined);
+
+    const updatedUser = db.prepare('SELECT status, role FROM users WHERE id = ?').get(pendingId);
+    assert.equal(updatedUser.status, 'approved');
+    assert.equal(updatedUser.role, 'student');
+
+    // Re-approving an already approved user must skip sending a duplicate WhatsApp message
+    const reApproveRes = await fetch(`${BASE_URL}/api/admin/approve`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${adminToken}` },
+      body: JSON.stringify({ user_id: pendingId, role: 'student' })
+    });
+    assert.equal(reApproveRes.status, 200);
+    const reApproveData = await reApproveRes.json();
+    assert.equal(reApproveData.success, true);
+    assert.equal(reApproveData.whatsapp.skipped, true);
+  } finally {
     for (const id of createdUserIds) {
       db.prepare('DELETE FROM users WHERE id = ?').run(Number(id));
     }
