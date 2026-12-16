@@ -430,14 +430,17 @@ html body #landingPage #landingQuranHero #heroTitle.quran-hero-main-title::after
 
 html body #landingPage #landingQuranHero #heroSubtitle.quran-hero-subtitle {
   font-family: 'Noto Naskh Arabic', 'Amiri', serif !important;
-  font-size: clamp(0.84rem, 1.45vw, 1.04rem) !important;
+  font-size: clamp(0.84rem, 1.45vw, 1.02rem) !important;
   color: #2b1608 !important;
   -webkit-text-fill-color: #2b1608 !important;
-  line-height: 1.62 !important;
+  line-height: 1.42 !important;
   font-weight: 800 !important;
-  max-width: min(92vw, 24.5rem) !important;
+  width: min(92vw, 29rem) !important;
+  max-width: 100% !important;
   margin: 0 auto !important;
-  text-wrap: balance !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-wrap: nowrap !important;
   text-shadow:
     0 1px 8px rgba(255, 250, 236, 0.42),
     0 1px 2px rgba(20, 42, 30, 0.14) !important;
@@ -466,111 +469,106 @@ html body #landingPage #landingQuranHero #heroSubtitle.quran-hero-subtitle {
   }
 }
 
-#heroSubtitle.hero-typewriter-active {
-  display: grid !important;
-  place-items: center !important;
-}
-
-#heroSubtitle .hero-tw-ghost {
-  grid-area: 1 / 1;
-  max-width: 100%;
-  text-wrap: balance;
-  visibility: hidden;
-  pointer-events: none;
-  user-select: none;
-  -webkit-user-select: none;
-}
-
-#heroSubtitle .hero-tw-live {
-  grid-area: 1 / 1;
+#landingPage #landingQuranHero #heroSubtitle .hero-marquee-viewport {
+  direction: ltr;
+  display: block;
   width: 100%;
-  max-width: 100%;
-  text-wrap: balance;
-  text-align: center;
+  overflow: hidden;
+  padding: 0.08rem 0;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 9%, #000 91%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 9%, #000 91%, transparent 100%);
+  cursor: default;
 }
 
-#heroSubtitle .hero-sub-word {
+#landingPage #landingQuranHero #heroSubtitle .hero-marquee-track {
+  direction: ltr;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  width: max-content;
+  will-change: transform;
+}
+
+#landingPage #landingQuranHero #heroSubtitle .hero-marquee-track.is-running {
+  animation: heroSubtitleMarqueeRtl var(--hero-marquee-duration, 20s) linear infinite;
+  animation-delay: calc(var(--hero-marquee-duration, 20s) * -0.36);
+}
+
+#landingPage #landingQuranHero #heroSubtitle:active .hero-marquee-track.is-running {
+  animation-play-state: paused;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  #landingPage #landingQuranHero #heroSubtitle:hover .hero-marquee-track.is-running {
+    animation-play-state: paused;
+  }
+}
+
+#landingPage #landingQuranHero #heroSubtitle.is-ltr .hero-marquee-track.is-running {
+  animation-name: heroSubtitleMarqueeLtr;
+  animation-delay: 0s;
+}
+
+#landingPage #landingQuranHero #heroSubtitle .hero-marquee-group {
+  direction: ltr;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  flex: 0 0 auto;
+}
+
+#landingPage #landingQuranHero #heroSubtitle .hero-marquee-item {
+  direction: rtl;
+  unicode-bidi: isolate;
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  gap: 1.15rem;
+  padding-inline-end: 1.15rem;
+  white-space: nowrap;
+  color: inherit;
+  -webkit-text-fill-color: currentColor;
+}
+
+#landingPage #landingQuranHero #heroSubtitle.is-ltr .hero-marquee-item {
+  direction: ltr;
+}
+
+#landingPage #landingQuranHero #heroSubtitle .hero-marquee-sep {
   display: inline-block;
-  opacity: 0;
-  color: #2b1608;
-  -webkit-text-fill-color: currentColor;
-  transform: translateY(5px) scale(0.96);
-  filter: blur(2.5px);
-  will-change: opacity, transform, filter;
-  transition:
-    opacity 0.62s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.62s cubic-bezier(0.22, 1, 0.36, 1),
-    filter 0.62s ease,
-    color 0.5s ease,
-    text-shadow 0.5s ease;
+  font-size: 0.72em;
+  line-height: 1;
+  color: #b88116;
+  -webkit-text-fill-color: #b88116;
+  opacity: 0.92;
+  text-shadow: 0 0 8px rgba(254, 240, 138, 0.55);
 }
 
-#heroSubtitle .hero-sub-word.is-in {
-  opacity: 1;
-  transform: translateY(0) scale(1);
-  filter: blur(0);
-  animation: heroSubWordGoldBloomLight 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+html.dark #landingPage #landingQuranHero #heroSubtitle .hero-marquee-sep,
+body.dark-theme #landingPage #landingQuranHero #heroSubtitle .hero-marquee-sep,
+body.dark-mode #landingPage #landingQuranHero #heroSubtitle .hero-marquee-sep {
+  color: #fbbf24;
+  -webkit-text-fill-color: #fbbf24;
+  text-shadow: 0 0 10px rgba(251, 191, 36, 0.58);
 }
 
-#heroSubtitle .hero-sub-word.is-gleam {
-  color: #b45309;
-  transform: translateY(-1.5px) scale(1.03);
-  text-shadow: 0 0 12px rgba(254, 240, 138, 0.72), 0 1px 2px rgba(10, 28, 18, 0.24);
-}
-
-#heroSubtitle .hero-sub-word.is-out {
-  opacity: 0;
-  transform: translateY(-4px) scale(0.98);
-  filter: blur(2.5px);
-}
-
-html.dark #heroSubtitle .hero-sub-word,
-body.dark-theme #heroSubtitle .hero-sub-word,
-body.dark-mode #heroSubtitle .hero-sub-word {
-  color: #e2e8f0;
-  -webkit-text-fill-color: currentColor;
-}
-
-html.dark #heroSubtitle .hero-sub-word.is-in,
-body.dark-theme #heroSubtitle .hero-sub-word.is-in,
-body.dark-mode #heroSubtitle .hero-sub-word.is-in {
-  animation: heroSubWordGoldBloomDark 0.9s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-html.dark #heroSubtitle .hero-sub-word.is-gleam,
-body.dark-theme #heroSubtitle .hero-sub-word.is-gleam,
-body.dark-mode #heroSubtitle .hero-sub-word.is-gleam {
-  color: #fde68a;
-  text-shadow: 0 0 14px rgba(251, 191, 36, 0.62), 0 2px 6px rgba(0, 0, 0, 0.85);
-}
-
-@keyframes heroSubWordGoldBloomLight {
+@keyframes heroSubtitleMarqueeRtl {
   0% {
-    color: #b88116;
-    text-shadow: 0 0 10px rgba(254, 240, 138, 0.7);
-  }
-  45% {
-    color: #92400e;
-    text-shadow: 0 0 8px rgba(254, 243, 199, 0.55);
+    transform: translate3d(-50%, 0, 0);
   }
   100% {
-    color: #2b1608;
-    text-shadow: 0 1px 8px rgba(255, 250, 236, 0.42), 0 1px 2px rgba(20, 42, 30, 0.14);
+    transform: translate3d(0, 0, 0);
   }
 }
 
-@keyframes heroSubWordGoldBloomDark {
+@keyframes heroSubtitleMarqueeLtr {
   0% {
-    color: #fde68a;
-    text-shadow: 0 0 14px rgba(251, 191, 36, 0.72);
-  }
-  50% {
-    color: #fef3c7;
-    text-shadow: 0 0 10px rgba(251, 191, 36, 0.42);
+    transform: translate3d(0, 0, 0);
   }
   100% {
-    color: #e2e8f0;
-    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85), 0 0 14px rgba(251, 191, 36, 0.16);
+    transform: translate3d(-50%, 0, 0);
   }
 }
 
@@ -2158,5 +2156,12 @@ body.dark-mode #heroMoonCometLayer .comet-star-inner {
   }
   #landingPage #landingQuranHero #heroCrestDivider .hero-crest-star {
     animation: none !important;
+  }
+  html body #landingPage #landingQuranHero #heroSubtitle.quran-hero-subtitle {
+    width: auto !important;
+    max-width: min(92vw, 24.5rem) !important;
+    white-space: normal !important;
+    overflow: visible !important;
+    text-wrap: balance !important;
   }
 }

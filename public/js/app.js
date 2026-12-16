@@ -27629,132 +27629,129 @@ function startHeroSubtitleTypewriter(customText) {
   const el = document.getElementById('heroSubtitle');
   if (!el) return;
 
-  const existingGhost = el.querySelector('.hero-tw-ghost');
   const fullText = String(
     customText !== undefined && customText !== null
       ? customText
-      : (existingGhost ? existingGhost.textContent : el.textContent)
-  ).trim();
+      : (el.dataset.heroSubtitle || el.textContent)
+  ).replace(/\s+/g, ' ').trim();
   if (!fullText) return;
+
+  el.dataset.heroSubtitle = fullText;
 
   if (window.__heroTwTimer) {
     clearTimeout(window.__heroTwTimer);
     window.__heroTwTimer = null;
   }
 
+  const runId = (window.__heroTwRunId || 0) + 1;
+  window.__heroTwRunId = runId;
+
   const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (prefersReduced) {
-    el.classList.remove('hero-typewriter-active');
+    el.classList.remove('hero-typewriter-active', 'hero-marquee-active', 'is-ltr');
     el.textContent = fullText;
     return;
   }
 
-  const words = fullText.split(/\s+/).filter(Boolean);
-  if (!words.length) return;
-
-  el.classList.add('hero-typewriter-active');
+  const isLtr = /[A-Za-z]/.test(fullText) && !/[\u0600-\u06FF]/.test(fullText);
+  el.classList.remove('hero-typewriter-active');
+  el.classList.add('hero-marquee-active');
+  el.classList.toggle('is-ltr', isLtr);
   el.innerHTML = '';
 
-  const ghost = document.createElement('span');
-  ghost.className = 'hero-tw-ghost';
-  ghost.setAttribute('aria-hidden', 'true');
-  ghost.textContent = fullText;
+  const viewport = document.createElement('span');
+  viewport.className = 'hero-marquee-viewport';
 
-  const live = document.createElement('span');
-  live.className = 'hero-tw-live';
+  const track = document.createElement('span');
+  track.className = 'hero-marquee-track';
 
-  const wordEls = [];
-  words.forEach((w, idx) => {
-    const span = document.createElement('span');
-    span.className = 'hero-sub-word';
-    span.textContent = w;
-    live.appendChild(span);
-    wordEls.push(span);
-    if (idx < words.length - 1) {
-      live.appendChild(document.createTextNode(' '));
-    }
-  });
+  function createMarqueeItem(isClone) {
+    const item = document.createElement('span');
+    item.className = 'hero-marquee-item';
+    if (isClone) item.setAttribute('aria-hidden', 'true');
 
-  el.appendChild(ghost);
-  el.appendChild(live);
+    const textSpan = document.createElement('span');
+    textSpan.className = 'hero-marquee-text';
+    textSpan.textContent = fullText;
 
-  const runId = (window.__heroTwRunId || 0) + 1;
-  window.__heroTwRunId = runId;
+    const sep = document.createElement('span');
+    sep.className = 'hero-marquee-sep';
+    sep.setAttribute('aria-hidden', 'true');
+    sep.textContent = '✦';
 
-  function schedule(delayMs, fn) {
-    window.__heroTwTimer = setTimeout(() => {
-      if (window.__heroTwRunId !== runId || !document.body.contains(el)) return;
-      fn();
-    }, delayMs);
+    item.appendChild(textSpan);
+    item.appendChild(sep);
+    return item;
   }
 
-  function clearWordClasses() {
-    for (let i = 0; i < wordEls.length; i++) {
-      wordEls[i].classList.remove('is-in', 'is-gleam', 'is-out');
-    }
-  }
+  const groupA = document.createElement('span');
+  groupA.className = 'hero-marquee-group';
+  const sampleItem = createMarqueeItem(false);
+  groupA.appendChild(sampleItem);
 
-  function playCycle() {
-    const splash = document.getElementById('quranIntroSplash');
-    const splashVisible = splash && getComputedStyle(splash).display !== 'none' && getComputedStyle(splash).opacity !== '0';
-    if (document.hidden || document.documentElement.classList.contains('in-app-mode') || splashVisible) {
-      schedule(350, playCycle);
+  const groupB = document.createElement('span');
+  groupB.className = 'hero-marquee-group';
+  groupB.setAttribute('aria-hidden', 'true');
+
+  track.appendChild(groupA);
+  track.appendChild(groupB);
+  viewport.appendChild(track);
+  el.appendChild(viewport);
+
+  let appliedCopies = 0;
+  let appliedDuration = 0;
+
+  function syncMarqueeMetrics() {
+    if (window.__heroTwRunId !== runId || !document.body.contains(el)) return;
+
+    const vpWidth = viewport.getBoundingClientRect().width;
+    const itemWidth = sampleItem.getBoundingClientRect().width;
+
+    // Cover at least desktop max width (464px + margin) so orientation or resize never opens a gap
+    const targetSpan = Math.max(vpWidth, 464) + 56;
+    const neededCopies = (itemWidth > 40)
+      ? Math.max(2, Math.ceil(targetSpan / itemWidth))
+      : 2;
+    const copiesPerGroup = Math.min(neededCopies, 5);
+
+    const groupWidth = itemWidth > 40 ? itemWidth * copiesPerGroup : 720;
+    const pxPerSecond = 40;
+    const durationSec = Math.max(12, Math.min(34, +(groupWidth / pxPerSecond).toFixed(2)));
+
+    if (copiesPerGroup === appliedCopies && Math.abs(durationSec - appliedDuration) <= 0.6) {
       return;
     }
 
-    clearWordClasses();
-    void live.offsetWidth;
+    appliedCopies = copiesPerGroup;
+    appliedDuration = durationSec;
 
-    const WORD_STEP_MS = 145;
-    let idx = 0;
-
-    function revealNext() {
-      if (idx < wordEls.length) {
-        wordEls[idx].classList.add('is-in');
-        idx++;
-        schedule(WORD_STEP_MS, revealNext);
-      } else {
-        schedule(1500, runGleamSweep);
-      }
+    while (groupA.children.length < copiesPerGroup) {
+      groupA.appendChild(createMarqueeItem(true));
+    }
+    while (groupA.children.length > copiesPerGroup && groupA.children.length > 1) {
+      groupA.removeChild(groupA.lastElementChild);
     }
 
-    function runGleamSweep() {
-      let gIdx = 0;
-      function gleamNext() {
-        if (gIdx < wordEls.length) {
-          const wEl = wordEls[gIdx];
-          wEl.classList.add('is-gleam');
-          setTimeout(() => {
-            if (window.__heroTwRunId === runId) wEl.classList.remove('is-gleam');
-          }, 680);
-          gIdx++;
-          schedule(65, gleamNext);
-        } else {
-          schedule(4400, runMistDissolve);
-        }
-      }
-      gleamNext();
+    groupB.innerHTML = '';
+    for (let i = 0; i < copiesPerGroup; i++) {
+      groupB.appendChild(createMarqueeItem(true));
     }
 
-    function runMistDissolve() {
-      let dIdx = 0;
-      function dissolveNext() {
-        if (dIdx < wordEls.length) {
-          wordEls[dIdx].classList.remove('is-in', 'is-gleam');
-          wordEls[dIdx].classList.add('is-out');
-          dIdx++;
-          schedule(75, dissolveNext);
-        } else {
-          schedule(750, playCycle);
-        }
-      }
-      dissolveNext();
-    }
-
-    schedule(80, revealNext);
+    track.classList.remove('is-running');
+    track.style.setProperty('--hero-marquee-duration', `${durationSec}s`);
+    void track.offsetWidth;
+    track.classList.add('is-running');
   }
 
-  schedule(220, playCycle);
+  syncMarqueeMetrics();
+  window.__heroTwTimer = setTimeout(syncMarqueeMetrics, 260);
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => {
+      if (window.__heroTwRunId === runId && document.body.contains(el)) {
+        syncMarqueeMetrics();
+      }
+    }).catch(() => {});
+  }
 }
 window.startHeroSubtitleTypewriter = startHeroSubtitleTypewriter;
 
