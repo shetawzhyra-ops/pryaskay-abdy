@@ -1471,13 +1471,13 @@ body.light-theme #mainMenuDrawerPanel .overflow-y-auto button:not(#drawerCreateG
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="pryaska">
-  <link rel="preload" href="/css/tailwind.built.css?v=2.0" as="style">
+  <link rel="preload" href="/css/tailwind.built.css?v=2.1" as="style">
   <link rel="preload" href="/css/style.min.css?v=118.0&t=1803400000" as="style">
-  <link rel="preload" href="/js/app.min.js?v=214.0&t=1805400000" as="script">
+  <link rel="preload" href="/js/app.min.js?v=215.0&t=1805500000" as="script">
   <link rel="preload" href="/js/triple-calendar.min.js?v=3.2&t=1801900000" as="script">
   <script src="/js/public-font-scale.min.js?v=3.6&t=1805200000" defer></script>
 <!-- Tailwind CSS -->
-<link rel="stylesheet" href="/css/tailwind.built.css?v=2.0">
+<link rel="stylesheet" href="/css/tailwind.built.css?v=2.1">
 <!-- FontAwesome Icons (Non-blocking) -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"></noscript>
@@ -1756,11 +1756,11 @@ background: rgba(56, 189, 248, 0.85);
 <!-- Experimental Modern Heritage Landing Style (Non-color-changing, clean revertable) -->
   <link id="landingHeritageTestCss" rel="stylesheet" href="/css/landing-heritage-test.min.css?v=44.0&t=1805300000">
   <!-- Inside Application Modern Heritage / Manuscript Luxe Style -->
-  <link id="appHeritageCss" rel="stylesheet" href="/css/app-heritage.min.css?v=41.0&t=1803200000">
+  <link id="appHeritageCss" rel="stylesheet" href="/css/app-heritage.min.css?v=42.0&t=1805500000">
   <!-- Botanical & Pouch Ornamental Overlay for Sage Light Mode -->
   <link rel="stylesheet" href="/css/sage-pattern.css?v=4.3&t=1805300000">
   <!-- Inside Application Nocturnal Emerald-Obsidian Dark Mode -->
-  <link id="appDarkThemeCss" rel="stylesheet" href="/css/app-dark-theme.min.css?v=44.0&t=1805300000">
+  <link id="appDarkThemeCss" rel="stylesheet" href="/css/app-dark-theme.min.css?v=45.0&t=1805500000">
 </head>
 <body class="light-theme light-mode bg-slate-950 text-slate-100 min-h-screen flex flex-col antialiased selection:bg-amber-400 selection:text-slate-950 in-landing">
 <!-- ================= QURANIC AYAH INTRO SPLASH ================= -->
@@ -5840,8 +5840,21 @@ class="w-full bg-slate-800/90 border border-slate-700/70 rounded-xl pr-8 pl-3 py
 </button>
 </div>
 <!-- Messages Scroll Area -->
-<div id="dreamMessagesContainer" class="flex-1 overflow-y-auto p-3.5 sm:p-4 space-y-3 bg-[#f9f4eb]/90">
+<div id="dreamMessagesContainer" class="flex-1 min-w-0 w-full overflow-y-auto overflow-x-hidden p-3.5 sm:p-4 space-y-3 bg-[#f9f4eb]/90">
 <!-- Messages rendered dynamically -->
+</div>
+<!-- Dreamer Reply Preview Banner -->
+<div id="dreamerReplyPreviewBar" class="hidden dream-reply-preview-bar items-center justify-between gap-2.5 px-3 sm:px-4 py-2 border-t text-xs shrink-0" dir="rtl">
+<div class="flex items-center gap-2.5 min-w-0 flex-1 overflow-hidden">
+<span class="dream-reply-preview-icon shrink-0"><i class="fa-solid fa-reply"></i></span>
+<div class="flex flex-col min-w-0 leading-snug">
+<span id="dreamerReplyPreviewSender" class="dream-reply-preview-sender truncate"></span>
+<span id="dreamerReplyPreviewSnippet" class="dream-reply-preview-snippet truncate"></span>
+</div>
+</div>
+<button type="button" onclick="cancelDreamReply(false)" class="dream-reply-preview-close shrink-0" title="هەڵوەشاندنەوەی وەڵامدانەوە" aria-label="هەڵوەشاندنەوەی وەڵامدانەوە">
+<i class="fa-solid fa-xmark"></i>
+</button>
 </div>
 <!-- Voice Recording Progress Bar (when recording) -->
 <div id="dreamVoiceRecordingBar" class="hidden px-4 py-2 bg-[#fbeee9] border-t border-rose-500/30 flex items-center justify-between shrink-0">
@@ -6051,6 +6064,19 @@ class="flex-1 min-w-0 w-full px-3 py-2 bg-[#ffffff] border border-[#9c784e]/35 r
 <!-- Messages Container -->
 <div id="dreamAdminMessagesContainer" class="flex-1 min-w-0 w-full overflow-y-auto overflow-x-hidden px-2.5 py-3 sm:p-4 space-y-3 bg-slate-950/30">
 <!-- Rendered messages & secret call recordings -->
+</div>
+<!-- Dream Admin Reply Preview Banner -->
+<div id="dreamAdminReplyPreviewBar" class="hidden dream-reply-preview-bar items-center justify-between gap-2.5 px-3 sm:px-4 py-2 border-t text-xs shrink-0" dir="rtl">
+<div class="flex items-center gap-2.5 min-w-0 flex-1 overflow-hidden">
+<span class="dream-reply-preview-icon shrink-0"><i class="fa-solid fa-reply"></i></span>
+<div class="flex flex-col min-w-0 leading-snug">
+<span id="dreamAdminReplyPreviewSender" class="dream-reply-preview-sender truncate"></span>
+<span id="dreamAdminReplyPreviewSnippet" class="dream-reply-preview-snippet truncate"></span>
+</div>
+</div>
+<button type="button" onclick="cancelDreamReply(true)" class="dream-reply-preview-close shrink-0" title="هەڵوەشاندنەوەی وەڵامدانەوە" aria-label="هەڵوەشاندنەوەی وەڵامدانەوە">
+<i class="fa-solid fa-xmark"></i>
+</button>
 </div>
 <!-- Admin Voice Recording Bar -->
 <div id="dreamAdminVoiceBar" class="hidden px-4 py-2 bg-rose-950/50 border-t border-rose-500/30 flex items-center justify-between shrink-0">
@@ -8945,7 +8971,7 @@ class="w-full bg-slate-950/80 border border-slate-700 rounded-xl px-3 py-2 text-
 <!-- Interactive Kurdish, Hijri & Gregorian Calendar Widget -->
 <script src="/js/triple-calendar.min.js?v=3.2&t=1801900000" defer></script>
 <!-- Main Application Logic -->
-<script src="/js/app.min.js?v=214.0&t=1805400000" defer></script>
+<script src="/js/app.min.js?v=215.0&t=1805500000" defer></script>
 <!-- Store Compliance (Account Deletion, UGC Report & User Blocking) -->
 <script src="/js/compliance.js?v=1.0&t=1796090000" defer></script>
   <!-- PWA & Android App Installation Controller -->

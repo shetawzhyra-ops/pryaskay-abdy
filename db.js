@@ -650,6 +650,11 @@ function initDb() {
   try { db.exec("ALTER TABLE dream_sessions ADD COLUMN publish_consent_at INTEGER DEFAULT NULL"); } catch (e) {}
   try { db.exec("ALTER TABLE dream_messages ADD COLUMN consent_status TEXT DEFAULT NULL"); } catch (e) {}
   try { db.exec("ALTER TABLE dream_messages ADD COLUMN edited_at INTEGER DEFAULT NULL"); } catch (e) {}
+  try { db.exec("ALTER TABLE dream_messages ADD COLUMN reply_to_id INTEGER DEFAULT NULL"); } catch (e) {}
+  try { db.exec("ALTER TABLE dream_messages ADD COLUMN reply_to_sender TEXT DEFAULT NULL"); } catch (e) {}
+  try { db.exec("ALTER TABLE dream_messages ADD COLUMN reply_to_sender_type TEXT DEFAULT NULL"); } catch (e) {}
+  try { db.exec("ALTER TABLE dream_messages ADD COLUMN reply_to_type TEXT DEFAULT NULL"); } catch (e) {}
+  try { db.exec("ALTER TABLE dream_messages ADD COLUMN reply_to_content TEXT DEFAULT NULL"); } catch (e) {}
   try { db.exec("ALTER TABLE poems ADD COLUMN image_url TEXT NOT NULL DEFAULT ''"); } catch (e) {}
   try { db.exec("ALTER TABLE poems ADD COLUMN video_url TEXT NOT NULL DEFAULT ''"); } catch (e) {}
   try { db.exec("ALTER TABLE poems ADD COLUMN audio_url TEXT NOT NULL DEFAULT ''"); } catch (e) {}
@@ -2637,16 +2642,103 @@ function getDreamTeacherAlias(senderName) {
   return alias;
 }
 
+function isDreamStaffType(senderType) {
+  return senderType === 'super_admin' || senderType === 'teacher' || senderType === 'dream_interpreter';
+}
+
+const DREAM_MSG_SELECT_JOINED = `
+  SELECT m.*,
+    orig.sender_name AS joined_reply_to_sender,
+    orig.sender_type AS joined_reply_to_sender_type,
+    orig.type AS joined_reply_to_type,
+    orig.content AS joined_reply_to_content,
+    orig.is_secret_recording AS orig_is_secret
+  FROM dream_messages m
+  LEFT JOIN dream_messages orig ON m.reply_to_id = orig.id
+`;
+
+function normalizeDreamMessageRow(row, stripInternal = true) {
+  if (!row) return null;
+  const out = { ...row };
+  if (out.reply_to_id) {
+    out.reply_to_sender = out.joined_reply_to_sender || out.reply_to_sender || null;
+    out.reply_to_sender_type = out.joined_reply_to_sender_type || out.reply_to_sender_type || null;
+    out.reply_to_type = out.joined_reply_to_type || out.reply_to_type || 'text';
+    out.reply_to_content = out.joined_reply_to_content != null ? out.joined_reply_to_content : (out.reply_to_content || null);
+    if (Number(out.orig_is_secret) === 1) {
+      out.reply_to_is_secret = 1;
+    }
+  }
+  delete out.joined_reply_to_sender;
+  delete out.joined_reply_to_sender_type;
+  delete out.joined_reply_to_type;
+  delete out.joined_reply_to_content;
+  delete out.orig_is_secret;
+  if (stripInternal) {
+    delete out.reply_to_is_secret;
+  }
+  return out;
+}
+
+function maskDreamMessageForDreamer(m) {
+  if (!m) return m;
+  const masked = { ...m };
+  if (isDreamStaffType(masked.sender_type)) {
+    masked.sender_name = getDreamTeacherAlias(masked.sender_name);
+  }
+  if (Number(masked.reply_to_is_secret) === 1) {
+    masked.reply_to_id = null;
+    masked.reply_to_sender = null;
+    masked.reply_to_sender_type = null;
+    masked.reply_to_type = null;
+    masked.reply_to_content = null;
+  } else if (masked.reply_to_id && isDreamStaffType(masked.reply_to_sender_type) && masked.reply_to_sender) {
+    masked.reply_to_sender = getDreamTeacherAlias(masked.reply_to_sender);
+  }
+  delete masked.reply_to_is_secret;
+  return masked;
+}
+
 const dreamMessages = {
-  create(sessionId, senderType, senderName, content, type = 'text', attachmentUrl = null, isSecretRecording = 0, consentStatus = null) {
+  create(sessionId, senderType, senderName, content, type = 'text', attachmentUrl = null, isSecretRecording = 0, consentStatus = null, replyToId = null) {
     const now = Date.now();
+    let replyId = null;
+    let replySender = null;
+    let replySenderType = null;
+    let replyType = null;
+    let replyContent = null;
+
+    if (replyToId) {
+      const parsedReplyId = parseInt(replyToId, 10);
+      if (Number.isInteger(parsedReplyId) && parsedReplyId > 0) {
+        const orig = this.findById(parsedReplyId);
+        if (orig && Number(orig.session_id) === Number(sessionId)) {
+          replyId = Number(orig.id);
+          replySender = orig.sender_name || null;
+          replySenderType = orig.sender_type || null;
+          replyType = orig.type || 'text';
+          replyContent = replyType === 'voice'
+            ? (orig.content || 'پەیامی دەنگی')
+            : String(orig.content || '').slice(0, 220);
+        }
+      }
+    }
+
     const stmt = db.prepare(`
-      INSERT INTO dream_messages (session_id, sender_type, sender_name, content, type, attachment_url, is_secret_recording, consent_status, created_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+      INSERT INTO dream_messages (
+        session_id, sender_type, sender_name, content, type, attachment_url,
+        is_secret_recording, consent_status, reply_to_id, reply_to_sender,
+        reply_to_sender_type, reply_to_type, reply_to_content, created_at
+      )
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `);
-    const res = stmt.run(sessionId, senderType, senderName, content, type, attachmentUrl, isSecretRecording, consentStatus, now);
+    const res = stmt.run(
+      sessionId, senderType, senderName, content, type, attachmentUrl,
+      isSecretRecording, consentStatus, replyId, replySender,
+      replySenderType, replyType, replyContent, now
+    );
     dreamSessions.updateActivity(sessionId);
-    return {
+    return this.findById(Number(res.lastInsertRowid)) || {
       id: Number(res.lastInsertRowid),
       session_id: sessionId,
       sender_type: senderType,
@@ -2656,6 +2748,11 @@ const dreamMessages = {
       attachment_url: attachmentUrl,
       is_secret_recording: isSecretRecording,
       consent_status: consentStatus,
+      reply_to_id: replyId,
+      reply_to_sender: replySender,
+      reply_to_sender_type: replySenderType,
+      reply_to_type: replyType,
+      reply_to_content: replyContent,
       edited_at: null,
       created_at: now
     };
@@ -2707,23 +2804,19 @@ const dreamMessages = {
   },
   getBySessionForAdmin(sessionId) {
     // Admin / Teacher sees ALL messages including secret call recordings
-    const stmt = db.prepare('SELECT * FROM dream_messages WHERE session_id = ? ORDER BY created_at ASC');
-    return stmt.all(sessionId);
+    const stmt = db.prepare(`${DREAM_MSG_SELECT_JOINED} WHERE m.session_id = ? ORDER BY m.created_at ASC, m.id ASC`);
+    return stmt.all(sessionId).map(r => normalizeDreamMessageRow(r, true));
   },
   getBySessionForDreamer(sessionId) {
     // Dreamer NEVER gets secret recordings!
-    const stmt = db.prepare('SELECT * FROM dream_messages WHERE session_id = ? AND is_secret_recording = 0 ORDER BY created_at ASC');
+    const stmt = db.prepare(`${DREAM_MSG_SELECT_JOINED} WHERE m.session_id = ? AND m.is_secret_recording = 0 ORDER BY m.created_at ASC, m.id ASC`);
     const msgs = stmt.all(sessionId);
-    return msgs.map(m => {
-      if (m.sender_type === 'super_admin' || m.sender_type === 'teacher' || m.sender_type === 'dream_interpreter') {
-        return { ...m, sender_name: getDreamTeacherAlias(m.sender_name) };
-      }
-      return m;
-    });
+    return msgs.map(r => maskDreamMessageForDreamer(normalizeDreamMessageRow(r, false)));
   },
   findById(id) {
     try {
-      return db.prepare('SELECT * FROM dream_messages WHERE id = ?').get(id);
+      const row = db.prepare(`${DREAM_MSG_SELECT_JOINED} WHERE m.id = ?`).get(id);
+      return normalizeDreamMessageRow(row, false);
     } catch (e) {
       return null;
     }
@@ -5366,6 +5459,7 @@ module.exports = {
   lessonFolders,
   lessonProgress,
   getDreamTeacherAlias,
+  maskDreamMessageForDreamer,
   aiSecurity,
   advisorDb,
   buttonClicks,

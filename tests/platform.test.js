@@ -1619,3 +1619,203 @@ test('Approving pending applicant updates role/status and triggers WhatsApp acce
     }
   }
 });
+
+test('Dream chat supports text & voice replies with teacher alias masking, edit sync, and cross-session security', async () => {
+  initDb();
+  const jwtSecret = process.env.JWT_SECRET || 'seereen_group_chat_super_secret_key_2026';
+  const suf = Date.now();
+  const createdUserIds = [];
+  const createdSessionIds = [];
+  const uploadedFiles = [];
+
+  try {
+    let azadUser = db.prepare("SELECT * FROM users WHERE lower(trim(username)) = 'azad' OR id = 6 LIMIT 1").get();
+    if (!azadUser) {
+      const azadRes = db.prepare(`
+        INSERT INTO users (username, password_hash, full_name, gender, role, status, is_blocked, created_at)
+        VALUES (?, 'hash', ?, 'male', 'super_admin', 'approved', 0, ?)
+      `).run('azad', 'ئازادی موعەبیر', suf);
+      createdUserIds.push(Number(azadRes.lastInsertRowid));
+      azadUser = db.prepare('SELECT * FROM users WHERE id = ?').get(Number(azadRes.lastInsertRowid));
+    }
+    const azadToken = jwt.sign({ id: azadUser.id, username: azadUser.username, role: azadUser.role }, jwtSecret, { expiresIn: '1h' });
+
+    const dreamToken = `dream-reply-tok-${suf}`;
+    const otherToken = `dream-reply-other-${suf}`;
+    const sess1 = dreamSessions.create(dreamToken, 'ڕۆژان تێست', 'female', {
+      age: 26,
+      marital_status: 'married',
+      city: 'سلێمانی',
+      profession: 'مامۆستا'
+    });
+    const sess2 = dreamSessions.create(otherToken, 'ئارام تر', 'male', {
+      age: 30,
+      marital_status: 'single',
+      city: 'هەولێر',
+      profession: 'ئەندازیار'
+    });
+    const sid = Number(sess1.id);
+    const otherSid = Number(sess2.id);
+    createdSessionIds.push(sid, otherSid);
+
+    const dreamerVoice = dreamMessages.create(sid, 'dreamer', 'ڕۆژان تێست', 'پەیامی دەنگی (0:12)', 'voice', `/uploads/seed-voice-${suf}.webm`);
+    const secretCall = dreamMessages.create(sid, 'dreamer', 'ڕۆژان تێست', 'تۆماری پەیوەندی نهێنی', 'voice', `/uploads/seed-secret-${suf}.webm`, 1);
+    const otherMsg = dreamMessages.create(otherSid, 'dreamer', 'ئارام تر', 'پەیامی دانیشتنی تر', 'text');
+
+    // 1. Admin text reply to dreamer voice message
+    const adminTextRes = await fetch(`${BASE_URL}/api/dream/message`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${azadToken}` },
+      body: JSON.stringify({
+        sessionId: sid,
+        content: 'سڵاو، خەونەکەت خێر و خۆشییە ان شاء الله',
+        reply_to_id: dreamerVoice.id
+      })
+    });
+    assert.equal(adminTextRes.status, 200);
+    const adminTextData = await adminTextRes.json();
+    assert.equal(adminTextData.success, true);
+    assert.equal(Number(adminTextData.message.reply_to_id), Number(dreamerVoice.id));
+    assert.equal(adminTextData.message.reply_to_type, 'voice');
+    assert.equal(adminTextData.message.reply_to_sender, 'ڕۆژان تێست');
+
+    const adminMsgId = Number(adminTextData.message.id);
+
+    // 2. Dreamer text reply to admin text message (must mask staff alias!)
+    const dreamerTextRes = await fetch(`${BASE_URL}/api/dream/message`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-dream-token': dreamToken },
+      body: JSON.stringify({
+        content: 'زۆر سوپاس بۆ ڕوونکردنەوەکەت',
+        reply_to_id: adminMsgId
+      })
+    });
+    assert.equal(dreamerTextRes.status, 200);
+    const dreamerTextData = await dreamerTextRes.json();
+    assert.equal(dreamerTextData.success, true);
+    assert.equal(Number(dreamerTextData.message.reply_to_id), adminMsgId);
+    assert.equal(dreamerTextData.message.reply_to_type, 'text');
+    assert.ok(String(dreamerTextData.message.reply_to_sender || '').includes('مامۆستا'));
+    assert.ok(!String(dreamerTextData.message.reply_to_sender || '').includes(azadUser.full_name || 'ئازادی موعەبیر'));
+
+    const dreamerTextMsgId = Number(dreamerTextData.message.id);
+
+    // 3. Admin voice reply to dreamer text message
+    const adminVoiceForm = new FormData();
+    adminVoiceForm.append('voice', new Blob([Buffer.from('dummy-webm-audio-data')], { type: 'audio/webm' }), `admin-reply-${suf}.webm`);
+    adminVoiceForm.append('duration', '0:07');
+    adminVoiceForm.append('sessionId', String(sid));
+    adminVoiceForm.append('reply_to_id', String(dreamerTextMsgId));
+    const adminVoiceRes = await fetch(`${BASE_URL}/api/dream/upload-voice`, {
+      method: 'POST',
+      headers: { 'Authorization': `Bearer ${azadToken}` },
+      body: adminVoiceForm
+    });
+    assert.equal(adminVoiceRes.status, 200);
+    const adminVoiceData = await adminVoiceRes.json();
+    if (adminVoiceData.message && adminVoiceData.message.attachment_url) {
+      uploadedFiles.push(path.join(__dirname, '..', 'public', adminVoiceData.message.attachment_url.replace(/^\/+/, '')));
+    }
+    assert.equal(adminVoiceData.message.type, 'voice');
+    assert.equal(Number(adminVoiceData.message.reply_to_id), dreamerTextMsgId);
+    assert.equal(adminVoiceData.message.reply_to_type, 'text');
+    assert.equal(adminVoiceData.message.reply_to_content, 'زۆر سوپاس بۆ ڕوونکردنەوەکەت');
+
+    // 4. Dreamer voice reply to admin text message (sender alias masked!)
+    const dreamerVoiceForm = new FormData();
+    dreamerVoiceForm.append('voice', new Blob([Buffer.from('dummy-webm-audio-data-2')], { type: 'audio/webm' }), `dreamer-reply-${suf}.webm`);
+    dreamerVoiceForm.append('duration', '0:05');
+    dreamerVoiceForm.append('reply_to_id', String(adminMsgId));
+    const dreamerVoiceRes = await fetch(`${BASE_URL}/api/dream/upload-voice`, {
+      method: 'POST',
+      headers: { 'x-dream-token': dreamToken },
+      body: dreamerVoiceForm
+    });
+    assert.equal(dreamerVoiceRes.status, 200);
+    const dreamerVoiceData = await dreamerVoiceRes.json();
+    if (dreamerVoiceData.message && dreamerVoiceData.message.attachment_url) {
+      uploadedFiles.push(path.join(__dirname, '..', 'public', dreamerVoiceData.message.attachment_url.replace(/^\/+/, '')));
+    }
+    assert.equal(dreamerVoiceData.message.type, 'voice');
+    assert.equal(Number(dreamerVoiceData.message.reply_to_id), adminMsgId);
+    assert.ok(String(dreamerVoiceData.message.reply_to_sender || '').includes('مامۆستا'));
+    assert.ok(!String(dreamerVoiceData.message.reply_to_sender || '').includes(azadUser.full_name || 'ئازادی موعەبیر'));
+
+    // 5. Security guards: cross-session IDOR and secret recording replies must be rejected
+    const crossSessionRes = await fetch(`${BASE_URL}/api/dream/message`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-dream-token': dreamToken },
+      body: JSON.stringify({ content: 'تێست', reply_to_id: otherMsg.id })
+    });
+    assert.equal(crossSessionRes.status, 400);
+
+    const secretReplyRes = await fetch(`${BASE_URL}/api/dream/message`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-dream-token': dreamToken },
+      body: JSON.stringify({ content: 'تێست', reply_to_id: secretCall.id })
+    });
+    assert.equal(secretReplyRes.status, 400);
+
+    const badVoiceReplyForm = new FormData();
+    badVoiceReplyForm.append('voice', new Blob([Buffer.from('dummy-bad-voice')], { type: 'audio/webm' }), `bad-reply-${suf}.webm`);
+    badVoiceReplyForm.append('duration', '0:02');
+    badVoiceReplyForm.append('reply_to_id', String(otherMsg.id));
+    const badVoiceRes = await fetch(`${BASE_URL}/api/dream/upload-voice`, {
+      method: 'POST',
+      headers: { 'x-dream-token': dreamToken },
+      body: badVoiceReplyForm
+    });
+    assert.equal(badVoiceRes.status, 400);
+
+    // 6. Edit sync + persisted admin/dreamer views
+    const editRes = await fetch(`${BASE_URL}/api/dream/admin/message/${adminMsgId}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${azadToken}` },
+      body: JSON.stringify({ content: 'لێکدانەوەی نوێکراوی خەونەکەت ✨' })
+    });
+    assert.equal(editRes.status, 200);
+
+    const dreamerSessionData = await (await fetch(`${BASE_URL}/api/dream/session`, {
+      headers: { 'x-dream-token': dreamToken }
+    })).json();
+    const quotedInDreamer = (dreamerSessionData.messages || []).find(m => Number(m.id) === dreamerTextMsgId);
+    assert.ok(quotedInDreamer);
+    assert.equal(quotedInDreamer.reply_to_content, 'لێکدانەوەی نوێکراوی خەونەکەت ✨');
+    assert.ok(String(quotedInDreamer.reply_to_sender || '').includes('مامۆستا'));
+    assert.ok(!String(quotedInDreamer.reply_to_sender || '').includes(azadUser.full_name || 'ئازادی موعەبیر'));
+    assert.equal((dreamerSessionData.messages || []).some(m => Number(m.is_secret_recording) === 1), false);
+
+    const adminSessionData = await (await fetch(`${BASE_URL}/api/dream/admin/session/${sid}/messages`, {
+      headers: { 'Authorization': `Bearer ${azadToken}` }
+    })).json();
+    const quotedInAdmin = (adminSessionData.messages || []).find(m => Number(m.id) === dreamerTextMsgId);
+    assert.ok(quotedInAdmin);
+    assert.equal(quotedInAdmin.reply_to_content, 'لێکدانەوەی نوێکراوی خەونەکەت ✨');
+
+    // 7. Static HTML / CSS / JS assertions
+    const indexHtml = fs.readFileSync(path.join(__dirname, '..', 'public', 'index.html'), 'utf8');
+    const appJs = fs.readFileSync(path.join(__dirname, '..', 'public', 'js', 'app.js'), 'utf8');
+    const heritageCss = fs.readFileSync(path.join(__dirname, '..', 'public', 'css', 'app-heritage.css'), 'utf8');
+    const darkCss = fs.readFileSync(path.join(__dirname, '..', 'public', 'css', 'app-dark-theme.css'), 'utf8');
+
+    assert.ok(indexHtml.includes('id="dreamAdminReplyPreviewBar"'));
+    assert.ok(indexHtml.includes('id="dreamerReplyPreviewBar"'));
+    assert.ok(appJs.includes('bindDreamMessageReplyGestures'));
+    assert.ok(appJs.includes('وەڵامدانەوە'));
+    assert.ok(appJs.includes('reply_to_id'));
+    assert.ok(appJs.includes('dream-reply-quote'));
+    assert.ok(heritageCss.includes('.dream-reply-quote') && heritageCss.includes('.dream-inline-reply-btn'));
+    assert.ok(darkCss.includes('.dream-reply-quote') && darkCss.includes('.dream-inline-reply-btn'));
+  } finally {
+    for (const filePath of uploadedFiles) {
+      try { if (fs.existsSync(filePath)) fs.unlinkSync(filePath); } catch (e) {}
+    }
+    for (const sid of createdSessionIds) {
+      db.prepare('DELETE FROM dream_messages WHERE session_id = ?').run(Number(sid));
+      db.prepare('DELETE FROM dream_sessions WHERE id = ?').run(Number(sid));
+    }
+    for (const id of createdUserIds) {
+      db.prepare('DELETE FROM users WHERE id = ?').run(Number(id));
+    }
+  }
+});

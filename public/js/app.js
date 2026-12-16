@@ -13242,6 +13242,8 @@ function openDreamChatModalWithSession(session, initialMessages) {
   const modal = document.getElementById('dreamChatModal');
   if (!modal) return;
   modal.classList.remove('hidden');
+  cancelDreamReply(false);
+  closeOpenDreamReplyTray();
 
   if (socket && socket.connected && session && session.id) {
     socket.emit('join_dream_room', { sessionId: session.id });
@@ -13268,6 +13270,8 @@ function openDreamChatModalWithSession(session, initialMessages) {
 }
 
 function closeDreamChatModal() {
+  cancelDreamReply(false);
+  closeOpenDreamReplyTray();
   const modal = document.getElementById('dreamChatModal');
   if (modal) modal.classList.add('hidden');
 }
@@ -13330,9 +13334,247 @@ function initDreamSocket(dreamToken) {
 
 const dreamClientAliasMap = new Map();
 const dreamMessageRawMap = new Map();
+const dreamMessageMetaMap = new Map();
 let nextDynamicClientTeacherIndex = 3;
 let activeDreamInterpretedMarks = [];
 let activeDreamSelectedMarkNum = null;
+let activeDreamAdminReplyTo = null;
+let activeDreamerReplyTo = null;
+let openDreamReplyTrayKey = '';
+let lastDreamSwipeEndAt = 0;
+let dreamReplyDismissBound = false;
+
+function getDreamMessageDisplaySender(msg, isAdminView = false) {
+  if (!msg) return 'پەیام';
+  if (isAdminView) return msg.sender_name || 'خەون بین';
+  const st = msg.sender_type;
+  if (st === 'super_admin' || st === 'teacher' || st === 'dream_interpreter') {
+    return getDreamTeacherAlias(msg.sender_name);
+  }
+  return msg.sender_name || 'خەون بین';
+}
+
+function getDreamMessageReplySnippet(msg) {
+  if (!msg) return '';
+  if (msg.type === 'voice') {
+    return msg.content ? `🎤 ${msg.content}` : '🎤 پەیامی دەنگی';
+  }
+  const raw = String(msg.content || '').trim();
+  return raw.length > 90 ? `${raw.slice(0, 90)}…` : raw;
+}
+
+function getActiveDreamReplyTarget(isAdminView = false) {
+  return isAdminView ? activeDreamAdminReplyTo : activeDreamerReplyTo;
+}
+
+function ensureDreamReplyContainerDismiss() {
+  if (dreamReplyDismissBound) return;
+  dreamReplyDismissBound = true;
+  document.addEventListener('click', (ev) => {
+    if (!openDreamReplyTrayKey) return;
+    if (ev.target && ev.target.closest('.dream-msg-bubble, .dream-msg-reply-tray')) return;
+    closeOpenDreamReplyTray();
+  });
+}
+
+function closeOpenDreamReplyTray(exceptKey = '') {
+  if (!openDreamReplyTrayKey || openDreamReplyTrayKey === exceptKey) return;
+  const prevRow = document.getElementById(openDreamReplyTrayKey);
+  if (prevRow) {
+    const prevTray = prevRow.querySelector('.dream-msg-reply-tray');
+    if (prevTray) prevTray.classList.remove('is-open');
+  }
+  openDreamReplyTrayKey = '';
+}
+
+function setDreamReplyTarget(isAdminView, msgId, senderName, snippetText, msgType = 'text') {
+  closeOpenDreamReplyTray();
+  const payload = {
+    id: Number(msgId),
+    senderName: senderName || 'پەیام',
+    snippet: snippetText || (msgType === 'voice' ? '🎤 پەیامی دەنگی' : ''),
+    type: msgType || 'text'
+  };
+  if (isAdminView) {
+    activeDreamAdminReplyTo = payload;
+  } else {
+    activeDreamerReplyTo = payload;
+  }
+
+  const bar = document.getElementById(isAdminView ? 'dreamAdminReplyPreviewBar' : 'dreamerReplyPreviewBar');
+  const senderEl = document.getElementById(isAdminView ? 'dreamAdminReplyPreviewSender' : 'dreamerReplyPreviewSender');
+  const snippetEl = document.getElementById(isAdminView ? 'dreamAdminReplyPreviewSnippet' : 'dreamerReplyPreviewSnippet');
+  if (bar && senderEl && snippetEl) {
+    senderEl.textContent = `وەڵامدانەوە بۆ: ${payload.senderName}`;
+    snippetEl.textContent = payload.snippet || 'پەیام';
+    bar.classList.remove('hidden');
+    bar.classList.add('flex');
+  }
+
+  const input = document.getElementById(isAdminView ? 'dreamAdminTextInput' : 'dreamerTextInput');
+  if (input && !input.closest('.hidden')) {
+    try { input.focus(); } catch (e) {}
+  }
+}
+
+function cancelDreamReply(isAdminView = false) {
+  if (isAdminView) {
+    activeDreamAdminReplyTo = null;
+  } else {
+    activeDreamerReplyTo = null;
+  }
+  const bar = document.getElementById(isAdminView ? 'dreamAdminReplyPreviewBar' : 'dreamerReplyPreviewBar');
+  if (bar) {
+    bar.classList.add('hidden');
+    bar.classList.remove('flex');
+  }
+}
+
+function replyToDreamMessageById(msgId, isAdminView = false) {
+  const numId = Number(msgId);
+  const key = `${isAdminView ? 'admin' : 'dreamer'}:${numId}`;
+  const meta = dreamMessageMetaMap.get(key) || dreamMessageMetaMap.get(`admin:${numId}`) || dreamMessageMetaMap.get(`dreamer:${numId}`);
+  if (!meta) return;
+  setDreamReplyTarget(isAdminView, meta.id, meta.senderName, meta.snippet, meta.type);
+}
+
+function scrollToDreamRepliedMessage(replyToId, isAdminView = false) {
+  if (!replyToId) return;
+  const targetEl = document.getElementById(isAdminView ? `dream-admin-msg-${replyToId}` : `dream-msg-${replyToId}`);
+  if (targetEl) {
+    pulseDreamMessageElement(targetEl);
+  } else if (typeof showLiveToastNotification === 'function') {
+    showLiveToastNotification('ئەم پەیامە چیتر لەم چاتەدا بەردەست نییە', 'amber');
+  }
+}
+
+function bindDreamMessageReplyGestures(rowEl, msg, isAdminView) {
+  if (!rowEl || !msg || !msg.id) return;
+  ensureDreamReplyContainerDismiss();
+  const bubble = rowEl.querySelector('.dream-msg-bubble');
+  const hint = rowEl.querySelector('.dream-swipe-reply-hint');
+  const tray = rowEl.querySelector('.dream-msg-reply-tray');
+  if (!bubble || !tray) return;
+
+  const interactiveSelector = 'button, a, input, textarea, select, label, audio, .pm-audio-play-btn, .pm-audio-pill-btn, .pm-audio-range, .pm-audio-timeline-wrap, .dream-reply-quote, .dream-msg-reply-tray';
+  const swipeSkipSelector = 'input, textarea, select, audio, .pm-audio-range, .pm-audio-timeline-wrap';
+
+  bubble.addEventListener('click', (ev) => {
+    if (Date.now() - lastDreamSwipeEndAt < 350) return;
+    if (ev.target && ev.target.closest(interactiveSelector)) return;
+    if (rowEl.querySelector('[id^="dreamAdminEditBox_"]')) return;
+    const sel = typeof window.getSelection === 'function' ? window.getSelection() : null;
+    if (sel && String(sel.toString() || '').trim().length > 0) return;
+
+    const wasOpen = tray.classList.contains('is-open');
+    closeOpenDreamReplyTray(rowEl.id);
+    if (wasOpen) {
+      tray.classList.remove('is-open');
+      openDreamReplyTrayKey = '';
+    } else {
+      tray.classList.add('is-open');
+      openDreamReplyTrayKey = rowEl.id;
+      setTimeout(() => {
+        try { tray.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
+      }, 65);
+    }
+  });
+
+  let startX = 0;
+  let startY = 0;
+  let currentX = 0;
+  let isSwiping = false;
+  let swipeDisabled = false;
+  let hasTriggeredReadyFeedback = false;
+
+  const resetSwipeVisuals = () => {
+    bubble.style.transition = 'transform 0.24s cubic-bezier(0.22, 1, 0.36, 1)';
+    bubble.style.transform = '';
+    if (hint) {
+      hint.classList.remove('is-ready');
+      hint.style.opacity = '0';
+      hint.style.transform = 'translateY(-50%) scale(0.65)';
+    }
+  };
+
+  bubble.addEventListener('touchstart', (e) => {
+    if (e.touches.length !== 1) return;
+    if (e.target && e.target.closest(swipeSkipSelector)) {
+      swipeDisabled = true;
+      return;
+    }
+    if (rowEl.querySelector('[id^="dreamAdminEditBox_"]')) {
+      swipeDisabled = true;
+      return;
+    }
+    swipeDisabled = false;
+    hasTriggeredReadyFeedback = false;
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+    currentX = startX;
+    isSwiping = false;
+    bubble.style.transition = 'none';
+    if (hint) {
+      const hintLeft = Math.max(4, bubble.offsetLeft + bubble.offsetWidth - 36);
+      hint.style.left = `${hintLeft}px`;
+      hint.style.right = 'auto';
+    }
+  }, { passive: true });
+
+  bubble.addEventListener('touchmove', (e) => {
+    if (swipeDisabled || e.touches.length !== 1) return;
+    currentX = e.touches[0].clientX;
+    const currentY = e.touches[0].clientY;
+    const diffX = currentX - startX;
+    const diffY = Math.abs(currentY - startY);
+
+    if (!isSwiping && (diffY > 14 || diffX > 12)) {
+      swipeDisabled = true;
+      resetSwipeVisuals();
+      return;
+    }
+
+    if (diffX < -10) {
+      isSwiping = true;
+      const pull = Math.max(-64, diffX * 0.85);
+      bubble.style.transform = `translateX(${pull}px)`;
+      const progress = Math.min(1, Math.abs(pull) / 44);
+      if (hint) {
+        hint.style.opacity = String(progress);
+        hint.style.transform = `translateY(-50%) scale(${0.65 + progress * 0.35})`;
+        hint.classList.toggle('is-ready', diffX <= -44);
+      }
+      if (diffX <= -44 && !hasTriggeredReadyFeedback) {
+        hasTriggeredReadyFeedback = true;
+        if (navigator.vibrate) {
+          try { navigator.vibrate(18); } catch (err) {}
+        }
+      }
+    }
+  }, { passive: true });
+
+  const finishSwipe = () => {
+    if (isSwiping) {
+      lastDreamSwipeEndAt = Date.now();
+    }
+    const diffX = currentX - startX;
+    resetSwipeVisuals();
+    if (isSwiping && diffX <= -44) {
+      replyToDreamMessageById(msg.id, isAdminView);
+    }
+    isSwiping = false;
+    swipeDisabled = false;
+    hasTriggeredReadyFeedback = false;
+  };
+
+  bubble.addEventListener('touchend', finishSwipe, { passive: true });
+  bubble.addEventListener('touchcancel', () => {
+    resetSwipeVisuals();
+    isSwiping = false;
+    swipeDisabled = false;
+    hasTriggeredReadyFeedback = false;
+  }, { passive: true });
+}
 
 function renderDreamAdminMarksBar() {
   const listEl = document.getElementById('dreamAdminMarksList');
@@ -13619,7 +13861,24 @@ function appendDreamMessage(msg, isAdminView = false) {
     return;
   }
 
-  msgElem.className = `flex ${isMine ? 'justify-end' : 'justify-start'} my-2 w-full min-w-0`;
+  msgElem.className = `dream-msg-row flex flex-col ${isMine ? 'items-end' : 'items-start'} my-2 w-full min-w-0`;
+
+  const isReplyableMsg = Boolean(
+    msg.id &&
+    msg.sender_type !== 'system' &&
+    msg.type !== 'publish_consent' &&
+    msg.type !== 'call_record' &&
+    (!isAdminView || (currentUser && canUserManageDreams(currentUser)))
+  );
+
+  if (msg.id) {
+    dreamMessageMetaMap.set(`${isAdminView ? 'admin' : 'dreamer'}:${Number(msg.id)}`, {
+      id: Number(msg.id),
+      senderName: getDreamMessageDisplaySender(msg, isAdminView),
+      snippet: getDreamMessageReplySnippet(msg),
+      type: msg.type || 'text'
+    });
+  }
 
   let bodyContent = '';
   if (msg.type === 'voice' && msg.attachment_url) {
@@ -13646,7 +13905,25 @@ function appendDreamMessage(msg, isAdminView = false) {
       ? highlightDreamSearchHtml(rawMsgContent, dreamAdminSearchQuery)
       : escapeHtml(rawMsgContent);
     const editedTagHtml = `<span class="dream-msg-edited-tag text-[9px] font-bold opacity-80 mr-1 ${msg.edited_at ? '' : 'hidden'}">(دەستکاریکراو)</span>`;
-    bodyContent = `<p class="dream-msg-body text-xs md:text-sm leading-relaxed whitespace-pre-wrap ${isSuperAdminSender ? 'msg-text-super-admin' : ''}">${msgBodyHtml}</p>${editedTagHtml}`;
+    bodyContent = `<p class="dream-msg-body text-xs md:text-sm leading-relaxed whitespace-pre-wrap select-text ${isSuperAdminSender ? 'msg-text-super-admin' : ''}">${msgBodyHtml}</p>${editedTagHtml}`;
+  }
+
+  let replyQuoteHtml = '';
+  if (msg.reply_to_id) {
+    let qSender = msg.reply_to_sender || 'پەیام';
+    if (!isAdminView && (msg.reply_to_sender_type === 'super_admin' || msg.reply_to_sender_type === 'teacher' || msg.reply_to_sender_type === 'dream_interpreter')) {
+      qSender = getDreamTeacherAlias(qSender);
+    }
+    let qText = msg.reply_to_content || '';
+    if (msg.reply_to_type === 'voice') {
+      qText = qText ? `🎤 ${qText}` : '🎤 پەیامی دەنگی';
+    }
+    replyQuoteHtml = `
+      <div class="dream-reply-quote" data-reply-quote-id="${Number(msg.reply_to_id)}" onclick="event.stopPropagation(); scrollToDreamRepliedMessage(${Number(msg.reply_to_id)}, ${isAdminView ? 'true' : 'false'})" title="چوون بۆ پەیامی سەرەکی">
+        <span class="dream-reply-quote-sender truncate">${escapeHtml(qSender)}</span>
+        <span class="dream-reply-quote-text truncate">${escapeHtml(qText || 'پەیام')}</span>
+      </div>
+    `;
   }
 
   let senderBadge = '';
@@ -13711,8 +13988,21 @@ function appendDreamMessage(msg, isAdminView = false) {
     ? 'dream-bubble-mine bg-gradient-to-br from-amber-500 to-amber-600 text-white'
     : 'dream-bubble-other bg-[#fbf7f0] dark:bg-slate-800 text-[#361c0c] dark:text-slate-100 border border-[#9c784e]/30 dark:border-slate-700';
 
+  const swipeHintHtml = isReplyableMsg
+    ? `<span class="dream-swipe-reply-hint" aria-hidden="true"><i class="fa-solid fa-reply text-xs"></i></span>`
+    : '';
+  const replyTrayHtml = isReplyableMsg ? `
+    <div class="dream-msg-reply-tray">
+      <button type="button" class="dream-inline-reply-btn" onclick="event.stopPropagation(); replyToDreamMessageById(${Number(msg.id)}, ${isAdminView ? 'true' : 'false'})">
+        <i class="fa-solid fa-reply"></i>
+        <span>وەڵامدانەوە</span>
+      </button>
+    </div>
+  ` : '';
+
   msgElem.innerHTML = `
-    <div class="max-w-[92%] sm:max-w-[85%] min-w-0 overflow-hidden break-words rounded-2xl p-2.5 sm:p-3 shadow-md ${bubbleClasses}">
+    ${swipeHintHtml}
+    <div class="dream-msg-bubble ${isReplyableMsg ? 'is-dream-replyable' : ''} max-w-[92%] sm:max-w-[85%] min-w-0 overflow-hidden break-words rounded-2xl p-2.5 sm:p-3 shadow-md ${bubbleClasses}">
       <div class="dream-msg-meta flex items-center justify-between gap-3 text-[10px] mb-1.5">
         <span class="font-bold inline-flex items-center gap-1.5 min-w-0">${senderBadge}${senderNameHtml}</span>
         <div class="flex items-center gap-1 font-semibold text-[10px] shrink-0 ${isMine ? 'text-white/90' : 'text-[#6b4829] dark:text-slate-400'}">
@@ -13721,11 +14011,16 @@ function appendDreamMessage(msg, isAdminView = false) {
           ${deleteMsgBtnHtml}
         </div>
       </div>
+      ${replyQuoteHtml}
       ${bodyContent}
     </div>
+    ${replyTrayHtml}
   `;
 
   container.appendChild(msgElem);
+  if (isReplyableMsg) {
+    bindDreamMessageReplyGestures(msgElem, msg, isAdminView);
+  }
   scrollDreamMessagesToBottom(isAdminView);
 }
 
@@ -13927,6 +14222,9 @@ async function sendDreamTextMessage(isAdmin = false) {
     input.value = '';
     input.style.height = 'auto';
 
+    const replyTarget = getActiveDreamReplyTarget(false);
+    const reqBody = replyTarget && replyTarget.id ? { content, reply_to_id: replyTarget.id } : { content };
+
     try {
       const res = await fetch('/api/dream/message', {
         method: 'POST',
@@ -13934,7 +14232,7 @@ async function sendDreamTextMessage(isAdmin = false) {
           'Content-Type': 'application/json',
           'x-dream-token': dToken
         },
-        body: JSON.stringify({ content })
+        body: JSON.stringify(reqBody)
       });
       const data = await res.json();
       if (!res.ok) {
@@ -13944,6 +14242,7 @@ async function sendDreamTextMessage(isAdmin = false) {
         alert(data.error || 'هەڵەیەک ڕوویدا');
         return;
       }
+      cancelDreamReply(false);
       if (data.message) appendDreamMessage(data.message, false);
       if (Array.isArray(data.auto_messages)) {
         data.auto_messages.forEach(m => appendDreamMessage(m, false));
@@ -13968,7 +14267,11 @@ async function sendDreamTextMessage(isAdmin = false) {
     'Content-Type': 'application/json',
     'Authorization': `Bearer ${token}`
   };
+  const adminReplyTarget = getActiveDreamReplyTarget(true);
   const body = { content, sessionId: activeDreamAdminSessionId };
+  if (adminReplyTarget && adminReplyTarget.id) {
+    body.reply_to_id = adminReplyTarget.id;
+  }
 
   input.value = '';
   input.style.height = 'auto';
@@ -13984,6 +14287,7 @@ async function sendDreamTextMessage(isAdmin = false) {
       alert(data.error || 'هەڵەیەک ڕوویدا');
       return;
     }
+    cancelDreamReply(true);
     appendDreamMessage(data.message, true);
     markDreamSessionLocallyAnswered(activeDreamAdminSessionId);
   } catch (err) {
@@ -14082,6 +14386,11 @@ async function stopAndSendDreamVoice(isAdmin = false) {
     formData.append('voice', blob, `dream-voice-${Date.now()}.${ext}`);
     formData.append('duration', durationStr);
 
+    const activeVoiceReply = getActiveDreamReplyTarget(isAdmin);
+    if (activeVoiceReply && activeVoiceReply.id) {
+      formData.append('reply_to_id', String(activeVoiceReply.id));
+    }
+
     const headers = {};
     if (isAdmin) {
       if (!activeDreamAdminSessionId) return;
@@ -14104,6 +14413,7 @@ async function stopAndSendDreamVoice(isAdmin = false) {
         alert(data.error || 'هەڵەیەک ڕوویدا لە ناردنی دەنگ');
         return;
       }
+      cancelDreamReply(isAdmin);
       appendDreamMessage(data.message, isAdmin);
       if (isAdmin) {
         markDreamSessionLocallyAnswered(activeDreamAdminSessionId);
@@ -14293,6 +14603,8 @@ function openDreamAdminModal() {
 }
 
 function closeDreamAdminModal() {
+  cancelDreamReply(true);
+  closeOpenDreamReplyTray();
   markAllDreamSessionsVisited();
   const modal = document.getElementById('dreamAdminModal');
   if (modal) modal.classList.add('hidden');
@@ -14301,6 +14613,8 @@ function closeDreamAdminModal() {
 }
 
 function resetDreamAdminChatStage(previewSession = null, options = {}) {
+  cancelDreamReply(true);
+  closeOpenDreamReplyTray();
   const container = document.getElementById('dreamAdminMessagesContainer');
   if (container) {
     container.querySelectorAll('audio').forEach(a => {
@@ -15212,6 +15526,12 @@ function applyDreamMessageEdited(data) {
   const msgId = Number(data.messageId);
   const newContent = data.content;
   dreamMessageRawMap.set(msgId, newContent);
+  ['admin', 'dreamer'].forEach((scope) => {
+    const existingMeta = dreamMessageMetaMap.get(`${scope}:${msgId}`);
+    if (existingMeta && existingMeta.type !== 'voice') {
+      existingMeta.snippet = getDreamMessageReplySnippet({ type: 'text', content: newContent });
+    }
+  });
 
   const editBox = document.getElementById(`dreamAdminEditBox_${msgId}`);
   if (editBox) editBox.remove();
@@ -15230,6 +15550,11 @@ function applyDreamMessageEdited(data) {
     }
     const editedTag = el.querySelector('.dream-msg-edited-tag');
     if (editedTag) editedTag.classList.remove('hidden');
+  });
+
+  const updatedQuoteSnippet = getDreamMessageReplySnippet({ type: 'text', content: newContent }) || newContent;
+  document.querySelectorAll(`.dream-reply-quote[data-reply-quote-id="${msgId}"] .dream-reply-quote-text`).forEach((qt) => {
+    qt.textContent = updatedQuoteSnippet;
   });
 
   if (data.sessionId && Array.isArray(dreamAdminSessionsCache)) {

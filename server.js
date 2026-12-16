@@ -32,7 +32,7 @@ let archiver;
 try { archiver = require('archiver'); } catch (e) {}
 let DatabaseSync;
 try { DatabaseSync = require('node:sqlite').DatabaseSync; } catch (e) {}
-const { db, dbPath, classrooms, initDb, users, poemsDb, articlesDb, faqDb, feedbackDb, messages, questions, library, dreamSessions, dreamMessages, settings, passwordResets, privateMessages, messageReactions, profileChangeRequests, pushSubscriptions, calculateStars, liveRecordings, recordedLessons, lessonTeachers, lessonFolders, lessonProgress, getDreamTeacherAlias, aiSecurity, advisorDb, buttonClicks, customGroups, pollsDb, alarmsDb, complaints, attendanceDb, examsDb, hezaraDb, complianceDb, getAnnouncements, createAnnouncement, updateAnnouncement, deleteAnnouncement, getDreamPosts, reactToDreamPost, createDreamPost, deleteDreamPost, updateDreamPost } = require('./db');
+const { db, dbPath, classrooms, initDb, users, poemsDb, articlesDb, faqDb, feedbackDb, messages, questions, library, dreamSessions, dreamMessages, settings, passwordResets, privateMessages, messageReactions, profileChangeRequests, pushSubscriptions, calculateStars, liveRecordings, recordedLessons, lessonTeachers, lessonFolders, lessonProgress, getDreamTeacherAlias, maskDreamMessageForDreamer, aiSecurity, advisorDb, buttonClicks, customGroups, pollsDb, alarmsDb, complaints, attendanceDb, examsDb, hezaraDb, complianceDb, getAnnouncements, createAnnouncement, updateAnnouncement, deleteAnnouncement, getDreamPosts, reactToDreamPost, createDreamPost, deleteDreamPost, updateDreamPost } = require('./db');
 
 const DEFAULT_DEV_JWT = 'seereen_group_chat_super_secret_key_2026';
 if (process.env.NODE_ENV === 'production' && (!process.env.JWT_SECRET || process.env.JWT_SECRET === DEFAULT_DEV_JWT)) {
@@ -9419,12 +9419,33 @@ app.get('/api/dream/session', (req, res) => {
   }
 });
 
+function validateDreamReplyTarget(rawReplyToId, targetSessionId, isDreamer) {
+  if (rawReplyToId === undefined || rawReplyToId === null || rawReplyToId === '') {
+    return { valid: true, replyToId: null };
+  }
+  const parsedId = parseInt(rawReplyToId, 10);
+  if (!Number.isInteger(parsedId) || parsedId <= 0) {
+    return { valid: false, error: 'پەیامی مەبەست بۆ وەڵامدانەوە نادروستە' };
+  }
+  const orig = dreamMessages.findById(parsedId);
+  if (!orig || Number(orig.session_id) !== Number(targetSessionId)) {
+    return { valid: false, error: 'ناتوانرێت وەڵامی پەیامی دانیشتنێکی تر یان پەیامی نەبوو بدرێتەوە' };
+  }
+  if (isDreamer && Number(orig.is_secret_recording) === 1) {
+    return { valid: false, error: 'ناتوانرێت وەڵامی ئەم پەیامە بدرێتەوە' };
+  }
+  if (orig.type === 'publish_consent' || orig.type === 'call_record' || orig.sender_type === 'system') {
+    return { valid: false, error: 'ناتوانرێت وەڵامی ئەم جۆرە پەیامە بدرێتەوە' };
+  }
+  return { valid: true, replyToId: parsedId };
+}
+
 // 3. Send Message in Dream Chat (Staff always allowed; Dreamer's first message MUST be voice, then text unlocks)
 app.post('/api/dream/message', async (req, res) => {
   try {
     const dreamToken = req.headers['x-dream-token'];
     const authHeader = req.headers['authorization'];
-    const { sessionId, content } = req.body;
+    const { sessionId, content, reply_to_id } = req.body;
 
     let senderType = '';
     let senderName = '';
@@ -9487,15 +9508,20 @@ app.post('/api/dream/message', async (req, res) => {
       }
     }
 
-    const msg = dreamMessages.create(targetSessionId, senderType, senderName, content.trim(), 'text');
-    
+    const replyCheck = validateDreamReplyTarget(reply_to_id, targetSessionId, senderType === 'dreamer');
+    if (!replyCheck.valid) {
+      return res.status(400).json({ error: replyCheck.error });
+    }
+
+    const msg = dreamMessages.create(targetSessionId, senderType, senderName, content.trim(), 'text', null, 0, null, replyCheck.replyToId);
+    const adminMsg = { ...msg };
+    delete adminMsg.reply_to_is_secret;
+
     // Broadcast message to dream room and dream admins
     const isStaffReply = senderType !== 'dreamer';
-    const dreamerMsg = isStaffReply
-      ? { ...msg, sender_name: getDreamTeacherAlias(senderName) }
-      : msg;
+    const dreamerMsg = maskDreamMessageForDreamer(msg);
     io.to(`dream_${targetSessionId}`).emit('dream_new_message', dreamerMsg);
-    emitToDreamAdmins('dream_admin_new_message', { sessionId: targetSessionId, message: msg });
+    emitToDreamAdmins('dream_admin_new_message', { sessionId: targetSessionId, message: adminMsg });
 
     if (isStaffReply) {
       dreamSessions.markAnswered(targetSessionId, senderName, senderType || 'dream_interpreter');
@@ -9545,7 +9571,7 @@ app.post('/api/dream/message', async (req, res) => {
       }
     }
 
-    res.json({ success: true, message: msg, auto_messages: autoMessages });
+    res.json({ success: true, message: isStaffReply ? adminMsg : dreamerMsg, auto_messages: autoMessages });
   } catch (err) {
     console.error('Dream message error:', err);
     res.status(500).json({ error: 'هەڵە لە ناردنی پەیام' });
@@ -9595,16 +9621,22 @@ app.post('/api/dream/upload-voice', upload.single('voice'), (req, res) => {
       return res.status(401).json({ error: 'ڕێگاپێدراو نییە' });
     }
 
+    const replyCheck = validateDreamReplyTarget(req.body ? req.body.reply_to_id : null, targetSessionId, senderType === 'dreamer');
+    if (!replyCheck.valid) {
+      try { if (req.file && fs.existsSync(req.file.path)) fs.unlinkSync(req.file.path); } catch (e) {}
+      return res.status(400).json({ error: replyCheck.error });
+    }
+
     const voiceUrl = `/uploads/${req.file.filename}`;
     const content = durationText ? `پەیامی دەنگی (${durationText})` : 'پەیامی دەنگی';
-    const msg = dreamMessages.create(targetSessionId, senderType, senderName, content, 'voice', voiceUrl);
+    const msg = dreamMessages.create(targetSessionId, senderType, senderName, content, 'voice', voiceUrl, 0, null, replyCheck.replyToId);
+    const adminVoiceMsg = { ...msg };
+    delete adminVoiceMsg.reply_to_is_secret;
 
     const isStaffReply = senderType !== 'dreamer';
-    const dreamerVoiceMsg = isStaffReply
-      ? { ...msg, sender_name: getDreamTeacherAlias(senderName) }
-      : msg;
+    const dreamerVoiceMsg = maskDreamMessageForDreamer(msg);
     io.to(`dream_${targetSessionId}`).emit('dream_new_message', dreamerVoiceMsg);
-    emitToDreamAdmins('dream_admin_new_message', { sessionId: targetSessionId, message: msg });
+    emitToDreamAdmins('dream_admin_new_message', { sessionId: targetSessionId, message: adminVoiceMsg });
 
     if (isStaffReply) {
       dreamSessions.markAnswered(targetSessionId, senderName, senderType || 'dream_interpreter');
@@ -9643,7 +9675,7 @@ app.post('/api/dream/upload-voice', upload.single('voice'), (req, res) => {
     const autoMessages = [];
     const hasSentVoice = senderType === 'dreamer' ? true : dreamMessages.hasDreamerVoice(targetSessionId);
 
-    res.json({ success: true, message: msg, auto_messages: autoMessages, hasSentVoice });
+    res.json({ success: true, message: isStaffReply ? adminVoiceMsg : dreamerVoiceMsg, auto_messages: autoMessages, hasSentVoice });
   } catch (err) {
     console.error('Dream voice error:', err);
     res.status(500).json({ error: 'هەڵە لە ناردنی دەنگ' });

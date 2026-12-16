@@ -1593,6 +1593,77 @@ html.dark #dreamAuthModal input::placeholder {
   opacity: 0.85 !important;
 }
 
+/* Dream Chat Reply (Dark Mode) */
+html.dark .dream-swipe-reply-hint {
+  background: rgba(22, 36, 28, 0.96);
+  border-color: rgba(245, 158, 11, 0.45);
+  color: #fcd34d;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+}
+
+html.dark .dream-inline-reply-btn {
+  background: #16241c;
+  color: #fcd34d;
+  border-color: rgba(245, 158, 11, 0.36);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+}
+
+html.dark .dream-inline-reply-btn:hover {
+  background: #1f3328;
+  border-color: rgba(245, 158, 11, 0.65);
+}
+
+html.dark .dream-inline-reply-btn i {
+  color: #fbbf24;
+}
+
+html.dark .dream-bubble-other .dream-reply-quote {
+  background: rgba(255, 255, 255, 0.06);
+  border-right-color: #f59e0b;
+  color: #f8fafc;
+}
+
+html.dark .dream-bubble-other .dream-reply-quote:hover {
+  background: rgba(255, 255, 255, 0.11);
+}
+
+html.dark .dream-bubble-other .dream-reply-quote-sender {
+  color: #fcd34d;
+}
+
+html.dark .dream-bubble-other .dream-reply-quote-text {
+  color: #cbd5e1;
+}
+
+html.dark .dream-reply-preview-bar {
+  background: #132119 !important;
+  border-top-color: rgba(245, 158, 11, 0.3) !important;
+  border-right: 4px solid #f59e0b !important;
+}
+
+html.dark .dream-reply-preview-icon {
+  background: rgba(245, 158, 11, 0.16);
+  color: #fcd34d;
+}
+
+html.dark .dream-reply-preview-sender {
+  color: #fcd34d;
+}
+
+html.dark .dream-reply-preview-snippet {
+  color: #cbd5e1;
+}
+
+html.dark .dream-reply-preview-close {
+  background: rgba(255, 255, 255, 0.08);
+  color: #cbd5e1;
+}
+
+html.dark .dream-reply-preview-close:hover {
+  background: rgba(244, 63, 94, 0.22);
+  color: #fda4af;
+}
+
 html.dark #dreamDirectPromptModal label,
 html.dark #dreamAuthModal label {
   color: #fef3c7 !important;
