@@ -28083,10 +28083,10 @@ function initHeroLogoMorphEngine() {
   if (!ctx) return;
 
   const LOGO_SRC = '/images/pryaska_icon.webp?v=6';
-  const LOGO_HOLD_MS = 1650;
-  const UNFURL_MS = 2300;
-  const TITLE_HOLD_MS = 6400;
-  const GATHER_MS = 2150;
+  const LOGO_HOLD_MS = 1850;
+  const UNFURL_MS = 2750;
+  const TITLE_HOLD_MS = 6800;
+  const GATHER_MS = 2550;
 
   let isDarkTheme = document.documentElement.classList.contains('dark') ||
     document.body.classList.contains('dark-theme') ||
@@ -28182,15 +28182,17 @@ function initHeroLogoMorphEngine() {
 
     let minX = gw, maxX = 0, minY = gh, maxY = 0;
     const raw = [];
-    for (let y = 0; y < gh; y += 2) {
-      for (let x = 0; x < gw; x += 2) {
+    for (let y = 0; y < gh; y += 1) {
+      for (let x = 0; x < gw; x += 1) {
         const a = data[(y * gw + x) * 4 + 3];
-        if (a > 65) {
+        if (a > 60) {
           if (x < minX) minX = x;
           if (x > maxX) maxX = x;
           if (y < minY) minY = y;
           if (y > maxY) maxY = y;
-          raw.push({ lx: x, ly: y, x: offsetX + x, y: offsetY + y });
+          const jx = (((x * 73856093 ^ y * 19349663) & 255) / 255 - 0.5) * 0.75;
+          const jy = (((y * 83492791 ^ x * 29712150) & 255) / 255 - 0.5) * 0.75;
+          raw.push({ lx: x, ly: y, x: offsetX + x + jx, y: offsetY + y + jy });
         }
       }
     }
@@ -28242,12 +28244,13 @@ function initHeroLogoMorphEngine() {
       return [];
     }
     const raw = [];
-    const step = w < 420 ? 2 : 3;
-    for (let y = 0; y < h; y += 2) {
-      for (let x = 0; x < w; x += step) {
+    for (let y = 0; y < h; y += 1) {
+      for (let x = 0; x < w; x += 1) {
         const a = data[(y * w + x) * 4 + 3];
-        if (a > 75) {
-          raw.push({ x, y });
+        if (a > 72) {
+          const jx = (((x * 73856093 ^ y * 19349663) & 255) / 255 - 0.5) * 0.7;
+          const jy = (((y * 83492791 ^ x * 29712150) & 255) / 255 - 0.5) * 0.7;
+          raw.push({ x: x + jx, y: y + jy });
         }
       }
     }
@@ -28272,7 +28275,7 @@ function initHeroLogoMorphEngine() {
     stageCX = stageW / 2;
     stageCY = stageH / 2;
 
-    const desiredCount = stageW < 420 ? 640 : 880;
+    const desiredCount = stageW < 420 ? 1700 : 2200;
     const logoPts = sampleLogoPoints(rect, desiredCount);
     if (logoPts.length < 40) return false;
 
@@ -28281,7 +28284,8 @@ function initHeroLogoMorphEngine() {
 
     const count = Math.min(logoPts.length, textPts.length);
     const rebuilt = new Array(count);
-    const ribbonEvery = Math.max(18, Math.floor(count / 18));
+    const ribbonEvery = Math.max(24, Math.floor(count / 42));
+    const glintEvery = Math.max(40, Math.floor(count / 24));
 
     for (let i = 0; i < count; i++) {
       const lp = logoPts[i];
@@ -28291,28 +28295,32 @@ function initHeroLogoMorphEngine() {
       const dy = lp.y - stageCY;
       const normDist = Math.min(1, Math.hypot(dx, dy) / Math.max(24, stageH * 0.45));
 
-      // Inner wording 'ئازادی موعەبیر' takes off first from inside the pouch, followed closely by pouch contours
+      // Smooth spatial breeze cascade: belly text unfolds organically into wind before pouch contour curves
       const unfurlDelay = lp.isInner
-        ? 0.0 + normDist * 0.14 + seed * 0.08
-        : 0.13 + (1 - normDist) * 0.12 + seed * 0.11;
+        ? 0.0 + normDist * 0.13 + seed * 0.06
+        : 0.12 + (1 - normDist) * 0.12 + seed * 0.09;
 
       const sideNorm = Math.abs(tp.x - stageCX) / Math.max(60, stageW * 0.42);
-      const gatherDelay = (1 - Math.min(1, sideNorm)) * 0.16 + seed * 0.14;
+      const gatherDelay = (1 - Math.min(1, sideNorm)) * 0.18 + seed * 0.10;
 
       rebuilt[i] = {
         x0: lp.x,
         y0: lp.y,
         x1: tp.x,
         y1: tp.y,
+        prevX: lp.x,
+        prevY: lp.y,
+        hasPrev: false,
         isInner: lp.isInner,
-        size: stageW < 420 ? 1.15 + seed * 0.95 : 1.25 + seed * 1.15,
         tone: seed,
-        wavePhase: seed * Math.PI * 2 + (lp.x * 0.03),
-        liftAmp: (14 + seed * 18) * (lp.isInner ? 1.22 : 0.92),
+        bucket: seed > 0.78 ? 3 : seed > 0.48 ? 2 : seed > 0.20 ? 1 : 0,
+        wavePhase: (lp.x * 0.025) + (lp.y * 0.018) + seed * 1.4,
+        liftAmp: (12 + seed * 16) * (lp.isInner ? 1.2 : 0.92),
         swirlSign: (i % 2 === 0 ? 1 : -1),
         unfurlDelay,
         gatherDelay,
         isRibbon: i % ribbonEvery === 0,
+        isGlint: i % glintEvery === 0 && seed > 0.55,
         trail: []
       };
     }
@@ -28323,36 +28331,38 @@ function initHeroLogoMorphEngine() {
     return true;
   }
 
-  function applyCrossfades(logoOp, titleOp) {
+  function applyCrossfades(logoOp, titleOp, breathScale) {
     logoLayer.style.opacity = logoOp.toFixed(3);
     titleEl.style.opacity = titleOp.toFixed(3);
-    const scaleLogo = 0.96 + 0.04 * logoOp;
-    logoLayer.style.transform = `scale(${scaleLogo.toFixed(3)})`;
+    const scaleLogo = (0.95 + 0.05 * logoOp) * (breathScale || 1);
+    logoLayer.style.transform = `scale(${scaleLogo.toFixed(4)})`;
   }
 
-  function drawSilkTransition(dirSign, progress) {
+  function drawSilkTransition(dirSign, progress, now) {
     ctx.clearRect(0, 0, stageW, stageH);
 
-    // Subtle soft atmospheric wind veil glow along the stage
-    const veilAlpha = Math.sin(progress * Math.PI) * (isDarkTheme ? 0.16 : 0.14);
+    // Ethereal backlit breeze mist cresting softly behind flying silk wisps
+    const archPeak = Math.sin(progress * Math.PI);
+    const veilAlpha = archPeak * (isDarkTheme ? 0.18 : 0.16);
     if (veilAlpha > 0.01) {
-      const grad = ctx.createRadialGradient(stageCX, stageCY, 6, stageCX, stageCY, stageW * 0.48);
-      grad.addColorStop(0, isDarkTheme ? `rgba(251, 191, 36, ${veilAlpha})` : `rgba(254, 243, 199, ${veilAlpha * 1.4})`);
+      const grad = ctx.createRadialGradient(stageCX, stageCY - 4 * archPeak, 8, stageCX, stageCY, stageW * 0.5);
+      grad.addColorStop(0, isDarkTheme ? `rgba(251, 191, 36, ${veilAlpha})` : `rgba(254, 243, 199, ${veilAlpha * 1.35})`);
       grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, stageW, stageH);
     }
 
     const fadeEnds = Math.sin(clamp(progress, 0, 1) * Math.PI);
-    const particleAlphaBase = 0.45 + 0.55 * Math.min(1, fadeEnds * 1.55);
+    const baseAlpha = 0.42 + 0.58 * Math.min(1, fadeEnds * 1.65);
 
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
+    const bucketPaths = [[], [], [], []];
+    const ribbons = [];
+    const glints = [];
 
     for (let i = 0; i < particles.length; i++) {
       const p = particles[i];
       const delay = dirSign > 0 ? p.unfurlDelay : p.gatherDelay;
-      const localU = clamp((progress - delay) / Math.max(0.42, 1 - 0.36), 0, 1);
+      const localU = clamp((progress - delay) / 0.66, 0, 1);
       const e = smoothQuint(localU);
 
       const sx = dirSign > 0 ? p.x0 : p.x1;
@@ -28361,49 +28371,126 @@ function initHeroLogoMorphEngine() {
       const ty = dirSign > 0 ? p.y1 : p.y0;
 
       const arch = Math.sin(e * Math.PI);
-      const clothWaveX = Math.sin(p.wavePhase + e * Math.PI * 2.4) * (stageW < 420 ? 9 : 13) * arch;
-      const clothWaveY = Math.cos(p.wavePhase * 1.3 + e * Math.PI * 2.0) * p.liftAmp * arch;
+      const breezeCurl = Math.sin(p.wavePhase + e * Math.PI * 2.1);
+      const clothWaveX = breezeCurl * (stageW < 420 ? 10 : 14) * arch;
+      const clothWaveY = Math.cos(p.wavePhase * 1.25 + e * Math.PI * 1.9) * p.liftAmp * arch;
 
-      // Unfurl lifts wind-swept cloth gently upward & sideways; Gather swirls back into the pouch knot
       const breezeOffsetY = dirSign > 0
-        ? (-16 * (p.isInner ? 1.25 : 0.75) * arch) + clothWaveY * 0.55
-        : (10 * arch) + clothWaveY * 0.6;
-      const vortexX = dirSign < 0 ? p.swirlSign * 14 * arch * (1 - e * 0.5) : 0;
+        ? (-16 * (p.isInner ? 1.25 : 0.72) * arch) + clothWaveY * 0.52
+        : (9 * arch) + clothWaveY * 0.56;
+      const vortexX = dirSign < 0 ? p.swirlSign * 14 * arch * (1 - e * 0.45) : 0;
 
       const cx = lerp(sx, tx, e) + clothWaveX + vortexX;
       const cy = lerp(sy, ty, e) + breezeOffsetY;
 
-      // Flowing silk thread ribbons on evenly spaced leader particles
+      const prevX = p.hasPrev ? p.prevX : cx;
+      const prevY = p.hasPrev ? p.prevY : cy;
+      p.prevX = cx;
+      p.prevY = cy;
+      p.hasPrev = true;
+
+      // Velocity-aligned fine silk dash (super smooth, zero dot choppiness)
+      const vx = (cx - prevX) * 1.35;
+      const vy = (cy - prevY) * 1.35;
+      const speedSq = vx * vx + vy * vy;
+      const xStart = speedSq > 0.25 ? cx - vx : cx - 0.35;
+      const yStart = speedSq > 0.25 ? cy - vy : cy;
+      const xEnd = speedSq > 0.25 ? cx + vx * 0.35 : cx + 0.35;
+      const yEnd = speedSq > 0.25 ? cy + vy * 0.35 : cy;
+
+      bucketPaths[p.bucket].push(xStart, yStart, xEnd, yEnd);
+
       if (p.isRibbon) {
         p.trail.push({ x: cx, y: cy });
-        if (p.trail.length > 7) p.trail.shift();
-
-        if (p.trail.length >= 3 && arch > 0.06) {
-          ctx.beginPath();
-          ctx.moveTo(p.trail[0].x, p.trail[0].y);
-          for (let k = 1; k < p.trail.length - 1; k++) {
-            const mx = (p.trail[k].x + p.trail[k + 1].x) * 0.5;
-            const my = (p.trail[k].y + p.trail[k + 1].y) * 0.5;
-            ctx.quadraticCurveTo(p.trail[k].x, p.trail[k].y, mx, my);
-          }
-          const last = p.trail[p.trail.length - 1];
-          ctx.lineTo(last.x, last.y);
-          ctx.strokeStyle = getPaletteColor(0.85, (isDarkTheme ? 0.34 : 0.28) * arch);
-          ctx.lineWidth = isDarkTheme ? 1.35 : 1.15;
-          ctx.stroke();
+        if (p.trail.length > 10) p.trail.shift();
+        if (p.trail.length >= 4 && arch > 0.05) {
+          ribbons.push({ trail: p.trail, arch, tone: p.tone });
         }
       }
 
-      const alpha = particleAlphaBase * (0.65 + 0.35 * p.tone);
-      ctx.fillStyle = getPaletteColor(p.tone, alpha);
+      if (p.isGlint && arch > 0.18) {
+        const twinkle = 0.45 + 0.55 * Math.sin(now * 0.012 + p.wavePhase);
+        glints.push({ x: cx, y: cy, r: (1.5 + arch * 1.8) * twinkle, alpha: arch * twinkle });
+      }
+    }
+
+    // 1. Batched silk mote pass (only 4 GPU draw calls for 2,000+ microscopic motes!)
+    const bucketAlphas = [
+      (baseAlpha * 0.88).toFixed(3),
+      (baseAlpha * 0.92).toFixed(3),
+      (baseAlpha * 0.96).toFixed(3),
+      baseAlpha.toFixed(3)
+    ];
+    const bucketColors = isDarkTheme
+      ? [
+          `rgba(254, 243, 199, ${bucketAlphas[0]})`,
+          `rgba(253, 230, 138, ${bucketAlphas[1]})`,
+          `rgba(251, 191, 36, ${bucketAlphas[2]})`,
+          `rgba(255, 253, 245, ${bucketAlphas[3]})`
+        ]
+      : [
+          `rgba(36, 16, 5, ${bucketAlphas[0]})`,
+          `rgba(77, 34, 10, ${bucketAlphas[1]})`,
+          `rgba(140, 71, 17, ${bucketAlphas[2]})`,
+          `rgba(207, 144, 45, ${bucketAlphas[3]})`
+        ];
+    const bucketWidths = stageW < 420 ? [0.95, 1.0, 1.1, 1.2] : [1.05, 1.15, 1.25, 1.35];
+
+    ctx.lineCap = 'round';
+    for (let b = 0; b < 4; b++) {
+      const segs = bucketPaths[b];
+      if (!segs.length) continue;
+      ctx.strokeStyle = bucketColors[b];
+      ctx.lineWidth = bucketWidths[b];
       ctx.beginPath();
-      ctx.arc(cx, cy, p.size * (0.9 + 0.35 * arch), 0, Math.PI * 2);
+      for (let k = 0; k < segs.length; k += 4) {
+        ctx.moveTo(segs[k], segs[k + 1]);
+        ctx.lineTo(segs[k + 2], segs[k + 3]);
+      }
+      ctx.stroke();
+    }
+
+    // 2. Flowing luminous quadratic silk ribbon strands
+    for (let r = 0; r < ribbons.length; r++) {
+      const rib = ribbons[r];
+      const tr = rib.trail;
+      ctx.beginPath();
+      ctx.moveTo(tr[0].x, tr[0].y);
+      for (let k = 1; k < tr.length - 1; k++) {
+        const mx = (tr[k].x + tr[k + 1].x) * 0.5;
+        const my = (tr[k].y + tr[k + 1].y) * 0.5;
+        ctx.quadraticCurveTo(tr[k].x, tr[k].y, mx, my);
+      }
+      const last = tr[tr.length - 1];
+      ctx.lineTo(last.x, last.y);
+      ctx.strokeStyle = getPaletteColor(0.88, ((isDarkTheme ? 0.30 : 0.25) * rib.arch).toFixed(3));
+      ctx.lineWidth = (isDarkTheme ? 1.35 : 1.15) * (0.7 + 0.5 * rib.arch);
+      ctx.stroke();
+    }
+
+    // 3. Delicate starlight glints along the floating cloth wave
+    for (let g = 0; g < glints.length; g++) {
+      const gl = glints[g];
+      ctx.fillStyle = isDarkTheme
+        ? `rgba(255, 255, 255, ${(gl.alpha * 0.85).toFixed(3)})`
+        : `rgba(255, 251, 235, ${(gl.alpha * 0.78).toFixed(3)})`;
+      ctx.beginPath();
+      ctx.moveTo(gl.x, gl.y - gl.r);
+      ctx.lineTo(gl.x + gl.r * 0.28, gl.y - gl.r * 0.28);
+      ctx.lineTo(gl.x + gl.r, gl.y);
+      ctx.lineTo(gl.x + gl.r * 0.28, gl.y + gl.r * 0.28);
+      ctx.lineTo(gl.x, gl.y + gl.r);
+      ctx.lineTo(gl.x - gl.r * 0.28, gl.y + gl.r * 0.28);
+      ctx.lineTo(gl.x - gl.r, gl.y);
+      ctx.lineTo(gl.x - gl.r * 0.28, gl.y - gl.r * 0.28);
+      ctx.closePath();
       ctx.fill();
     }
   }
 
   function resetTrails() {
     for (let i = 0; i < particles.length; i++) {
+      particles[i].hasPrev = false;
       if (particles[i].trail.length) particles[i].trail.length = 0;
     }
   }
@@ -28411,7 +28498,7 @@ function initHeroLogoMorphEngine() {
   function tick(now) {
     if (!isSceneReady()) {
       ctx.clearRect(0, 0, stageW, stageH);
-      applyCrossfades(0, 1);
+      applyCrossfades(0, 1, 1);
       phase = 'logoHold';
       phaseStart = now;
       wasReady = false;
@@ -28426,7 +28513,7 @@ function initHeroLogoMorphEngine() {
 
     if (needsResample || !particles.length) {
       if (!buildMorphPairs()) {
-        applyCrossfades(0, 1);
+        applyCrossfades(0, 1, 1);
         rafId = requestAnimationFrame(tick);
         return;
       }
@@ -28438,7 +28525,8 @@ function initHeroLogoMorphEngine() {
 
     if (phase === 'logoHold') {
       ctx.clearRect(0, 0, stageW, stageH);
-      applyCrossfades(1, 0);
+      const breath = 1 + 0.024 * Math.sin((elapsed / LOGO_HOLD_MS) * Math.PI);
+      applyCrossfades(1, 0, breath);
       if (elapsed >= LOGO_HOLD_MS) {
         resetTrails();
         phase = 'unfurl';
@@ -28446,10 +28534,10 @@ function initHeroLogoMorphEngine() {
       }
     } else if (phase === 'unfurl') {
       const p = clamp(elapsed / UNFURL_MS, 0, 1);
-      const logoFade = clamp(1 - p / 0.18, 0, 1);
-      const titleFade = clamp((p - 0.74) / 0.26, 0, 1);
-      applyCrossfades(logoFade, titleFade);
-      drawSilkTransition(1, p);
+      const logoFade = clamp(Math.pow(clamp(1 - p / 0.22, 0, 1), 1.35), 0, 1);
+      const titleFade = smoothQuint(clamp((p - 0.68) / 0.32, 0, 1));
+      applyCrossfades(logoFade, titleFade, 1);
+      drawSilkTransition(1, p, now);
       if (p >= 1) {
         ctx.clearRect(0, 0, stageW, stageH);
         phase = 'titleHold';
@@ -28457,7 +28545,7 @@ function initHeroLogoMorphEngine() {
       }
     } else if (phase === 'titleHold') {
       ctx.clearRect(0, 0, stageW, stageH);
-      applyCrossfades(0, 1);
+      applyCrossfades(0, 1, 1);
       if (elapsed >= TITLE_HOLD_MS) {
         resetTrails();
         phase = 'gather';
@@ -28465,10 +28553,10 @@ function initHeroLogoMorphEngine() {
       }
     } else if (phase === 'gather') {
       const p = clamp(elapsed / GATHER_MS, 0, 1);
-      const titleFade = clamp(1 - p / 0.20, 0, 1);
-      const logoFade = clamp((p - 0.78) / 0.22, 0, 1);
-      applyCrossfades(logoFade, titleFade);
-      drawSilkTransition(-1, p);
+      const titleFade = clamp(Math.pow(clamp(1 - p / 0.22, 0, 1), 1.35), 0, 1);
+      const logoFade = smoothQuint(clamp((p - 0.72) / 0.28, 0, 1));
+      applyCrossfades(logoFade, titleFade, 1);
+      drawSilkTransition(-1, p, now);
       if (p >= 1) {
         ctx.clearRect(0, 0, stageW, stageH);
         phase = 'logoHold';

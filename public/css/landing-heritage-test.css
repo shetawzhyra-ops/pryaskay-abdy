@@ -264,7 +264,7 @@ html body #landingPage #landingQuranHero .quran-hero-calligraphy-wrap {
   width: 100% !important;
   max-width: 100% !important;
   margin-inline: auto !important;
-  padding: 0.1rem 0.65rem 0.3rem !important;
+  padding: 0.1rem 0.25rem 0.3rem !important;
   border-radius: 2.5rem !important;
 }
 
@@ -272,12 +272,13 @@ html:not(.dark) #landingPage #landingQuranHero .quran-hero-calligraphy-wrap {
   background: radial-gradient(ellipse 72% 76% at 50% 48%, rgba(255, 250, 236, 0.22) 0%, rgba(134, 184, 156, 0.24) 48%, transparent 78%) !important;
 }
 
-/* Unified Kinetic Morph Stage: Pouch <-> Silk Calligraphy (Zero stacked gap) */
+/* Unified Kinetic Morph Stage: Pouch <-> Silk Calligraphy (Dead-center optical alignment) */
 #landingPage #landingQuranHero #heroMorphStage.hero-morph-stage {
   position: relative;
   display: grid;
   place-items: center;
-  width: min(96vw, 44rem);
+  width: 100%;
+  max-width: 44rem;
   min-height: clamp(62px, 12vw, 82px);
   margin: 0 auto;
   cursor: pointer;
@@ -348,6 +349,7 @@ html:not(.dark) #landingPage #landingQuranHero .quran-hero-calligraphy-wrap {
 html body #landingPage #landingQuranHero #heroTitle.quran-hero-main-title {
   grid-area: 1 / 1;
   position: relative;
+  left: 0.22rem;
   z-index: 2;
   font-family: 'Aref Ruqaa', 'Amiri Quran', 'Amiri', serif !important;
   font-size: clamp(1.92rem, 4.7vw, 3.3rem) !important;
@@ -355,7 +357,7 @@ html body #landingPage #landingQuranHero #heroTitle.quran-hero-main-title {
   font-weight: 700 !important;
   letter-spacing: 0 !important;
   text-shadow: none !important;
-  padding: 0 0.35rem !important;
+  padding: 0 0.25rem !important;
   margin: 0 auto !important;
   background-image: linear-gradient(112deg, #241005 0%, #241005 32%, #7d3f0e 44%, #cf902d 50%, #7d3f0e 56%, #241005 68%, #241005 100%) !important;
   background-size: 320% 100% !important;
