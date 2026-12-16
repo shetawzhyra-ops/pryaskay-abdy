@@ -27756,32 +27756,45 @@ function initHeroMoonlightOrbit() {
     svg.innerHTML = `
       <defs>
         <linearGradient id="heroCometGradLight" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.15"/>
-          <stop offset="55%" stop-color="#d97706" stop-opacity="0.72"/>
-          <stop offset="100%" stop-color="#fffbeb" stop-opacity="1"/>
+          <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.12"/>
+          <stop offset="55%" stop-color="#eab308" stop-opacity="0.72"/>
+          <stop offset="100%" stop-color="#fffef5" stop-opacity="1"/>
         </linearGradient>
         <linearGradient id="heroOrbitGradLight" x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.18"/>
-          <stop offset="60%" stop-color="#d97706" stop-opacity="0.88"/>
-          <stop offset="100%" stop-color="#fffdf5" stop-opacity="1"/>
+          <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.18"/>
+          <stop offset="55%" stop-color="#f59e0b" stop-opacity="0.88"/>
+          <stop offset="100%" stop-color="#ffffff" stop-opacity="1"/>
         </linearGradient>
         <linearGradient id="heroCometGradDark" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.18"/>
+          <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.16"/>
           <stop offset="55%" stop-color="#fbbf24" stop-opacity="0.82"/>
           <stop offset="100%" stop-color="#ffffff" stop-opacity="1"/>
         </linearGradient>
         <linearGradient id="heroOrbitGradDark" x1="0%" y1="0%" x2="100%" y2="0%">
           <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.22"/>
-          <stop offset="60%" stop-color="#fde68a" stop-opacity="0.92"/>
+          <stop offset="55%" stop-color="#fde68a" stop-opacity="0.92"/>
           <stop offset="100%" stop-color="#ffffff" stop-opacity="1"/>
         </linearGradient>
+        <radialGradient id="heroStarAuraGradLight" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.96"/>
+          <stop offset="28%" stop-color="#fef08a" stop-opacity="0.65"/>
+          <stop offset="62%" stop-color="#f59e0b" stop-opacity="0.18"/>
+          <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="heroStarAuraGradDark" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="1"/>
+          <stop offset="28%" stop-color="#fde68a" stop-opacity="0.72"/>
+          <stop offset="62%" stop-color="#fbbf24" stop-opacity="0.22"/>
+          <stop offset="100%" stop-color="#fbbf24" stop-opacity="0"/>
+        </radialGradient>
       </defs>
-      <path id="heroFlightTrail" class="comet-tail" fill="none" stroke-width="2.4" stroke-linecap="round" pathLength="100" style="opacity:0"/>
-      <rect id="heroPillOrbitRect" class="comet-orbit" fill="none" stroke-width="2.6" stroke-linecap="round" pathLength="100" style="opacity:0"/>
+      <path id="heroFlightTrail" class="comet-tail" fill="none" stroke-width="1.9" stroke-linecap="round" pathLength="100" style="opacity:0"/>
+      <rect id="heroPillOrbitRect" class="comet-orbit" fill="none" stroke-width="2.0" stroke-linecap="round" pathLength="100" style="opacity:0"/>
       <g id="heroCometHead" style="opacity:0">
-        <circle class="comet-halo" r="7.5" cx="0" cy="0"/>
-        <path class="comet-star" d="M 0 -6.4 L 1.5 -1.5 L 6.4 0 L 1.5 1.5 L 0 6.4 L -1.5 1.5 L -6.4 0 L -1.5 -1.5 Z"/>
-        <circle class="comet-core" r="2.4" cx="0" cy="0"/>
+        <circle class="comet-halo" r="10.5" cx="0" cy="0"/>
+        <path class="comet-star" d="M 0 -7.6 Q 0.72 -0.72 7.6 0 Q 0.72 0.72 0 7.6 Q -0.72 0.72 -7.6 0 Q -0.72 -0.72 0 -7.6 Z"/>
+        <path class="comet-star-inner" d="M 0 -3.4 L 0.7 -0.7 L 3.4 0 L 0.7 0.7 L 0 3.4 L -0.7 0.7 L -3.4 0 L -0.7 -0.7 Z" transform="rotate(45)"/>
+        <circle class="comet-core" r="1.75" cx="0" cy="0"/>
       </g>
     `;
     landingPage.appendChild(svg);
@@ -27795,6 +27808,7 @@ function initHeroMoonlightOrbit() {
   let activeRaf = null;
   let waitTimer = null;
   let litPills = [];
+  let hasCompletedOrbit = false;
 
   function clearVisuals() {
     if (flightTrail) flightTrail.style.opacity = '0';
@@ -27881,10 +27895,10 @@ function initHeroMoonlightOrbit() {
     activeRaf = requestAnimationFrame(frame);
   }
 
-  function animatePillOrbit(pill, durationMs, onDone) {
+  function animatePillOrbit(pill, laps, lapDurationMs, onDone) {
     const r = pill.getBoundingClientRect();
     if (!r.width || !r.height) {
-      onDone({ x: 0, y: 0 });
+      onDone();
       return;
     }
     const computedRadius = parseFloat(getComputedStyle(pill).borderTopLeftRadius);
@@ -27897,57 +27911,66 @@ function initHeroMoonlightOrbit() {
     orbitRect.setAttribute('ry', rx.toFixed(1));
 
     const totalLen = orbitRect.getTotalLength() || 1;
-    const tailLen = 24;
-    orbitRect.setAttribute('stroke-dasharray', `${tailLen} 140`);
+    const tailLen = 22;
+    const maxP = laps * 100;
+    const totalDurationMs = laps * lapDurationMs;
+
     orbitRect.style.opacity = '1';
     flightTrail.style.opacity = '0';
 
-    let litAdded = false;
-    let litRemoved = false;
+    pill.classList.add('hero-pill-led-lit');
+    litPills.push(pill);
+
     const t0 = performance.now();
 
     function frame(now) {
       if (!isSceneReady()) {
         clearVisuals();
-        waitTimer = setTimeout(runCycle, 650);
+        if (!hasCompletedOrbit) waitTimer = setTimeout(runCycle, 650);
         return;
       }
-      const raw = Math.min(1, (now - t0) / durationMs);
+      const raw = Math.min(1, (now - t0) / totalDurationMs);
       const eased = easeInOutSine(raw);
-      // Travel from 0 to 100 (full perimeter) + tailLen (tail retracts cleanly)
-      const p = eased * (100 + tailLen);
-      orbitRect.setAttribute('stroke-dashoffset', (tailLen - p).toFixed(2));
+      const p = eased * (maxP + tailLen);
 
-      if (!litAdded && p >= 4) {
-        litAdded = true;
-        pill.classList.add('hero-pill-led-lit');
-        litPills.push(pill);
+      if (p <= tailLen) {
+        orbitRect.setAttribute('stroke-dasharray', `${p.toFixed(2)} 120`);
+        orbitRect.setAttribute('stroke-dashoffset', '0');
+      } else if (p <= maxP) {
+        orbitRect.setAttribute('stroke-dasharray', `${tailLen} ${100 - tailLen}`);
+        const shift = -((p - tailLen) % 100);
+        orbitRect.setAttribute('stroke-dashoffset', shift.toFixed(2));
+      } else {
+        const rem = Math.max(0, maxP + tailLen - p);
+        orbitRect.setAttribute('stroke-dasharray', `${rem.toFixed(2)} 120`);
+        const shift = -((p - tailLen) % 100);
+        orbitRect.setAttribute('stroke-dashoffset', shift.toFixed(2));
       }
-      if (!litRemoved && p >= 94) {
-        litRemoved = true;
+
+      if (p >= maxP - 6) {
         pill.classList.remove('hero-pill-led-lit');
       }
 
-      const lenPos = Math.min(1, p / 100) * totalLen;
-      const pt = orbitRect.getPointAtLength(lenPos);
+      const perimeterPct = p >= maxP ? 0 : (p % 100);
+      const pt = orbitRect.getPointAtLength((perimeterPct / 100) * totalLen);
       let headOpacity = 1;
       if (p < 8) headOpacity = p / 8;
-      else if (p > 98) headOpacity = Math.max(0, 1 - (p - 98) / tailLen);
-      setHeadTransform(pt, 180 + raw * 380, headOpacity);
+      else if (p >= maxP) headOpacity = Math.max(0, 1 - (p - maxP) / (tailLen * 0.72));
+      setHeadTransform(pt, raw * 720, headOpacity);
 
       if (raw < 1) {
         activeRaf = requestAnimationFrame(frame);
       } else {
         pill.classList.remove('hero-pill-led-lit');
         orbitRect.style.opacity = '0';
-        const exitPt = orbitRect.getPointAtLength(0);
-        onDone(exitPt);
+        onDone();
       }
     }
     activeRaf = requestAnimationFrame(frame);
   }
 
   function runCycle() {
+    if (hasCompletedOrbit) return;
     if (waitTimer) {
       clearTimeout(waitTimer);
       waitTimer = null;
@@ -27965,10 +27988,8 @@ function initHeroMoonlightOrbit() {
 
     const logoEl = document.querySelector('#landingHeader .landing-emblem-box');
     const primaryPill = document.querySelector('#landingPage .quran-hero-pills-row > .quran-hero-pill-primary');
-    const secondaryPills = Array.from(document.querySelectorAll('#landingPage .quran-hero-pills-row > .quran-hero-pill-outline'));
-    const allPills = primaryPill ? [primaryPill, ...secondaryPills] : secondaryPills;
 
-    if (!logoEl || allPills.length === 0) {
+    if (!logoEl || !primaryPill) {
       waitTimer = setTimeout(runCycle, 900);
       return;
     }
@@ -27979,9 +28000,8 @@ function initHeroMoonlightOrbit() {
       y: logoRect.top + logoRect.height / 2
     };
 
-    const firstPill = allPills[0];
-    const moonIcon = firstPill.querySelector('.fa-moon');
-    const targetRect = (moonIcon || firstPill).getBoundingClientRect();
+    const moonIcon = primaryPill.querySelector('.fa-moon');
+    const targetRect = (moonIcon || primaryPill).getBoundingClientRect();
     const moonTarget = {
       x: targetRect.left + targetRect.width / 2,
       y: targetRect.top + targetRect.height / 2
@@ -27993,55 +28013,29 @@ function initHeroMoonlightOrbit() {
     waitTimer = setTimeout(() => {
       if (!isSceneReady()) {
         clearVisuals();
-        waitTimer = setTimeout(runCycle, 650);
+        if (!hasCompletedOrbit) waitTimer = setTimeout(runCycle, 650);
         return;
       }
-      // Stage 0: Arc smoothly from Logo Emblem into Crescent Moon inside primary button
-      animateFlight(logoCenter, moonTarget, 900, 0.24, () => {
+      // Stage 0: Arc gracefully from Logo Emblem into Crescent Moon inside 'خەونەکەت بنێرە'
+      animateFlight(logoCenter, moonTarget, 850, 0.24, () => {
         logoEl.classList.remove('hero-logo-spark');
-        firstPill.classList.add('hero-moon-kiss');
+        primaryPill.classList.add('hero-moon-kiss');
 
-        const firstRect = firstPill.getBoundingClientRect();
-        const firstCompRad = parseFloat(getComputedStyle(firstPill).borderTopLeftRadius);
+        const firstRect = primaryPill.getBoundingClientRect();
+        const firstCompRad = parseFloat(getComputedStyle(primaryPill).borderTopLeftRadius);
         const firstRadius = Math.min(Number.isFinite(firstCompRad) ? firstCompRad : (firstRect.height / 2), firstRect.height / 2, firstRect.width / 2);
         const firstEntry = {
           x: firstRect.left + firstRadius,
           y: firstRect.top
         };
 
-        // Short hop from Moon center to perimeter entry, then sequential orbit across all buttons
+        // Short hop from Moon center to perimeter entry, orbit primary button 2 clean laps, then finish calmly
         animateFlight(moonTarget, firstEntry, 240, 0.08, () => {
-          setTimeout(() => firstPill.classList.remove('hero-moon-kiss'), 260);
-
-          let idx = 0;
-          function orbitNext(prevExitPt) {
-            if (idx >= allPills.length) {
-              clearVisuals();
-              waitTimer = setTimeout(runCycle, 2600);
-              return;
-            }
-            const currPill = allPills[idx];
-            const dur = idx === 0 ? 1280 : 960;
-            animatePillOrbit(currPill, dur, (exitPt) => {
-              idx++;
-              if (idx >= allPills.length) {
-                clearVisuals();
-                waitTimer = setTimeout(runCycle, 2600);
-                return;
-              }
-              const nextPill = allPills[idx];
-              const nr = nextPill.getBoundingClientRect();
-              const nextEntry = {
-                x: nr.left + Math.min(nr.height / 2, nr.width / 2),
-                y: nr.top
-              };
-              animateFlight(exitPt, nextEntry, 280, 0.10, () => {
-                orbitNext(nextEntry);
-              });
-            });
-          }
-
-          orbitNext(firstEntry);
+          setTimeout(() => primaryPill.classList.remove('hero-moon-kiss'), 240);
+          animatePillOrbit(primaryPill, 2, 1320, () => {
+            hasCompletedOrbit = true;
+            clearVisuals();
+          });
         });
       });
     }, 280);
@@ -28049,6 +28043,7 @@ function initHeroMoonlightOrbit() {
 
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) clearVisuals();
+    else if (!hasCompletedOrbit && !waitTimer) waitTimer = setTimeout(runCycle, 450);
   });
 
   // Start gracefully after landing elements settle
