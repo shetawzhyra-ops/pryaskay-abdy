@@ -27649,17 +27649,8 @@ function startHeroSubtitleTypewriter(customText) {
     return;
   }
 
-  let clusters;
-  try {
-    if (typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function') {
-      const seg = new Intl.Segmenter('ckb', { granularity: 'grapheme' });
-      clusters = Array.from(seg.segment(fullText), (s) => s.segment);
-    } else {
-      clusters = Array.from(fullText);
-    }
-  } catch (e) {
-    clusters = Array.from(fullText);
-  }
+  const words = fullText.split(/\s+/).filter(Boolean);
+  if (!words.length) return;
 
   el.classList.add('hero-typewriter-active');
   el.innerHTML = '';
@@ -27672,62 +27663,98 @@ function startHeroSubtitleTypewriter(customText) {
   const live = document.createElement('span');
   live.className = 'hero-tw-live';
 
-  const textSpan = document.createElement('span');
-  const cursor = document.createElement('span');
-  cursor.className = 'hero-tw-cursor';
-  cursor.setAttribute('aria-hidden', 'true');
+  const wordEls = [];
+  words.forEach((w, idx) => {
+    const span = document.createElement('span');
+    span.className = 'hero-sub-word';
+    span.textContent = w;
+    live.appendChild(span);
+    wordEls.push(span);
+    if (idx < words.length - 1) {
+      live.appendChild(document.createTextNode(' '));
+    }
+  });
 
-  live.appendChild(textSpan);
-  live.appendChild(cursor);
   el.appendChild(ghost);
   el.appendChild(live);
 
   const runId = (window.__heroTwRunId || 0) + 1;
   window.__heroTwRunId = runId;
 
-  let idx = 0;
-  let erasing = false;
+  function schedule(delayMs, fn) {
+    window.__heroTwTimer = setTimeout(() => {
+      if (window.__heroTwRunId !== runId || !document.body.contains(el)) return;
+      fn();
+    }, delayMs);
+  }
 
-  function step() {
-    if (window.__heroTwRunId !== runId) return;
-    if (!document.body.contains(el)) return;
-
-    // Wait softly if splash screen is active, page hidden, or inside logged-in workspace
-    const splash = document.getElementById('quranIntroSplash');
-    const splashVisible = splash && getComputedStyle(splash).display !== 'none' && getComputedStyle(splash).opacity !== '0';
-    if (document.hidden || document.documentElement.classList.contains('in-app-mode') || splashVisible) {
-      window.__heroTwTimer = setTimeout(step, 350);
-      return;
-    }
-
-    if (!erasing) {
-      if (idx < clusters.length) {
-        idx++;
-        textSpan.textContent = clusters.slice(0, idx).join('');
-        cursor.classList.remove('is-blinking');
-        const ch = clusters[idx - 1];
-        const delay = ch === ' ' ? 28 : 48;
-        window.__heroTwTimer = setTimeout(step, delay);
-      } else {
-        cursor.classList.add('is-blinking');
-        erasing = true;
-        window.__heroTwTimer = setTimeout(step, 4200);
-      }
-    } else {
-      if (idx > 0) {
-        idx--;
-        textSpan.textContent = clusters.slice(0, idx).join('');
-        cursor.classList.remove('is-blinking');
-        window.__heroTwTimer = setTimeout(step, 20);
-      } else {
-        cursor.classList.add('is-blinking');
-        erasing = false;
-        window.__heroTwTimer = setTimeout(step, 450);
-      }
+  function clearWordClasses() {
+    for (let i = 0; i < wordEls.length; i++) {
+      wordEls[i].classList.remove('is-in', 'is-gleam', 'is-out');
     }
   }
 
-  window.__heroTwTimer = setTimeout(step, 260);
+  function playCycle() {
+    const splash = document.getElementById('quranIntroSplash');
+    const splashVisible = splash && getComputedStyle(splash).display !== 'none' && getComputedStyle(splash).opacity !== '0';
+    if (document.hidden || document.documentElement.classList.contains('in-app-mode') || splashVisible) {
+      schedule(350, playCycle);
+      return;
+    }
+
+    clearWordClasses();
+    void live.offsetWidth;
+
+    const WORD_STEP_MS = 145;
+    let idx = 0;
+
+    function revealNext() {
+      if (idx < wordEls.length) {
+        wordEls[idx].classList.add('is-in');
+        idx++;
+        schedule(WORD_STEP_MS, revealNext);
+      } else {
+        schedule(1500, runGleamSweep);
+      }
+    }
+
+    function runGleamSweep() {
+      let gIdx = 0;
+      function gleamNext() {
+        if (gIdx < wordEls.length) {
+          const wEl = wordEls[gIdx];
+          wEl.classList.add('is-gleam');
+          setTimeout(() => {
+            if (window.__heroTwRunId === runId) wEl.classList.remove('is-gleam');
+          }, 680);
+          gIdx++;
+          schedule(65, gleamNext);
+        } else {
+          schedule(4400, runMistDissolve);
+        }
+      }
+      gleamNext();
+    }
+
+    function runMistDissolve() {
+      let dIdx = 0;
+      function dissolveNext() {
+        if (dIdx < wordEls.length) {
+          wordEls[dIdx].classList.remove('is-in', 'is-gleam');
+          wordEls[dIdx].classList.add('is-out');
+          dIdx++;
+          schedule(75, dissolveNext);
+        } else {
+          schedule(750, playCycle);
+        }
+      }
+      dissolveNext();
+    }
+
+    schedule(80, revealNext);
+  }
+
+  schedule(220, playCycle);
 }
 window.startHeroSubtitleTypewriter = startHeroSubtitleTypewriter;
 

@@ -489,31 +489,89 @@ html body #landingPage #landingQuranHero #heroSubtitle.quran-hero-subtitle {
   text-align: center;
 }
 
-#heroSubtitle .hero-tw-cursor {
+#heroSubtitle .hero-sub-word {
   display: inline-block;
-  width: 2px;
-  height: 1.05em;
-  margin-inline-start: 3px;
-  vertical-align: -0.18em;
-  border-radius: 2px;
-  background-color: #92400e;
-  box-shadow: 0 0 6px rgba(180, 83, 9, 0.35);
+  opacity: 0;
+  color: #2b1608;
+  -webkit-text-fill-color: currentColor;
+  transform: translateY(5px) scale(0.96);
+  filter: blur(2.5px);
+  will-change: opacity, transform, filter;
+  transition:
+    opacity 0.62s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.62s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.62s ease,
+    color 0.5s ease,
+    text-shadow 0.5s ease;
 }
 
-#heroSubtitle .hero-tw-cursor.is-blinking {
-  animation: heroTypeCursorBlink 0.9s steps(2, start) infinite;
+#heroSubtitle .hero-sub-word.is-in {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  filter: blur(0);
+  animation: heroSubWordGoldBloomLight 0.9s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-html.dark #heroSubtitle .hero-tw-cursor,
-body.dark-theme #heroSubtitle .hero-tw-cursor,
-body.dark-mode #heroSubtitle .hero-tw-cursor {
-  background-color: #fbbf24;
-  box-shadow: 0 0 8px rgba(251, 191, 36, 0.58);
+#heroSubtitle .hero-sub-word.is-gleam {
+  color: #b45309;
+  transform: translateY(-1.5px) scale(1.03);
+  text-shadow: 0 0 12px rgba(254, 240, 138, 0.72), 0 1px 2px rgba(10, 28, 18, 0.24);
 }
 
-@keyframes heroTypeCursorBlink {
-  0%, 49% { opacity: 1; }
-  50%, 100% { opacity: 0; }
+#heroSubtitle .hero-sub-word.is-out {
+  opacity: 0;
+  transform: translateY(-4px) scale(0.98);
+  filter: blur(2.5px);
+}
+
+html.dark #heroSubtitle .hero-sub-word,
+body.dark-theme #heroSubtitle .hero-sub-word,
+body.dark-mode #heroSubtitle .hero-sub-word {
+  color: #e2e8f0;
+  -webkit-text-fill-color: currentColor;
+}
+
+html.dark #heroSubtitle .hero-sub-word.is-in,
+body.dark-theme #heroSubtitle .hero-sub-word.is-in,
+body.dark-mode #heroSubtitle .hero-sub-word.is-in {
+  animation: heroSubWordGoldBloomDark 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html.dark #heroSubtitle .hero-sub-word.is-gleam,
+body.dark-theme #heroSubtitle .hero-sub-word.is-gleam,
+body.dark-mode #heroSubtitle .hero-sub-word.is-gleam {
+  color: #fde68a;
+  text-shadow: 0 0 14px rgba(251, 191, 36, 0.62), 0 2px 6px rgba(0, 0, 0, 0.85);
+}
+
+@keyframes heroSubWordGoldBloomLight {
+  0% {
+    color: #b88116;
+    text-shadow: 0 0 10px rgba(254, 240, 138, 0.7);
+  }
+  45% {
+    color: #92400e;
+    text-shadow: 0 0 8px rgba(254, 243, 199, 0.55);
+  }
+  100% {
+    color: #2b1608;
+    text-shadow: 0 1px 8px rgba(255, 250, 236, 0.42), 0 1px 2px rgba(20, 42, 30, 0.14);
+  }
+}
+
+@keyframes heroSubWordGoldBloomDark {
+  0% {
+    color: #fde68a;
+    text-shadow: 0 0 14px rgba(251, 191, 36, 0.72);
+  }
+  50% {
+    color: #fef3c7;
+    text-shadow: 0 0 10px rgba(251, 191, 36, 0.42);
+  }
+  100% {
+    color: #e2e8f0;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85), 0 0 14px rgba(251, 191, 36, 0.16);
+  }
 }
 
 /* Wide Rounded-Full Search Bar (Warm Beige Frosted Glass Pill) */
