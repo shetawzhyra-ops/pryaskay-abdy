@@ -28179,41 +28179,45 @@ function initHeroLogoMorphEngine() {
     const gw = Math.max(44, Math.round(glyphRect.width || 68));
     const gh = Math.max(44, Math.round(glyphRect.height || 68));
 
+    // Supersample at 3x so even 62px logos yield ~8,000 crisp sub-pixel anchor points
+    const ss = 3;
+    const sw = gw * ss;
+    const sh = gh * ss;
     const off = document.createElement('canvas');
-    off.width = gw;
-    off.height = gh;
+    off.width = sw;
+    off.height = sh;
     const octx = off.getContext('2d', { willReadFrequently: true });
     if (!octx) return [];
 
-    const scale = Math.min(gw / logoImage.naturalWidth, gh / logoImage.naturalHeight);
+    const scale = Math.min(sw / logoImage.naturalWidth, sh / logoImage.naturalHeight);
     const dw = logoImage.naturalWidth * scale;
     const dh = logoImage.naturalHeight * scale;
-    const dx = (gw - dw) / 2;
-    const dy = (gh - dh) / 2;
+    const dx = (sw - dw) / 2;
+    const dy = (sh - dh) / 2;
     octx.drawImage(logoImage, dx, dy, dw, dh);
 
     let data;
     try {
-      data = octx.getImageData(0, 0, gw, gh).data;
+      data = octx.getImageData(0, 0, sw, sh).data;
     } catch (err) {
       return [];
     }
     const offsetX = glyphRect.left - canvasRect.left;
     const offsetY = glyphRect.top - canvasRect.top;
 
-    let minX = gw, maxX = 0, minY = gh, maxY = 0;
+    let minX = sw, maxX = 0, minY = sh, maxY = 0;
     const raw = [];
-    for (let y = 0; y < gh; y += 1) {
-      for (let x = 0; x < gw; x += 1) {
-        const a = data[(y * gw + x) * 4 + 3];
-        if (a > 60) {
+    for (let y = 0; y < sh; y += 1) {
+      for (let x = 0; x < sw; x += 1) {
+        const a = data[(y * sw + x) * 4 + 3];
+        if (a > 64) {
           if (x < minX) minX = x;
           if (x > maxX) maxX = x;
           if (y < minY) minY = y;
           if (y > maxY) maxY = y;
-          const jx = (((x * 73856093 ^ y * 19349663) & 255) / 255 - 0.5) * 0.75;
-          const jy = (((y * 83492791 ^ x * 29712150) & 255) / 255 - 0.5) * 0.75;
-          raw.push({ lx: x, ly: y, x: offsetX + x + jx, y: offsetY + y + jy });
+          const jx = (((x * 73856093 ^ y * 19349663) & 255) / 255 - 0.5) * 0.4;
+          const jy = (((y * 83492791 ^ x * 29712150) & 255) / 255 - 0.5) * 0.4;
+          raw.push({ lx: x, ly: y, x: offsetX + x / ss + jx, y: offsetY + y / ss + jy });
         }
       }
     }
@@ -28240,9 +28244,12 @@ function initHeroLogoMorphEngine() {
 
     const w = Math.max(1, Math.round(canvasRect.width));
     const h = Math.max(1, Math.round(canvasRect.height));
+    const ss = 2;
+    const sw = w * ss;
+    const sh = h * ss;
     const off = document.createElement('canvas');
-    off.width = w;
-    off.height = h;
+    off.width = sw;
+    off.height = sh;
     const octx = off.getContext('2d', { willReadFrequently: true });
     if (!octx) return [];
 
@@ -28251,6 +28258,7 @@ function initHeroLogoMorphEngine() {
     const cx = (titleRect.left + titleRect.width / 2) - canvasRect.left;
     const cy = (titleRect.top + titleRect.height / 2) - canvasRect.top;
 
+    octx.setTransform(ss, 0, 0, ss, 0, 0);
     octx.font = `${cs.fontWeight || 700} ${cs.fontSize || '34px'} ${cs.fontFamily || "'Aref Ruqaa', serif"}`;
     octx.direction = 'rtl';
     octx.textAlign = 'center';
@@ -28260,18 +28268,18 @@ function initHeroLogoMorphEngine() {
 
     let data;
     try {
-      data = octx.getImageData(0, 0, w, h).data;
+      data = octx.getImageData(0, 0, sw, sh).data;
     } catch (err) {
       return [];
     }
     const raw = [];
-    for (let y = 0; y < h; y += 1) {
-      for (let x = 0; x < w; x += 1) {
-        const a = data[(y * w + x) * 4 + 3];
-        if (a > 72) {
-          const jx = (((x * 73856093 ^ y * 19349663) & 255) / 255 - 0.5) * 0.7;
-          const jy = (((y * 83492791 ^ x * 29712150) & 255) / 255 - 0.5) * 0.7;
-          raw.push({ x: x + jx, y: y + jy });
+    for (let y = 0; y < sh; y += 1) {
+      for (let x = 0; x < sw; x += 1) {
+        const a = data[(y * sw + x) * 4 + 3];
+        if (a > 76) {
+          const jx = (((x * 73856093 ^ y * 19349663) & 255) / 255 - 0.5) * 0.35;
+          const jy = (((y * 83492791 ^ x * 29712150) & 255) / 255 - 0.5) * 0.35;
+          raw.push({ x: x / ss + jx, y: y / ss + jy });
         }
       }
     }
@@ -28296,7 +28304,7 @@ function initHeroLogoMorphEngine() {
     stageCX = stageW / 2;
     stageCY = stageH / 2;
 
-    const desiredCount = stageW < 420 ? 1750 : 2300;
+    const desiredCount = stageW < 420 ? 3500 : 4600;
     const logoPts = sampleLogoPoints(rect, desiredCount);
     if (logoPts.length < 40) return false;
 
@@ -28315,20 +28323,19 @@ function initHeroLogoMorphEngine() {
       const dy = lp.y - stageCY;
       const normDist = Math.min(1, Math.hypot(dx, dy) / Math.max(24, stageH * 0.45));
 
+      // Tight arrival window (max delay 0.24 + span 0.54 = 0.78) so letters form completely before DOM fade-in
       const unfurlDelay = lp.isInner
-        ? 0.0 + normDist * 0.14 + seed * 0.07
-        : 0.11 + (1 - normDist) * 0.12 + seed * 0.09;
+        ? 0.0 + normDist * 0.11 + seed * 0.05
+        : 0.09 + (1 - normDist) * 0.10 + seed * 0.05;
 
       const sideNorm = Math.abs(tp.x - stageCX) / Math.max(60, stageW * 0.42);
-      const gatherDelay = (1 - Math.min(1, sideNorm)) * 0.16 + seed * 0.10;
+      const gatherDelay = (1 - Math.min(1, sideNorm)) * 0.14 + seed * 0.08;
 
-      // Quiet 3D cosmic depth arc: many stars drift far back (+200..+640 Z) looking distant and tranquil
       const depthPeak = seedB < 0.55
-        ? 180 + seedB * 860
-        : -25 + (seedB - 0.55) * 180;
+        ? 170 + seedB * 820
+        : -20 + (seedB - 0.55) * 165;
 
-      // Pinpoint star brightness tier: mostly faint distant dust, rare calm lead stars
-      const tier = seed > 0.965 ? 3 : seed > 0.80 ? 2 : seed > 0.45 ? 1 : 0;
+      const tier = seed > 0.96 ? 3 : seed > 0.78 ? 2 : seed > 0.42 ? 1 : 0;
 
       rebuilt[i] = {
         x0: lp.x,
@@ -28337,44 +28344,43 @@ function initHeroLogoMorphEngine() {
         y1: tp.y,
         isInner: lp.isInner,
         tier,
-        baseRadius: tier === 3 ? 1.15 : tier === 2 ? 0.85 : tier === 1 ? 0.65 : 0.46,
+        baseRadius: tier === 3 ? 0.98 : tier === 2 ? 0.78 : tier === 1 ? 0.58 : 0.42,
         wavePhase: seed * Math.PI * 2 + (lp.x * 0.02),
         twinkleSpeed: 0.002 + seedB * 0.0035,
-        spiralSpin: (0.28 + seedB * 0.44) * (i % 2 === 0 ? 1 : -1),
-        radialExpand: 1.03 + seed * 0.28,
+        spiralSpin: (0.28 + seedB * 0.42) * (i % 2 === 0 ? 1 : -1),
+        radialExpand: 1.03 + seed * 0.26,
         depthPeak,
-        liftAmp: (6 + seed * 10) * (lp.isInner ? 1.1 : 0.85),
+        liftAmp: (6 + seed * 9) * (lp.isInner ? 1.08 : 0.82),
         unfurlDelay,
         gatherDelay,
-        isSparkStar: i % Math.max(95, Math.floor(count / 8)) === 0 && seed > 0.72
+        isSparkStar: i % Math.max(110, Math.floor(count / 12)) === 0 && seed > 0.72
       };
     }
 
-    // Tranquil distant Milky Way starfield: denser faint golden pinpoint dust across the cosmos
-    const bgCount = stageW < 420 ? 340 : 480;
+    // 2x Dense tranquil golden Milky Way background starfield across the entire galaxy sky
+    const bgCount = stageW < 420 ? 680 : 960;
     const bgBuilt = new Array(bgCount);
     for (let j = 0; j < bgCount; j++) {
       const s1 = (j * 2654435761 % 1000) / 1000;
       const s2 = ((j + 71) * 1597334677 % 1000) / 1000;
       const s3 = ((j + 193) * 3266489917 % 1000) / 1000;
-      // Soft diagonal Milky Way band + natural elliptical scatter
       const u = (s1 - 0.5) * 2;
       const v = (s2 - 0.5) * 2;
       const bandJitter = (s3 - 0.5) * 0.55;
       const xFrac = u * 0.47;
-      const yFrac = (v * 0.36 + u * 0.14 + bandJitter * 0.25);
-      const zDepth = 180 + s3 * 760;
+      const yFrac = (v * 0.37 + u * 0.14 + bandJitter * 0.25);
+      const zDepth = 180 + s3 * 780;
       const persp = 280 / (280 + zDepth);
-      const isLeadCross = j < 9; // 9 quiet warm-gold hairline cross-stars across the galaxy sky
+      const isLeadCross = j < 14;
       bgBuilt[j] = {
         bx: stageCX + xFrac * stageW,
         by: stageCY + yFrac * stageH,
         persp,
-        r: isLeadCross ? 1.25 : (0.35 + (1 - s3) * 0.65) * (0.55 + 0.45 * persp),
+        r: isLeadCross ? 1.15 : (0.32 + (1 - s3) * 0.55) * (0.52 + 0.48 * persp),
         tier: isLeadCross ? 3 : s2 > 0.75 ? 2 : s2 > 0.35 ? 1 : 0,
         twinklePhase: s1 * Math.PI * 2,
         twinkleSpeed: 0.0018 + s2 * 0.0028,
-        driftSpeed: 0.18 + 0.25 * persp,
+        driftSpeed: 0.16 + 0.24 * persp,
         isCross: isLeadCross
       };
     }
@@ -28480,11 +28486,26 @@ function initHeroLogoMorphEngine() {
     }
 
     // 2. Morphing Calligraphy <-> Pouch Stars gliding softly in peaceful spiral flow
-    const mainFadeEnv = 0.25 + 0.75 * Math.min(1, archPeak * 1.45);
+    // Keep foreground star-letters crisp & legible cleanly past p=0.78 landing
+    const mainFadeEnv = dirSign > 0
+      ? (pFadeIn(progress))
+      : (pFadeOut(progress));
+
+    function pFadeIn(p) {
+      if (p < 0.16) return 0.35 + 0.65 * (p / 0.16);
+      if (p > 0.86) return Math.max(0.25, 1 - (p - 0.86) / 0.14);
+      return 1;
+    }
+    function pFadeOut(p) {
+      if (p < 0.14) return 0.55 + 0.45 * (p / 0.14);
+      if (p > 0.86) return Math.max(0.25, 1 - (p - 0.86) / 0.14);
+      return 1;
+    }
+
     for (let i = 0; i < particles.length; i++) {
       const p = particles[i];
       const delay = dirSign > 0 ? p.unfurlDelay : p.gatherDelay;
-      const localU = clamp((progress - delay) / 0.66, 0, 1);
+      const localU = clamp((progress - delay) / 0.54, 0, 1);
       const e = smoothQuint(localU);
 
       const sx = dirSign > 0 ? p.x0 : p.x1;
@@ -28498,56 +28519,74 @@ function initHeroLogoMorphEngine() {
       const rx = bx - stageCX;
       const ry = by - stageCY;
 
-      const spinTheta = p.spiralSpin * arch * 0.46;
+      const spinTheta = p.spiralSpin * arch * 0.44;
       const cosT = Math.cos(spinTheta);
       const sinT = Math.sin(spinTheta);
       const rad = 1 + (p.radialExpand - 1) * arch;
 
       const worldX = stageCX + (rx * cosT - ry * sinT) * rad;
-      const worldY = stageCY + (rx * sinT + ry * cosT) * rad - (dirSign > 0 ? p.liftAmp * arch * 0.4 : -p.liftAmp * arch * 0.3);
+      const worldY = stageCY + (rx * sinT + ry * cosT) * rad - (dirSign > 0 ? p.liftAmp * arch * 0.38 : -p.liftAmp * arch * 0.28);
 
-      // Perspective Z: distant stars sink quietly deep into galaxy space before returning cleanly forward
+      // Perspective Z: distant stars sink quietly deep into galaxy space before returning sharply to exact strokes
       const z = p.depthPeak * arch;
       const persp = focal / Math.max(130, focal + z);
-      const cx = clamp(stageCX + (worldX - stageCX) * persp, 8, stageW - 8);
-      const cy = clamp(stageCY + (worldY - stageCY) * persp, 6, stageH - 6);
+      const cx = clamp(stageCX + (worldX - stageCX) * persp, 6, stageW - 6);
+      const cy = clamp(stageCY + (worldY - stageCY) * persp, 5, stageH - 5);
 
-      const r = p.baseRadius * persp * (0.78 + 0.32 * arch);
+      const r = p.baseRadius * persp * (0.88 + 0.22 * arch);
 
       if (p.isSparkStar && arch > 0.22 && persp > 0.62) {
         const sparkBreath = 0.5 + 0.5 * Math.sin(now * p.twinkleSpeed + p.wavePhase);
-        leadCrossStars.push({ x: cx, y: cy, arm: (5.2 + arch * 3.0) * persp, alpha: mainFadeEnv * arch * sparkBreath * 0.68 });
+        leadCrossStars.push({ x: cx, y: cy, arm: (5.2 + arch * 2.8) * persp, alpha: mainFadeEnv * arch * sparkBreath * 0.66 });
       } else {
         dotBuckets[p.tier].push(cx, cy, r);
       }
     }
 
-    // Batch fill all pinpoint stars cleanly across 4 serene yellow-gold luminosity tiers
+    // Batch fill: deepen gold contrast gently as stars lock onto text strokes in Light Mode so letters gleam sharply!
+    const settleRichness = dirSign > 0 ? clamp((progress - 0.62) / 0.22, 0, 1) : clamp(1 - progress / 0.25, 0, 1);
     const tierColors = isDarkTheme
       ? [
-          `rgba(245, 224, 154, ${(mainFadeEnv * 0.34).toFixed(3)})`,
-          `rgba(253, 216, 102, ${(mainFadeEnv * 0.52).toFixed(3)})`,
-          `rgba(251, 191, 36, ${(mainFadeEnv * 0.70).toFixed(3)})`,
-          `rgba(255, 249, 216, ${(mainFadeEnv * 0.88).toFixed(3)})`
+          `rgba(245, 224, 154, ${(mainFadeEnv * 0.36).toFixed(3)})`,
+          `rgba(253, 216, 102, ${(mainFadeEnv * 0.56).toFixed(3)})`,
+          `rgba(251, 191, 36, ${(mainFadeEnv * 0.76).toFixed(3)})`,
+          `rgba(255, 249, 216, ${(mainFadeEnv * 0.90).toFixed(3)})`
         ]
-      : [
-          `rgba(254, 240, 178, ${(mainFadeEnv * 0.36).toFixed(3)})`,
-          `rgba(250, 212, 92, ${(mainFadeEnv * 0.54).toFixed(3)})`,
-          `rgba(245, 188, 52, ${(mainFadeEnv * 0.72).toFixed(3)})`,
-          `rgba(255, 248, 210, ${(mainFadeEnv * 0.88).toFixed(3)})`
-        ];
+      : settleRichness > 0.35
+        ? [
+            `rgba(218, 165, 32, ${(mainFadeEnv * 0.68).toFixed(3)})`,
+            `rgba(234, 179, 8, ${(mainFadeEnv * 0.80).toFixed(3)})`,
+            `rgba(180, 120, 16, ${(mainFadeEnv * 0.90).toFixed(3)})`,
+            `rgba(254, 240, 138, ${(mainFadeEnv * 0.92).toFixed(3)})`
+          ]
+        : [
+            `rgba(254, 240, 178, ${(mainFadeEnv * 0.38).toFixed(3)})`,
+            `rgba(250, 212, 92, ${(mainFadeEnv * 0.56).toFixed(3)})`,
+            `rgba(245, 188, 52, ${(mainFadeEnv * 0.74).toFixed(3)})`,
+            `rgba(255, 248, 210, ${(mainFadeEnv * 0.88).toFixed(3)})`
+          ];
 
     for (let b = 0; b < 4; b++) {
       const pts = dotBuckets[b];
       if (!pts.length) continue;
       ctx.fillStyle = tierColors[b];
       ctx.beginPath();
-      for (let k = 0; k < pts.length; k += 3) {
-        const px = pts[k];
-        const py = pts[k + 1];
-        const pr = pts[k + 2];
-        ctx.moveTo(px + pr, py);
-        ctx.arc(px, py, pr, 0, Math.PI * 2);
+      if (b <= 1) {
+        // Ultra-fast rect batch for ~4,000 sub-pixel microscopic dust stars
+        for (let k = 0; k < pts.length; k += 3) {
+          const px = pts[k];
+          const py = pts[k + 1];
+          const pr = pts[k + 2];
+          ctx.rect(px - pr, py - pr, pr * 2, pr * 2);
+        }
+      } else {
+        for (let k = 0; k < pts.length; k += 3) {
+          const px = pts[k];
+          const py = pts[k + 1];
+          const pr = pts[k + 2];
+          ctx.moveTo(px + pr, py);
+          ctx.arc(px, py, pr, 0, Math.PI * 2);
+        }
       }
       ctx.fill();
     }
@@ -28600,8 +28639,8 @@ function initHeroLogoMorphEngine() {
       }
     } else if (phase === 'unfurl') {
       const p = clamp(elapsed / UNFURL_MS, 0, 1);
-      const logoFade = clamp(Math.pow(clamp(1 - p / 0.22, 0, 1), 1.35), 0, 1);
-      const titleFade = smoothQuint(clamp((p - 0.68) / 0.32, 0, 1));
+      const logoFade = clamp(Math.pow(clamp(1 - p / 0.16, 0, 1), 1.35), 0, 1);
+      const titleFade = smoothQuint(clamp((p - 0.82) / 0.18, 0, 1));
       applyCrossfades(logoFade, titleFade, 1);
       drawSilkTransition(1, p, now);
       if (p >= 1) {
@@ -28619,8 +28658,8 @@ function initHeroLogoMorphEngine() {
       }
     } else if (phase === 'gather') {
       const p = clamp(elapsed / GATHER_MS, 0, 1);
-      const titleFade = clamp(Math.pow(clamp(1 - p / 0.22, 0, 1), 1.35), 0, 1);
-      const logoFade = smoothQuint(clamp((p - 0.72) / 0.28, 0, 1));
+      const titleFade = clamp(Math.pow(clamp(1 - p / 0.15, 0, 1), 1.35), 0, 1);
+      const logoFade = smoothQuint(clamp((p - 0.83) / 0.17, 0, 1));
       applyCrossfades(logoFade, titleFade, 1);
       drawSilkTransition(-1, p, now);
       if (p >= 1) {
