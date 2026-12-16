@@ -40,7 +40,7 @@ html.dark body:not(.in-app) main {
   background-color: transparent !important;
 }
 
-/* Fixed stationary backdrop layer (60fps smooth on iOS Safari, Android WebView & Desktop) */
+/* Fixed stationary backdrop layer (clean serene sage without faint tiled motifs) */
 html:not(.dark) body:not(.in-app)::before,
 html.light-theme body:not(.in-app)::before,
 html.light-mode body:not(.in-app)::before {
@@ -51,12 +51,11 @@ html.light-mode body:not(.in-app)::before {
   pointer-events: none;
   background-color: #86b89c;
   background-image:
-    radial-gradient(ellipse 100% 62% at 50% 18%, rgba(255, 252, 240, 0.14) 0%, transparent 72%),
-    radial-gradient(ellipse 110% 72% at 50% 100%, rgba(24, 54, 38, 0.12) 0%, transparent 65%),
-    url('/images/pryaska-sage-pattern.svg?v=3');
-  background-repeat: no-repeat, no-repeat, repeat;
-  background-position: center top, center bottom, center top;
-  background-size: 100% 100%, 100% 100%, 420px 420px;
+    radial-gradient(ellipse 100% 62% at 50% 18%, rgba(255, 252, 240, 0.16) 0%, transparent 72%),
+    radial-gradient(ellipse 110% 72% at 50% 100%, rgba(24, 54, 38, 0.14) 0%, transparent 65%);
+  background-repeat: no-repeat, no-repeat;
+  background-position: center top, center bottom;
+  background-size: 100% 100%, 100% 100%;
   transform: translateZ(0);
   will-change: transform;
 }
@@ -98,8 +97,12 @@ html:not(.dark) main {
   background-image: none !important;
 }
 
-/* Prevent double-layering inside nested landing shells */
-html:not(.dark) #landingPage .landing-grid-pattern {
+/* Keep outer hero & backdrop clean without faint pattern icons/stars in Light or Dark mode */
+#landingPage .landing-grid-pattern,
+html:not(.dark) #landingPage .landing-grid-pattern,
+html.dark #landingPage .landing-grid-pattern,
+body.dark-theme #landingPage .landing-grid-pattern,
+body.dark-mode #landingPage .landing-grid-pattern {
   background-image: none !important;
   opacity: 0 !important;
 }
@@ -164,13 +167,4 @@ html:not(.dark) body:not(.in-app) > footer {
   backdrop-filter: blur(18px) saturate(155%) !important;
   -webkit-backdrop-filter: blur(18px) saturate(155%) !important;
   border-top: 1px solid rgba(255, 250, 240, 0.56) !important;
-}
-
-/* Smooth mobile pattern sizing */
-@media (max-width: 767px) {
-  html:not(.dark) body:not(.in-app)::before,
-  html.light-theme body:not(.in-app)::before,
-  html.light-mode body:not(.in-app)::before {
-    background-size: 100% 100%, 100% 100%, 300px 300px;
-  }
 }
