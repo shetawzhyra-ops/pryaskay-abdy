@@ -28061,6 +28061,481 @@ if (document.readyState === 'loading') {
   initHeroMoonlightOrbit();
 }
 
+// =========================================================================
+// HERO SILK METAMORPHOSIS: PRYASKA POUCH <-> METALLIC CALLIGRAPHY
+// =========================================================================
+function initHeroLogoMorphEngine() {
+  if (window.__heroMorphInit) return;
+  window.__heroMorphInit = true;
+
+  const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const stage = document.getElementById('heroMorphStage');
+  const canvas = document.getElementById('heroMorphCanvas');
+  const logoLayer = document.getElementById('heroMorphLogoLayer');
+  const logoGlyph = logoLayer ? logoLayer.querySelector('.hero-morph-logo-glyph') : null;
+  const titleEl = document.getElementById('heroTitle');
+
+  if (!stage || !canvas || !logoLayer || !titleEl || prefersReduced) {
+    return;
+  }
+
+  const ctx = canvas.getContext('2d', { alpha: true });
+  if (!ctx) return;
+
+  const LOGO_SRC = '/images/pryaska_icon.webp?v=6';
+  const LOGO_HOLD_MS = 1650;
+  const UNFURL_MS = 2300;
+  const TITLE_HOLD_MS = 6400;
+  const GATHER_MS = 2150;
+
+  let isDarkTheme = document.documentElement.classList.contains('dark') ||
+    document.body.classList.contains('dark-theme') ||
+    document.body.classList.contains('dark-mode');
+
+  let logoImage = null;
+  let fontsReady = false;
+  let particles = [];
+  let stageW = 0;
+  let stageH = 0;
+  let stageCX = 0;
+  let stageCY = 0;
+  let rafId = null;
+
+  // Phase machine: 'logoHold' | 'unfurl' | 'titleHold' | 'gather'
+  let phase = 'logoHold';
+  let phaseStart = performance.now();
+  let needsResample = true;
+  let wasReady = false;
+
+  const clamp = (v, min, max) => (v < min ? min : v > max ? max : v);
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const smoothQuint = (t) => t * t * t * (t * (t * 6 - 15) + 10);
+
+  function isSceneReady() {
+    if (document.hidden || document.documentElement.classList.contains('in-app-mode')) return false;
+    const landing = document.getElementById('landingPage');
+    if (landing && getComputedStyle(landing).display === 'none') return false;
+    const splash = document.getElementById('quranIntroSplash');
+    if (splash && getComputedStyle(splash).display !== 'none' && getComputedStyle(splash).opacity !== '0') return false;
+    return stage.offsetWidth > 20 && stage.offsetHeight > 20;
+  }
+
+  function updateThemeFlag() {
+    isDarkTheme = document.documentElement.classList.contains('dark') ||
+      document.body.classList.contains('dark-theme') ||
+      document.body.classList.contains('dark-mode');
+  }
+
+  const themeObserver = new MutationObserver(updateThemeFlag);
+  themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+
+  function getPaletteColor(tone, alpha) {
+    if (isDarkTheme) {
+      if (tone > 0.78) return `rgba(255, 253, 245, ${alpha})`;
+      if (tone > 0.45) return `rgba(251, 191, 36, ${alpha})`;
+      if (tone > 0.2) return `rgba(253, 230, 138, ${alpha})`;
+      return `rgba(254, 243, 199, ${alpha})`;
+    }
+    if (tone > 0.78) return `rgba(207, 144, 45, ${alpha})`;
+    if (tone > 0.48) return `rgba(140, 71, 17, ${alpha})`;
+    if (tone > 0.22) return `rgba(77, 34, 10, ${alpha})`;
+    return `rgba(36, 16, 5, ${alpha})`;
+  }
+
+  function pickBalancedSamples(list, count) {
+    if (list.length <= count) return list.slice();
+    const out = [];
+    const step = list.length / count;
+    for (let i = 0; i < count; i++) {
+      out.push(list[Math.floor(i * step)]);
+    }
+    return out;
+  }
+
+  function sampleLogoPoints(canvasRect, targetCount) {
+    if (!logoImage || !logoImage.complete || !logoImage.naturalWidth) return [];
+    const glyphRect = (logoGlyph || logoLayer).getBoundingClientRect();
+    const gw = Math.max(44, Math.round(glyphRect.width || 68));
+    const gh = Math.max(44, Math.round(glyphRect.height || 68));
+
+    const off = document.createElement('canvas');
+    off.width = gw;
+    off.height = gh;
+    const octx = off.getContext('2d', { willReadFrequently: true });
+    if (!octx) return [];
+
+    const scale = Math.min(gw / logoImage.naturalWidth, gh / logoImage.naturalHeight);
+    const dw = logoImage.naturalWidth * scale;
+    const dh = logoImage.naturalHeight * scale;
+    const dx = (gw - dw) / 2;
+    const dy = (gh - dh) / 2;
+    octx.drawImage(logoImage, dx, dy, dw, dh);
+
+    let data;
+    try {
+      data = octx.getImageData(0, 0, gw, gh).data;
+    } catch (err) {
+      return [];
+    }
+    const offsetX = glyphRect.left - canvasRect.left;
+    const offsetY = glyphRect.top - canvasRect.top;
+
+    let minX = gw, maxX = 0, minY = gh, maxY = 0;
+    const raw = [];
+    for (let y = 0; y < gh; y += 2) {
+      for (let x = 0; x < gw; x += 2) {
+        const a = data[(y * gw + x) * 4 + 3];
+        if (a > 65) {
+          if (x < minX) minX = x;
+          if (x > maxX) maxX = x;
+          if (y < minY) minY = y;
+          if (y > maxY) maxY = y;
+          raw.push({ lx: x, ly: y, x: offsetX + x, y: offsetY + y });
+        }
+      }
+    }
+    if (!raw.length) return [];
+
+    const spanX = Math.max(1, maxX - minX);
+    const spanY = Math.max(1, maxY - minY);
+    raw.forEach((pt) => {
+      const nx = (pt.lx - minX) / spanX;
+      const ny = (pt.ly - minY) / spanY;
+      pt.isInner = nx > 0.22 && nx < 0.78 && ny > 0.35 && ny < 0.92;
+    });
+
+    const sampled = pickBalancedSamples(raw, targetCount);
+    const inner = sampled.filter((p) => p.isInner).sort((a, b) => a.x - b.x || a.y - b.y);
+    const outer = sampled.filter((p) => !p.isInner).sort((a, b) => a.x - b.x || a.y - b.y);
+    // Concatenate inner belly ('Azadi Muabir' = left/center) before outer pouch ('Pryaskay' = right)
+    return inner.concat(outer);
+  }
+
+  function sampleTitlePoints(canvasRect, targetCount) {
+    const text = (titleEl.textContent || '').trim();
+    if (!text) return [];
+
+    const w = Math.max(1, Math.round(canvasRect.width));
+    const h = Math.max(1, Math.round(canvasRect.height));
+    const off = document.createElement('canvas');
+    off.width = w;
+    off.height = h;
+    const octx = off.getContext('2d', { willReadFrequently: true });
+    if (!octx) return [];
+
+    const titleRect = titleEl.getBoundingClientRect();
+    const cs = getComputedStyle(titleEl);
+    const cx = (titleRect.left + titleRect.width / 2) - canvasRect.left;
+    const cy = (titleRect.top + titleRect.height / 2) - canvasRect.top;
+
+    octx.font = `${cs.fontWeight || 700} ${cs.fontSize || '34px'} ${cs.fontFamily || "'Aref Ruqaa', serif"}`;
+    octx.direction = 'rtl';
+    octx.textAlign = 'center';
+    octx.textBaseline = 'middle';
+    octx.fillStyle = '#ffffff';
+    octx.fillText(text, cx, cy);
+
+    let data;
+    try {
+      data = octx.getImageData(0, 0, w, h).data;
+    } catch (err) {
+      return [];
+    }
+    const raw = [];
+    const step = w < 420 ? 2 : 3;
+    for (let y = 0; y < h; y += 2) {
+      for (let x = 0; x < w; x += step) {
+        const a = data[(y * w + x) * 4 + 3];
+        if (a > 75) {
+          raw.push({ x, y });
+        }
+      }
+    }
+    if (!raw.length) return [];
+
+    raw.sort((a, b) => a.x - b.x || a.y - b.y);
+    return pickBalancedSamples(raw, targetCount);
+  }
+
+  function buildMorphPairs() {
+    if (!isSceneReady() || !fontsReady || !logoImage || !logoImage.complete) return false;
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width < 60 || rect.height < 40) return false;
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    stageW = rect.width;
+    stageH = rect.height;
+    canvas.width = Math.round(stageW * dpr);
+    canvas.height = Math.round(stageH * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    stageCX = stageW / 2;
+    stageCY = stageH / 2;
+
+    const desiredCount = stageW < 420 ? 640 : 880;
+    const logoPts = sampleLogoPoints(rect, desiredCount);
+    if (logoPts.length < 40) return false;
+
+    const textPts = sampleTitlePoints(rect, logoPts.length);
+    if (textPts.length < 40) return false;
+
+    const count = Math.min(logoPts.length, textPts.length);
+    const rebuilt = new Array(count);
+    const ribbonEvery = Math.max(18, Math.floor(count / 18));
+
+    for (let i = 0; i < count; i++) {
+      const lp = logoPts[i];
+      const tp = textPts[i];
+      const seed = (i * 2654435761 % 1000) / 1000;
+      const dx = lp.x - stageCX;
+      const dy = lp.y - stageCY;
+      const normDist = Math.min(1, Math.hypot(dx, dy) / Math.max(24, stageH * 0.45));
+
+      // Inner wording 'ئازادی موعەبیر' takes off first from inside the pouch, followed closely by pouch contours
+      const unfurlDelay = lp.isInner
+        ? 0.0 + normDist * 0.14 + seed * 0.08
+        : 0.13 + (1 - normDist) * 0.12 + seed * 0.11;
+
+      const sideNorm = Math.abs(tp.x - stageCX) / Math.max(60, stageW * 0.42);
+      const gatherDelay = (1 - Math.min(1, sideNorm)) * 0.16 + seed * 0.14;
+
+      rebuilt[i] = {
+        x0: lp.x,
+        y0: lp.y,
+        x1: tp.x,
+        y1: tp.y,
+        isInner: lp.isInner,
+        size: stageW < 420 ? 1.15 + seed * 0.95 : 1.25 + seed * 1.15,
+        tone: seed,
+        wavePhase: seed * Math.PI * 2 + (lp.x * 0.03),
+        liftAmp: (14 + seed * 18) * (lp.isInner ? 1.22 : 0.92),
+        swirlSign: (i % 2 === 0 ? 1 : -1),
+        unfurlDelay,
+        gatherDelay,
+        isRibbon: i % ribbonEvery === 0,
+        trail: []
+      };
+    }
+
+    particles = rebuilt;
+    needsResample = false;
+    stage.classList.add('is-morph-ready');
+    return true;
+  }
+
+  function applyCrossfades(logoOp, titleOp) {
+    logoLayer.style.opacity = logoOp.toFixed(3);
+    titleEl.style.opacity = titleOp.toFixed(3);
+    const scaleLogo = 0.96 + 0.04 * logoOp;
+    logoLayer.style.transform = `scale(${scaleLogo.toFixed(3)})`;
+  }
+
+  function drawSilkTransition(dirSign, progress) {
+    ctx.clearRect(0, 0, stageW, stageH);
+
+    // Subtle soft atmospheric wind veil glow along the stage
+    const veilAlpha = Math.sin(progress * Math.PI) * (isDarkTheme ? 0.16 : 0.14);
+    if (veilAlpha > 0.01) {
+      const grad = ctx.createRadialGradient(stageCX, stageCY, 6, stageCX, stageCY, stageW * 0.48);
+      grad.addColorStop(0, isDarkTheme ? `rgba(251, 191, 36, ${veilAlpha})` : `rgba(254, 243, 199, ${veilAlpha * 1.4})`);
+      grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, stageW, stageH);
+    }
+
+    const fadeEnds = Math.sin(clamp(progress, 0, 1) * Math.PI);
+    const particleAlphaBase = 0.45 + 0.55 * Math.min(1, fadeEnds * 1.55);
+
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    for (let i = 0; i < particles.length; i++) {
+      const p = particles[i];
+      const delay = dirSign > 0 ? p.unfurlDelay : p.gatherDelay;
+      const localU = clamp((progress - delay) / Math.max(0.42, 1 - 0.36), 0, 1);
+      const e = smoothQuint(localU);
+
+      const sx = dirSign > 0 ? p.x0 : p.x1;
+      const sy = dirSign > 0 ? p.y0 : p.y1;
+      const tx = dirSign > 0 ? p.x1 : p.x0;
+      const ty = dirSign > 0 ? p.y1 : p.y0;
+
+      const arch = Math.sin(e * Math.PI);
+      const clothWaveX = Math.sin(p.wavePhase + e * Math.PI * 2.4) * (stageW < 420 ? 9 : 13) * arch;
+      const clothWaveY = Math.cos(p.wavePhase * 1.3 + e * Math.PI * 2.0) * p.liftAmp * arch;
+
+      // Unfurl lifts wind-swept cloth gently upward & sideways; Gather swirls back into the pouch knot
+      const breezeOffsetY = dirSign > 0
+        ? (-16 * (p.isInner ? 1.25 : 0.75) * arch) + clothWaveY * 0.55
+        : (10 * arch) + clothWaveY * 0.6;
+      const vortexX = dirSign < 0 ? p.swirlSign * 14 * arch * (1 - e * 0.5) : 0;
+
+      const cx = lerp(sx, tx, e) + clothWaveX + vortexX;
+      const cy = lerp(sy, ty, e) + breezeOffsetY;
+
+      // Flowing silk thread ribbons on evenly spaced leader particles
+      if (p.isRibbon) {
+        p.trail.push({ x: cx, y: cy });
+        if (p.trail.length > 7) p.trail.shift();
+
+        if (p.trail.length >= 3 && arch > 0.06) {
+          ctx.beginPath();
+          ctx.moveTo(p.trail[0].x, p.trail[0].y);
+          for (let k = 1; k < p.trail.length - 1; k++) {
+            const mx = (p.trail[k].x + p.trail[k + 1].x) * 0.5;
+            const my = (p.trail[k].y + p.trail[k + 1].y) * 0.5;
+            ctx.quadraticCurveTo(p.trail[k].x, p.trail[k].y, mx, my);
+          }
+          const last = p.trail[p.trail.length - 1];
+          ctx.lineTo(last.x, last.y);
+          ctx.strokeStyle = getPaletteColor(0.85, (isDarkTheme ? 0.34 : 0.28) * arch);
+          ctx.lineWidth = isDarkTheme ? 1.35 : 1.15;
+          ctx.stroke();
+        }
+      }
+
+      const alpha = particleAlphaBase * (0.65 + 0.35 * p.tone);
+      ctx.fillStyle = getPaletteColor(p.tone, alpha);
+      ctx.beginPath();
+      ctx.arc(cx, cy, p.size * (0.9 + 0.35 * arch), 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  function resetTrails() {
+    for (let i = 0; i < particles.length; i++) {
+      if (particles[i].trail.length) particles[i].trail.length = 0;
+    }
+  }
+
+  function tick(now) {
+    if (!isSceneReady()) {
+      ctx.clearRect(0, 0, stageW, stageH);
+      applyCrossfades(0, 1);
+      phase = 'logoHold';
+      phaseStart = now;
+      wasReady = false;
+      rafId = requestAnimationFrame(tick);
+      return;
+    }
+
+    if (!wasReady) {
+      wasReady = true;
+      needsResample = true;
+    }
+
+    if (needsResample || !particles.length) {
+      if (!buildMorphPairs()) {
+        applyCrossfades(0, 1);
+        rafId = requestAnimationFrame(tick);
+        return;
+      }
+      phase = 'logoHold';
+      phaseStart = now;
+    }
+
+    const elapsed = now - phaseStart;
+
+    if (phase === 'logoHold') {
+      ctx.clearRect(0, 0, stageW, stageH);
+      applyCrossfades(1, 0);
+      if (elapsed >= LOGO_HOLD_MS) {
+        resetTrails();
+        phase = 'unfurl';
+        phaseStart = now;
+      }
+    } else if (phase === 'unfurl') {
+      const p = clamp(elapsed / UNFURL_MS, 0, 1);
+      const logoFade = clamp(1 - p / 0.18, 0, 1);
+      const titleFade = clamp((p - 0.74) / 0.26, 0, 1);
+      applyCrossfades(logoFade, titleFade);
+      drawSilkTransition(1, p);
+      if (p >= 1) {
+        ctx.clearRect(0, 0, stageW, stageH);
+        phase = 'titleHold';
+        phaseStart = now;
+      }
+    } else if (phase === 'titleHold') {
+      ctx.clearRect(0, 0, stageW, stageH);
+      applyCrossfades(0, 1);
+      if (elapsed >= TITLE_HOLD_MS) {
+        resetTrails();
+        phase = 'gather';
+        phaseStart = now;
+      }
+    } else if (phase === 'gather') {
+      const p = clamp(elapsed / GATHER_MS, 0, 1);
+      const titleFade = clamp(1 - p / 0.20, 0, 1);
+      const logoFade = clamp((p - 0.78) / 0.22, 0, 1);
+      applyCrossfades(logoFade, titleFade);
+      drawSilkTransition(-1, p);
+      if (p >= 1) {
+        ctx.clearRect(0, 0, stageW, stageH);
+        phase = 'logoHold';
+        phaseStart = now;
+      }
+    }
+
+    rafId = requestAnimationFrame(tick);
+  }
+
+  window.triggerHeroMorphImpulse = function triggerHeroMorphImpulse() {
+    if (!particles.length) return;
+    resetTrails();
+    const now = performance.now();
+    if (phase === 'logoHold') {
+      phase = 'unfurl';
+      phaseStart = now;
+    } else if (phase === 'titleHold') {
+      phase = 'gather';
+      phaseStart = now;
+    }
+  };
+
+  window.refreshHeroMorphTitle = function refreshHeroMorphTitle() {
+    needsResample = true;
+    resetTrails();
+  };
+
+  let resizeTimer = null;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      needsResample = true;
+    }, 180);
+  });
+
+  // Load pouch icon & calligraphy font asynchronously without blocking render
+  const img = new Image();
+  img.onload = () => {
+    logoImage = img;
+    needsResample = true;
+  };
+  img.src = LOGO_SRC;
+
+  const markFonts = () => {
+    fontsReady = true;
+    needsResample = true;
+  };
+  if (document.fonts && document.fonts.ready) {
+    const loads = [document.fonts.ready];
+    if (typeof document.fonts.load === 'function') {
+      loads.push(document.fonts.load('700 36px "Aref Ruqaa"').catch(() => {}));
+    }
+    Promise.all(loads).then(markFonts).catch(markFonts);
+  } else {
+    fontsReady = true;
+  }
+
+  rafId = requestAnimationFrame(tick);
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initHeroLogoMorphEngine);
+} else {
+  initHeroLogoMorphEngine();
+}
+
 function selectLandingDialect(dialect) {
   currentLandingDialect = dialect;
   localStorage.setItem('ferga_dialect', dialect);
@@ -28071,7 +28546,12 @@ function selectLandingDialect(dialect) {
   if (label) label.textContent = `شێوەزار: ${d.name}`;
 
   const heroTitle = document.getElementById('heroTitle');
-  if (heroTitle) heroTitle.textContent = d.heroTitle;
+  if (heroTitle) {
+    heroTitle.textContent = d.heroTitle;
+    if (typeof window.refreshHeroMorphTitle === 'function') {
+      window.refreshHeroMorphTitle();
+    }
+  }
 
   const heroSubtitle = document.getElementById('heroSubtitle');
   if (heroSubtitle && d.heroSubtitle) {

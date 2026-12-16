@@ -236,8 +236,8 @@ html body #landingPage main {
   box-shadow: none !important;
   position: relative;
   padding-top: 0 !important;
-  padding-bottom: 0.15rem !important;
-  margin-top: -0.15rem !important;
+  padding-bottom: 0.05rem !important;
+  margin-top: -0.35rem !important;
 }
 
 #landingHeader #btnDialectDropdown.landing-nav-icon-btn {
@@ -261,99 +261,72 @@ html body #landingPage #landingQuranHero .quran-hero-calligraphy-wrap {
   display: flex !important;
   flex-direction: column !important;
   align-items: center !important;
-  width: fit-content !important;
+  width: 100% !important;
   max-width: 100% !important;
   margin-inline: auto !important;
-  padding: 0.25rem 1.35rem 0.45rem !important;
-  border-radius: 3rem !important;
+  padding: 0.1rem 0.65rem 0.3rem !important;
+  border-radius: 2.5rem !important;
 }
 
 html:not(.dark) #landingPage #landingQuranHero .quran-hero-calligraphy-wrap {
-  background: radial-gradient(ellipse 76% 80% at 50% 48%, rgba(255, 250, 236, 0.22) 0%, rgba(134, 184, 156, 0.26) 46%, transparent 78%) !important;
+  background: radial-gradient(ellipse 72% 76% at 50% 48%, rgba(255, 250, 236, 0.22) 0%, rgba(134, 184, 156, 0.24) 48%, transparent 78%) !important;
 }
 
-/* Floating Royal Crest Medallion (Logo + Calligraphy Unity) */
-#landingPage #landingQuranHero #heroCrestMedallion.hero-crest-medallion {
+/* Unified Kinetic Morph Stage: Pouch <-> Silk Calligraphy (Zero stacked gap) */
+#landingPage #landingQuranHero #heroMorphStage.hero-morph-stage {
   position: relative;
-  width: clamp(54px, 12vw, 66px);
-  height: clamp(54px, 12vw, 66px);
-  border-radius: 9999px;
-  border: none;
-  padding: 0;
-  background: transparent;
+  display: grid;
+  place-items: center;
+  width: min(96vw, 44rem);
+  min-height: clamp(62px, 12vw, 82px);
+  margin: 0 auto;
   cursor: pointer;
-  display: grid;
-  place-items: center;
-  animation:
-    heroCrestReveal 0.85s cubic-bezier(0.22, 1, 0.36, 1) both,
-    heroCrestFloat 5.4s ease-in-out 0.9s infinite;
+  touch-action: manipulation;
+  overflow: visible;
 }
 
-#landingPage #landingQuranHero #heroCrestMedallion .hero-crest-aura {
+#landingPage #landingQuranHero #heroMorphStage:focus-visible {
+  outline: 2px solid rgba(180, 83, 9, 0.52);
+  outline-offset: 4px;
+  border-radius: 1rem;
+}
+
+#landingPage #landingQuranHero #heroMorphCanvas.hero-morph-canvas {
   position: absolute;
-  inset: -12px;
-  border-radius: 9999px;
-  background: radial-gradient(circle, rgba(254, 243, 199, 0.56) 0%, rgba(180, 83, 9, 0.16) 48%, transparent 72%);
-  filter: blur(6px);
+  inset: -24px -16px;
+  width: calc(100% + 32px);
+  height: calc(100% + 48px);
   pointer-events: none;
-  animation: heroAuraPulse 4.6s ease-in-out infinite;
+  z-index: 3;
 }
 
-#landingPage #landingQuranHero #heroCrestMedallion .hero-crest-orbit {
-  position: absolute;
-  inset: -4px;
-  width: calc(100% + 8px);
-  height: calc(100% + 8px);
-  color: #78350f;
-  pointer-events: none;
-  animation: heroOrbitSpin 34s linear infinite;
-}
-
-#landingPage #landingQuranHero #heroCrestMedallion .hero-crest-core {
-  position: relative;
-  z-index: 1;
-  width: 82%;
-  height: 82%;
-  border-radius: 9999px;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  background: radial-gradient(circle at 32% 28%, rgba(255, 252, 244, 0.78) 0%, rgba(246, 236, 214, 0.48) 65%, rgba(217, 179, 122, 0.28) 100%);
-  border: 1px solid rgba(120, 53, 15, 0.32);
-  box-shadow:
-    0 8px 20px -8px rgba(45, 24, 9, 0.32),
-    inset 0 1px 1px rgba(255, 255, 255, 0.75);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
-}
-
-#landingPage #landingQuranHero #heroCrestMedallion:hover .hero-crest-core {
-  transform: scale(1.06);
-  box-shadow:
-    0 12px 24px -8px rgba(45, 24, 9, 0.4),
-    0 0 14px rgba(254, 243, 199, 0.6),
-    inset 0 1px 1px rgba(255, 255, 255, 0.85);
-}
-
-#landingPage #landingQuranHero #heroCrestMedallion:active .hero-crest-core {
-  transform: scale(0.96);
-}
-
-#landingPage #landingQuranHero #heroCrestMedallion .hero-crest-sweep {
-  position: absolute;
-  inset: -35%;
-  background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, 0.65) 50%, transparent 62%);
-  transform: translateX(-150%);
-  pointer-events: none;
-  animation: heroCrestGlassSweep 7.6s ease-in-out 0.6s infinite;
-}
-
-#landingPage #landingQuranHero #heroCrestMedallion .hero-crest-pouch {
+#landingPage #landingQuranHero #heroMorphLogoLayer.hero-morph-logo-layer {
+  grid-area: 1 / 1;
   position: relative;
   z-index: 2;
-  width: 74%;
-  height: 74%;
+  width: clamp(60px, 13vw, 76px);
+  height: clamp(60px, 13vw, 76px);
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  pointer-events: none;
+  will-change: opacity, transform;
+}
+
+#landingPage #landingQuranHero #heroMorphLogoLayer .hero-morph-logo-glow {
+  position: absolute;
+  inset: -16px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(254, 243, 199, 0.62) 0%, rgba(180, 83, 9, 0.16) 52%, transparent 74%);
+  filter: blur(8px);
+  pointer-events: none;
+}
+
+#landingPage #landingQuranHero #heroMorphLogoLayer .hero-morph-logo-glyph {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
   display: block;
   -webkit-mask-image: url('/images/pryaska_icon.webp?v=6');
   mask-image: url('/images/pryaska_icon.webp?v=6');
@@ -366,39 +339,24 @@ html:not(.dark) #landingPage #landingQuranHero .quran-hero-calligraphy-wrap {
   background-image: linear-gradient(112deg, #241005 0%, #241005 32%, #7d3f0e 44%, #cf902d 50%, #7d3f0e 56%, #241005 68%, #241005 100%);
   background-size: 320% 100%;
   background-position: 100% 50%;
-  animation: heroCalligraphyShimmer 7.6s ease-in-out 0.6s infinite;
-  filter: drop-shadow(0 1px 2px rgba(24, 14, 5, 0.22));
-}
-
-#landingPage #landingQuranHero .hero-crest-stem {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: 1.5px;
-  height: 11px;
-  margin: 2px auto 1px;
-  background: linear-gradient(180deg, rgba(146, 64, 14, 0.6) 0%, rgba(180, 83, 9, 0.1) 100%);
-  pointer-events: none;
-}
-
-#landingPage #landingQuranHero .hero-crest-stem-gem {
-  width: 4px;
-  height: 4px;
-  border-radius: 9999px;
-  background: #b45309;
-  box-shadow: 0 0 6px rgba(245, 158, 11, 0.65);
-  margin-top: -1px;
+  animation: heroCalligraphyShimmer 7.2s ease-in-out infinite;
+  filter:
+    drop-shadow(0 3px 6px rgba(20, 42, 30, 0.24))
+    drop-shadow(0 0 12px rgba(255, 248, 228, 0.42));
 }
 
 html body #landingPage #landingQuranHero #heroTitle.quran-hero-main-title {
+  grid-area: 1 / 1;
+  position: relative;
+  z-index: 2;
   font-family: 'Aref Ruqaa', 'Amiri Quran', 'Amiri', serif !important;
-  font-size: clamp(1.92rem, 4.7vw, 3.35rem) !important;
-  line-height: 1.38 !important;
+  font-size: clamp(1.92rem, 4.7vw, 3.3rem) !important;
+  line-height: 1.24 !important;
   font-weight: 700 !important;
   letter-spacing: 0 !important;
   text-shadow: none !important;
-  padding: 0.04em 0.35rem 0.14em !important;
-  margin: 0 auto 0.04rem !important;
+  padding: 0 0.35rem !important;
+  margin: 0 auto !important;
   background-image: linear-gradient(112deg, #241005 0%, #241005 32%, #7d3f0e 44%, #cf902d 50%, #7d3f0e 56%, #241005 68%, #241005 100%) !important;
   background-size: 320% 100% !important;
   background-position: 100% 50% !important;
@@ -409,9 +367,8 @@ html body #landingPage #landingQuranHero #heroTitle.quran-hero-main-title {
   filter:
     drop-shadow(0 2px 3px rgba(20, 42, 30, 0.22))
     drop-shadow(0 0 12px rgba(255, 248, 228, 0.38)) !important;
-  animation:
-    heroCalligraphyReveal 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both,
-    heroCalligraphyShimmer 7.6s ease-in-out 0.6s infinite !important;
+  will-change: opacity;
+  animation: heroCalligraphyShimmer 7.2s ease-in-out infinite !important;
 }
 
 html body #landingPage #landingQuranHero #heroTitle.quran-hero-main-title::after {
@@ -426,9 +383,8 @@ html body #landingPage #landingQuranHero #heroTitle.quran-hero-main-title::after
   justify-content: center;
   gap: 0.55rem;
   width: min(70vw, 13.5rem);
-  margin: 0.12rem auto 0.24rem;
+  margin: 0.06rem auto 0.16rem;
   pointer-events: none;
-  animation: heroCalligraphyReveal 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.16s both;
 }
 
 #landingPage #landingQuranHero #heroCrestDivider .hero-crest-line {
@@ -458,80 +414,14 @@ html body #landingPage #landingQuranHero #heroSubtitle.quran-hero-subtitle {
   font-size: clamp(0.84rem, 1.45vw, 1.04rem) !important;
   color: #2b1608 !important;
   -webkit-text-fill-color: #2b1608 !important;
-  line-height: 1.68 !important;
+  line-height: 1.62 !important;
   font-weight: 800 !important;
   max-width: min(92vw, 24.5rem) !important;
-  margin: 0.04rem auto 0 !important;
+  margin: 0 auto !important;
   text-wrap: balance !important;
   text-shadow:
     0 1px 8px rgba(255, 250, 236, 0.42),
     0 1px 2px rgba(20, 42, 30, 0.14) !important;
-  animation: heroCalligraphyReveal 1s cubic-bezier(0.22, 1, 0.36, 1) 0.24s both !important;
-}
-
-@keyframes heroCrestReveal {
-  0% {
-    opacity: 0;
-    transform: translateY(-6px) scale(0.9);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-@keyframes heroCrestFloat {
-  0%, 100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-4px);
-  }
-}
-
-@keyframes heroOrbitSpin {
-  0% {
-    transform: rotate(0deg);
-  }
-  100% {
-    transform: rotate(360deg);
-  }
-}
-
-@keyframes heroAuraPulse {
-  0%, 100% {
-    opacity: 0.72;
-    transform: scale(0.96);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.06);
-  }
-}
-
-@keyframes heroCrestGlassSweep {
-  0% {
-    transform: translateX(-150%);
-  }
-  48% {
-    transform: translateX(150%);
-  }
-  100% {
-    transform: translateX(150%);
-  }
-}
-
-@keyframes heroCalligraphyReveal {
-  0% {
-    opacity: 0;
-    transform: translateY(6px) scale(0.975);
-    filter: blur(2px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-    filter: blur(0);
-  }
 }
 
 @keyframes heroCalligraphyShimmer {
@@ -1374,49 +1264,19 @@ body.dark-mode #dialectDropdownMenu .dialect-option:hover {
 }
 
 /* HERO TITLE & SUBTITLE DARK */
-html.dark #landingPage #landingQuranHero #heroCrestMedallion .hero-crest-aura,
-body.dark-theme #landingPage #landingQuranHero #heroCrestMedallion .hero-crest-aura,
-body.dark-mode #landingPage #landingQuranHero #heroCrestMedallion .hero-crest-aura {
-  background: radial-gradient(circle, rgba(251, 191, 36, 0.34) 0%, rgba(16, 185, 129, 0.16) 52%, transparent 74%);
+html.dark #landingPage #landingQuranHero #heroMorphLogoLayer .hero-morph-logo-glow,
+body.dark-theme #landingPage #landingQuranHero #heroMorphLogoLayer .hero-morph-logo-glow,
+body.dark-mode #landingPage #landingQuranHero #heroMorphLogoLayer .hero-morph-logo-glow {
+  background: radial-gradient(circle, rgba(251, 191, 36, 0.36) 0%, rgba(16, 185, 129, 0.18) 54%, transparent 76%);
 }
 
-html.dark #landingPage #landingQuranHero #heroCrestMedallion .hero-crest-orbit,
-body.dark-theme #landingPage #landingQuranHero #heroCrestMedallion .hero-crest-orbit,
-body.dark-mode #landingPage #landingQuranHero #heroCrestMedallion .hero-crest-orbit {
-  color: #fbbf24;
-}
-
-html.dark #landingPage #landingQuranHero #heroCrestMedallion .hero-crest-core,
-body.dark-theme #landingPage #landingQuranHero #heroCrestMedallion .hero-crest-core,
-body.dark-mode #landingPage #landingQuranHero #heroCrestMedallion .hero-crest-core {
-  background: radial-gradient(circle at 32% 28%, rgba(28, 52, 39, 0.92) 0%, rgba(12, 24, 18, 0.94) 100%);
-  border-color: rgba(251, 191, 36, 0.42);
-  box-shadow:
-    0 10px 24px -8px rgba(0, 0, 0, 0.78),
-    0 0 18px rgba(251, 191, 36, 0.18),
-    inset 0 1px 1px rgba(254, 243, 199, 0.22);
-}
-
-html.dark #landingPage #landingQuranHero #heroCrestMedallion .hero-crest-pouch,
-body.dark-theme #landingPage #landingQuranHero #heroCrestMedallion .hero-crest-pouch,
-body.dark-mode #landingPage #landingQuranHero #heroCrestMedallion .hero-crest-pouch {
+html.dark #landingPage #landingQuranHero #heroMorphLogoLayer .hero-morph-logo-glyph,
+body.dark-theme #landingPage #landingQuranHero #heroMorphLogoLayer .hero-morph-logo-glyph,
+body.dark-mode #landingPage #landingQuranHero #heroMorphLogoLayer .hero-morph-logo-glyph {
   background-image: linear-gradient(112deg, #fef3c7 0%, #fef3c7 32%, #f59e0b 43%, #ffffff 50%, #f59e0b 57%, #fef3c7 68%, #fef3c7 100%);
   filter:
-    drop-shadow(0 2px 5px rgba(0, 0, 0, 0.72))
-    drop-shadow(0 0 10px rgba(251, 191, 36, 0.4));
-}
-
-html.dark #landingPage #landingQuranHero .hero-crest-stem,
-body.dark-theme #landingPage #landingQuranHero .hero-crest-stem,
-body.dark-mode #landingPage #landingQuranHero .hero-crest-stem {
-  background: linear-gradient(180deg, rgba(251, 191, 36, 0.72) 0%, rgba(251, 191, 36, 0.12) 100%);
-}
-
-html.dark #landingPage #landingQuranHero .hero-crest-stem-gem,
-body.dark-theme #landingPage #landingQuranHero .hero-crest-stem-gem,
-body.dark-mode #landingPage #landingQuranHero .hero-crest-stem-gem {
-  background: #fbbf24;
-  box-shadow: 0 0 8px rgba(251, 191, 36, 0.85);
+    drop-shadow(0 3px 8px rgba(0, 0, 0, 0.82))
+    drop-shadow(0 0 14px rgba(251, 191, 36, 0.45));
 }
 
 html.dark #landingPage #landingQuranHero #heroTitle.quran-hero-main-title,
@@ -2135,19 +1995,17 @@ body.dark-mode #heroMoonCometLayer .comet-star {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  #heroMoonCometLayer {
+  #heroMoonCometLayer,
+  #landingPage #landingQuranHero #heroMorphCanvas.hero-morph-canvas,
+  #landingPage #landingQuranHero #heroMorphLogoLayer.hero-morph-logo-layer {
     display: none !important;
   }
-  #landingPage #landingQuranHero #heroCrestMedallion.hero-crest-medallion,
-  #landingPage #landingQuranHero #heroCrestMedallion .hero-crest-aura,
-  #landingPage #landingQuranHero #heroCrestMedallion .hero-crest-orbit,
-  #landingPage #landingQuranHero #heroCrestMedallion .hero-crest-sweep,
-  #landingPage #landingQuranHero #heroCrestMedallion .hero-crest-pouch,
-  #landingPage #landingQuranHero #heroTitle.quran-hero-main-title,
-  #landingPage #landingQuranHero #heroCrestDivider.hero-crest-divider,
-  #landingPage #landingQuranHero #heroCrestDivider .hero-crest-star,
-  #landingPage #landingQuranHero #heroSubtitle.quran-hero-subtitle {
+  #landingPage #landingQuranHero #heroTitle.quran-hero-main-title {
+    opacity: 1 !important;
     animation: none !important;
     background-position: 50% 50% !important;
+  }
+  #landingPage #landingQuranHero #heroCrestDivider .hero-crest-star {
+    animation: none !important;
   }
 }

@@ -2,7 +2,7 @@
  * Service Worker for پریاسکەی عەبدی (PWA, Offline Fallback & Background Push Notifications)
  */
 
-const CACHE_NAME = 'pryaska-cache-v48';
+const CACHE_NAME = 'pryaska-cache-v49';
 const STATIC_ASSETS = [
   '/',
   '/offline.html',
