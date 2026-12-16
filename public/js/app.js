@@ -28111,9 +28111,9 @@ function initHeroLogoMorphEngine() {
   if (!ctx) return;
 
   const LOGO_SRC = '/images/pryaska_icon.webp?v=6';
-  const LOGO_HOLD_MS = 3800;
+  const LOGO_HOLD_MS = 4000;
   const UNFURL_MS = 3300;
-  const TITLE_HOLD_MS = 7200;
+  const TITLE_HOLD_MS = 4000;
   const GATHER_MS = 3100;
 
   let isDarkTheme = document.documentElement.classList.contains('dark') ||
@@ -28155,6 +28155,9 @@ function initHeroLogoMorphEngine() {
   let phaseStart = performance.now();
   let needsResample = true;
   let wasReady = false;
+  let sampledWithAref = false;
+  let sampledStageW = 0;
+  let sampledTitleW = 0;
 
   const clamp = (v, min, max) => (v < min ? min : v > max ? max : v);
   const lerp = (a, b, t) => a + (b - a) * t;
@@ -28266,9 +28269,116 @@ function initHeroLogoMorphEngine() {
     return inner.concat(outer);
   }
 
+  function isArefFontActive(sampleText) {
+    if (!document.fonts || typeof document.fonts.check !== 'function') return true;
+    try {
+      return document.fonts.check('700 32px "Aref Ruqaa"', sampleText || 'پریاسکەی ئازادی موعەبیر');
+    } catch (e) {
+      return true;
+    }
+  }
+
+  function measureDomTitleLayout(canvasRect, fontPx) {
+    const titleRect = titleEl.getBoundingClientRect();
+    let inlineRect = titleRect;
+    let domSingleLine = true;
+    const words = [];
+
+    try {
+      if (typeof document.createRange === 'function') {
+        const walker = document.createTreeWalker(titleEl, NodeFilter.SHOW_TEXT, null);
+        let firstNode = null;
+        let lastNode = null;
+        let node;
+        const textNodes = [];
+        while ((node = walker.nextNode())) {
+          if (node.nodeValue && node.nodeValue.trim().length > 0) {
+            if (!firstNode) firstNode = node;
+            lastNode = node;
+            textNodes.push(node);
+          }
+        }
+        if (firstNode && lastNode) {
+          const fullRng = document.createRange();
+          fullRng.setStart(firstNode, Math.max(0, firstNode.nodeValue.search(/\S/)));
+          fullRng.setEnd(lastNode, Math.max(0, lastNode.nodeValue.trimEnd().length));
+          const rr = fullRng.getBoundingClientRect();
+          if (rr && rr.width > 10 && rr.height > 10) {
+            inlineRect = rr;
+          }
+
+          for (const tNode of textNodes) {
+            const val = tNode.nodeValue;
+            const wrng = document.createRange();
+            for (const m of val.matchAll(/\S+/g)) {
+              const word = m[0];
+              const idx = m.index || 0;
+              wrng.setStart(tNode, idx);
+              wrng.setEnd(tNode, idx + word.length);
+              const wr = wrng.getBoundingClientRect();
+              if (wr && wr.width > 1 && wr.height > 1) {
+                words.push({ word, rect: wr });
+              }
+            }
+          }
+
+          if (words.length > 1) {
+            const baseMidY = (words[0].rect.top + words[0].rect.bottom) / 2;
+            for (let k = 1; k < words.length; k++) {
+              const midY = (words[k].rect.top + words[k].rect.bottom) / 2;
+              if (Math.abs(midY - baseMidY) > fontPx * 0.48) {
+                domSingleLine = false;
+                break;
+              }
+            }
+          } else if (inlineRect.height > fontPx * 2.2) {
+            domSingleLine = false;
+          }
+        }
+      }
+    } catch (e) {}
+
+    // Measure live DOM alphabetic baseline directly via a zero-size baseline strut
+    let domBaselineY = null;
+    if (domSingleLine) {
+      const strut = document.createElement('span');
+      strut.setAttribute('aria-hidden', 'true');
+      strut.style.cssText = 'display:inline-block;width:0;height:0;overflow:hidden;padding:0;margin:0;border:0;vertical-align:baseline;font-size:1em;line-height:0;pointer-events:none;';
+      try {
+        titleEl.appendChild(strut);
+        const sr = strut.getBoundingClientRect();
+        if (sr && Number.isFinite(sr.bottom)) {
+          const yRel = sr.bottom - canvasRect.top;
+          const topRel = inlineRect.top - canvasRect.top;
+          const botRel = inlineRect.bottom - canvasRect.top;
+          if (yRel > topRel && yRel <= botRel + 4) {
+            domBaselineY = yRel;
+          }
+        }
+      } catch (e) {
+      } finally {
+        if (strut.parentNode === titleEl) titleEl.removeChild(strut);
+      }
+    }
+
+    return { inlineRect, words, domSingleLine, domBaselineY };
+  }
+
   function sampleTitlePoints(canvasRect, targetCount) {
     const text = (titleEl.textContent || '').trim();
     if (!text) return [];
+
+    const cs = getComputedStyle(titleEl);
+    const fontWeight = cs.fontWeight || '700';
+    const baseFontPx = parseFloat(cs.fontSize) || 32;
+    const fontFamily = cs.fontFamily || "'Aref Ruqaa', serif";
+
+    const layout = measureDomTitleLayout(canvasRect, baseFontPx);
+    const { inlineRect, words, domSingleLine, domBaselineY } = layout;
+
+    sampledWithAref = isArefFontActive(text);
+    sampledTitleW = titleEl.offsetWidth || inlineRect.width;
+    sampledStageW = canvasRect.width;
 
     const w = Math.max(1, Math.round(canvasRect.width));
     const h = Math.max(1, Math.round(canvasRect.height));
@@ -28278,91 +28388,90 @@ function initHeroLogoMorphEngine() {
     const off = document.createElement('canvas');
     off.width = sw;
     off.height = sh;
-    const octx = off.getContext('2d', { willReadFrequently: true });
-    if (!octx) return [];
+    off.style.cssText = 'position:fixed;left:-9999px;top:-9999px;visibility:hidden;pointer-events:none;';
 
-    const titleRect = titleEl.getBoundingClientRect();
-    let inlineRect = titleRect;
-    let domSingleLine = true;
+    let data = null;
     try {
-      if (typeof document.createRange === 'function') {
-        const walker = document.createTreeWalker(titleEl, NodeFilter.SHOW_TEXT, null);
-        let firstNode = null;
-        let lastNode = null;
-        let node;
-        while ((node = walker.nextNode())) {
-          if (node.nodeValue && node.nodeValue.trim().length > 0) {
-            if (!firstNode) firstNode = node;
-            lastNode = node;
+      // Temporarily attach offscreen canvas to #heroTitle so font-feature-settings ("kern","liga","calt") match DOM
+      titleEl.appendChild(off);
+      const octx = off.getContext('2d', { willReadFrequently: true });
+      if (!octx) return [];
+
+      octx.setTransform(ss, 0, 0, ss, 0, 0);
+      octx.direction = 'rtl';
+      octx.textAlign = 'center';
+      octx.textBaseline = 'alphabetic';
+      if ('fontKerning' in octx) {
+        try { octx.fontKerning = cs.fontKerning || 'normal'; } catch (e) {}
+      }
+      octx.font = `${fontWeight} ${baseFontPx}px ${fontFamily}`;
+
+      let drawFontPx = baseFontPx;
+      if (domSingleLine && words.length > 0) {
+        const wordRatios = [];
+        for (const item of words) {
+          const rw = octx.measureText(item.word).width;
+          if (rw > 6 && item.rect.width > 6) {
+            wordRatios.push(clamp(item.rect.width / rw, 0.55, 1.45));
           }
         }
-        if (firstNode && lastNode) {
-          const rng = document.createRange();
-          const startOff = firstNode.nodeValue.search(/\S/);
-          const endOff = lastNode.nodeValue.trimEnd().length;
-          rng.setStart(firstNode, Math.max(0, startOff));
-          rng.setEnd(lastNode, Math.max(0, endOff));
-          const rr = rng.getBoundingClientRect();
-          if (rr && rr.width > 10 && rr.height > 10) {
-            inlineRect = rr;
-            const rects = rng.getClientRects ? rng.getClientRects() : null;
-            if (rects && rects.length > 1) domSingleLine = false;
+        if (wordRatios.length) {
+          wordRatios.sort((a, b) => a - b);
+          const medianRatio = wordRatios[Math.floor(wordRatios.length / 2)];
+          if (Math.abs(medianRatio - 1) > 0.025) {
+            drawFontPx = baseFontPx * medianRatio;
+            octx.font = `${fontWeight} ${drawFontPx.toFixed(3)}px ${fontFamily}`;
           }
         }
       }
-    } catch (e) {}
 
-    const cs = getComputedStyle(titleEl);
-    const fontWeight = cs.fontWeight || '700';
-    const baseFontPx = parseFloat(cs.fontSize) || 32;
-    const fontFamily = cs.fontFamily || "'Aref Ruqaa', serif";
-    const cx = (inlineRect.left + inlineRect.width / 2) - canvasRect.left;
-    const inlineMidY = (inlineRect.top + inlineRect.height / 2) - canvasRect.top;
+      const fullMetrics = octx.measureText(text);
+      const asc = Number.isFinite(fullMetrics.fontBoundingBoxAscent) ? fullMetrics.fontBoundingBoxAscent : drawFontPx * 0.92;
+      const desc = Number.isFinite(fullMetrics.fontBoundingBoxDescent) ? fullMetrics.fontBoundingBoxDescent : drawFontPx * 0.36;
+      const inlineMidY = (inlineRect.top + inlineRect.height / 2) - canvasRect.top;
+      const singleBaselineY = domBaselineY !== null ? domBaselineY : (inlineMidY + (asc - desc) / 2);
 
-    octx.setTransform(ss, 0, 0, ss, 0, 0);
-    octx.direction = 'rtl';
-    octx.textAlign = 'center';
-    octx.textBaseline = 'alphabetic';
-    octx.font = `${fontWeight} ${baseFontPx}px ${fontFamily}`;
-
-    // Calibrate Canvas font size 1:1 against live DOM inline text width
-    // so WebView textZoom, system font scaling, or font-swap shifts stay locked to #heroTitle
-    const rawMetrics = octx.measureText(text);
-    let drawFontPx = baseFontPx;
-    let fineScaleX = 1;
-    if (domSingleLine && rawMetrics.width > 20 && inlineRect.width > 20) {
-      const ratio = clamp(inlineRect.width / rawMetrics.width, 0.55, 1.45);
-      if (Math.abs(ratio - 1) > 0.015) {
-        drawFontPx = baseFontPx * ratio;
-        octx.font = `${fontWeight} ${drawFontPx.toFixed(3)}px ${fontFamily}`;
+      octx.fillStyle = '#ffffff';
+      if (words.length > 0) {
+        for (const item of words) {
+          const wm = octx.measureText(item.word);
+          const wordCx = (item.rect.left + item.rect.right) / 2 - canvasRect.left;
+          const wordScaleX = (wm.width > 6 && item.rect.width > 6)
+            ? clamp(item.rect.width / wm.width, 0.78, 1.28)
+            : 1;
+          const wordY = domSingleLine
+            ? singleBaselineY
+            : (((item.rect.top + item.rect.bottom) / 2 - canvasRect.top) + (asc - desc) / 2);
+          octx.save();
+          octx.translate(wordCx, wordY);
+          if (Math.abs(wordScaleX - 1) > 0.002) {
+            octx.scale(wordScaleX, 1);
+          }
+          octx.fillText(item.word, 0, 0);
+          octx.restore();
+        }
+      } else {
+        const cx = (inlineRect.left + inlineRect.width / 2) - canvasRect.left;
+        const fineX = (fullMetrics.width > 20 && inlineRect.width > 20)
+          ? clamp(inlineRect.width / fullMetrics.width, 0.80, 1.25)
+          : 1;
+        octx.save();
+        octx.translate(cx, singleBaselineY);
+        if (Math.abs(fineX - 1) > 0.002) octx.scale(fineX, 1);
+        octx.fillText(text, 0, 0);
+        octx.restore();
       }
+
+      try {
+        data = octx.getImageData(0, 0, sw, sh).data;
+      } catch (err) {
+        return [];
+      }
+    } finally {
+      if (off.parentNode === titleEl) titleEl.removeChild(off);
     }
 
-    const metrics = octx.measureText(text);
-    if (domSingleLine && metrics.width > 20 && inlineRect.width > 20) {
-      fineScaleX = clamp(inlineRect.width / metrics.width, 0.90, 1.12);
-    }
-
-    const asc = Number.isFinite(metrics.fontBoundingBoxAscent) ? metrics.fontBoundingBoxAscent : drawFontPx * 0.92;
-    const desc = Number.isFinite(metrics.fontBoundingBoxDescent) ? metrics.fontBoundingBoxDescent : drawFontPx * 0.36;
-    // Exact CSS inline-box alphabetic baseline so star letters align 1:1 with #heroTitle DOM glyphs
-    const baselineY = inlineMidY + (asc - desc) / 2;
-
-    octx.fillStyle = '#ffffff';
-    octx.save();
-    octx.translate(cx, baselineY);
-    if (Math.abs(fineScaleX - 1) > 0.002) {
-      octx.scale(fineScaleX, 1);
-    }
-    octx.fillText(text, 0, 0);
-    octx.restore();
-
-    let data;
-    try {
-      data = octx.getImageData(0, 0, sw, sh).data;
-    } catch (err) {
-      return [];
-    }
+    if (!data) return [];
     const raw = [];
     for (let y = 0; y < sh; y += 1) {
       for (let x = 0; x < sw; x += 1) {
@@ -28649,6 +28758,15 @@ function initHeroLogoMorphEngine() {
       needsResample = true;
     }
 
+    if (particles.length && (phase === 'logoHold' || phase === 'titleHold')) {
+      const tNow = (titleEl.textContent || '').trim();
+      const arefNow = isArefFontActive(tNow);
+      const titleWNow = titleEl.offsetWidth || 0;
+      if ((arefNow && !sampledWithAref) || Math.abs(titleWNow - sampledTitleW) > 1.5) {
+        needsResample = true;
+      }
+    }
+
     if (!particles.length || (needsResample && (phase === 'logoHold' || phase === 'titleHold'))) {
       const hadParticles = particles.length > 0;
       if (!buildMorphPairs()) {
@@ -28773,6 +28891,9 @@ function initHeroLogoMorphEngine() {
     needsResample = true;
     ensureTitleFontLoaded();
   };
+  document.querySelectorAll('link[href*="fonts.googleapis.com"]').forEach((lnk) => {
+    lnk.addEventListener('load', markFonts);
+  });
   if (document.fonts && document.fonts.ready) {
     const t0 = (titleEl.textContent || 'پریاسکەی ئازادی موعەبیر').trim();
     const loads = [document.fonts.ready];
