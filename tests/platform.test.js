@@ -8,7 +8,7 @@ const { normalizeKurdishArabic } = require('../lib/search');
 const { createBackupManager } = require('../lib/backup');
 const { validateRegistrationPayload, validateThreePartName } = require('../lib/registration');
 const { validateDreamProfilePayload } = require('../lib/dreamProfile');
-const { normalizePhoneNumber, createOTP, verifyOTP, isPhoneVerified, clearOTP } = require('../lib/otp');
+const { normalizePhoneNumber, createOTP, verifyOTP, isPhoneVerified, clearOTP, createEmailOTP, verifyEmailOTP, isEmailVerified, clearEmailOTP } = require('../lib/otp');
 const { addComment, getComments, deleteComment } = require('../lib/comments');
 const { buildApprovalWhatsAppMessage, sendWhatsAppApprovalNotice } = require('../lib/whatsapp');
 const jwt = require('jsonwebtoken');
@@ -151,6 +151,7 @@ test('Registration validator strictly enforces triple Kurdish/Arabic name, non-E
     full_name: 'ئەحمەد محەمەد عەلی',
     gender: 'male',
     phone: '٠٧٥٠١٢٣٤٥٦٧',
+    email: 'ahmad.test@gmail.com',
     languages: '٢ زمان (کوردی، عەرەبی)',
     profession: 'قوتابی',
     residence: 'هەولێر',
@@ -163,6 +164,7 @@ test('Registration validator strictly enforces triple Kurdish/Arabic name, non-E
   const ok = validateRegistrationPayload(baseValid);
   assert.equal(ok.valid, true);
   assert.equal(ok.data.phone, '07501234567');
+  assert.equal(ok.data.email, 'ahmad.test@gmail.com');
   assert.equal(ok.data.age, 25);
 
   // Triple name & no-English enforcement
@@ -172,12 +174,14 @@ test('Registration validator strictly enforces triple Kurdish/Arabic name, non-E
   assert.equal(validateRegistrationPayload({ ...baseValid, full_name: 'ئەحمەد علی ahmad' }).valid, false);
   assert.equal(validateRegistrationPayload({ ...baseValid, username: 'ahmad_test' }).valid, false);
 
-  for (const key of ['phone', 'languages', 'profession', 'residence', 'age', 'certificate']) {
+  for (const key of ['phone', 'email', 'languages', 'profession', 'residence', 'age', 'certificate']) {
     const missing = { ...baseValid, [key]: '' };
     const r = validateRegistrationPayload(missing);
     assert.equal(r.valid, false, `Missing ${key} must fail`);
     assert.equal(r.field, key);
   }
+
+  assert.equal(validateRegistrationPayload({ ...baseValid, email: 'invalid-email' }).valid, false);
 
   assert.equal(validateRegistrationPayload({ ...baseValid, phone: 'abcdef' }).valid, false);
   assert.equal(validateRegistrationPayload({ ...baseValid, phone: '123' }).valid, false);
@@ -188,6 +192,19 @@ test('Registration validator strictly enforces triple Kurdish/Arabic name, non-E
   assert.equal(validateRegistrationPayload({ ...baseValid, age: '3' }).valid, false);
   assert.equal(validateRegistrationPayload({ ...baseValid, age: '150' }).valid, false);
   assert.equal(validateRegistrationPayload({ ...baseValid, certificate: '!' }).valid, false);
+});
+
+test('Email 4-digit OTP generator and verifier work end-to-end', () => {
+  const testEmail = 'TestUser@Gmail.com';
+  clearEmailOTP(testEmail);
+  const created = createEmailOTP(testEmail);
+  assert.ok(/^\d{4}$/.test(created.code));
+  assert.equal(verifyEmailOTP(testEmail, '0000').valid, created.code === '0000');
+  const good = verifyEmailOTP(testEmail, created.code);
+  assert.equal(good.valid, true);
+  assert.equal(isEmailVerified(testEmail), true);
+  clearEmailOTP(testEmail);
+  assert.equal(isEmailVerified(testEmail), false);
 });
 
 test('WhatsApp 4-digit OTP generator, normalizer, and verifier work end-to-end', () => {

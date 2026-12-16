@@ -5,10 +5,11 @@ const { createBackupManager } = require('./lib/backup');
 const { createSearchEngine } = require('./lib/search');
 const { securityHeaders, createCorsOptions, authLimiter, publicWriteLimiter, apiGeneralLimiter } = require('./middleware/security');
 const { createUploadMiddleware } = require('./middleware/uploads');
-const { validateRegistrationPayload } = require('./lib/registration');
+const { validateRegistrationPayload, validateEmail } = require('./lib/registration');
 const { validateDreamProfilePayload, isDreamProfileComplete } = require('./lib/dreamProfile');
-const { createOTP, verifyOTP, isPhoneVerified, clearOTP } = require('./lib/otp');
+const { createOTP, verifyOTP, isPhoneVerified, clearOTP, createEmailOTP, verifyEmailOTP, isEmailVerified, clearEmailOTP } = require('./lib/otp');
 const whatsappGateway = require('./lib/whatsapp');
+const emailGateway = require('./lib/email');
 const { registerPublicPlatformRoutes } = require('./routes/publicContent');
 const { registerPublicCommentsRoutes } = require('./routes/publicComments');
 const { registerPublicViewsRoutes } = require('./routes/publicViews');
@@ -1050,6 +1051,11 @@ function getRoomLiveState(roomId = 1) {
       startedAt: null,
       quranState: { isPlaying: false, reciter: '', surahName: '', audioUrl: '' },
       screenSharingBy: null, // { id, name } or null
+      pinnedQuestion: null,
+      qaEnabled: false,
+      qaQuestions: [],
+      qaLastSubmittedAt: new Map(),
+      scheduledLive: null,
       bannedUserIds: new Set(),
       participants: new Map() // socketId -> participant
     });
@@ -1807,6 +1813,7 @@ app.post('/api/auth/register', (req, res) => {
       full_name,
       gender: safeGender,
       phone,
+      email,
       languages,
       profession,
       residence,
@@ -1815,24 +1822,24 @@ app.post('/api/auth/register', (req, res) => {
       attended_courses
     } = check.data;
 
-    // Require 4-digit WhatsApp OTP verification for the entered phone number
+    // Require 4-digit Gmail OTP verification
     const suppliedOtp = req.body && req.body.otp_code ? String(req.body.otp_code).trim() : '';
-    let phoneVerified = isPhoneVerified(phone);
-    if (!phoneVerified) {
+    let otpVerified = isEmailVerified(email) || isPhoneVerified(phone);
+    if (!otpVerified) {
       if (!suppliedOtp) {
         return res.status(400).json({
-          error: 'تکایە سەرەتا کۆدی ٤ ژمارەیی واتساپ بنێرە و دڵنیای بکەرەوە.',
+          error: 'تکایە سەرەتا کۆدی ٤ ژمارەیی جیمەیڵ بنێرە و دڵنیای بکەرەوە.',
           field: 'otp_code'
         });
       }
-      const otpCheck = verifyOTP(phone, suppliedOtp);
+      const otpCheck = verifyEmailOTP(email, suppliedOtp);
       if (!otpCheck.valid) {
         return res.status(400).json({
           error: otpCheck.error,
           field: 'otp_code'
         });
       }
-      phoneVerified = true;
+      otpVerified = true;
     }
 
     const existing = users.findExactByUsernameForRegistration(trimmedUsername);
@@ -1847,6 +1854,7 @@ app.post('/api/auth/register', (req, res) => {
     const passwordHash = bcrypt.hashSync(password, 10);
     const newId = users.create(trimmedUsername, passwordHash, full_name, safeGender, 'student', 'pending', {
       phone,
+      email,
       languages,
       profession,
       residence,
@@ -1854,6 +1862,7 @@ app.post('/api/auth/register', (req, res) => {
       certificate,
       attended_courses
     });
+    clearEmailOTP(email);
     clearOTP(phone);
 
     io.emit('new_pending_user', {
@@ -1862,6 +1871,7 @@ app.post('/api/auth/register', (req, res) => {
       full_name,
       gender: safeGender,
       phone,
+      email,
       languages,
       profession,
       residence,
@@ -1881,26 +1891,9 @@ app.post('/api/auth/register', (req, res) => {
   }
 });
 
-// 1b. Registration WhatsApp 4-Digit OTP: Send Code
+// 1b. Registration Gmail 4-Digit OTP: Send Code
 app.post('/api/auth/register/send-otp', publicWriteLimiter, async (req, res) => {
   try {
-    const rawPhone = req.body && req.body.phone ? String(req.body.phone).trim() : '';
-    const check = validateRegistrationPayload({
-      full_name: 'بەکارهێنەری کاتی تاقیکردنەوە',
-      gender: 'male',
-      phone: rawPhone,
-      languages: 'کوردی',
-      profession: 'قوتابی',
-      residence: 'هەولێر',
-      age: 25,
-      certificate: 'بەکالۆریۆس',
-      username: 'بەکارهێنەری_کاتی',
-      password: 'temp_password_123'
-    });
-    if (!check.valid && check.field === 'phone') {
-      return res.status(400).json({ error: check.error, field: 'phone' });
-    }
-
     const candidateUsername = req.body && req.body.username ? String(req.body.username).trim() : '';
     if (candidateUsername) {
       const existingCandidate = users.findExactByUsernameForRegistration(candidateUsername);
@@ -1909,15 +1902,21 @@ app.post('/api/auth/register/send-otp', publicWriteLimiter, async (req, res) => 
       }
     }
 
-    const waStatus = whatsappGateway.getWhatsAppStatus();
-    if (!waStatus.connected) {
+    const rawEmail = req.body && req.body.email ? String(req.body.email).trim() : '';
+    const emailCheck = validateEmail(rawEmail);
+    if (!emailCheck.valid) {
+      return res.status(400).json({ error: emailCheck.error, field: 'email' });
+    }
+
+    const emailStatus = emailGateway.getEmailStatus();
+    if (!emailStatus.configured) {
       return res.status(503).json({
-        error: 'سیستەمی واتساپی سایت هێشتا بە ژمارەی تەلەفونەوە نەبەستراوەتەوە. تکایە بەڕێوەبەری گشتی لە بەشی واتساپ ژمارەیەک ببەستێتەوە.',
+        error: 'سیستەمی ناردنی کۆد بە جیمەیڵ هێشتا ڕێکنەخراوە. تکایە بەڕێوبەر لە بەشی بەڕێوبەرایەتی جیمەیڵی سایت ببەستێتەوە.',
         notConnected: true
       });
     }
 
-    const created = createOTP(rawPhone);
+    const created = createEmailOTP(emailCheck.value);
     if (created.error) {
       return res.status(429).json({
         error: created.error,
@@ -1925,38 +1924,39 @@ app.post('/api/auth/register/send-otp', publicWriteLimiter, async (req, res) => 
       });
     }
 
-    const sendRes = await whatsappGateway.sendWhatsAppOTP(created.normalized, created.code);
+    const sendRes = await emailGateway.sendEmailOTP(created.normalized, created.code);
     if (!sendRes.success) {
-      clearOTP(rawPhone);
-      return res.status(sendRes.notConnected ? 503 : 400).json({
-        error: sendRes.error || 'ناردنی کۆد لە واتساپ سەرکەوتوو نەبوو'
+      clearEmailOTP(emailCheck.value);
+      return res.status(sendRes.notConfigured ? 503 : 400).json({
+        error: sendRes.error || 'ناردنی کۆد بۆ جیمەیڵ سەرکەوتوو نەبوو'
       });
     }
 
     return res.json({
       success: true,
-      message: 'کۆدی ٤ ژمارەیی بۆ واتساپی ژمارەکەت نێردرا. تکایە بینووسە.',
+      message: 'کۆدی ٤ ژمارەیی بۆ جیمەیڵەکەت نێردرا. تکایە لە چوار خانەکەدا بینووسە.',
       expiresInSeconds: created.expiresInSeconds
     });
   } catch (err) {
-    console.error('Send OTP error:', err);
-    return res.status(500).json({ error: 'هەڵەیەک ڕوویدا لە ناردنی کۆدی واتساپ' });
+    console.error('Send Email OTP error:', err);
+    return res.status(500).json({ error: 'هەڵەیەک ڕوویدا لە ناردنی کۆدی جیمەیڵ' });
   }
 });
 
-// 1c. Registration WhatsApp 4-Digit OTP: Verify Code
+// 1c. Registration 4-Digit OTP: Verify Code
 app.post('/api/auth/register/verify-otp', publicWriteLimiter, (req, res) => {
   try {
+    const rawEmail = req.body && req.body.email ? String(req.body.email).trim() : '';
     const rawPhone = req.body && req.body.phone ? String(req.body.phone).trim() : '';
     const code = req.body && req.body.code ? String(req.body.code).trim() : '';
-    const result = verifyOTP(rawPhone, code);
+    const result = rawEmail ? verifyEmailOTP(rawEmail, code) : verifyOTP(rawPhone, code);
     if (!result.valid) {
       return res.status(400).json({ error: result.error, field: 'otp_code' });
     }
     return res.json({
       success: true,
       verified: true,
-      message: 'ژمارەی تەلەفون بە سەرکەوتوویی دڵنیاکرایەوە ✅'
+      message: 'جیمەیڵ بە سەرکەوتوویی دڵنیاکرایەوە ✅'
     });
   } catch (err) {
     console.error('Verify OTP error:', err);
@@ -2110,6 +2110,7 @@ app.get('/api/users/:id/profile', authMiddleware, (req, res) => {
     hasSuperAdminPrivileges(req.user);
   if (!canViewPersonalDetails) {
     delete profile.phone;
+    delete profile.email;
     delete profile.languages;
     delete profile.profession;
     delete profile.residence;
@@ -2175,6 +2176,46 @@ app.get('/api/admin/pending', authMiddleware, requireMemberManager, (req, res) =
   res.json({ pending });
 });
 
+async function notifyStudentAcceptedViaEmail(targetUser) {
+  if (!targetUser || !targetUser.email) return false;
+  if (!emailGateway.getEmailStatus().configured) return false;
+  const name = String(targetUser.full_name || '').trim();
+  const greeting = name ? `سڵاو ${name}،\n\n` : '';
+  const text =
+    `🕌 پریاسکەی عەبدی\n\n` +
+    `${greeting}` +
+    `پیرۆزە! وەرگیرایت و داواکارییەکەت پەسەندکرا لە پلاتفۆرمی پریاسکەی عەبدی.\n` +
+    `ئێستا دەتوانیت بچیتە ناو ئەکاونتەکەت:\n` +
+    `https://pryaska.net`;
+  const html = `
+    <div dir="rtl" style="font-family:Tahoma,Arial,sans-serif;max-width:480px;margin:0 auto;padding:24px;background:#fbf7f0;border:1px solid #d4b895;border-radius:16px;color:#361c0c;">
+      <h2 style="margin:0 0 12px;color:#9c6130;">🕌 پریاسکەی عەبدی</h2>
+      <p style="font-size:15px;line-height:1.8;">${greeting ? `سڵاو <b>${name}</b>،<br><br>` : ''}پیرۆزە! <b style="color:#059669;">وەرگیرایت</b> و داواکارییەکەت پەسەندکرا لە پلاتفۆرمی پریاسکەی عەبدی.</p>
+      <a href="https://pryaska.net" style="display:inline-block;margin-top:14px;padding:10px 22px;background:#9c6130;color:#fff;text-decoration:none;border-radius:10px;font-weight:bold;">چوونە ژوورەوە بۆ پریاسکە</a>
+    </div>
+  `;
+  try {
+    const res = await emailGateway.sendEmailMessage(targetUser.email, 'وەرگیرایت لە پلاتفۆرمی پریاسکەی عەبدی 🕌', text, html);
+    return Boolean(res && res.success);
+  } catch (err) {
+    console.warn('⚠️ Pryaska email acceptance notice error:', err && err.message ? err.message : err);
+    return false;
+  }
+}
+
+function notifyBulkStudentsAcceptedViaEmail(userList = []) {
+  const recipients = (userList || []).filter((u) => u && u.email && String(u.email).includes('@'));
+  if (recipients.length === 0) return;
+  (async () => {
+    for (let i = 0; i < recipients.length; i++) {
+      await notifyStudentAcceptedViaEmail(recipients[i]);
+      if (i + 1 < recipients.length) {
+        await new Promise((r) => setTimeout(r, 800));
+      }
+    }
+  })().catch(() => {});
+}
+
 // 5. Approve user (Super Admin or Green Badge)
 app.post('/api/admin/approve', authMiddleware, requireMemberManager, async (req, res) => {
   const { user_id, role = 'student' } = req.body;
@@ -2193,6 +2234,11 @@ app.post('/api/admin/approve', authMiddleware, requireMemberManager, async (req,
 
   io.emit('user_approved', { user_id, username: user ? user.username : '', role: targetRole });
 
+  let emailSent = false;
+  if (!wasAlreadyApproved && user) {
+    emailSent = await notifyStudentAcceptedViaEmail(user);
+  }
+
   let whatsapp = { success: false, skipped: true };
   if (!wasAlreadyApproved && user) {
     whatsapp = await whatsappGateway.sendWhatsAppApprovalNotice(user).catch((err) => ({
@@ -2201,7 +2247,7 @@ app.post('/api/admin/approve', authMiddleware, requireMemberManager, async (req,
     }));
   }
 
-  res.json({ success: true, message: 'بەکارهێنەر پەسەندکرا', whatsapp });
+  res.json({ success: true, message: 'بەکارهێنەر پەسەندکرا', emailSent, whatsapp });
 });
 
 // 6. Reject user (Super Admin or Green Badge)
@@ -3902,8 +3948,12 @@ async function executeAdvisorAction(actionName, args, reqUser, ioInstance) {
         }
         let waNote = '';
         if (!wasAlreadyApproved) {
-          const waRes = await whatsappGateway.sendWhatsAppApprovalNotice(target).catch(() => ({ success: false }));
-          waNote = waRes && waRes.success ? ' و نامەی وەرگیرانیش لە واتساپەوە بۆی نێردرا 📲' : '';
+          const emailOk = await notifyStudentAcceptedViaEmail(target);
+          if (emailOk) waNote = ' و نامەی وەرگیرانیش بۆ جیمەیڵەکەی نێردرا 📧';
+          else if (whatsappGateway.getWhatsAppStatus().connected) {
+            const waRes = await whatsappGateway.sendWhatsAppApprovalNotice(target).catch(() => ({ success: false }));
+            if (waRes && waRes.success) waNote = ' و نامەی وەرگیرانیش لە واتساپەوە بۆی نێردرا 📲';
+          }
         }
         return {
           success: true,
@@ -4772,7 +4822,7 @@ async function executeAdvisorAction(actionName, args, reqUser, ioInstance) {
       }
 
       case 'approve_all_pending_members': {
-        const pendings = db.prepare("SELECT id, full_name, username, phone FROM users WHERE status = 'pending'").all() || [];
+        const pendings = db.prepare("SELECT id, full_name, username, phone, email FROM users WHERE status = 'pending'").all() || [];
         if (pendings.length === 0) {
           return { success: true, count: 0, message: 'کاک هێمن گیان، لە ئێستادا هیچ ئەندامێکی چاوەڕوانکراو (Pending) نییە لە سیستەمدا.' };
         }
@@ -4783,10 +4833,13 @@ async function executeAdvisorAction(actionName, args, reqUser, ioInstance) {
             ioInstance.emit('user_updated', { id: p.id, status: 'approved' });
           }
         }
+        notifyBulkStudentsAcceptedViaEmail(pendings);
         let waSentCount = 0;
-        for (const p of pendings) {
-          const waRes = await whatsappGateway.sendWhatsAppApprovalNotice(p).catch(() => ({ success: false }));
-          if (waRes && waRes.success) waSentCount += 1;
+        if (whatsappGateway.getWhatsAppStatus().connected) {
+          for (const p of pendings) {
+            const waRes = await whatsappGateway.sendWhatsAppApprovalNotice(p).catch(() => ({ success: false }));
+            if (waRes && waRes.success) waSentCount += 1;
+          }
         }
         const names = pendings.slice(0, 7).map(p => `«${p.full_name}»`).join('، ');
         const extra = pendings.length > 7 ? ` و (${pendings.length - 7}) کەسی تر` : '';
@@ -5891,6 +5944,26 @@ app.post('/api/admin/special-badge', authMiddleware, requireMasterSuperAdmin, (r
     success: false,
     error: 'سیستەمی باجدان لە ئێستادا سڕاوەتەوە و ڕاگیراوە تا بە فۆرمێکی نوێ دادەنرێتەوە.'
   });
+});
+
+// --- DEDICATED GMAIL OTP GATEWAY (MASTER SUPER ADMIN ONLY) ---
+app.get('/api/admin/email/status', authMiddleware, requireMasterSuperAdmin, (req, res) => {
+  try {
+    return res.json(emailGateway.getEmailStatus());
+  } catch (err) {
+    return res.status(500).json({ error: 'هەڵە لە وەرگرتنی دۆخی جیمەیڵ' });
+  }
+});
+
+app.post('/api/admin/email/config', authMiddleware, requireMasterSuperAdmin, async (req, res) => {
+  try {
+    const user = req.body && req.body.user ? String(req.body.user).trim() : '';
+    const pass = req.body && req.body.pass ? String(req.body.pass).trim() : '';
+    const status = await emailGateway.saveEmailConfig({ user, pass });
+    return res.json({ success: true, ...status });
+  } catch (err) {
+    return res.status(400).json({ error: (err && err.message) ? err.message : 'نەتوانرا جیمەیڵەکە پەیوەست بکرێت — دڵنیابە لە App Password' });
+  }
 });
 
 // --- DEDICATED WHATSAPP OTP GATEWAY (MASTER SUPER ADMIN ONLY) ---
@@ -9964,12 +10037,137 @@ app.get('/api/admin/audio/download-all', authMiddleware, requireSuperAdmin, (req
   }
 });
 
-// --- SOCKET.IO REAL-TIME HANDLING ---
+// --- SOCKET.IO REAL-TIME HANDLING & LIVEKIT SFU ---
+
+function removeParticipantByUserId(targetLive, userId, keepSocketId = null) {
+  if (!targetLive || !targetLive.participants) return;
+  for (const [sId, p] of Array.from(targetLive.participants.entries())) {
+    if (Number(p.userId) === Number(userId) && sId !== keepSocketId) {
+      targetLive.participants.delete(sId);
+    }
+  }
+}
+
+const LIVEKIT_API_KEY = process.env.LIVEKIT_API_KEY || '';
+const LIVEKIT_API_SECRET = process.env.LIVEKIT_API_SECRET || '';
+const LIVEKIT_INTERNAL_URL = process.env.LIVEKIT_INTERNAL_URL || 'http://127.0.0.1:7880';
+
+function getLiveKitRoomName(roomId = 1) {
+  return `pryaska_live_${Number(roomId) || 1}`;
+}
+
+function createLiveKitToken({ userId, fullName, roomName, canPublish = false, canSubscribe = true, roomAdmin = false, ttl = '6h' }) {
+  if (!LIVEKIT_API_KEY || !LIVEKIT_API_SECRET) return null;
+  return jwt.sign({
+    name: String(fullName || userId),
+    metadata: JSON.stringify({ userId: Number(userId) }),
+    video: {
+      roomJoin: true,
+      room: roomName,
+      canPublish: !!canPublish,
+      canSubscribe: !!canSubscribe,
+      canPublishData: true,
+      roomAdmin: !!roomAdmin
+    }
+  }, LIVEKIT_API_SECRET, {
+    algorithm: 'HS256',
+    issuer: LIVEKIT_API_KEY,
+    subject: String(userId),
+    expiresIn: ttl
+  });
+}
+
+async function callLiveKitRoomService(method, body = {}) {
+  if (!LIVEKIT_API_KEY || !LIVEKIT_API_SECRET) return null;
+  try {
+    const adminJwt = jwt.sign({
+      video: { roomAdmin: true, room: body.room || '' }
+    }, LIVEKIT_API_SECRET, {
+      algorithm: 'HS256',
+      issuer: LIVEKIT_API_KEY,
+      subject: 'server_admin',
+      expiresIn: '2m'
+    });
+    const res = await fetch(`${LIVEKIT_INTERNAL_URL}/twirp/livekit.RoomService/${method}`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${adminJwt}`
+      },
+      body: JSON.stringify(body)
+    });
+    if (!res.ok) return null;
+    return await res.json();
+  } catch (e) {
+    return null;
+  }
+}
+
+app.post('/api/live/token', authMiddleware, (req, res) => {
+  try {
+    if (!LIVEKIT_API_KEY || !LIVEKIT_API_SECRET) {
+      return res.status(503).json({ error: 'LiveKit SFU not configured' });
+    }
+    const roomId = Number(req.body && (req.body.roomId || req.body.room_id)) || 1;
+    const targetLive = getRoomLiveState(roomId);
+    if (targetLive.bannedUserIds.has(req.user.id)) {
+      return res.status(403).json({ error: 'تۆ لەم وانەیە دەرکراویت' });
+    }
+    const freshUser = users.findById(req.user.id) || req.user;
+    const isStaff = Boolean(canManageLive(freshUser) || (targetLive.startedBy && Number(targetLive.startedBy.id) === Number(freshUser.id)));
+    const existingP = Array.from(targetLive.participants.values()).find(p => Number(p.userId) === Number(freshUser.id));
+    const canPublish = Boolean(isStaff || (existingP && existingP.hasMicPermission));
+    const roomName = getLiveKitRoomName(roomId);
+    const lkToken = createLiveKitToken({
+      userId: freshUser.id,
+      fullName: freshUser.full_name || freshUser.username,
+      roomName,
+      canPublish,
+      canSubscribe: true,
+      roomAdmin: isStaff
+    });
+    res.json({
+      token: lkToken,
+      wsPath: '/livekit',
+      roomName,
+      roomId,
+      canPublish
+    });
+  } catch (err) {
+    console.error('LiveKit token error:', err);
+    res.status(500).json({ error: 'نەتوانرا کۆدی پەخشی لایڤ دروست بکرێت' });
+  }
+});
 
 function getLiveLessonSnapshot(roomId = 1) {
   const rId = Number(roomId) || 1;
   const state = getRoomLiveState(rId);
-  const participantsList = Array.from(state.participants.values()).map(p => ({
+  const byUserId = new Map();
+  for (const p of state.participants.values()) {
+    const uid = Number(p.userId) || p.socketId;
+    const prev = byUserId.get(uid);
+    if (!prev || (!p.isMuted && prev.isMuted)) {
+      byUserId.set(uid, p);
+    }
+  }
+  const allList = Array.from(byUserId.values());
+  const starterId = state.startedBy ? Number(state.startedBy.id) : 0;
+
+  allList.sort((a, b) => {
+    const aRank = (Number(a.userId) === starterId || a.role === 'super_admin') ? 0
+      : ((!a.isMuted || a.hasMicPermission) ? 1 : (a.handRaised ? 2 : 3));
+    const bRank = (Number(b.userId) === starterId || b.role === 'super_admin') ? 0
+      : ((!b.isMuted || b.hasMicPermission) ? 1 : (b.handRaised ? 2 : 3));
+    if (aRank !== bRank) return aRank - bRank;
+    if (aRank === 2) {
+      return Number(a.handRaisedAt || 0) - Number(b.handRaisedAt || 0);
+    }
+    return 0;
+  });
+
+  // Cap rendered payload to top 60 priority participants so 1000 concurrent users stay compact
+  const MAX_SNAPSHOT_PARTICIPANTS = 60;
+  const participantsList = allList.slice(0, MAX_SNAPSHOT_PARTICIPANTS).map(p => ({
     socketId: p.socketId,
     userId: p.userId,
     username: p.username,
@@ -9977,11 +10175,12 @@ function getLiveLessonSnapshot(roomId = 1) {
     role: p.role,
     gender: p.gender,
     avatar_url: p.avatar_url || null,
-    special_badge: p.special_badge || null,
+    special_badge: null,
     networkQuality: p.networkQuality || 'good',
     pingMs: p.pingMs || null,
     isMuted: p.isMuted,
     handRaised: p.handRaised,
+    handRaisedAt: p.handRaisedAt || 0,
     hasMicPermission: p.hasMicPermission
   }));
 
@@ -9990,26 +10189,71 @@ function getLiveLessonSnapshot(roomId = 1) {
     isActive: state.isActive,
     title: state.title,
     startedBy: state.startedBy,
+    starterId: starterId || null,
     startedAt: state.startedAt,
     quranState: state.quranState,
     screenSharingBy: state.screenSharingBy,
-    participantsCount: participantsList.length,
+    pinnedQuestion: state.pinnedQuestion || null,
+    qaEnabled: !!state.qaEnabled,
+    qaQuestions: Array.isArray(state.qaQuestions) ? state.qaQuestions.slice(-30) : [],
+    scheduledLive: state.scheduledLive || null,
+    totalParticipantsCount: allList.length,
+    participantsCount: allList.length,
     participants: participantsList
   };
+}
+
+const lastLiveStatusSigByRoom = new Map();
+const livePingBroadcastTimers = new Map();
+const liveJoinCoalesceTimers = new Map();
+const liveDisconnectGraceTimers = new Map();
+
+function clearLiveDisconnectGraceTimer(roomId, userId) {
+  if (!userId) return;
+  const key = `${Number(roomId) || 1}:${Number(userId)}`;
+  const t = liveDisconnectGraceTimers.get(key);
+  if (t) {
+    clearTimeout(t);
+    liveDisconnectGraceTimers.delete(key);
+  }
+}
+
+function scheduleThrottledLiveBroadcast(roomId = 1, delayMs = 8000) {
+  const rId = Number(roomId) || 1;
+  if (livePingBroadcastTimers.has(rId)) return;
+  const t = setTimeout(() => {
+    livePingBroadcastTimers.delete(rId);
+    broadcastLiveLessonState(rId);
+  }, delayMs);
+  livePingBroadcastTimers.set(rId, t);
+}
+
+function scheduleCoalescedLiveBroadcast(roomId = 1, delayMs = 350) {
+  const rId = Number(roomId) || 1;
+  if (liveJoinCoalesceTimers.has(rId)) return;
+  const t = setTimeout(() => {
+    liveJoinCoalesceTimers.delete(rId);
+    broadcastLiveLessonState(rId);
+  }, delayMs);
+  liveJoinCoalesceTimers.set(rId, t);
 }
 
 function broadcastLiveLessonState(roomId = 1) {
   const rId = Number(roomId) || 1;
   const snapshot = getLiveLessonSnapshot(rId);
   io.emit('live_lesson_state', snapshot);
-  io.to('classroom_' + rId).emit('live_lesson_state', snapshot);
-  io.to('live_room_' + rId).emit('live_lesson_state', snapshot);
-  io.emit('classroom_live_status_changed', {
-    roomId: rId,
-    isActive: snapshot.isActive,
-    title: snapshot.title,
-    startedBy: snapshot.startedBy ? snapshot.startedBy.name : null
-  });
+  const schedAt = snapshot.scheduledLive ? snapshot.scheduledLive.targetAt : '';
+  const statusSig = `${snapshot.isActive ? 1 : 0}|${snapshot.title || ''}|${snapshot.startedBy ? snapshot.startedBy.name : ''}|${schedAt}`;
+  if (lastLiveStatusSigByRoom.get(rId) !== statusSig) {
+    lastLiveStatusSigByRoom.set(rId, statusSig);
+    io.emit('classroom_live_status_changed', {
+      roomId: rId,
+      isActive: snapshot.isActive,
+      title: snapshot.title,
+      startedBy: snapshot.startedBy ? snapshot.startedBy.name : null,
+      scheduledLive: snapshot.scheduledLive || null
+    });
+  }
 }
 
 io.use((socket, next) => {
@@ -10474,19 +10718,25 @@ io.on('connection', (socket) => {
 
     targetLive.isActive = true;
     targetLive.title = (data && data.title) ? data.title.trim() : 'وانەی ڕاستەوخۆ';
-    targetLive.startedBy = { id: freshUser.id, name: freshUser.full_name, role: freshUser.role, special_badge: freshUser.special_badge };
+    targetLive.startedBy = { id: freshUser.id, name: freshUser.full_name, role: freshUser.role, special_badge: null };
     targetLive.startedAt = Date.now();
     targetLive.bannedUserIds.clear();
     targetLive.quranState = { isPlaying: false, reciter: '', surahName: '', audioUrl: '' };
     targetLive.screenSharingBy = null;
+    targetLive.pinnedQuestion = null;
+    targetLive.qaEnabled = false;
+    targetLive.qaQuestions = [];
+    if (targetLive.qaLastSubmittedAt) targetLive.qaLastSubmittedAt.clear();
+    targetLive.scheduledLive = null;
 
+    removeParticipantByUserId(targetLive, freshUser.id, socket.id);
     targetLive.participants.set(socket.id, {
       socketId: socket.id,
       userId: freshUser.id,
       username: freshUser.username,
       fullName: freshUser.full_name,
       role: freshUser.role,
-      special_badge: freshUser.special_badge,
+      special_badge: null,
       avatar_url: freshUser.avatar_url || null,
       gender: freshUser.gender || 'male',
       isMuted: false,
@@ -10519,8 +10769,8 @@ io.on('connection', (socket) => {
 
     // Web Push Notification: Live Lesson Started
     sendPushNotificationToAll({
-      title: '🔴 وانەی ڕاستەوخۆ دەستیپێکرد!',
-      body: `${freshUser.full_name} وانەیەکی نوێی دەستپێکرد: ${targetLive.title}. ئێستا وەرە بەشداربە! 🎙️`,
+      title: '🔴 لایڤ کراوەیە!',
+      body: `لایڤ کراوەیە: ${targetLive.title}. ئێستا وەرە بەشداربە! 🎙️`,
       tag: 'live-lesson-active-' + roomId,
       data: { url: `/?action=live&room_id=${roomId}` }
     }, freshUser.id);
@@ -10558,7 +10808,13 @@ io.on('connection', (socket) => {
     targetLive.startedAt = null;
     targetLive.quranState = { isPlaying: false, reciter: '', surahName: '', audioUrl: '' };
     targetLive.screenSharingBy = null;
+    targetLive.pinnedQuestion = null;
+    targetLive.qaEnabled = false;
+    targetLive.qaQuestions = [];
+    if (targetLive.qaLastSubmittedAt) targetLive.qaLastSubmittedAt.clear();
+    targetLive.scheduledLive = null;
     targetLive.participants.clear();
+    callLiveKitRoomService('DeleteRoom', { room: getLiveKitRoomName(roomId) });
     io.to('live_room_' + roomId).emit('live_lesson_ended_notice', { roomId });
     io.emit('live_lesson_ended_notice', { roomId });
     broadcastLiveLessonState(roomId);
@@ -10577,23 +10833,28 @@ io.on('connection', (socket) => {
     const freshUser = users.findById(user.id);
     const canSpeakByDefault = freshUser && (canManageLive(freshUser) || (targetLive.startedBy && targetLive.startedBy.id === user.id));
 
+    clearLiveDisconnectGraceTimer(roomId, user.id);
+    const existingByUser = Array.from(targetLive.participants.values()).find(p => Number(p.userId) === Number(user.id));
+    const existingSelf = targetLive.participants.get(socket.id) || existingByUser;
+    removeParticipantByUserId(targetLive, user.id, socket.id);
     targetLive.participants.set(socket.id, {
       socketId: socket.id,
       userId: user.id,
       username: user.username,
       fullName: user.full_name,
       role: user.role,
-      special_badge: freshUser ? freshUser.special_badge : null,
+      special_badge: null,
       avatar_url: freshUser ? freshUser.avatar_url : (user ? user.avatar_url : null),
       gender: user.gender || 'male',
-      isMuted: true,
-      handRaised: false,
-      hasMicPermission: !!canSpeakByDefault
+      isMuted: existingSelf ? existingSelf.isMuted : true,
+      handRaised: existingSelf ? existingSelf.handRaised : false,
+      hasMicPermission: existingSelf ? existingSelf.hasMicPermission : !!canSpeakByDefault
     });
 
     socket.join('live_lesson_room');
     socket.join('live_room_' + roomId);
-    broadcastLiveLessonState(roomId);
+    socket.emit('live_lesson_state', getLiveLessonSnapshot(roomId));
+    scheduleCoalescedLiveBroadcast(roomId, 350);
 
     socket.to('live_room_' + roomId).emit('live_peer_joined', {
       socketId: socket.id,
@@ -10623,6 +10884,9 @@ io.on('connection', (socket) => {
   socket.on('live_leave', (data) => {
     const roomId = socket.liveRoomId || Number(data && (data.room_id || data.roomId)) || socket.activeClassroomId || 1;
     const targetLive = getRoomLiveState(roomId);
+    if (user && user.id) {
+      clearLiveDisconnectGraceTimer(roomId, user.id);
+    }
 
     if (hasSuperAdminPrivileges(user)) {
       socket.to('live_room_' + roomId).emit('live_teacher_left', {
@@ -10643,117 +10907,269 @@ io.on('connection', (socket) => {
       targetLive.screenSharingBy = null;
       io.to('live_room_' + roomId).emit('live_screen_stopped', { roomId });
     }
-    broadcastLiveLessonState(roomId);
+    scheduleCoalescedLiveBroadcast(roomId, 350);
   });
 
   socket.on('live_ping_report', (data) => {
-    const p = liveLessonState.participants.get(socket.id);
+    const rId = socket.liveRoomId || Number(data && (data.room_id || data.roomId)) || socket.activeClassroomId || 1;
+    const targetLive = getRoomLiveState(rId);
+    const p = targetLive.participants.get(socket.id);
     if (p && data && typeof data.pingMs === 'number') {
+      const nextQ = data.pingMs < 180 ? 'good' : (data.pingMs < 380 ? 'fair' : 'poor');
+      const changed = p.networkQuality !== nextQ;
       p.pingMs = data.pingMs;
-      p.networkQuality = data.pingMs < 180 ? 'good' : (data.pingMs < 380 ? 'fair' : 'poor');
-      broadcastLiveLessonState();
+      p.networkQuality = nextQ;
+      if (changed && p.hasMicPermission) {
+        scheduleThrottledLiveBroadcast(rId, 3000);
+      }
     }
   });
 
-  socket.on('live_raise_hand', () => {
-    const p = liveLessonState.participants.get(socket.id);
+  socket.on('live_raise_hand', (data) => {
+    const rId = socket.liveRoomId || Number(data && (data.room_id || data.roomId)) || socket.activeClassroomId || 1;
+    const targetLive = getRoomLiveState(rId);
+    const p = targetLive.participants.get(socket.id);
     if (p) {
       p.handRaised = !p.handRaised;
-      broadcastLiveLessonState();
+      p.handRaisedAt = p.handRaised ? Date.now() : 0;
+      broadcastLiveLessonState(rId);
     }
+  });
+
+  socket.on('live_mute_all', (data) => {
+    const freshUser = users.findById(user.id);
+    const rId = Number(data && (data.room_id || data.roomId)) || socket.liveRoomId || socket.activeClassroomId || 1;
+    const targetLive = getRoomLiveState(rId);
+    const canMod = freshUser && (canManageLive(freshUser) || (targetLive.startedBy && targetLive.startedBy.id === user.id));
+    if (!canMod) return;
+
+    const lkRoom = getLiveKitRoomName(rId);
+    for (const [sId, p] of targetLive.participants.entries()) {
+      if (Number(p.userId) === Number(user.id)) continue;
+      const pUser = users.findById(p.userId);
+      const pIsStaff = pUser && canManageLive(pUser);
+      if (pIsStaff) continue;
+      if (p.hasMicPermission || !p.isMuted) {
+        p.hasMicPermission = false;
+        p.isMuted = true;
+        callLiveKitRoomService('UpdateParticipant', {
+          room: lkRoom,
+          identity: String(p.userId),
+          permission: { can_publish: false, can_subscribe: true, can_publish_data: true }
+        });
+        io.to(sId).emit('live_mic_permission_revoked', { roomId: rId });
+      }
+    }
+    broadcastLiveLessonState(rId);
+  });
+
+  socket.on('live_qa_toggle_enabled', (data) => {
+    const freshUser = users.findById(user.id);
+    const rId = Number(data && (data.room_id || data.roomId)) || socket.liveRoomId || socket.activeClassroomId || 1;
+    const targetLive = getRoomLiveState(rId);
+    if (!freshUser || !canManageLive(freshUser)) return;
+    targetLive.qaEnabled = (data && typeof data.enabled === 'boolean') ? data.enabled : !targetLive.qaEnabled;
+    broadcastLiveLessonState(rId);
+  });
+
+  socket.on('live_qa_submit', (data) => {
+    const rId = socket.liveRoomId || Number(data && (data.room_id || data.roomId)) || socket.activeClassroomId || 1;
+    const targetLive = getRoomLiveState(rId);
+    if (!targetLive.isActive || !targetLive.qaEnabled) return;
+    const text = String((data && data.text) || '').replace(/\s+/g, ' ').trim();
+    if (!text || text.length > 220) return;
+    const now = Date.now();
+    if (!targetLive.qaLastSubmittedAt) targetLive.qaLastSubmittedAt = new Map();
+    const lastAt = targetLive.qaLastSubmittedAt.get(Number(user.id)) || 0;
+    const remainingMs = 600000 - (now - lastAt);
+    if (remainingMs > 0) {
+      const minsLeft = Math.ceil(remainingMs / 60000);
+      socket.emit('error_message', `دەتوانیت تەنها یەک پرسیار بنووسیت؛ تکایە ${minsLeft} خولەکی تر هەوڵ بدەرەوە.`);
+      return;
+    }
+    targetLive.qaLastSubmittedAt.set(Number(user.id), now);
+
+    if (!Array.isArray(targetLive.qaQuestions)) targetLive.qaQuestions = [];
+    const q = {
+      id: `${now}_${user.id}`,
+      userId: user.id,
+      fullName: user.full_name || user.username,
+      text,
+      createdAt: now
+    };
+    targetLive.qaQuestions.push(q);
+    if (targetLive.qaQuestions.length > 40) {
+      targetLive.qaQuestions = targetLive.qaQuestions.slice(-40);
+    }
+    broadcastLiveLessonState(rId);
+  });
+
+  socket.on('live_qa_pin', (data) => {
+    const freshUser = users.findById(user.id);
+    const rId = Number(data && (data.room_id || data.roomId)) || socket.liveRoomId || socket.activeClassroomId || 1;
+    const targetLive = getRoomLiveState(rId);
+    const canMod = freshUser && (canManageLive(freshUser) || (targetLive.startedBy && targetLive.startedBy.id === user.id));
+    if (!canMod) return;
+
+    if (data && data.unpin) {
+      targetLive.pinnedQuestion = null;
+    } else if (data && data.questionId) {
+      const qId = String(data.questionId);
+      if (targetLive.pinnedQuestion && String(targetLive.pinnedQuestion.id) === qId) {
+        targetLive.pinnedQuestion = null;
+      } else {
+        const found = (targetLive.qaQuestions || []).find(q => String(q.id) === qId);
+        if (found) targetLive.pinnedQuestion = found;
+      }
+    }
+    broadcastLiveLessonState(rId);
+  });
+
+  socket.on('live_schedule_countdown', (data) => {
+    const freshUser = users.findById(user.id);
+    const rId = Number(data && (data.room_id || data.roomId)) || socket.liveRoomId || socket.activeClassroomId || 1;
+    const targetLive = getRoomLiveState(rId);
+    if (!freshUser || !canManageLive(freshUser)) return;
+
+    if (data && data.cancel) {
+      targetLive.scheduledLive = null;
+    } else {
+      const mins = Math.max(1, Math.min(1440, parseInt(data && data.minutes, 10) || 15));
+      const targetAt = Date.now() + mins * 60 * 1000;
+      targetLive.scheduledLive = {
+        targetAt,
+        minutes: mins,
+        title: String((data && data.title) || 'وانەی داهاتوو').trim()
+      };
+    }
+    broadcastLiveLessonState(rId);
   });
 
   socket.on('live_grant_mic', (data) => {
     const freshUser = users.findById(user.id);
-    const canMod = freshUser && (canManageLive(freshUser) || (liveLessonState.startedBy && liveLessonState.startedBy.id === user.id));
+    const rId = Number(data && (data.room_id || data.roomId)) || socket.liveRoomId || socket.activeClassroomId || 1;
+    const targetLive = getRoomLiveState(rId);
+    const canMod = freshUser && (canManageLive(freshUser) || (targetLive.startedBy && targetLive.startedBy.id === user.id));
     if (!canMod || !data || !data.targetUserId) return;
-    const targetId = parseInt(data.targetUserId);
+    const targetId = parseInt(data.targetUserId, 10);
 
-    for (const [sId, p] of liveLessonState.participants.entries()) {
+    callLiveKitRoomService('UpdateParticipant', {
+      room: getLiveKitRoomName(rId),
+      identity: String(targetId),
+      permission: { can_publish: true, can_subscribe: true, can_publish_data: true }
+    });
+    for (const [sId, p] of targetLive.participants.entries()) {
       if (p.userId === targetId) {
         p.hasMicPermission = true;
         p.handRaised = false;
-        io.to(sId).emit('live_mic_permission_granted');
+        io.to(sId).emit('live_mic_permission_granted', { roomId: rId });
       }
     }
-    broadcastLiveLessonState();
+    broadcastLiveLessonState(rId);
   });
 
   socket.on('live_revoke_mic', (data) => {
     const freshUser = users.findById(user.id);
-    const canMod = freshUser && (canManageLive(freshUser) || (liveLessonState.startedBy && liveLessonState.startedBy.id === user.id));
+    const rId = Number(data && (data.room_id || data.roomId)) || socket.liveRoomId || socket.activeClassroomId || 1;
+    const targetLive = getRoomLiveState(rId);
+    const canMod = freshUser && (canManageLive(freshUser) || (targetLive.startedBy && targetLive.startedBy.id === user.id));
     if (!canMod || !data || !data.targetUserId) return;
-    const targetId = parseInt(data.targetUserId);
+    const targetId = parseInt(data.targetUserId, 10);
 
-    for (const [sId, p] of liveLessonState.participants.entries()) {
+    callLiveKitRoomService('UpdateParticipant', {
+      room: getLiveKitRoomName(rId),
+      identity: String(targetId),
+      permission: { can_publish: false, can_subscribe: true, can_publish_data: true }
+    });
+    for (const [sId, p] of targetLive.participants.entries()) {
       if (p.userId === targetId) {
         p.hasMicPermission = false;
         p.isMuted = true;
-        io.to(sId).emit('live_mic_permission_revoked');
+        io.to(sId).emit('live_mic_permission_revoked', { roomId: rId });
       }
     }
-    broadcastLiveLessonState();
+    broadcastLiveLessonState(rId);
   });
 
   socket.on('live_kick', (data) => {
     const freshUser = users.findById(user.id);
-    const canMod = freshUser && (canManageLive(freshUser) || (liveLessonState.startedBy && liveLessonState.startedBy.id === user.id));
+    const rId = Number(data && (data.room_id || data.roomId)) || socket.liveRoomId || socket.activeClassroomId || 1;
+    const targetLive = getRoomLiveState(rId);
+    const canMod = freshUser && (canManageLive(freshUser) || (targetLive.startedBy && targetLive.startedBy.id === user.id));
     if (!canMod || !data || !data.targetUserId) return;
-    const targetId = parseInt(data.targetUserId);
+    const targetId = parseInt(data.targetUserId, 10);
 
-    liveLessonState.bannedUserIds.add(targetId);
+    targetLive.bannedUserIds.add(targetId);
+    callLiveKitRoomService('RemoveParticipant', {
+      room: getLiveKitRoomName(rId),
+      identity: String(targetId)
+    });
 
-    for (const [sId, p] of Array.from(liveLessonState.participants.entries())) {
+    for (const [sId, p] of Array.from(targetLive.participants.entries())) {
       if (p.userId === targetId) {
-        liveLessonState.participants.delete(sId);
+        targetLive.participants.delete(sId);
         io.to(sId).emit('live_kicked_notice', 'تۆ لەلایەن بەڕێوەبەرەوە لە وانەکە دەرکرایت');
         const targetSocket = io.sockets.sockets.get(sId);
-        if (targetSocket) targetSocket.leave('live_lesson_room');
+        if (targetSocket) {
+          targetSocket.leave('live_lesson_room');
+          targetSocket.leave('live_room_' + rId);
+        }
       }
     }
-    broadcastLiveLessonState();
+    broadcastLiveLessonState(rId);
   });
 
   socket.on('live_quran_play', (data) => {
     const freshUser = users.findById(user.id);
-    const canMod = freshUser && (canManageLive(freshUser) || (liveLessonState.startedBy && liveLessonState.startedBy.id === user.id));
+    const rId = socket.liveRoomId || Number(data && (data.room_id || data.roomId)) || socket.activeClassroomId || 1;
+    const targetLive = getRoomLiveState(rId);
+    const canMod = freshUser && (canManageLive(freshUser) || (targetLive.startedBy && targetLive.startedBy.id === user.id));
     if (!canMod || !data) return;
-    liveLessonState.quranState = {
+    targetLive.quranState = {
       isPlaying: true,
       reciter: data.reciter || 'قورئانی پیرۆز',
       surahName: data.surahName || '',
       audioUrl: data.audioUrl || ''
     };
-    io.to('live_lesson_room').emit('live_quran_playing', liveLessonState.quranState);
-    broadcastLiveLessonState();
+    io.to('live_room_' + rId).emit('live_quran_playing', targetLive.quranState);
+    broadcastLiveLessonState(rId);
   });
 
-  socket.on('live_quran_stop', () => {
+  socket.on('live_quran_stop', (data) => {
     const freshUser = users.findById(user.id);
-    const canMod = freshUser && (canManageLive(freshUser) || (liveLessonState.startedBy && liveLessonState.startedBy.id === user.id));
+    const rId = socket.liveRoomId || Number(data && (data.room_id || data.roomId)) || socket.activeClassroomId || 1;
+    const targetLive = getRoomLiveState(rId);
+    const canMod = freshUser && (canManageLive(freshUser) || (targetLive.startedBy && targetLive.startedBy.id === user.id));
     if (!canMod) return;
-    liveLessonState.quranState = { isPlaying: false, reciter: '', surahName: '', audioUrl: '' };
-    io.to('live_lesson_room').emit('live_quran_stopped');
-    broadcastLiveLessonState();
+    targetLive.quranState = { isPlaying: false, reciter: '', surahName: '', audioUrl: '' };
+    io.to('live_room_' + rId).emit('live_quran_stopped');
+    broadcastLiveLessonState(rId);
   });
 
-  socket.on('live_screen_start', () => {
+  socket.on('live_screen_start', (data) => {
     const freshUser = users.findById(user.id);
     if (!freshUser || !canManageLive(freshUser)) return;
-    liveLessonState.screenSharingBy = {
+    const rId = socket.liveRoomId || Number(data && (data.room_id || data.roomId)) || socket.activeClassroomId || 1;
+    const targetLive = getRoomLiveState(rId);
+    targetLive.screenSharingBy = {
       id: user.id,
       name: user.full_name,
       fullName: user.full_name,
       socketId: socket.id
     };
-    io.to('live_lesson_room').emit('live_screen_started', liveLessonState.screenSharingBy);
-    broadcastLiveLessonState();
+    io.to('live_room_' + rId).emit('live_screen_started', targetLive.screenSharingBy);
+    broadcastLiveLessonState(rId);
   });
 
-  socket.on('live_screen_stop', () => {
-    liveLessonState.screenSharingBy = null;
-    io.to('live_lesson_room').emit('live_screen_stopped');
-    broadcastLiveLessonState();
+  socket.on('live_screen_stop', (data) => {
+    const freshUser = users.findById(user.id);
+    const rId = socket.liveRoomId || Number(data && (data.room_id || data.roomId)) || socket.activeClassroomId || 1;
+    const targetLive = getRoomLiveState(rId);
+    const isOwner = targetLive.screenSharingBy && Number(targetLive.screenSharingBy.id) === Number(user.id);
+    if (!isOwner && (!freshUser || !canManageLive(freshUser))) return;
+    targetLive.screenSharingBy = null;
+    io.to('live_room_' + rId).emit('live_screen_stopped', { roomId: rId });
+    broadcastLiveLessonState(rId);
   });
 
   socket.on('live_signal', (data) => {
@@ -10780,12 +11196,15 @@ io.on('connection', (socket) => {
     }
   });
 
-  socket.on('live_mic_toggle', (isMuted) => {
-    const p = liveLessonState.participants.get(socket.id);
+  socket.on('live_mic_toggle', (payload) => {
+    const isMuted = (payload && typeof payload === 'object') ? Boolean(payload.isMuted) : Boolean(payload);
+    const rId = socket.liveRoomId || Number(payload && (payload.room_id || payload.roomId)) || socket.activeClassroomId || 1;
+    const targetLive = getRoomLiveState(rId);
+    const p = targetLive.participants.get(socket.id);
     if (p && p.hasMicPermission) {
-      p.isMuted = Boolean(isMuted);
-      socket.to('live_lesson_room').emit('live_peer_mic_state', { socketId: socket.id, userId: user.id, isMuted: p.isMuted });
-      broadcastLiveLessonState();
+      p.isMuted = isMuted;
+      socket.to('live_room_' + rId).emit('live_peer_mic_state', { socketId: socket.id, userId: user.id, isMuted: p.isMuted, roomId: rId });
+      broadcastLiveLessonState(rId);
     }
   });
 
@@ -10819,29 +11238,54 @@ io.on('connection', (socket) => {
 
   socket.on('disconnect', () => {
     onlineUsers.delete(socket.id);
-    io.emit('online_users', getUniqueOnlineList());
+    if (!global._onlineUsersBroadcastTimer) {
+      const onlineDelay = onlineUsers.size > 150 ? 4000 : 1200;
+      global._onlineUsersBroadcastTimer = setTimeout(() => {
+        global._onlineUsersBroadcastTimer = null;
+        io.emit('online_users', getUniqueOnlineList());
+      }, onlineDelay);
+    }
     const activeRId = socket.liveRoomId || 1;
     const targetLive = getRoomLiveState(activeRId);
     if (targetLive.participants.has(socket.id)) {
-      if (hasSuperAdminPrivileges(user)) {
-        io.to('live_room_' + activeRId).emit('live_teacher_left', {
-          name: user.full_name,
-          fullName: user.full_name,
-          role: user.role,
-          roomId: activeRId
-        });
+      const disconnectedSocketId = socket.id;
+      const disconnectedUserId = user ? user.id : null;
+      const participantEntry = targetLive.participants.get(disconnectedSocketId);
+      if (participantEntry) {
+        participantEntry.disconnectedAt = Date.now();
       }
-      io.to('live_room_' + activeRId).emit('live_peer_left', {
-        socketId: socket.id,
-        userId: user ? user.id : null,
-        roomId: activeRId
-      });
-      targetLive.participants.delete(socket.id);
-      if (targetLive.screenSharingBy && targetLive.screenSharingBy.id === (user ? user.id : null)) {
-        targetLive.screenSharingBy = null;
-        io.to('live_room_' + activeRId).emit('live_screen_stopped', { roomId: activeRId });
+      if (disconnectedUserId) {
+        clearLiveDisconnectGraceTimer(activeRId, disconnectedUserId);
+        const graceKey = `${Number(activeRId)}:${Number(disconnectedUserId)}`;
+        const graceTimer = setTimeout(() => {
+          liveDisconnectGraceTimers.delete(graceKey);
+          const currentEntry = targetLive.participants.get(disconnectedSocketId);
+          if (!currentEntry || !currentEntry.disconnectedAt) return;
+          if (user && hasSuperAdminPrivileges(user)) {
+            io.to('live_room_' + activeRId).emit('live_teacher_left', {
+              name: user.full_name,
+              fullName: user.full_name,
+              role: user.role,
+              roomId: activeRId
+            });
+          }
+          io.to('live_room_' + activeRId).emit('live_peer_left', {
+            socketId: disconnectedSocketId,
+            userId: disconnectedUserId,
+            roomId: activeRId
+          });
+          targetLive.participants.delete(disconnectedSocketId);
+          if (targetLive.screenSharingBy && targetLive.screenSharingBy.id === disconnectedUserId) {
+            targetLive.screenSharingBy = null;
+            io.to('live_room_' + activeRId).emit('live_screen_stopped', { roomId: activeRId });
+          }
+          scheduleCoalescedLiveBroadcast(activeRId, 350);
+        }, 180000);
+        liveDisconnectGraceTimers.set(graceKey, graceTimer);
+      } else {
+        targetLive.participants.delete(disconnectedSocketId);
+        scheduleCoalescedLiveBroadcast(activeRId, 350);
       }
-      broadcastLiveLessonState(activeRId);
     }
   });
 });

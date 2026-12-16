@@ -1472,8 +1472,8 @@ body.light-theme #mainMenuDrawerPanel .overflow-y-auto button:not(#drawerCreateG
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="pryaska">
   <link rel="preload" href="/css/tailwind.built.css?v=2.0" as="style">
-  <link rel="preload" href="/css/style.min.css?v=117.0&t=1802000000" as="style">
-  <link rel="preload" href="/js/app.min.js?v=196.0&t=1803300000" as="script">
+  <link rel="preload" href="/css/style.min.css?v=118.0&t=1803400000" as="style">
+  <link rel="preload" href="/js/app.min.js?v=199.0&t=1803600000" as="script">
   <link rel="preload" href="/js/triple-calendar.min.js?v=3.2&t=1801900000" as="script">
   <script src="/js/public-font-scale.min.js?v=3.5&t=1802600000" defer></script>
 <!-- Tailwind CSS -->
@@ -1494,7 +1494,7 @@ body.light-theme #mainMenuDrawerPanel .overflow-y-auto button:not(#drawerCreateG
         .catch(function() { return null; });
     } catch (e) {}
   </script>
-<link rel="stylesheet" href="/css/style.min.css?v=117.0&t=1802000000">
+<link rel="stylesheet" href="/css/style.min.css?v=118.0&t=1803400000">
 <style>
 /* Pre-render instant visibility rules: prevent landing page from flashing on refresh */
 html.in-app-mode #landingPage,
@@ -1754,7 +1754,7 @@ background: rgba(56, 189, 248, 0.85);
 }
 </style>
 <!-- Experimental Modern Heritage Landing Style (Non-color-changing, clean revertable) -->
-  <link id="landingHeritageTestCss" rel="stylesheet" href="/css/landing-heritage-test.min.css?v=30.0&t=1802600000">
+  <link id="landingHeritageTestCss" rel="stylesheet" href="/css/landing-heritage-test.min.css?v=31.0&t=1803400000">
   <!-- Inside Application Modern Heritage / Manuscript Luxe Style -->
   <link id="appHeritageCss" rel="stylesheet" href="/css/app-heritage.min.css?v=41.0&t=1803200000">
   <!-- Botanical & Pouch Ornamental Overlay for Sage Light Mode -->
@@ -2063,7 +2063,7 @@ data-dialect="hawrami"
 <!-- Quran.com-Inspired Frameless Top Hero Stage (No Boxed Card) -->
 <section id="landingQuranHero" class="landing-quran-hero relative z-20 max-w-4xl mx-auto pt-1 pb-0.5 sm:pt-3 sm:pb-2 text-center">
 <!-- Ornate Calligraphic Centerpiece (Directly on canvas, no box) -->
-<div class="quran-hero-calligraphy-wrap select-none space-y-0.5 mb-2.5 sm:mb-3.5">
+<div class="quran-hero-calligraphy-wrap select-none space-y-1 mb-4 sm:mb-5">
 <h2 id="heroTitle" class="quran-hero-main-title">
 پریاسکەی ئازادی موعەبیر
 </h2>
@@ -2072,7 +2072,7 @@ data-dialect="hawrami"
 </p>
 </div>
 <!-- Wide Rounded-Full Search Bar (Quran.com Direct Inline Search Input) -->
-<div id="heroInlineSearchContainer" class="max-w-2xl mx-auto relative">
+<div id="heroInlineSearchContainer" class="max-w-2xl mx-auto relative mb-3.5 sm:mb-4">
 <div 
 onclick="const inp=document.getElementById('heroInlineSearchInput'); if(inp && document.activeElement!==inp) inp.focus();" 
 class="quran-hero-search-bar w-full rounded-full px-3.5 sm:px-6 py-2 sm:py-2.5 flex items-center justify-between gap-2.5 sm:gap-3 cursor-text transition-all duration-200 group"
@@ -2101,49 +2101,49 @@ title="پاککردنەوەی نووسین"
 </div>
 <div id="heroInlineSearchResults" class="quran-hero-search-dropdown hidden"></div>
 </div>
-<!-- Quick Action Pill Buttons Under Search Bar (Symmetric 1+2+2 on Mobile, Single Row of 5 on Desktop) -->
-<div class="quran-hero-pills-row mt-3 sm:mt-4">
+<!-- Quick Action Tiles Under Search Bar (Focal CTA + Heritage Mini-Tiles) -->
+<div class="quran-hero-pills-row mt-3.5 sm:mt-4">
 <button 
 type="button" 
 onclick="openDirectDreamPrompt()" 
-class="quran-hero-pill-primary px-4 py-2 sm:py-2 rounded-full text-xs sm:text-[13px] font-black inline-flex items-center justify-center gap-1.5 cursor-pointer transition-all active:scale-95 whitespace-nowrap"
+class="quran-hero-pill-primary px-4 py-2.5 rounded-2xl text-xs sm:text-[13.5px] font-black inline-flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-95 whitespace-nowrap"
 >
-<i class="fa-solid fa-moon text-xs"></i>
+<i class="fa-solid fa-moon text-sm"></i>
 <span>خەونەکەت بنێرە</span>
 </button>
 <a 
 href="/dreams" 
-class="quran-hero-pill-outline px-3 sm:px-4 py-2 rounded-full text-xs sm:text-[13px] font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-all no-underline active:scale-95 whitespace-nowrap"
+class="quran-hero-pill-outline px-3 sm:px-3.5 py-2 rounded-2xl text-xs sm:text-[13px] font-bold inline-flex items-center justify-center gap-2 cursor-pointer transition-all no-underline active:scale-95 whitespace-nowrap"
 >
-<i class="fa-solid fa-envelope-open-text text-xs"></i>
+<span class="hero-tile-icon"><i class="fa-solid fa-envelope-open-text text-[11px]"></i></span>
 <span>خەونە لێکدراوەکان</span>
 </a>
 <a 
 href="/poems" 
-class="quran-hero-pill-outline px-3 sm:px-4 py-2 rounded-full text-xs sm:text-[13px] font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-all no-underline active:scale-95 whitespace-nowrap"
+class="quran-hero-pill-outline px-3 sm:px-3.5 py-2 rounded-2xl text-xs sm:text-[13px] font-bold inline-flex items-center justify-center gap-2 cursor-pointer transition-all no-underline active:scale-95 whitespace-nowrap"
 >
-<i class="fa-solid fa-feather-pointed text-xs"></i>
+<span class="hero-tile-icon"><i class="fa-solid fa-feather-pointed text-[11px]"></i></span>
 <span>پریاسکەی عەبدی</span>
 </a>
 <a 
 href="/articles" 
-class="quran-hero-pill-outline px-3 sm:px-4 py-2 rounded-full text-xs sm:text-[13px] font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-all no-underline active:scale-95 whitespace-nowrap"
+class="quran-hero-pill-outline px-3 sm:px-3.5 py-2 rounded-2xl text-xs sm:text-[13px] font-bold inline-flex items-center justify-center gap-2 cursor-pointer transition-all no-underline active:scale-95 whitespace-nowrap"
 >
-<i class="fa-solid fa-pen-nib text-xs"></i>
+<span class="hero-tile-icon"><i class="fa-solid fa-pen-nib text-[11px]"></i></span>
 <span>پریاسکەی وتار</span>
 </a>
 <a 
 href="/faq" 
-class="quran-hero-pill-outline px-3 sm:px-4 py-2 rounded-full text-xs sm:text-[13px] font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-all no-underline active:scale-95 whitespace-nowrap"
+class="quran-hero-pill-outline px-3 sm:px-3.5 py-2 rounded-2xl text-xs sm:text-[13px] font-bold inline-flex items-center justify-center gap-2 cursor-pointer transition-all no-underline active:scale-95 whitespace-nowrap"
 >
-<i class="fa-solid fa-circle-question text-xs"></i>
+<span class="hero-tile-icon"><i class="fa-solid fa-circle-question text-[11px]"></i></span>
 <span>وەڵامی پرسیارە باوەکان</span>
 </a>
 <a 
 href="/feedback" 
-class="quran-hero-pill-outline quran-hero-pill-full px-3 sm:px-4 py-2 rounded-full text-xs sm:text-[13px] font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-all no-underline active:scale-95"
+class="quran-hero-pill-outline quran-hero-pill-full px-3 sm:px-4 py-2 rounded-2xl text-xs sm:text-[13px] font-bold inline-flex items-center justify-center gap-2 cursor-pointer transition-all no-underline active:scale-95"
 >
-<i class="fa-solid fa-comments text-xs shrink-0"></i>
+<span class="hero-tile-icon"><i class="fa-solid fa-comments text-[11px] shrink-0"></i></span>
 <span>ڕاو سەرنجی بەشداربوانی خولەکانی زانستی تەعبیر</span>
 </a>
 </div>
@@ -2154,8 +2154,8 @@ class="quran-hero-pill-outline quran-hero-pill-full px-3 sm:px-4 py-2 rounded-fu
 </section>
 <!-- Reserved Space for Posts, Publications & Announcements (بۆشایی بڵاوکراوە و ئاگادارییەکان) -->
 <section id="announcementsSection" class="space-y-1.5 sm:space-y-2">
-<!-- Section Header with Compact Font Scale Pill -->
-<div class="landing-section-header ann-header-row flex flex-wrap items-center justify-between gap-2 pb-1.5 sm:pb-2">
+<!-- Section Header inside Unified Frosted Glass Bar -->
+<div class="landing-section-header ann-header-row flex flex-wrap items-center justify-between gap-2 sm:gap-3">
 <div class="ann-header-title-wrap flex items-center gap-2 sm:gap-3 min-w-0">
 <div class="landing-section-icon-badge landing-badge-sapphire shrink-0">
 <i class="fa-solid fa-bullhorn text-xs"></i>
@@ -2621,6 +2621,14 @@ Change language here • تغيير لغة الموقع من هنا
 </div>
 </div>
 
+<div>
+<label class="block text-xs font-semibold text-slate-300 mb-1">جیمەیڵ (بۆ ناردنی کۆدی دڵنیاکردنەوە) <span class="text-rose-600 font-black">*</span></label>
+<div class="relative">
+<span class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-amber-700/75"><i class="fa-solid fa-envelope text-xs"></i></span>
+<input type="email" id="regEmail" required maxlength="120" dir="ltr" placeholder="name@gmail.com" oninput="onRegEmailInputChanged()" class="w-full pr-9 pl-3 py-2.5 bg-[#fbf7f0] border border-[#9c784e]/35 rounded-xl text-sm text-right focus:outline-none focus:border-amber-600 text-[#361c0c]">
+</div>
+</div>
+
 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
 <div>
 <label class="block text-xs font-semibold text-slate-300 mb-1">پیشە <span class="text-rose-600 font-black">*</span></label>
@@ -2696,11 +2704,11 @@ Change language here • تغيير لغة الموقع من هنا
 <span>ڕازیم بە <a href="/privacy" target="_blank" class="underline font-black text-amber-700 dark:text-amber-300">سیاسەتی تایبەتمەندی</a> و <a href="/terms" target="_blank" class="underline font-black text-amber-700 dark:text-amber-300">مەرجەکانی بەکارهێنان (EULA)</a> و پابەندم بە یاساکانی کۆمەڵگا.</span>
 </label>
 
-<!-- Step 2: 4 Empty WhatsApp OTP Boxes (Shown after filling all fields) -->
+<!-- Step 2: 4 Empty Gmail OTP Boxes (Shown after filling all fields) -->
 <div id="regOtpSection" class="hidden rounded-2xl border-2 border-[#e5b84b]/65 dark:border-amber-500/45 bg-[#fef7e6] dark:bg-slate-900/80 p-4 sm:p-5 space-y-3 text-center shadow-sm">
 <div class="flex items-center justify-center gap-1.5 text-xs font-black text-amber-800 dark:text-amber-300">
-<i class="fa-brands fa-whatsapp text-base text-emerald-600"></i>
-<span>کۆدی ٤ ژمارەیی واتساپ لەم چوار خانەیە بنووسە</span>
+<i class="fa-solid fa-envelope text-base text-rose-500"></i>
+<span>کۆدی ٤ ژمارەیی جیمەیڵ لەم چوار خانەیە بنووسە</span>
 </div>
 <div dir="ltr" class="flex items-center justify-center gap-2.5 sm:gap-3">
 <input type="text" id="regOtpDigit0" inputmode="numeric" maxlength="1" autocomplete="one-time-code" class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-[#fbf7f0] border-2 border-[#9c784e]/55 text-center text-xl sm:text-2xl font-black text-[#361c0c] focus:outline-none focus:border-amber-600 focus:ring-2 focus:ring-amber-500/30 transition" oninput="onRegOtpBoxInput(0, this)" onkeydown="onRegOtpBoxKeydown(0, event)" onpaste="onRegOtpBoxPaste(event)">
@@ -2708,7 +2716,7 @@ Change language here • تغيير لغة الموقع من هنا
 <input type="text" id="regOtpDigit2" inputmode="numeric" maxlength="1" class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-[#fbf7f0] border-2 border-[#9c784e]/55 text-center text-xl sm:text-2xl font-black text-[#361c0c] focus:outline-none focus:border-amber-600 focus:ring-2 focus:ring-amber-500/30 transition" oninput="onRegOtpBoxInput(2, this)" onkeydown="onRegOtpBoxKeydown(2, event)" onpaste="onRegOtpBoxPaste(event)">
 <input type="text" id="regOtpDigit3" inputmode="numeric" maxlength="1" class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-[#fbf7f0] border-2 border-[#9c784e]/55 text-center text-xl sm:text-2xl font-black text-[#361c0c] focus:outline-none focus:border-amber-600 focus:ring-2 focus:ring-amber-500/30 transition" oninput="onRegOtpBoxInput(3, this)" onkeydown="onRegOtpBoxKeydown(3, event)" onpaste="onRegOtpBoxPaste(event)">
 </div>
-<p id="regOtpStatusMsg" class="text-[11px] font-semibold text-[#6b4829] dark:text-slate-300 leading-relaxed px-1">کۆدێکی ٤ ژمارەیی بۆ واتساپەکەت نێردرا؛ تا هەر ٤ خانەکە پڕ نەکەیتەوە داواکارییەکەت نانێردرێت بۆ ئەدمین.</p>
+<p id="regOtpStatusMsg" class="text-[11px] font-semibold text-[#6b4829] dark:text-slate-300 leading-relaxed px-1">کۆدێکی ٤ ژمارەیی بۆ جیمەیڵەکەت نێردرا؛ تا هەر ٤ خانەکە پڕ نەکەیتەوە داواکارییەکەت نانێردرێت بۆ ئەدمین.</p>
 <div class="flex items-center justify-center gap-3 flex-wrap text-xs pt-0.5 px-2">
 <span id="regOtpTimerText" class="font-bold text-amber-700 dark:text-amber-300"></span>
 <button type="button" id="regResendOtpBtn" onclick="resendRegWhatsAppOtp()" class="hidden text-amber-700 dark:text-amber-300 hover:underline font-black cursor-pointer">دووبارە ناردنی کۆد</button>
@@ -3441,6 +3449,61 @@ title="دروستکردنی پریاسکەی نوێ"
 <div id="pinnedQuestionsList" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
 <!-- Dynamic Compact Question Chips/Bars injected by renderPinnedQuestionsBar() -->
 </div>
+</div>
+<!-- ================= LIVE LESSON SCREEN BANNER CARD (چوارگۆشەی شاشەی ڵایڤ لەناو چات) ================= -->
+<div id="chatLiveScreenWrapper" class="hidden shrink-0 px-2.5 sm:px-4 pt-2 pb-1 z-10">
+<div id="chatLiveScreenCard" onclick="openLiveLessonModal()" role="button" tabindex="0" class="w-full max-w-2xl mx-auto rounded-2xl p-2.5 sm:p-3 text-right flex items-center justify-between gap-2.5 shadow-xl transition cursor-pointer group">
+<div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+<div class="chat-live-screen-icon w-10 h-10 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center shrink-0 relative">
+<i class="fa-solid fa-tower-broadcast text-base sm:text-lg"></i>
+</div>
+<div class="min-w-0">
+<div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+<span class="chat-live-pill px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-black inline-flex items-center gap-1 shadow-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
+<span id="chatLiveScreenPillText">ڕاستەوخۆ</span>
+</span>
+<span id="chatLiveScreenPresenter" class="text-[11px] sm:text-xs font-bold truncate">وانەبێژ</span>
+</div>
+<h4 id="chatLiveScreenTitle" class="font-black text-xs sm:text-sm truncate mt-0.5">پەخشی دەنگی و شاشە چالاکە</h4>
+</div>
+</div>
+<div id="chatLiveEnterBtn" class="chat-live-enter-btn shrink-0 px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-black flex items-center gap-1.5 transition group-hover:-translate-x-0.5">
+<span>چوونە ژوورەوە</span>
+<i class="fa-solid fa-arrow-left text-[10px]"></i>
+</div>
+<div id="chatLiveBgControls" class="hidden shrink-0 flex items-center gap-1.5" onclick="event.stopPropagation()">
+<button type="button" onclick="toggleFloatingMute()" class="chat-live-bg-icon-btn w-8 h-8 rounded-xl flex items-center justify-center text-xs transition active:scale-95 cursor-pointer" title="بێدەنگکردن">
+<i id="chatLiveCardMuteIcon" class="fa-solid fa-volume-high text-amber-400"></i>
+</button>
+<button type="button" onclick="expandLiveLessonModal()" class="chat-live-enter-btn px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-black flex items-center gap-1 transition active:scale-95 cursor-pointer">
+<i class="fa-solid fa-expand text-[10px]"></i>
+<span>گەڕانەوە</span>
+</button>
+<button type="button" onclick="leaveLiveLessonRoom()" class="chat-live-bg-leave-btn w-8 h-8 rounded-xl flex items-center justify-center text-xs transition active:scale-95 cursor-pointer" title="دەرچوون لە وانە">
+<i class="fa-solid fa-xmark"></i>
+</button>
+</div>
+</div>
+</div>
+<!-- ================= PRE-LIVE COUNTDOWN CARD ================= -->
+<div id="chatLiveCountdownCard" class="hidden mx-3 mt-2 px-3.5 py-2.5 rounded-2xl border border-amber-500/40 bg-gradient-to-l from-amber-500/15 via-rose-500/10 to-amber-500/15 flex items-center justify-between gap-2 shadow-sm shrink-0">
+  <div class="flex items-center gap-2.5 min-w-0">
+    <div class="w-8 h-8 rounded-xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-amber-400 shrink-0">
+      <i class="fa-solid fa-hourglass-half animate-pulse"></i>
+    </div>
+    <div class="min-w-0">
+      <div class="text-[11px] font-black text-amber-300 truncate" id="chatLiveCountdownTitle">وانەی ڕاستەوخۆ نزیکدەبێتەوە</div>
+      <div class="text-xs font-bold text-white flex items-center gap-1.5">
+        <span>وانە دوای</span>
+        <span id="chatLiveCountdownTimer" class="font-mono font-black text-amber-300 px-1.5 py-0.5 rounded bg-slate-900/70 border border-amber-500/30">00:00</span>
+        <span>دەستپێدەکات</span>
+      </div>
+    </div>
+  </div>
+  <button type="button" id="chatLiveCountdownCancelBtn" onclick="scheduleLiveCountdown(0)" class="hidden shrink-0 px-2 py-1 rounded-lg bg-rose-600/20 hover:bg-rose-600/40 text-rose-300 border border-rose-500/30 text-[10px] font-bold transition cursor-pointer" title="هەڵوەشاندنەوە">
+    <i class="fa-solid fa-xmark"></i>
+  </button>
 </div>
 <!-- ================= CHAT MESSAGES SCROLL AREA ================= -->
 <div id="messagesContainer" class="flex-1 overflow-y-auto px-3 sm:px-6 lg:px-10 py-2.5 space-y-2 relative" onscroll="handleChatScroll()">
@@ -4611,6 +4674,30 @@ class="w-full bg-slate-900 border border-slate-700 rounded-xl pr-9 pl-3 py-2 tex
 واتساپی مۆبایل ← <b>Linked Devices</b> ← <b>Link a Device</b> ← لە خوارەوە <b>Link with phone number instead</b> هەڵبژێرە.
 </p>
 </div>
+</div>
+
+<!-- Gmail SMTP Configuration Card (For OTP & Acceptance Emails) -->
+<div class="rounded-2xl border border-amber-500/35 bg-slate-950/60 p-4 space-y-3 mt-4">
+  <div class="flex items-center justify-between gap-2 flex-wrap">
+    <h5 class="font-black text-xs sm:text-sm text-amber-300 flex items-center gap-1.5">
+      <i class="fa-solid fa-envelope text-rose-400"></i>
+      <span>بەستنەوەی جیمەیڵ بۆ ناردنی کۆدی تۆمارکردن (Gmail SMTP)</span>
+    </h5>
+    <span id="emailAdminStatusPill" class="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-slate-800 text-slate-300 border border-slate-700">دۆخ: نەبەستراوە</span>
+  </div>
+  <p class="text-[11px] text-slate-400 leading-relaxed">
+    ئەکاونتی جیمەیڵ و <b>App Password</b>ی ١٦ پیتی (لە Google Account ← Security ← 2-Step Verification ← App Passwords) بنووسە تا کۆدی ٤ ژمارەیی ڕاستەوخۆ بچێتە جیمەیڵی بەشداربوان.
+  </p>
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+    <input type="email" id="emailAdminUser" dir="ltr" placeholder="yourname@gmail.com" class="px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-xs text-white focus:outline-none focus:border-amber-400">
+    <input type="password" id="emailAdminAppPass" dir="ltr" placeholder="App Password (16 chars)" class="px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-xs text-white focus:outline-none focus:border-amber-400">
+  </div>
+  <div class="flex justify-end">
+    <button type="button" id="emailAdminSaveBtn" onclick="saveAdminEmailConfig()" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-black transition cursor-pointer flex items-center gap-1.5">
+      <i class="fa-solid fa-floppy-disk"></i>
+      <span>پاشەکەوت و تاقیکردنەوەی جیمەیڵ</span>
+    </button>
+  </div>
 </div>
 </div>
 </div>
@@ -6161,19 +6248,19 @@ class="flex-1 min-w-0 w-full px-3 py-2 bg-[#ffffff] border border-[#9c784e]/35 r
 <p id="liveLessonPresenterText" class="text-[11px] text-slate-400">مامۆستا و ستاف</p>
 </div>
 </div>
-<div class="flex items-center gap-2">
+<div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
 <!-- Live Duration Timer -->
-<div id="liveDurationTimer" class="hidden px-2.5 py-1 bg-slate-900 border border-rose-500/30 rounded-xl text-xs font-mono font-bold text-rose-300 flex items-center gap-1.5">
+<div id="liveDurationTimer" class="hidden px-2 sm:px-2.5 py-1 bg-slate-900 border border-rose-500/30 rounded-xl text-[11px] sm:text-xs font-mono font-bold text-rose-300 flex items-center gap-1.5">
 <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span>
 <span id="liveDurationText">00:00:00</span>
 </div>
 <!-- Minimize Button (بچووککردنەوە) -->
-<button onclick="minimizeLiveLessonModal()" class="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-bold border border-slate-700 transition flex items-center gap-1" title="بچووککردنەوە بۆ گوێگرتن لە پاشبنەما لە کاتی چاتدا">
+<button onclick="minimizeLiveLessonModal()" class="px-2 sm:px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-[11px] sm:text-xs font-bold border border-slate-700 transition flex items-center gap-1 cursor-pointer whitespace-nowrap" title="بچووککردنەوە بۆ گوێگرتن لە پاشبنەما لە کاتی چاتدا">
 <i class="fa-solid fa-window-minimize -translate-y-1"></i>
-<span class="hidden sm:inline">بچووککردنەوە</span>
+<span>بچوک کردنەوە</span>
 </button>
 <!-- Leave Button -->
-<button onclick="leaveLiveLessonRoom()" class="px-2.5 py-1.5 bg-rose-600/20 hover:bg-rose-600 text-rose-300 hover:text-white rounded-xl text-xs font-bold border border-rose-500/40 transition flex items-center gap-1" title="دەرچوون لە وانە">
+<button onclick="leaveLiveLessonRoom()" class="px-2 sm:px-2.5 py-1.5 bg-rose-600/20 hover:bg-rose-600 text-rose-300 hover:text-white rounded-xl text-[11px] sm:text-xs font-bold border border-rose-500/40 transition flex items-center gap-1 cursor-pointer whitespace-nowrap" title="دەرچوون لە وانە">
 <i class="fa-solid fa-arrow-right-from-bracket"></i>
 <span>دەرچوون</span>
 </button>
@@ -6182,12 +6269,15 @@ class="flex-1 min-w-0 w-full px-3 py-2 bg-[#ffffff] border border-[#9c784e]/35 r
 <!-- Main Body: Unified Discord-Style Live Stage -->
 <div class="flex-1 min-h-0 flex flex-col overflow-hidden bg-slate-950/95 relative">
 <!-- Screen Share Viewport (Pinned at top when active) -->
-<div id="liveScreenContainer" class="hidden shrink-0 w-full p-2 md:p-3 bg-black/60 flex justify-center border-b border-slate-800">
-<div class="relative w-full max-w-4xl aspect-video max-h-[36vh] md:max-h-[46vh] bg-black rounded-2xl overflow-hidden border border-slate-800 shadow-2xl flex items-center justify-center">
-<video id="liveScreenVideo" autoplay playsinline webkit-playsinline class="w-full h-full object-contain"></video>
-<div class="absolute top-2 right-2 px-2.5 py-1 bg-slate-900/80 backdrop-blur-md rounded-xl text-[11px] font-bold text-slate-200 border border-slate-700/60 flex items-center gap-1.5 z-10 shadow">
-<i class="fa-solid fa-desktop text-amber-400"></i>
+<div id="liveScreenContainer" oncontextmenu="return false;" class="hidden shrink-0 w-full p-2 md:p-3 bg-black/60 flex justify-center border-b border-slate-800 select-none">
+<div oncontextmenu="return false;" class="relative w-full max-w-4xl aspect-[4/3] sm:aspect-video max-h-[44vh] md:max-h-[50vh] bg-black rounded-2xl overflow-hidden border border-slate-800 shadow-2xl flex items-center justify-center select-none">
+<video id="liveScreenVideo" autoplay playsinline webkit-playsinline controlsList="nodownload noplaybackrate" disablePictureInPicture oncontextmenu="return false;" draggable="false" class="w-full h-full object-contain pointer-events-none select-none transition-transform duration-75 origin-center"></video>
+<div class="live-screen-shield absolute inset-0 z-[5] touch-none" oncontextmenu="return false;" aria-hidden="true"></div>
+<span id="liveScreenZoomBadge" class="hidden absolute top-2 left-2 px-2 py-0.5 rounded-lg bg-slate-900/90 text-amber-300 border border-amber-500/40 font-mono text-[10px] font-black z-20 pointer-events-none shadow">1.0x</span>
+<div class="absolute top-2 right-2 px-2.5 py-1 bg-slate-900/85 rounded-xl text-[11px] font-bold text-slate-200 border border-slate-700/60 flex items-center gap-1.5 z-10 shadow pointer-events-none">
+<i class="fa-solid fa-shield-halved text-amber-400"></i>
 <span id="liveScreenSharerName">شاشەی مامۆستا</span>
+<span class="hidden sm:inline text-[9px] px-1.5 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-400/30">بینینی ڕاستەوخۆ</span>
 </div>
 <!-- View Controls for Viewers: Landscape / Rotate + Fullscreen -->
 <div class="absolute bottom-2 left-2 flex items-center gap-1.5 z-10">
@@ -6203,6 +6293,139 @@ class="flex-1 min-w-0 w-full px-3 py-2 bg-[#ffffff] border border-[#9c784e]/35 r
 </div>
 <!-- Standby box (hidden placeholder for app.js references) -->
 <div id="liveStandbyBox" class="hidden"></div>
+<!-- Teacher-Only Interactive Presenter Studio (Whiteboard + Protected Local PDF + Images) -->
+<div id="livePresenterStudio" class="hidden shrink-0 w-full border-b px-2 sm:px-4 py-2 flex flex-col gap-1.5" style="display: none !important;">
+<input type="file" id="presenterPdfInput" accept="application/pdf,.pdf" class="hidden" onchange="handlePresenterPdfSelected(event)">
+<input type="file" id="presenterImageInput" accept="image/*" multiple class="hidden" onchange="handlePresenterImagesSelected(event)">
+<div class="presenter-studio-header flex flex-wrap items-center justify-between gap-1.5">
+<div class="flex items-center gap-1.5 flex-wrap">
+<button type="button" id="presenterTabWhiteboard" onclick="switchPresenterMode('whiteboard')" class="presenter-mode-tab is-active px-2.5 py-1.5 rounded-xl text-[11px] font-black flex items-center gap-1.5 transition cursor-pointer">
+<i class="fa-solid fa-pen-to-square"></i>
+<span>تەختە</span>
+</button>
+<button type="button" id="presenterTabPdf" onclick="openPresenterPdfPicker()" class="presenter-mode-tab px-2.5 py-1.5 rounded-xl text-[11px] font-black flex items-center gap-1.5 transition cursor-pointer">
+<i class="fa-solid fa-file-pdf"></i>
+<span>PDF پارێزراو</span>
+</button>
+<button type="button" id="presenterTabImage" onclick="openPresenterImagePicker()" class="presenter-mode-tab px-2.5 py-1.5 rounded-xl text-[11px] font-black flex items-center gap-1.5 transition cursor-pointer">
+<i class="fa-solid fa-image"></i>
+<span>وێنە</span>
+</button>
+</div>
+<div class="flex items-center gap-1.5">
+<button type="button" id="presenterBroadcastBtn" onclick="togglePresenterBroadcast()" class="presenter-broadcast-btn px-3 py-1.5 rounded-xl text-[11px] font-black flex items-center gap-1.5 transition active:scale-95 cursor-pointer shadow">
+<span id="presenterLiveDot" class="hidden w-2 h-2 rounded-full bg-white animate-ping"></span>
+<i id="presenterBroadcastIcon" class="fa-solid fa-tower-broadcast"></i>
+<span id="presenterBroadcastText">پەخشکردن</span>
+</button>
+<button type="button" id="presenterExpandBtn" onclick="togglePresenterExpand()" class="presenter-icon-btn w-8 h-8 rounded-xl flex items-center justify-center text-xs transition cursor-pointer" title="گەورەکردن / بچووککردنەوە">
+<i id="presenterExpandIcon" class="fa-solid fa-up-right-and-down-left-from-center"></i>
+</button>
+<button type="button" onclick="closePresenterStudio()" class="presenter-icon-btn w-8 h-8 rounded-xl flex items-center justify-center text-xs transition cursor-pointer" title="داخستنی ستۆدیۆ">
+<i class="fa-solid fa-xmark"></i>
+</button>
+</div>
+</div>
+<div id="presenterCanvasWrap" class="presenter-canvas-wrap relative w-full max-w-4xl mx-auto aspect-[4/3] sm:aspect-video max-h-[38vh] sm:max-h-[46vh] rounded-2xl overflow-hidden shadow-2xl flex items-center justify-center select-none">
+<canvas id="presenterCompositeCanvas" width="1280" height="960" class="w-full h-full block touch-none select-none cursor-crosshair"></canvas>
+<div id="presenterLoadingOverlay" class="hidden absolute inset-0 bg-slate-950/75 flex flex-col items-center justify-center gap-2 z-20 text-white">
+<i class="fa-solid fa-circle-notch fa-spin text-2xl text-amber-400"></i>
+<span class="text-xs font-bold">ئامادەکردنی فایل...</span>
+</div>
+<div id="presenterPinchBadge" class="hidden absolute top-2 left-2 z-20 px-2.5 py-1 rounded-full bg-slate-950/85 border border-amber-400/50 text-amber-300 text-[11px] font-mono font-black pointer-events-none shadow-lg"></div>
+</div>
+<div id="presenterTextComposer" class="hidden w-full max-w-4xl mx-auto rounded-2xl p-2.5 shadow-xl border flex-col gap-2 shrink-0" onclick="event.stopPropagation()">
+<div class="flex items-center justify-between gap-2 text-[11px] font-bold">
+<span class="flex items-center gap-1.5 text-amber-300"><i class="fa-solid fa-font"></i> نووسینی ڕستە (پاش دانان بە ٢ پەنجە گەورە و بچووکی بکە)</span>
+<button type="button" onclick="cancelPresenterTextComposer()" class="w-6 h-6 rounded-lg bg-slate-800 text-slate-300 hover:text-white flex items-center justify-center cursor-pointer"><i class="fa-solid fa-xmark text-xs"></i></button>
+</div>
+<div class="flex items-center gap-1.5">
+<input type="text" id="presenterTextInput" dir="auto" placeholder="لێرە ڕستەکەت بنووسە..." onkeydown="if(event.key==='Enter'){event.preventDefault();commitPresenterTextInput();}else if(event.key==='Escape'){cancelPresenterTextComposer();}" class="flex-1 min-w-0 rounded-xl px-3 py-2 text-xs font-bold focus:outline-none border">
+<button type="button" onclick="commitPresenterTextInput()" class="px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-black text-xs shrink-0 flex items-center gap-1 cursor-pointer active:scale-95">
+<i class="fa-solid fa-check"></i>
+<span>دانان</span>
+</button>
+</div>
+</div>
+<div id="presenterMediaNavBar" class="hidden w-full max-w-4xl mx-auto items-center justify-between gap-1.5 px-2.5 py-1 rounded-xl border text-[11px] font-bold">
+<div class="flex items-center gap-1">
+<button type="button" onclick="presenterPrevPage()" class="w-7 h-7 rounded-lg flex items-center justify-center hover:bg-white/15 transition cursor-pointer" title="پەڕەی پێشوو">
+<i class="fa-solid fa-chevron-right"></i>
+</button>
+<button type="button" onclick="promptPresenterJumpToPage()" id="presenterPageInfo" dir="ltr" class="px-2 py-0.5 rounded-lg bg-white/10 hover:bg-white/20 font-mono whitespace-nowrap cursor-pointer" title="کرتە بکە بۆ چوون بۆ ژمارەی پەڕە">1 / 1</button>
+<button type="button" onclick="presenterNextPage()" class="w-7 h-7 rounded-lg flex items-center justify-center hover:bg-white/15 transition cursor-pointer" title="پەڕەی دواتر">
+<i class="fa-solid fa-chevron-left"></i>
+</button>
+</div>
+<div class="flex items-center gap-1">
+<button type="button" onclick="adjustPresenterZoom(-0.25)" class="w-7 h-7 rounded-lg flex items-center justify-center hover:bg-white/15 transition cursor-pointer" title="بچووککردنەوە">
+<i class="fa-solid fa-magnifying-glass-minus text-[10px]"></i>
+</button>
+<span id="presenterZoomLabel" dir="ltr" class="px-1 font-mono text-[10px]">100%</span>
+<button type="button" onclick="adjustPresenterZoom(0.25)" class="w-7 h-7 rounded-lg flex items-center justify-center hover:bg-white/15 transition cursor-pointer" title="گەورەکردن">
+<i class="fa-solid fa-magnifying-glass-plus text-[10px]"></i>
+</button>
+<button type="button" onclick="resetPresenterView()" class="px-2 h-7 rounded-lg hover:bg-white/15 transition text-[10px] cursor-pointer" title="ڕێکخستنەوە">فیت</button>
+<button type="button" id="presenterRotateImgBtn" onclick="rotatePresenterImage()" class="hidden w-7 h-7 rounded-lg items-center justify-center hover:bg-white/15 transition cursor-pointer" title="سووڕاندنی وێنە">
+<i class="fa-solid fa-rotate-right text-[10px]"></i>
+</button>
+<button type="button" onclick="reopenPresenterCurrentFilePicker()" class="px-2 h-7 rounded-lg hover:bg-white/15 transition text-[10px] flex items-center gap-1 cursor-pointer" title="گۆڕینی فایل">
+<i class="fa-solid fa-folder-open text-[10px]"></i>
+<span>گۆڕینی فایل</span>
+</button>
+</div>
+</div>
+<div class="presenter-toolbar flex items-center justify-between gap-2 overflow-x-auto pb-0.5 select-none">
+<div class="flex items-center gap-1 shrink-0">
+<button type="button" data-tool="pen" onclick="setPresenterTool('pen')" class="presenter-tool-btn is-active px-2.5 py-1.5 rounded-xl text-[11px] font-bold flex items-center gap-1 transition cursor-pointer" title="قەڵەم">
+<i class="fa-solid fa-pen"></i>
+<span class="hidden sm:inline">قەڵەم</span>
+</button>
+<button type="button" data-tool="text" onclick="setPresenterTool('text')" class="presenter-tool-btn px-2.5 py-1.5 rounded-xl text-[11px] font-bold flex items-center gap-1 transition cursor-pointer" title="نووسینی ڕستە">
+<i class="fa-solid fa-font"></i>
+<span class="hidden sm:inline">دەق</span>
+</button>
+<button type="button" data-tool="highlighter" onclick="setPresenterTool('highlighter')" class="presenter-tool-btn px-2.5 py-1.5 rounded-xl text-[11px] font-bold flex items-center gap-1 transition cursor-pointer" title="مارکەر">
+<i class="fa-solid fa-highlighter"></i>
+</button>
+<button type="button" data-tool="laser" onclick="setPresenterTool('laser')" class="presenter-tool-btn px-2.5 py-1.5 rounded-xl text-[11px] font-bold flex items-center gap-1 transition cursor-pointer" title="نیشاندەری لێزەر">
+<i class="fa-solid fa-bullseye"></i>
+</button>
+<button type="button" data-tool="eraser" onclick="setPresenterTool('eraser')" class="presenter-tool-btn px-2.5 py-1.5 rounded-xl text-[11px] font-bold flex items-center gap-1 transition cursor-pointer" title="لاستیک">
+<i class="fa-solid fa-eraser"></i>
+</button>
+<button type="button" data-tool="pan" onclick="setPresenterTool('pan')" class="presenter-tool-btn px-2.5 py-1.5 rounded-xl text-[11px] font-bold flex items-center gap-1 transition cursor-pointer" title="جوڵاندنی لاپەڕە">
+<i class="fa-solid fa-hand"></i>
+</button>
+</div>
+<div class="flex items-center gap-1.5 shrink-0">
+<button type="button" data-color="#111827" onclick="setPresenterColor('#111827')" style="background-color:#111827;" class="presenter-color-swatch is-active w-5 h-5 rounded-full border-2 border-white/80 cursor-pointer" title="ڕەش"></button>
+<button type="button" data-color="#FFFFFF" onclick="setPresenterColor('#FFFFFF')" style="background-color:#FFFFFF;" class="presenter-color-swatch w-5 h-5 rounded-full border-2 border-slate-400 cursor-pointer" title="سپی"></button>
+<button type="button" data-color="#E11D48" onclick="setPresenterColor('#E11D48')" style="background-color:#E11D48;" class="presenter-color-swatch w-5 h-5 rounded-full border-2 border-white/70 cursor-pointer" title="سوور"></button>
+<button type="button" data-color="#059669" onclick="setPresenterColor('#059669')" style="background-color:#059669;" class="presenter-color-swatch w-5 h-5 rounded-full border-2 border-white/70 cursor-pointer" title="سەوز"></button>
+<button type="button" data-color="#2563EB" onclick="setPresenterColor('#2563EB')" style="background-color:#2563EB;" class="presenter-color-swatch w-5 h-5 rounded-full border-2 border-white/70 cursor-pointer" title="شین"></button>
+<button type="button" data-color="#F59E0B" onclick="setPresenterColor('#F59E0B')" style="background-color:#F59E0B;" class="presenter-color-swatch w-5 h-5 rounded-full border-2 border-white/70 cursor-pointer" title="زەرد / زێڕین"></button>
+</div>
+<div class="flex items-center gap-1 shrink-0">
+<button type="button" data-size="3" onclick="setPresenterStrokeSize(3)" class="presenter-size-btn w-6 h-6 rounded-lg text-[10px] font-black flex items-center justify-center cursor-pointer" title="باریک">S</button>
+<button type="button" data-size="6" onclick="setPresenterStrokeSize(6)" class="presenter-size-btn is-active w-6 h-6 rounded-lg text-[10px] font-black flex items-center justify-center cursor-pointer" title="مامناوەند">M</button>
+<button type="button" data-size="12" onclick="setPresenterStrokeSize(12)" class="presenter-size-btn w-6 h-6 rounded-lg text-[10px] font-black flex items-center justify-center cursor-pointer" title="ئەستوور">L</button>
+</div>
+<div id="presenterBoardThemeGroup" class="flex items-center gap-1 shrink-0">
+<button type="button" data-board="ivory" onclick="setPresenterBoardTheme('ivory')" class="presenter-board-btn is-active px-2 py-1 rounded-lg text-[10px] font-bold cursor-pointer" title="تەختەی کرێمی">سپی</button>
+<button type="button" data-board="lined" onclick="setPresenterBoardTheme('lined')" class="presenter-board-btn px-2 py-1 rounded-lg text-[10px] font-bold cursor-pointer" title="دەفتەری هێڵدار">هێڵدار</button>
+<button type="button" data-board="chalkboard" onclick="setPresenterBoardTheme('chalkboard')" class="presenter-board-btn px-2 py-1 rounded-lg text-[10px] font-bold cursor-pointer" title="تەختە سەوز">سەوز</button>
+</div>
+<div class="flex items-center gap-1 shrink-0">
+<button type="button" onclick="undoPresenterStroke()" class="presenter-icon-btn px-2.5 h-7 rounded-lg text-[11px] font-bold flex items-center gap-1 cursor-pointer" title="گەڕانەوە">
+<i class="fa-solid fa-rotate-left"></i>
+</button>
+<button type="button" onclick="clearAndResetPresenterScreen()" class="presenter-icon-btn px-2.5 h-7 rounded-lg text-[11px] font-bold flex items-center gap-1 cursor-pointer text-rose-400" title="سڕینەوە و لابردنی هەموو شاشەکە">
+<i class="fa-solid fa-trash-can"></i>
+</button>
+</div>
+</div>
+</div>
 <!-- Collapsible Quran Panel (Toggleable for Admin) -->
 <div id="liveQuranPanel" class="hidden shrink-0 bg-slate-900/95 border-b border-amber-500/30 p-3 shadow-xl backdrop-blur-md">
 <div class="max-w-2xl mx-auto space-y-2.5">
@@ -6254,47 +6477,107 @@ class="flex-1 min-w-0 w-full px-3 py-2 bg-[#ffffff] border border-[#9c784e]/35 r
 <span id="liveParticipantsCountBadge" class="px-2 py-0.5 rounded-full bg-rose-600/20 text-rose-300 border border-rose-500/30 font-mono text-[11px] font-bold">0</span>
 </span>
 </div>
-<div class="flex items-center gap-2">
+<div class="flex items-center gap-1.5 flex-wrap">
+<!-- Pre-Live Countdown Config (Host / Staff when Live not active) -->
+<button type="button" id="liveCountdownConfigBtn" onclick="openLiveCountdownMenu()" class="hidden px-2 py-1 bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-300 border border-indigo-500/40 rounded-xl text-[11px] font-bold transition flex items-center gap-1 active:scale-95 shadow-sm cursor-pointer" title="کاتژمێری پێشوەختە">
+<i class="fa-solid fa-hourglass-half"></i>
+<span class="hidden sm:inline">کات</span>
+</button>
+<!-- Pinned Q&A Drawer Toggle -->
+<button type="button" id="liveQaToggleBtn" onclick="toggleLiveQaPanel()" class="hidden px-2 py-1 bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 rounded-xl text-[11px] font-bold transition flex items-center gap-1 active:scale-95 shadow-sm cursor-pointer" title="پرسیار و وەڵام (Q&A)">
+<i class="fa-solid fa-circle-question"></i>
+<span class="hidden sm:inline">پرسیار</span>
+<span id="liveQaBadgeCount" class="hidden px-1.5 py-0.2 rounded-full bg-sky-500 text-white font-mono text-[10px] font-black">0</span>
+</button>
+<!-- Mute All Button (Host / Staff) -->
+<button type="button" id="liveMuteAllBtn" onclick="muteAllLiveParticipants()" class="hidden px-2 py-1 bg-rose-500/20 hover:bg-rose-500/35 text-rose-300 border border-rose-500/40 rounded-xl text-[11px] font-bold transition flex items-center gap-1 active:scale-95 shadow-sm cursor-pointer" title="بێدەنگکردنی هەمووان">
+<i class="fa-solid fa-microphone-slash"></i>
+<span class="hidden sm:inline">بێدەنگکردنی هەمووان</span>
+</button>
 <!-- Quran Toggle Button for Host / Staff -->
-<button type="button" id="liveQuranToggleBtn" onclick="toggleLiveQuranPanel()" class="px-2.5 py-1 bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 rounded-xl text-xs font-bold transition flex items-center gap-1.5 active:scale-95 shadow-sm" title="قورئانی پیرۆز">
-<i class="fa-solid fa-quran"></i>
+<button type="button" id="liveQuranToggleBtn" onclick="toggleLiveQuranPanel()" class="hidden px-2.5 py-1 bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 rounded-xl text-xs font-bold transition flex items-center gap-1.5 active:scale-95 shadow-sm" title="قورئانی پیرۆز">
+<svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path d="M2 6.5C2 5.4 2.9 4.5 4 4.5h5.5C11 4.5 12 5.6 12 7v11.5c0-1.1-.9-2-2-2H4c-1.1 0-2-.9-2-2V6.5z" fill="currentColor" fill-opacity="0.18"/>
+  <path d="M22 6.5c0-1.1-.9-2-2-2h-5.5C13 4.5 12 5.6 12 7v11.5c0-1.1.9-2 2-2h6c1.1 0 2-.9 2-2V6.5z" fill="currentColor" fill-opacity="0.18"/>
+  <path d="M5.2 8h3.6M5.2 11h3.6M15.2 8h3.6M15.2 11h3.6"/>
+  <path d="M7 20.5l5-3.2 5 3.2"/>
+</svg>
 <span class="hidden sm:inline">قورئان</span>
 </button>
 </div>
 </div>
-<!-- Scrollable Participants Grid (Discord Style Voice Stage) -->
-<div id="liveParticipantsList" class="flex-1 min-h-0 overflow-y-auto p-2 sm:p-2.5 md:p-3 grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-2 sm:gap-2.5 md:gap-3 content-start overscroll-contain live-participants-scroll">
-<!-- Rendered in JS as Discord-style square cards -->
+<!-- Q&A Open Announcement Banner -->
+<div id="liveQaOpenBanner" class="hidden shrink-0 mx-2.5 mt-2 px-4 py-3 rounded-2xl bg-gradient-to-l from-sky-600/30 via-indigo-600/25 to-sky-600/30 border-2 border-sky-400/70 text-center shadow-xl">
+  <div class="text-sm sm:text-base font-black text-white flex items-center justify-center gap-2">
+    <i class="fa-solid fa-circle-question text-sky-300 text-lg animate-bounce"></i>
+    <span>پرسیارەکانتان بنوسن بۆ مامۆستا</span>
+  </div>
+</div>
+<!-- Pinned Q&A Top Banner -->
+<div id="livePinnedQuestionBanner" class="hidden shrink-0 mx-2.5 mt-2 px-3 py-2 rounded-2xl bg-gradient-to-l from-amber-500/20 via-amber-500/10 to-slate-900 border border-amber-400/50 flex items-center justify-between gap-2 shadow-lg">
+  <div class="min-w-0 flex items-start gap-2">
+    <i class="fa-solid fa-thumbtack text-amber-400 text-xs mt-1 shrink-0"></i>
+    <div class="min-w-0">
+      <div class="text-[10px] font-black text-amber-300 flex items-center gap-1.5">
+        <span>پرسیاری پینکراو</span>
+        <span id="livePinnedAuthor" class="text-slate-300 font-bold"></span>
+      </div>
+      <p id="livePinnedText" class="text-xs font-bold text-white leading-snug break-words"></p>
+    </div>
+  </div>
+  <button type="button" id="liveUnpinQaBtn" onclick="pinLiveQaQuestion('', true)" class="hidden shrink-0 px-2 py-1 rounded-lg bg-slate-800/80 hover:bg-rose-600/30 text-slate-300 hover:text-rose-300 border border-slate-700 text-[10px] font-bold transition cursor-pointer" title="لابردنی پین">
+    <i class="fa-solid fa-xmark"></i>
+  </button>
+</div>
+<!-- Collapsible Quick Q&A Drawer -->
+<div id="liveQaPanel" class="hidden shrink-0 mx-2.5 mt-2 p-2.5 rounded-2xl bg-slate-900/95 border border-sky-500/35 shadow-xl flex flex-col gap-2 max-h-60">
+  <div id="liveQaAdminToggleRow" class="hidden flex items-center justify-between gap-2 pb-2 border-b border-slate-800">
+    <span id="liveQaStatusLabel" class="text-[11px] font-bold text-slate-300">دۆخی چات و پرسیار: داخراوە 🔒</span>
+    <button type="button" id="liveQaEnableBtn" onclick="toggleLiveQaEnabled()" style="background: linear-gradient(135deg, #059669, #10b981) !important; color: #ffffff !important; border: 1px solid rgba(52, 211, 153, 0.7) !important;" class="px-3 py-1.5 rounded-xl text-[11px] font-black transition active:scale-95 cursor-pointer shadow-md">🔓 کردنەوەی چات و پرسیار</button>
+  </div>
+  <div id="liveQaInputRow" class="flex items-center gap-1.5">
+    <input type="text" id="liveQaInput" maxlength="220" placeholder="پرسیارەکەت بنووسە بۆ مامۆستا..." onkeydown="if(event.key==='Enter'){event.preventDefault();submitLiveQaQuestion();}" class="flex-1 min-w-0 bg-slate-950/90 border border-slate-700/80 focus:border-sky-400 rounded-xl px-3 py-1.5 text-xs text-white placeholder-slate-400 outline-none disabled:opacity-50">
+    <button type="button" id="liveQaSendBtn" onclick="submitLiveQaQuestion()" style="background: #0284c7 !important; color: #ffffff !important; border: 1px solid rgba(56, 189, 248, 0.6) !important;" class="px-3.5 py-1.5 rounded-xl text-xs font-black transition active:scale-95 shrink-0 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed shadow">ناردن</button>
+  </div>
+  <div id="liveQaCooldownNote" class="hidden text-[11px] font-bold text-amber-300 text-center"></div>
+  <div id="liveQaList" class="flex-1 min-h-0 overflow-y-auto space-y-1.5 pr-0.5 text-xs"></div>
+</div>
+<!-- Scrollable Participants Grid (Speakers Stage + Raised Hands Queue + Listeners) -->
+<div id="liveParticipantsList" class="flex-1 min-h-0 overflow-y-auto p-2 sm:p-2.5 md:p-3 flex flex-col gap-3 content-start overscroll-contain live-participants-scroll">
+<!-- Rendered in JS as Speakers Stage + Raised Hands Queue + Listeners -->
 </div>
 </div>
 <!-- Bottom Action Bar / Floating Controls -->
-<!-- Bottom Action Bar / Floating Controls (White & Blue Luxury Capsule Dock) -->
-<div class="px-2 sm:px-4 py-3 bg-slate-950/90 border-t border-slate-800/80 flex items-center justify-center shrink-0">
-<!-- White & Blue Floating Segmented Capsule Dock (Mac/Linear Style) -->
-<div class="live-action-dock flex items-stretch bg-white/95 backdrop-blur-xl border border-white/80 rounded-2xl sm:rounded-full p-1 sm:p-1.5 shadow-[0_12px_36px_rgba(0,0,0,0.35)] divide-x divide-x-reverse divide-slate-200/90 max-w-full overflow-x-auto select-none">
-<!-- Start / End Lesson Button (Super Admin & Teacher ONLY) -->
-<button type="button" id="liveStartEndBtn" onclick="toggleLiveStartEnd()" class="hidden flex-col items-center justify-center px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-xl sm:rounded-full bg-blue-600 hover:bg-blue-700 text-white font-black text-xs transition active:scale-95 shadow-sm min-w-[75px] sm:min-w-[90px] cursor-pointer group" style="display: none !important;">
+<div id="liveLessonFooterDock" class="px-2 sm:px-4 py-3 bg-slate-950/90 border-t border-slate-800/80 flex items-center justify-center shrink-0">
+<div class="live-action-dock flex flex-wrap sm:flex-nowrap items-stretch justify-center gap-1.5 sm:gap-0 bg-white/95 backdrop-blur-xl border border-white/80 rounded-2xl sm:rounded-full p-1.5 shadow-[0_12px_36px_rgba(0,0,0,0.35)] sm:divide-x sm:divide-x-reverse sm:divide-slate-200/90 w-full sm:w-auto max-w-full select-none">
+<!-- Start / End Lesson Button (Staff ONLY) -->
+<button type="button" id="liveStartEndBtn" onclick="toggleLiveStartEnd()" class="hidden flex-col items-center justify-center flex-1 min-w-[30%] sm:flex-initial px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-xl sm:rounded-full bg-blue-600 hover:bg-blue-700 text-white font-black text-xs transition active:scale-95 shadow-sm sm:min-w-[90px] cursor-pointer group" style="display: none !important;">
 <i class="fa-solid fa-tower-broadcast text-base sm:text-lg mb-0.5 group-hover:scale-110 transition-transform"></i>
 <span id="liveStartEndBtnText" class="text-[10px] sm:text-[11px] font-black tracking-tight whitespace-nowrap">دەستپێکردن</span>
 </button>
 <!-- Mic Toggle Button -->
-<button type="button" id="liveMicToggleBtn" onclick="toggleLiveMic()" class="flex flex-col items-center justify-center px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl sm:rounded-full hover:bg-slate-100 transition active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed min-w-[65px] sm:min-w-[80px] cursor-pointer group text-slate-800">
+<button type="button" id="liveMicToggleBtn" onclick="toggleLiveMic()" class="flex flex-col items-center justify-center flex-1 min-w-[30%] sm:flex-initial px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-xl sm:rounded-full hover:bg-slate-100 transition active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed sm:min-w-[80px] cursor-pointer group text-slate-800">
 <i id="liveMicIcon" class="fa-solid fa-microphone-slash text-base sm:text-lg text-rose-500 mb-0.5 group-hover:scale-110 transition-transform"></i>
 <span id="liveMicText" class="text-[10px] sm:text-[11px] font-bold text-slate-800 tracking-tight whitespace-nowrap">مایک داخراوە</span>
 </button>
-<!-- Raise Hand Button (قوتابیان) -->
-<button type="button" id="liveRaiseHandBtn" onclick="toggleLiveRaiseHand()" class="flex flex-col items-center justify-center px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl sm:rounded-full hover:bg-slate-100 transition active:scale-95 min-w-[65px] sm:min-w-[80px] cursor-pointer group text-slate-800">
+<!-- Raise Hand Button -->
+<button type="button" id="liveRaiseHandBtn" onclick="toggleLiveRaiseHand()" class="flex flex-col items-center justify-center flex-1 min-w-[30%] sm:flex-initial px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-xl sm:rounded-full hover:bg-slate-100 transition active:scale-95 sm:min-w-[80px] cursor-pointer group text-slate-800">
 <i class="fa-solid fa-hand text-base sm:text-lg text-blue-600 mb-0.5 group-hover:scale-110 transition-transform"></i>
 <span id="liveRaiseHandText" class="text-[10px] sm:text-[11px] font-bold text-slate-800 tracking-tight whitespace-nowrap">دەست هەڵبڕین</span>
 </button>
-<!-- Screen Share Button (Super Admin & Teacher) -->
-<button type="button" id="liveScreenShareBtn" onclick="toggleLiveScreenShare()" class="hidden flex-col items-center justify-center px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl sm:rounded-full hover:bg-slate-100 transition active:scale-95 min-w-[65px] sm:min-w-[80px] cursor-pointer group text-slate-800">
+<!-- Presenter Studio Button (Whiteboard + Protected PDF + Image, Staff ONLY) -->
+<button type="button" id="livePresenterBtn" onclick="toggleLivePresenterStudio()" class="hidden flex-col items-center justify-center flex-1 min-w-[30%] sm:flex-initial px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-xl sm:rounded-full hover:bg-slate-100 transition active:scale-95 sm:min-w-[80px] cursor-pointer group text-slate-800" style="display: none !important;" title="تەختەی نووسین، PDF پارێزراو و وێنە">
+<i class="fa-solid fa-chalkboard-user text-base sm:text-lg text-amber-600 mb-0.5 group-hover:scale-110 transition-transform"></i>
+<span id="livePresenterBtnText" class="text-[10px] sm:text-[11px] font-bold text-slate-800 tracking-tight whitespace-nowrap">تەختە و وانە</span>
+</button>
+<!-- Screen Share Button (Staff ONLY) -->
+<button type="button" id="liveScreenShareBtn" onclick="toggleLiveScreenShare()" class="hidden flex-col items-center justify-center flex-1 min-w-[30%] sm:flex-initial px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-xl sm:rounded-full hover:bg-slate-100 transition active:scale-95 sm:min-w-[80px] cursor-pointer group text-slate-800">
 <i class="fa-solid fa-desktop text-base sm:text-lg text-blue-600 mb-0.5 group-hover:scale-110 transition-transform"></i>
 <span id="liveScreenShareText" class="text-[10px] sm:text-[11px] font-bold text-slate-800 tracking-tight whitespace-nowrap">شەیرکردنی شاشە</span>
 </button>
 <!-- Audio Output Switcher (دەرەوە / ناوەوە / بلوتوس) -->
-<div class="relative flex items-center">
-<button type="button" id="liveAudioOutputBtn" onclick="toggleAudioOutputMenu()" class="flex flex-col items-center justify-center px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl sm:rounded-full hover:bg-slate-100 transition active:scale-95 min-w-[65px] sm:min-w-[80px] cursor-pointer group text-slate-800" title="دەرچوونی دەنگ">
+<div class="relative flex items-center flex-1 min-w-[30%] sm:flex-initial">
+<button type="button" id="liveAudioOutputBtn" onclick="toggleAudioOutputMenu()" class="w-full sm:w-auto flex flex-col items-center justify-center px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-xl sm:rounded-full hover:bg-slate-100 transition active:scale-95 sm:min-w-[80px] cursor-pointer group text-slate-800" title="دەرچوونی دەنگ">
 <div class="flex items-center gap-1 mb-0.5">
 <i id="liveAudioOutputIcon" class="fa-solid fa-volume-high text-base sm:text-lg text-blue-600 group-hover:scale-110 transition-transform"></i>
 <i class="fa-solid fa-chevron-down text-[8px] text-slate-400"></i>
@@ -6317,7 +6600,7 @@ class="flex-1 min-w-0 w-full px-3 py-2 bg-[#ffffff] border border-[#9c784e]/35 r
 </div>
 </div>
 <!-- Unlimited Two-Way Recording Button (Only Staff) -->
-<button type="button" id="liveRecordBtn" onclick="toggleLiveRecording()" class="hidden flex-col items-center justify-center px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl sm:rounded-full hover:bg-slate-100 transition active:scale-95 min-w-[65px] sm:min-w-[80px] cursor-pointer group text-slate-800" title="تۆمارکردنی دەنگی وانە بە بێسنووری لە هەردوولا">
+<button type="button" id="liveRecordBtn" onclick="toggleLiveRecording()" class="hidden flex-col items-center justify-center flex-1 min-w-[30%] sm:flex-initial px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-xl sm:rounded-full hover:bg-slate-100 transition active:scale-95 sm:min-w-[80px] cursor-pointer group text-slate-800" title="تۆمارکردنی دەنگی وانە بە بێسنووری لە هەردوولا">
 <span id="liveRecordDot" class="w-3.5 h-3.5 rounded-full bg-rose-500 mb-0.5 group-hover:scale-110 transition-transform flex items-center justify-center">
 <span class="w-1.5 h-1.5 rounded-full bg-white"></span>
 </span>
@@ -8646,7 +8929,7 @@ class="w-full bg-slate-950/80 border border-slate-700 rounded-xl px-3 py-2 text-
 <!-- Interactive Kurdish, Hijri & Gregorian Calendar Widget -->
 <script src="/js/triple-calendar.min.js?v=3.2&t=1801900000" defer></script>
 <!-- Main Application Logic -->
-<script src="/js/app.min.js?v=196.0&t=1803300000" defer></script>
+<script src="/js/app.min.js?v=199.0&t=1803600000" defer></script>
 <!-- Store Compliance (Account Deletion, UGC Report & User Blocking) -->
 <script src="/js/compliance.js?v=1.0&t=1796090000" defer></script>
   <!-- PWA & Android App Installation Controller -->

@@ -827,7 +827,7 @@ async function handleRegister(e) {
   const gender = genderEl ? genderEl.value : '';
   const phoneRaw = (document.getElementById('regPhone')?.value || '').replace(/\s+/g, ' ').trim();
   const phone = normalizeAuthDigits(phoneRaw);
-  const phoneDigitsOnly = normalizeAuthDigits(phone).replace(/\D/g, '');
+  const email = (document.getElementById('regEmail')?.value || '').replace(/\s+/g, '').trim().toLowerCase();
   const languages = (document.getElementById('regLanguages')?.value || '').replace(/\s+/g, ' ').trim();
   const profession = (document.getElementById('regProfession')?.value || '').replace(/\s+/g, ' ').trim();
   const residence = (document.getElementById('regResidence')?.value || '').replace(/\s+/g, ' ').trim();
@@ -869,6 +869,14 @@ async function handleRegister(e) {
     const digits = v.replace(/\D/g, '');
     if (digits.length < 7 || digits.length > 15 || /^(\d)\1{6,}$/.test(digits)) {
       return 'تکایە ژمارەی تەلەفونی ڕاستەقینە بنووسە (٧ بۆ ١٥ ژمارە).';
+    }
+    return '';
+  })) return;
+
+  if (!validateClientRegisterField('regEmail', email, (v) => {
+    if (!v) return 'تکایە جیمەیڵ (ئیمەیڵ) بنووسە (ئیجبارییە).';
+    if (v.length > 120 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) {
+      return 'تکایە ناونیشانی جیمەیڵێکی دروست بنووسە (نموونە: name@gmail.com).';
     }
     return '';
   })) return;
@@ -933,34 +941,34 @@ async function handleRegister(e) {
     return;
   }
 
-  // Step 1: Once all fields are valid, send 4-digit WhatsApp OTP and show the 4 empty boxes
+  // Step 1: Once all fields are valid, send 4-digit Gmail OTP and show the 4 empty boxes
   const otpSectionEl = document.getElementById('regOtpSection');
-  const isOtpStepOpen = otpSectionEl && !otpSectionEl.classList.contains('hidden') && regOtpSentForPhone === phoneDigitsOnly;
+  const isOtpStepOpen = otpSectionEl && !otpSectionEl.classList.contains('hidden') && regOtpSentForEmail === email;
 
   if (!isOtpStepOpen) {
     btn.disabled = true;
-    btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> ناردنی کۆدی واتساپ...`;
+    btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> ناردنی کۆد بۆ جیمەیڵ...`;
     try {
       const otpRes = await fetch('/api/auth/register/send-otp', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ phone, username })
+        body: JSON.stringify({ email, phone, username })
       });
       const otpData = await otpRes.json();
 
       if (!otpRes.ok) {
         if (otpData.cooldownRemaining) {
-          regOtpSentForPhone = phoneDigitsOnly;
+          regOtpSentForEmail = email;
           if (otpSectionEl) otpSectionEl.classList.remove('hidden');
           startRegOtpCooldown(otpData.cooldownRemaining);
           clearRegOtpBoxes();
           document.getElementById('regOtpDigit0')?.focus();
         }
-        showAuthAlert(otpData.error || 'نەتوانرا کۆدی واتساپ بنێردرێت', 'error');
+        showAuthAlert(otpData.error || 'نەتوانرا کۆد بنێردرێت بۆ جیمەیڵ', 'error');
         return;
       }
 
-      regOtpSentForPhone = phoneDigitsOnly;
+      regOtpSentForEmail = email;
       clearRegOtpBoxes();
       if (otpSectionEl) {
         otpSectionEl.classList.remove('hidden');
@@ -968,10 +976,10 @@ async function handleRegister(e) {
       }
       const statusMsg = document.getElementById('regOtpStatusMsg');
       if (statusMsg) {
-        statusMsg.textContent = 'کۆدێکی ٤ ژمارەیی بۆ واتساپەکەت نێردرا؛ تا هەر ٤ خانەکە پڕ نەکەیتەوە داواکارییەکەت نانێردرێت بۆ ئەدمین.';
+        statusMsg.textContent = 'کۆدێکی ٤ ژمارەیی بۆ جیمەیڵەکەت نێردرا؛ تا هەر ٤ خانەکە پڕ نەکەیتەوە داواکارییەکەت نانێردرێت بۆ ئەدمین.';
       }
       startRegOtpCooldown(60);
-      showAuthAlert('کۆدێکی ٤ ژمارەیی بۆ واتساپەکەت نێردرا، لە چوار خانە بەتاڵەکەدا بینووسە ✅', 'success');
+      showAuthAlert('کۆدێکی ٤ ژمارەیی بۆ جیمەیڵەکەت نێردرا، لە چوار خانە بەتاڵەکەدا بینووسە ✅', 'success');
       setTimeout(() => document.getElementById('regOtpDigit0')?.focus(), 80);
     } catch (err) {
       showAuthAlert('پەیوەندی لەگەڵ سێرڤەر ناتەواوە', 'error');
@@ -985,7 +993,7 @@ async function handleRegister(e) {
   // Step 2: Require all 4 empty OTP boxes to be filled before sending request to admin
   const otpCodeInput = getRegOtpBoxesValue();
   if (!/^\d{4}$/.test(otpCodeInput)) {
-    showAuthAlert('تکایە هەر چوار خانە بەتاڵەکە بە کۆدی واتساپ پڕ بکەرەوە؛ تا پڕ نەکرێنەوە داواکارییەکەت نانێردرێت بۆ ئەدمین.', 'error');
+    showAuthAlert('تکایە هەر چوار خانە بەتاڵەکە بە کۆدی جیمەیڵ پڕ بکەرەوە؛ تا پڕ نەکرێنەوە داواکارییەکەت نانێردرێت بۆ ئەدمین.', 'error');
     focusFirstEmptyRegOtpBox();
     return;
   }
@@ -1001,6 +1009,7 @@ async function handleRegister(e) {
         full_name: fullName,
         gender,
         phone,
+        email,
         otp_code: otpCodeInput,
         languages,
         profession,
@@ -1036,8 +1045,8 @@ async function handleRegister(e) {
   }
 }
 
-// --- Registration 4-Digit WhatsApp OTP (4 Empty Boxes After Full Form Fill) ---
-let regOtpSentForPhone = '';
+// --- Registration 4-Digit Gmail OTP (4 Empty Boxes After Full Form Fill) ---
+let regOtpSentForEmail = '';
 let regOtpCooldownTimer = null;
 
 function getRegOtpBoxElements() {
@@ -1073,7 +1082,7 @@ function updateRegSubmitBtnLabel() {
 }
 
 function resetRegOtpState() {
-  regOtpSentForPhone = '';
+  regOtpSentForEmail = '';
   if (regOtpCooldownTimer) {
     clearInterval(regOtpCooldownTimer);
     regOtpCooldownTimer = null;
@@ -1091,9 +1100,12 @@ function resetRegOtpState() {
 }
 
 function onRegPhoneInputChanged() {
-  const raw = document.getElementById('regPhone')?.value || '';
-  const digits = normalizeAuthDigits(raw).replace(/\D/g, '');
-  if (regOtpSentForPhone && digits !== regOtpSentForPhone) {
+  // Phone remains required; OTP resets when email changes
+}
+
+function onRegEmailInputChanged() {
+  const email = (document.getElementById('regEmail')?.value || '').replace(/\s+/g, '').trim().toLowerCase();
+  if (regOtpSentForEmail && email !== regOtpSentForEmail) {
     resetRegOtpState();
   }
 }
@@ -1162,6 +1174,7 @@ function startRegOtpCooldown(seconds = 60) {
 
 async function resendRegWhatsAppOtp() {
   hideAuthAlert();
+  const email = (document.getElementById('regEmail')?.value || '').replace(/\s+/g, '').trim().toLowerCase();
   const phoneRaw = (document.getElementById('regPhone')?.value || '').replace(/\s+/g, ' ').trim();
   const phone = normalizeAuthDigits(phoneRaw);
   const resendBtn = document.getElementById('regResendOtpBtn');
@@ -1171,7 +1184,7 @@ async function resendRegWhatsAppOtp() {
     const res = await fetch('/api/auth/register/send-otp', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ phone })
+      body: JSON.stringify({ email, phone })
     });
     const data = await res.json();
     if (!res.ok) {
@@ -1182,7 +1195,7 @@ async function resendRegWhatsAppOtp() {
     clearRegOtpBoxes();
     document.getElementById('regOtpDigit0')?.focus();
     startRegOtpCooldown(60);
-    showAuthAlert('کۆدێکی نوێی ٤ ژمارەیی بۆ واتساپەکەت نێردرا ✅', 'success');
+    showAuthAlert('کۆدێکی نوێی ٤ ژمارەیی بۆ جیمەیڵەکەت نێردرا ✅', 'success');
   } catch (err) {
     showAuthAlert('پەیوەندی لەگەڵ سێرڤەر ناتەواوە', 'error');
   } finally {
@@ -1615,16 +1628,23 @@ function updateUserUI() {
   // Live Lesson ("وانە") Controls configuration
   const liveStartEndBtn = document.getElementById('liveStartEndBtn');
   const liveScreenShareBtn = document.getElementById('liveScreenShareBtn');
+  const livePresenterBtn = document.getElementById('livePresenterBtn');
+  const livePresenterStudio = document.getElementById('livePresenterStudio');
   const liveQuranAdminControls = document.getElementById('liveQuranAdminControls');
   const liveQuranStudentNotice = document.getElementById('liveQuranStudentNotice');
   const liveRecordBtn = document.getElementById('liveRecordBtn');
 
-  // Start/End Lesson & Screen share: Super Admin or Special Badge holders (strictly hidden from normal teachers/admins/students)
+  // Start/End Lesson, Screen share & Presenter Studio: Live managers ONLY
   if (canLive) {
     if (liveStartEndBtn) {
       liveStartEndBtn.classList.remove('hidden');
       liveStartEndBtn.classList.add('flex');
       liveStartEndBtn.style.setProperty('display', 'flex', 'important');
+    }
+    if (livePresenterBtn) {
+      livePresenterBtn.classList.remove('hidden');
+      livePresenterBtn.classList.add('flex');
+      livePresenterBtn.style.setProperty('display', 'flex', 'important');
     }
     if (liveScreenShareBtn) {
       liveScreenShareBtn.classList.remove('hidden');
@@ -1636,6 +1656,15 @@ function updateUserUI() {
       liveStartEndBtn.classList.add('hidden');
       liveStartEndBtn.classList.remove('flex');
       liveStartEndBtn.style.setProperty('display', 'none', 'important');
+    }
+    if (livePresenterBtn) {
+      livePresenterBtn.classList.add('hidden');
+      livePresenterBtn.classList.remove('flex');
+      livePresenterBtn.style.setProperty('display', 'none', 'important');
+    }
+    if (livePresenterStudio) {
+      livePresenterStudio.classList.add('hidden');
+      livePresenterStudio.style.setProperty('display', 'none', 'important');
     }
     if (liveScreenShareBtn) {
       liveScreenShareBtn.classList.add('hidden');
@@ -2444,6 +2473,12 @@ function initSocket() {
       socket.emit('live_get_state', { roomId: currentClassroomId });
     }
     socket.emit('live_get_state');
+    if (window._joinedLiveRoomId && currentLiveLessonState && currentLiveLessonState.isActive) {
+      socket.emit('live_join', { roomId: window._joinedLiveRoomId });
+      if (typeof connectLiveKitRoom === 'function' && (!liveKitRoom || liveKitRoom.state !== 'connected')) {
+        connectLiveKitRoom(window._joinedLiveRoomId);
+      }
+    }
     updatePrivateUnreadBadge();
     if (typeof loadUserCustomGroups === 'function') loadUserCustomGroups();
   });
@@ -2668,12 +2703,10 @@ function initSocket() {
   });
 
   socket.on('live_teacher_joined', (data) => {
-    playSound('question');
     showLiveToastNotification(`🔔 مامۆستا (${data.fullName}) هاتە ژووری وانە`, 'emerald');
   });
 
   socket.on('live_teacher_left', (data) => {
-    playSound('mute');
     showLiveToastNotification(`🚪 مامۆستا (${data.fullName}) لە وانە چووە دەرەوە`, 'amber');
   });
 
@@ -3580,6 +3613,14 @@ function enterClassroom(roomId) {
     socket.emit('join_classroom', { roomId: rId });
     socket.emit('live_get_state', { roomId: rId });
   }
+  if (typeof syncChatLiveScreenCard === 'function') {
+    syncChatLiveScreenCard(room.is_live ? {
+      roomId: rId,
+      isActive: true,
+      title: room.live_title || 'وانەی ڕاستەوخۆ',
+      startedBy: room.live_started_by ? { name: room.live_started_by } : null
+    } : null);
+  }
 
   loadMessages();
   loadActiveQuestion();
@@ -3630,6 +3671,12 @@ function returnToClassroomsLobby() {
   if (liveNav) {
     liveNav.classList.add('hidden');
     liveNav.style.display = 'none';
+  }
+  if (typeof syncChatLiveScreenCard === 'function') {
+    syncChatLiveScreenCard(null);
+  }
+  if (typeof syncFloatingAndLiveBannerVisibility === 'function') {
+    syncFloatingAndLiveBannerVisibility();
   }
 
   loadClassrooms();
@@ -3765,6 +3812,9 @@ function updateClassroomLiveBadge(data) {
     room.live_title = data.title;
     room.live_started_by = data.startedBy;
     renderClassrooms();
+  }
+  if (currentClassroomId && Number(data.roomId) === Number(currentClassroomId) && typeof syncChatLiveScreenCard === 'function') {
+    syncChatLiveScreenCard(data);
   }
 }
 
@@ -10465,7 +10515,58 @@ function switchAdminSubTab(tab) {
     if (tabWhatsApp) tabWhatsApp.classList.add('active');
     if (contentWhatsApp) contentWhatsApp.classList.remove('hidden');
     loadAdminWhatsAppStatus(true);
+    if (typeof loadAdminEmailStatus === 'function') loadAdminEmailStatus();
     startAdminWhatsAppPolling();
+  }
+}
+
+async function loadAdminEmailStatus() {
+  try {
+    const res = await fetch('/api/admin/email/status', { headers: { 'Authorization': `Bearer ${token}` } });
+    if (!res.ok) return;
+    const data = await res.json();
+    const pill = document.getElementById('emailAdminStatusPill');
+    const userEl = document.getElementById('emailAdminUser');
+    if (userEl && data.user && !userEl.value) userEl.value = data.user;
+    if (pill) {
+      if (data.configured) {
+        pill.textContent = `بەستراوە: ${data.user} ✓`;
+        pill.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-black bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+      } else {
+        pill.textContent = 'دۆخ: نەبەستراوە';
+        pill.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-black bg-rose-500/20 text-rose-300 border border-rose-500/40';
+      }
+    }
+  } catch (e) {}
+}
+
+async function saveAdminEmailConfig() {
+  const user = (document.getElementById('emailAdminUser')?.value || '').trim();
+  const pass = (document.getElementById('emailAdminAppPass')?.value || '').trim();
+  const btn = document.getElementById('emailAdminSaveBtn');
+  if (btn) btn.disabled = true;
+  try {
+    const res = await fetch('/api/admin/email/config', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      },
+      body: JSON.stringify({ user, pass })
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      alert(data.error || 'نەتوانرا جیمەیڵ پەیوەست بکرێت');
+      return;
+    }
+    showLiveToastNotification('جیمەیڵ بە سەرکەوتوویی بەسترایەوە و تاقیکرایەوە ✅', 'emerald');
+    const passEl = document.getElementById('emailAdminAppPass');
+    if (passEl) passEl.value = '';
+    loadAdminEmailStatus();
+  } catch (e) {
+    alert('پەیوەندی لەگەڵ سێرڤەر ناتەواوە');
+  } finally {
+    if (btn) btn.disabled = false;
   }
 }
 
@@ -11201,6 +11302,7 @@ async function loadPendingUsersList() {
             </div>
             <div class="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px]">
               ${u.phone ? `<span class="px-2 py-1 rounded-lg bg-[#fbf7f0] border border-[#9c784e]/25 text-[#361c0c] font-bold" dir="ltr"><i class="fa-solid fa-phone text-amber-700 ml-1"></i>${escapeHtml(u.phone)}</span>` : ''}
+              ${u.email ? `<span class="sm:col-span-2 px-2 py-1 rounded-lg bg-[#fbf7f0] border border-[#9c784e]/25 text-[#361c0c] font-bold" dir="ltr"><i class="fa-solid fa-envelope text-rose-600 ml-1"></i>${escapeHtml(u.email)}</span>` : ''}
               ${u.age ? `<span class="px-2 py-1 rounded-lg bg-[#fbf7f0] border border-[#9c784e]/25 text-[#361c0c] font-bold"><i class="fa-solid fa-cake-candles text-amber-700 ml-1"></i>تەمەن: ${escapeHtml(String(u.age))} ساڵ</span>` : ''}
               ${u.languages ? `<span class="px-2 py-1 rounded-lg bg-[#fbf7f0] border border-[#9c784e]/25 text-[#361c0c] font-bold"><i class="fa-solid fa-language text-amber-700 ml-1"></i>زمان: ${escapeHtml(u.languages)}</span>` : ''}
               ${u.profession ? `<span class="px-2 py-1 rounded-lg bg-[#fbf7f0] border border-[#9c784e]/25 text-[#361c0c] font-bold"><i class="fa-solid fa-briefcase text-amber-700 ml-1"></i>پیشە: ${escapeHtml(u.profession)}</span>` : ''}
@@ -11250,12 +11352,10 @@ async function approveUser(userId, role = 'student') {
     });
     const data = await res.json().catch(() => ({}));
     if (res.ok) {
-      if (data.whatsapp && data.whatsapp.success) {
+      if (data.emailSent) {
+        showLiveToastNotification('بەکارهێنەر پەسەندکرا و نامەی وەرگیران بۆ جیمەیڵەکەی نێردرا ✅', 'emerald');
+      } else if (data.whatsapp && data.whatsapp.success) {
         showLiveToastNotification('بەکارهێنەر پەسەندکرا و نامەی وەرگیران لە واتساپەوە نێردرا ✅', 'emerald');
-      } else if (data.whatsapp && data.whatsapp.notConnected) {
-        showLiveToastNotification('بەکارهێنەر پەسەندکرا، بەڵام واتساپی سایت نەبەستراوەتەوە بۆ ناردنی نامە ⚠️', 'amber');
-      } else if (data.whatsapp && !data.whatsapp.skipped) {
-        showLiveToastNotification('بەکارهێنەر پەسەندکرا ✅ (نامەی واتساپ نەنێردرا)', 'amber');
       } else {
         showLiveToastNotification('بەکارهێنەر پەسەندکرا ✅', 'emerald');
       }
@@ -17425,7 +17525,70 @@ function getQuranAudioUrl(reciter, surahNum) {
   }
 }
 
+function ensureLiveQuranAudioElement() {
+  let audio = document.getElementById('liveQuranAudio');
+  if (!audio) {
+    audio = document.createElement('audio');
+    audio.id = 'liveQuranAudio';
+    audio.preload = 'auto';
+    audio.playsInline = true;
+    audio.setAttribute('playsinline', '');
+    audio.setAttribute('webkit-playsinline', '');
+    audio.style.cssText = 'position:fixed;top:-9999px;left:-9999px;width:1px;height:1px;opacity:0.01;pointer-events:none;';
+    document.body.appendChild(audio);
+  }
+  if (!audio.dataset.quranListenersBound) {
+    audio.dataset.quranListenersBound = '1';
+    audio.addEventListener('error', () => {
+      const s = audio.getAttribute('src') || '';
+      if (!s || s.startsWith('data:')) return;
+      console.warn('Live Quran audio load error for src:', audio.src);
+    });
+    audio.addEventListener('ended', () => {
+      const s = audio.getAttribute('src') || '';
+      if (s.startsWith('data:')) return;
+      window._lastLiveQuranPlayUrl = '';
+      if (canUserManageLive(currentUser) && currentLiveLessonState && currentLiveLessonState.quranState && currentLiveLessonState.quranState.isPlaying) {
+        socket.emit('live_quran_stop', { room_id: currentClassroomId || 1 });
+      }
+    });
+  }
+  return audio;
+}
+
+function unlockLiveQuranAudioElement() {
+  try {
+    const audio = ensureLiveQuranAudioElement();
+    if (window._liveQuranAudioUnlocked) return;
+    const curSrc = audio.getAttribute('src') || '';
+    if (curSrc && !curSrc.startsWith('data:')) {
+      window._liveQuranAudioUnlocked = true;
+      return;
+    }
+    audio.src = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+    const p = audio.play();
+    if (p && typeof p.then === 'function') {
+      p.then(() => {
+        window._liveQuranAudioUnlocked = true;
+        try { audio.pause(); } catch (e) {}
+        if ((audio.getAttribute('src') || '').startsWith('data:')) {
+          audio.removeAttribute('src');
+        }
+      }).catch(() => {});
+    }
+  } catch (e) {}
+}
+
+function clearPendingLiveQuranUnlock() {
+  if (window._pendingLiveQuranUnlock) {
+    document.removeEventListener('pointerdown', window._pendingLiveQuranUnlock);
+    document.removeEventListener('click', window._pendingLiveQuranUnlock);
+    window._pendingLiveQuranUnlock = null;
+  }
+}
+
 function toggleLiveQuranPanel() {
+  initQuranSurahsList();
   const panel = document.getElementById('liveQuranPanel');
   if (panel) panel.classList.toggle('hidden');
 }
@@ -17433,27 +17596,36 @@ function toggleLiveQuranPanel() {
 function toggleBroadcastQuran() {
   const isStaff = canUserManageLive(currentUser);
   if (!isStaff) return;
+  initQuranSurahsList();
 
+  const rId = currentClassroomId || 1;
   if (currentLiveLessonState && currentLiveLessonState.quranState && currentLiveLessonState.quranState.isPlaying) {
-    socket.emit('live_quran_stop');
+    handleLiveQuranStopped();
+    socket.emit('live_quran_stop', { room_id: rId });
   } else {
     const reciterSelect = document.getElementById('liveQuranReciterSelect');
     const surahSelect = document.getElementById('liveQuranSurahSelect');
     const reciter = reciterSelect ? reciterSelect.value : 'Alafasy';
-    const surahNum = surahSelect ? parseInt(surahSelect.value) || 1 : 1;
-    const surahName = surahSelect ? surahSelect.options[surahSelect.selectedIndex].text : 'سورة الفاتحة';
+    const surahNum = surahSelect ? parseInt(surahSelect.value, 10) || 1 : 1;
+    const surahName = (surahSelect && surahSelect.selectedIndex >= 0 && surahSelect.options[surahSelect.selectedIndex])
+      ? surahSelect.options[surahSelect.selectedIndex].text
+      : '1. سورة الفاتحة';
     const audioUrl = getQuranAudioUrl(reciter, surahNum);
 
-    socket.emit('live_quran_play', {
+    const payload = {
+      room_id: rId,
       reciter,
       surahName,
       audioUrl
-    });
+    };
+    handleLiveQuranPlaying(payload);
+    socket.emit('live_quran_play', payload);
   }
 }
 
-function handleLiveQuranPlaying(data) {
-  const audio = document.getElementById('liveQuranAudio');
+function handleLiveQuranPlaying(data, opts = {}) {
+  if (!data || !data.audioUrl) return;
+  const audio = ensureLiveQuranAudioElement();
   const badge = document.getElementById('liveQuranNowPlayingBadge');
   const playBtnText = document.getElementById('liveQuranPlayBtnText');
   const playBtn = document.getElementById('liveQuranPlayBtn');
@@ -17463,34 +17635,88 @@ function handleLiveQuranPlaying(data) {
     badge.classList.remove('hidden');
   }
   if (playBtnText) playBtnText.innerText = 'وەستاندنی قورئان ⏹️';
-  if (playBtn) {
-    playBtn.className = 'flex-1 py-2 px-3 bg-rose-600 hover:bg-rose-500 text-white font-black text-xs rounded-xl transition flex items-center justify-center gap-2 shadow active:scale-95';
+  const playingCls = 'w-full py-2 px-3 bg-rose-600 hover:bg-rose-500 text-white font-black text-xs rounded-xl transition flex items-center justify-center gap-2 shadow active:scale-95';
+  if (playBtn && playBtn.className !== playingCls) {
+    playBtn.className = playingCls;
   }
 
-  if (audio && data && data.audioUrl) {
-    if (audio.src !== data.audioUrl) {
-      audio.src = data.audioUrl;
-    }
-    audio.play().catch(e => {
-      console.log('Autoplay blocked, user interaction required:', e);
-    });
+  const liveModal = document.getElementById('liveLessonModal');
+  const isModalVisible = !!(liveModal && !liveModal.classList.contains('hidden') && liveModal.style.display !== 'none');
+  const participants = (currentLiveLessonState && currentLiveLessonState.participants) || [];
+  const inParticipants = !!(currentUser && participants.some(p => Number(p.userId) === Number(currentUser.id)));
+  const isInLiveRoom = !opts.fromStateSync || isModalVisible || !!window._isLiveMinimizedInBg || inParticipants;
+  if (!isInLiveRoom) return;
+
+  const liveAudio = document.getElementById('liveRoomAudio');
+  audio.muted = !!(liveAudio && liveAudio.muted);
+  audio.volume = 1;
+
+  const currentAttrSrc = audio.getAttribute('src') || '';
+  const alreadyTriggeredThisUrl = window._lastLiveQuranPlayUrl === data.audioUrl;
+  if (opts.fromStateSync && alreadyTriggeredThisUrl && currentAttrSrc === data.audioUrl && !audio.paused) {
+    return;
   }
+
+  if (currentAttrSrc !== data.audioUrl) {
+    audio.src = data.audioUrl;
+    try { audio.load(); } catch (e) {}
+  }
+  window._lastLiveQuranPlayUrl = data.audioUrl;
+
+  const tryPlay = () => {
+    const p = audio.play();
+    if (p && typeof p.then === 'function') {
+      p.then(() => {
+        window._liveQuranAudioUnlocked = true;
+        clearPendingLiveQuranUnlock();
+      }).catch((e) => {
+        console.log('Autoplay blocked, waiting for user interaction:', e);
+        if (!window._pendingLiveQuranUnlock) {
+          window._pendingLiveQuranUnlock = () => {
+            clearPendingLiveQuranUnlock();
+            if (window._lastLiveQuranPlayUrl) {
+              audio.play().then(() => {
+                window._liveQuranAudioUnlocked = true;
+              }).catch(() => {});
+            }
+          };
+          document.addEventListener('pointerdown', window._pendingLiveQuranUnlock, { once: true });
+          document.addEventListener('click', window._pendingLiveQuranUnlock, { once: true });
+          if (typeof showLiveToastNotification === 'function') {
+            showLiveToastNotification('بۆ بیستنی دەنگی قورئان جارێک پەنجە لە شاشەکە بدە 🎶', 'amber');
+          }
+        }
+      });
+    }
+  };
+  tryPlay();
 }
 
 function handleLiveQuranStopped() {
+  clearPendingLiveQuranUnlock();
+  window._lastLiveQuranPlayUrl = '';
   const audio = document.getElementById('liveQuranAudio');
   const badge = document.getElementById('liveQuranNowPlayingBadge');
   const playBtnText = document.getElementById('liveQuranPlayBtnText');
   const playBtn = document.getElementById('liveQuranPlayBtn');
 
-  if (badge) badge.classList.add('hidden');
-  if (playBtnText) playBtnText.innerText = 'دەستپێکردنی قورئان لەناو وانە';
-  if (playBtn) {
-    playBtn.className = 'flex-1 py-2 px-3 bg-amber-600 hover:bg-amber-500 text-slate-950 font-black text-xs rounded-xl transition flex items-center justify-center gap-2 shadow active:scale-95';
+  if (badge && !badge.classList.contains('hidden')) badge.classList.add('hidden');
+  if (playBtnText && playBtnText.innerText !== 'دەستپێکردنی قورئان لەناو وانە') {
+    playBtnText.innerText = 'دەستپێکردنی قورئان لەناو وانە';
+  }
+  const stoppedCls = 'w-full py-2 px-3 bg-amber-600 hover:bg-amber-500 text-slate-950 font-black text-xs rounded-xl transition flex items-center justify-center gap-2 shadow active:scale-95';
+  if (playBtn && playBtn.className !== stoppedCls) {
+    playBtn.className = stoppedCls;
   }
   if (audio) {
-    audio.pause();
-    audio.currentTime = 0;
+    if (!audio.paused || audio.currentTime > 0) {
+      try { audio.pause(); } catch (e) {}
+      try { audio.currentTime = 0; } catch (e) {}
+    }
+    if (audio.getAttribute('src')) {
+      audio.removeAttribute('src');
+      try { audio.load(); } catch (e) {}
+    }
   }
 }
 
@@ -17540,6 +17766,7 @@ let liveHostMicSourceNode = null;
 let liveQuranMediaElementSource = null;
 let liveQuranRecordingGainNode = null;
 const liveRemoteAudioStreams = new Map();
+const liveRemoteAudioSourceNodes = new Map();
 let currentLiveAudioOutputMode = 'speaker';
 
 function getLiveAudioMasterGain() {
@@ -17548,7 +17775,7 @@ function getLiveAudioMasterGain() {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       liveAudioContext = new AudioCtx();
     }
-    if (!liveAudioMasterGain) {
+    if (!liveIncomingBusNode) {
       liveAudioMasterGain = liveAudioContext.createGain();
       liveAudioFilterHigh = liveAudioContext.createBiquadFilter();
       liveAudioFilterHigh.type = 'highpass';
@@ -17558,15 +17785,9 @@ function getLiveAudioMasterGain() {
       liveAudioFilterLow.type = 'lowpass';
       liveAudioFilterLow.frequency.value = (currentLiveAudioOutputMode === 'earpiece' ? 3400 : 20000);
 
-      // Dedicated summing bus for all remote participants/students
+      // Recording-only summing bus: HTML <audio> handles speaker playout with hardware AEC
       liveIncomingBusNode = liveAudioContext.createGain();
       liveIncomingBusNode.gain.value = 1.0;
-
-      // Routing: incomingBus -> filterHigh -> filterLow -> masterGain -> destination (speakers)
-      liveIncomingBusNode.connect(liveAudioFilterHigh);
-      liveAudioFilterHigh.connect(liveAudioFilterLow);
-      liveAudioFilterLow.connect(liveAudioMasterGain);
-      liveAudioMasterGain.connect(liveAudioContext.destination);
 
       liveAudioMasterGain.gain.value = (currentLiveAudioOutputMode === 'earpiece' ? 0.22 : 1.0);
     }
@@ -17606,13 +17827,14 @@ let livePingInterval = null;
 function startLivePingReporting() {
   if (livePingInterval) clearInterval(livePingInterval);
   livePingInterval = setInterval(() => {
+    if (document.hidden) return;
     if (!currentLiveLessonState || !currentLiveLessonState.isActive) return;
     let rtt = 50;
     if (navigator.connection && navigator.connection.rtt) {
       rtt = navigator.connection.rtt;
     }
     socket.emit('live_ping_report', { pingMs: rtt });
-  }, 4000);
+  }, 12000);
 }
 
 function stopLivePingReporting() {
@@ -17629,6 +17851,7 @@ function openLiveLessonModal() {
     return;
   }
 
+  window._isLiveMinimizedInBg = false;
   const modal = document.getElementById('liveLessonModal');
   const floatingBar = document.getElementById('floatingLiveBar');
   if (modal) {
@@ -17638,6 +17861,13 @@ function openLiveLessonModal() {
   if (floatingBar) {
     floatingBar.classList.add('hidden');
     floatingBar.style.display = 'none';
+  }
+  if (typeof syncChatLiveScreenCard === 'function' && currentLiveLessonState) {
+    syncChatLiveScreenCard(currentLiveLessonState);
+  }
+  if (window._liveParticipantsDirty && currentLiveLessonState && typeof renderLiveParticipantsGrid === 'function') {
+    window._liveParticipantsDirty = false;
+    renderLiveParticipantsGrid(currentLiveLessonState);
   }
 
   const startEndBtn = document.getElementById('liveStartEndBtn');
@@ -17652,30 +17882,44 @@ function openLiveLessonModal() {
       startEndBtn.style.setProperty('display', 'flex', 'important');
     }
   }
+  const quranToggleBtn = document.getElementById('liveQuranToggleBtn');
+  if (quranToggleBtn) {
+    quranToggleBtn.classList.toggle('hidden', !isStaff);
+  }
+
+  initQuranSurahsList();
 
   // Pre-unlock audio playback for mobile browser policies
   const roomAudio = document.getElementById('liveRoomAudio');
   if (roomAudio) {
     roomAudio.play().catch(() => {});
   }
+  ensureLiveQuranAudioElement();
+  if (currentLiveLessonState && currentLiveLessonState.quranState && currentLiveLessonState.quranState.isPlaying) {
+    handleLiveQuranPlaying(currentLiveLessonState.quranState);
+  } else {
+    unlockLiveQuranAudioElement();
+  }
 
+  window._joinedLiveRoomId = Number(currentClassroomId) || 1;
   socket.emit('live_join', { roomId: currentClassroomId || 1 });
+  connectLiveKitRoom(currentClassroomId || 1);
   startLivePingReporting();
 }
 
 function minimizeLiveLessonModal() {
   const modal = document.getElementById('liveLessonModal');
-  const floatingBar = document.getElementById('floatingLiveBar');
   if (modal) {
     modal.classList.add('hidden');
     modal.style.display = 'none';
   }
 
-  if (currentLiveLessonState && currentLiveLessonState.isActive) {
-    if (floatingBar) {
-      floatingBar.classList.remove('hidden');
-      floatingBar.style.display = '';
-    }
+  window._isLiveMinimizedInBg = Boolean(currentLiveLessonState && currentLiveLessonState.isActive);
+  if (typeof syncChatLiveScreenCard === 'function' && currentLiveLessonState) {
+    syncChatLiveScreenCard(currentLiveLessonState);
+  }
+  if (typeof syncFloatingAndLiveBannerVisibility === 'function') {
+    syncFloatingAndLiveBannerVisibility();
   }
 }
 
@@ -17685,6 +17929,7 @@ function expandLiveLessonModal() {
 
 // Complete & unconditional cleanup of live room for all participants
 function closeAndCleanLiveRoom(toastNotice) {
+  window._joinedLiveRoomId = null;
   stopLivePingReporting();
 
   // 1. Stop recording cleanly if active
@@ -17692,14 +17937,21 @@ function closeAndCleanLiveRoom(toastNotice) {
     stopLiveRecording();
   }
 
-  // 2. Close and clean up all WebRTC peer connections
+  // 2. Disconnect LiveKit SFU room & clean up any peer references
+  if (typeof disconnectLiveKitRoom === 'function') {
+    disconnectLiveKitRoom();
+  }
   livePeerConnections.forEach(pc => {
     try { pc.close(); } catch (e) {}
   });
   livePeerConnections.clear();
   pendingLiveCandidates.clear();
 
-  // 3. Remove remote audio elements & clear stream map
+  // 3. Remove remote audio elements & clear stream/source maps
+  liveRemoteAudioSourceNodes.forEach(node => {
+    try { node.disconnect(); } catch (e) {}
+  });
+  liveRemoteAudioSourceNodes.clear();
   document.querySelectorAll('audio[id^="live_audio_"]').forEach(el => {
     try {
       el.pause();
@@ -17717,7 +17969,13 @@ function closeAndCleanLiveRoom(toastNotice) {
     localLiveAudioStream = null;
   }
 
-  // 5. Stop local screen share tracks
+  // 5. Stop presenter studio & local screen share tracks
+  if (typeof stopPresenterBroadcast === 'function') {
+    try { stopPresenterBroadcast(true); } catch (e) {}
+  }
+  if (typeof closePresenterStudio === 'function') {
+    try { closePresenterStudio(true); } catch (e) {}
+  }
   if (localLiveScreenStream) {
     try {
       localLiveScreenStream.getTracks().forEach(t => t.stop());
@@ -17752,10 +18010,18 @@ function closeAndCleanLiveRoom(toastNotice) {
   }
   const screenContainer = document.getElementById('liveScreenContainer');
   const standbyBox = document.getElementById('liveStandbyBox');
-  if (screenContainer) screenContainer.classList.add('hidden');
+  const liveModal = document.getElementById('liveLessonModal');
+  if (screenContainer) {
+    screenContainer.classList.add('hidden');
+    screenContainer.classList.remove('live-screen-landscape-active');
+  }
+  if (liveModal) liveModal.classList.remove('live-modal-landscape-mode');
+  const rotateBtnText = document.getElementById('screenRotateBtnText');
+  if (rotateBtnText) rotateBtnText.textContent = 'سەرلاکردن 🔄';
   if (standbyBox) standbyBox.classList.remove('hidden');
 
   // 8. UNCONDITIONALLY HIDE MODAL & FLOATING BAR FOR EVERYONE
+  window._isLiveMinimizedInBg = false;
   const modal = document.getElementById('liveLessonModal');
   const floatingBar = document.getElementById('floatingLiveBar');
   if (modal) {
@@ -17766,10 +18032,14 @@ function closeAndCleanLiveRoom(toastNotice) {
     floatingBar.classList.add('hidden');
     floatingBar.style.display = 'none';
   }
+  if (typeof syncChatLiveScreenCard === 'function') {
+    syncChatLiveScreenCard(currentLiveLessonState && currentLiveLessonState.isActive ? currentLiveLessonState : null);
+  }
 
   // 9. Reset local mic states
   isLocalMicMuted = true;
   localMicPermissionGranted = false;
+  window._myLiveHandRaised = false;
   isTogglingMic = false;
   updateLiveMicUI(true);
 
@@ -17794,16 +18064,6 @@ function closeAndCleanLiveRoom(toastNotice) {
 }
 
 function leaveLiveLessonRoom() {
-  const isStaff = canUserManageLive(currentUser);
-  if (currentLiveLessonState && currentLiveLessonState.isActive && isStaff) {
-    const wantToEndForAll = confirm('ئایا دەتەوێت وانەکە بۆ هەمووان کۆتایی پێبهێنیت و دابخرێت؟\n\n- داگرتنی (OK / بەڵێ): داخستنی وانەکە بۆ هەموان ⏹️\n- داگرتنی (Cancel / نەخێر): تەنها دەرچوونی خۆت لە ژوورەکە 🚪');
-    if (wantToEndForAll) {
-      socket.emit('live_end', { roomId: currentClassroomId || 1 });
-      closeAndCleanLiveRoom('وانەی ڕاستەوخۆت کۆتایی پێهێنا ⏹️');
-      return;
-    }
-  }
-
   socket.emit('live_leave', { roomId: currentClassroomId || 1 });
   closeAndCleanLiveRoom();
 }
@@ -17812,6 +18072,7 @@ function toggleFloatingMute() {
   const liveAudio = document.getElementById('liveRoomAudio');
   const quranAudio = document.getElementById('liveQuranAudio');
   const icon = document.getElementById('floatingMuteIcon');
+  const cardIcon = document.getElementById('chatLiveCardMuteIcon');
   if (!liveAudio) return;
 
   const willMute = !liveAudio.muted;
@@ -17822,13 +18083,12 @@ function toggleFloatingMute() {
     el.muted = willMute;
   });
 
-  if (icon) {
-    if (willMute) {
-      icon.className = 'fa-solid fa-volume-xmark text-rose-400';
-    } else {
-      icon.className = 'fa-solid fa-volume-high text-emerald-400';
-    }
-  }
+  [icon, cardIcon].forEach(el => {
+    if (!el) return;
+    el.className = willMute
+      ? 'fa-solid fa-volume-xmark text-rose-400'
+      : 'fa-solid fa-volume-high text-amber-400';
+  });
 }
 
 function toggleLiveStartEnd() {
@@ -17857,7 +18117,29 @@ async function requestLiveAudioStream() {
     localLiveAudioStream = null;
   }
 
-  return await getStudioQualityAudioStream();
+  // Request raw hardware stream directly so WebRTC native Acoustic Echo Cancellation (AEC) stays intact
+  const constraints = {
+    audio: {
+      echoCancellation: { ideal: true },
+      noiseSuppression: { ideal: true },
+      autoGainControl: { ideal: true },
+      channelCount: 1
+    }
+  };
+  if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+    try {
+      return await navigator.mediaDevices.getUserMedia(constraints);
+    } catch (e1) {
+      return await navigator.mediaDevices.getUserMedia({ audio: true });
+    }
+  }
+  const legacyGUM = navigator.getUserMedia || navigator.webkitGetUserMedia || navigator.mozGetUserMedia || navigator.msGetUserMedia;
+  if (legacyGUM) {
+    return await new Promise((resolve, reject) => {
+      legacyGUM.call(navigator, { audio: true }, resolve, reject);
+    });
+  }
+  throw new Error('NO_GETUSERMEDIA');
 }
 
 async function toggleLiveMic() {
@@ -17868,6 +18150,7 @@ async function toggleLiveMic() {
   if (btn) btn.disabled = true;
 
   try {
+    const rId = currentClassroomId || 1;
     const myUserId = currentUser ? Number(currentUser.id) : null;
     const myParticipant = currentLiveLessonState && currentLiveLessonState.participants 
       ? currentLiveLessonState.participants.find(p => Number(p.userId) === myUserId)
@@ -17877,7 +18160,14 @@ async function toggleLiveMic() {
     const hasPermission = isStaff || localMicPermissionGranted || (myParticipant && myParticipant.hasMicPermission);
 
     if (!hasPermission) {
-      alert('تەنها پێشکەشکار و بەڕێوەبەری وانە دەتوانن قسە بکەن. تکایە دوگمەی «دەست بەرزکردنەوە ✋» دابگرە تا مۆڵەتی مایکت پێدەدرێت.');
+      const isAlreadyRaised = Boolean((myParticipant && myParticipant.handRaised) || window._myLiveHandRaised);
+      if (!isAlreadyRaised) {
+        window._myLiveHandRaised = true;
+        socket.emit('live_raise_hand', { roomId: rId });
+        showLiveToastNotification('مۆڵەتی مایکت نییە — دەستت بەرزکرایەوە ✋ چاوەڕوانی مۆڵەتی بەڕێوەبەر بکە', 'amber');
+      } else {
+        showLiveToastNotification('دەستت بەرزکراوەتەوە ✋ — چاوەڕوانی مۆڵەتی مایک لە بەڕێوەبەر بکە', 'amber');
+      }
       return;
     }
 
@@ -17888,11 +18178,9 @@ async function toggleLiveMic() {
           t.enabled = true;
         });
         isLocalMicMuted = false;
-        updateLiveMicUI(false);
-        socket.emit('live_mic_toggle', false);
+        updateLiveMicUI(false, true);
+        socket.emit('live_mic_toggle', { isMuted: false, roomId: rId });
         connectHostMicToRecording();
-
-        // Broadcast audio to all room participants
         broadcastLiveMediaToAll();
       } catch (err) {
         console.error('Failed to start live mic:', err);
@@ -17913,12 +18201,9 @@ async function toggleLiveMic() {
         });
       }
       isLocalMicMuted = true;
-      updateLiveMicUI(true);
-      socket.emit('live_mic_toggle', true);
-
-      if (localLiveScreenStream) {
-        broadcastLiveMediaToAll();
-      }
+      updateLiveMicUI(true, hasPermission);
+      socket.emit('live_mic_toggle', { isMuted: true, roomId: rId });
+      broadcastLiveMediaToAll();
     }
   } finally {
     isTogglingMic = false;
@@ -17926,25 +18211,33 @@ async function toggleLiveMic() {
   }
 }
 
-function updateLiveMicUI(muted) {
+function updateLiveMicUI(muted, hasPerm) {
   const btn = document.getElementById('liveMicToggleBtn');
   const icon = document.getElementById('liveMicIcon');
   const text = document.getElementById('liveMicText');
 
   if (!btn) return;
+  const permitted = (typeof hasPerm === 'boolean') ? hasPerm : (canUserManageLive(currentUser) || localMicPermissionGranted);
   if (muted) {
-    btn.className = 'flex flex-col items-center justify-center px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl sm:rounded-full hover:bg-slate-100 transition active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed min-w-[65px] sm:min-w-[80px] cursor-pointer group text-slate-800';
-    if (icon) icon.className = 'fa-solid fa-microphone-slash text-base sm:text-lg text-rose-500 mb-0.5 group-hover:scale-110 transition-transform';
-    if (text) text.innerText = 'مایک داخراوە';
+    if (permitted) {
+      btn.className = 'flex flex-col items-center justify-center flex-1 min-w-[30%] sm:flex-initial px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-xl sm:rounded-full hover:bg-slate-100 transition active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed sm:min-w-[80px] cursor-pointer group text-slate-800';
+      if (icon) icon.className = 'fa-solid fa-microphone-slash text-base sm:text-lg text-rose-500 mb-0.5 group-hover:scale-110 transition-transform';
+      if (text) text.innerText = 'مایک داخراوە';
+    } else {
+      btn.className = 'flex flex-col items-center justify-center flex-1 min-w-[30%] sm:flex-initial px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-xl sm:rounded-full hover:bg-slate-100 transition active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed sm:min-w-[80px] cursor-pointer group text-slate-500 opacity-80';
+      if (icon) icon.className = 'fa-solid fa-microphone-slash text-base sm:text-lg text-slate-400 mb-0.5 group-hover:scale-110 transition-transform';
+      if (text) text.innerText = 'بێ مۆڵەت';
+    }
   } else {
-    btn.className = 'flex flex-col items-center justify-center px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl sm:rounded-full bg-blue-50/90 hover:bg-blue-100/90 transition active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed min-w-[65px] sm:min-w-[80px] cursor-pointer group text-blue-700 ring-2 ring-blue-500/40 animate-pulse';
+    btn.className = 'flex flex-col items-center justify-center flex-1 min-w-[30%] sm:flex-initial px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-xl sm:rounded-full bg-blue-50/90 hover:bg-blue-100/90 transition active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed sm:min-w-[80px] cursor-pointer group text-blue-700 ring-2 ring-blue-500/40 animate-pulse';
     if (icon) icon.className = 'fa-solid fa-microphone text-base sm:text-lg text-blue-600 mb-0.5 group-hover:scale-110 transition-transform';
     if (text) text.innerText = 'مایک کراوەیە';
   }
 }
 
 function toggleLiveRaiseHand() {
-  socket.emit('live_raise_hand');
+  window._myLiveHandRaised = !window._myLiveHandRaised;
+  socket.emit('live_raise_hand', { roomId: currentClassroomId || 1 });
 }
 
 async function toggleLiveScreenShare() {
@@ -17961,12 +18254,12 @@ async function toggleLiveScreenShare() {
     localLiveScreenStream.getTracks().forEach(t => t.stop());
     localLiveScreenStream = null;
     isLocalScreenSharing = false;
-    socket.emit('live_screen_stop');
+    socket.emit('live_screen_stop', { room_id: currentClassroomId || 1 });
     if (video) video.srcObject = null;
     if (screenContainer) screenContainer.classList.add('hidden');
     if (standbyBox) standbyBox.classList.remove('hidden');
     if (btnText) btnText.innerText = 'شەیرکردنی شاشە';
-    if (btn) btn.className = 'flex flex-col items-center justify-center px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl sm:rounded-full hover:bg-slate-100 transition active:scale-95 min-w-[65px] sm:min-w-[80px] cursor-pointer group text-slate-800';
+    if (btn) btn.className = 'flex flex-col items-center justify-center flex-1 min-w-[30%] sm:flex-initial px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-xl sm:rounded-full hover:bg-slate-100 transition active:scale-95 sm:min-w-[80px] cursor-pointer group text-slate-800';
 
     if (localLiveAudioStream && !isLocalMicMuted) {
       broadcastLiveMediaToAll();
@@ -17974,8 +18267,18 @@ async function toggleLiveScreenShare() {
   } else {
     try {
       if (!navigator.mediaDevices || typeof navigator.mediaDevices.getDisplayMedia !== 'function') {
-        alert('شەیرکردنی شاشە لە وێبگەڕی ئەم ئامێرەدا پشتگیری ناکرێت (تەنها کۆمپیوتەر یان ئەو وێبگەڕانەی دەتوانن شاشە شەیر بکەن).');
+        if (typeof openLivePresenterStudio === 'function') {
+          openLivePresenterStudio();
+          if (typeof showLiveToastNotification === 'function') {
+            showLiveToastNotification('ستۆدیۆی تەختە، PDF و وێنە کرایەوە بۆ پەخش لە مۆبایلەوە ✨', 'amber');
+          }
+        } else {
+          alert('شەیرکردنی شاشە لە وێبگەڕی ئەم ئامێرەدا پشتگیری ناکرێت (تەنها کۆمپیوتەر یان ئەو وێبگەڕانەی دەتوانن شاشە شەیر بکەن).');
+        }
         return;
+      }
+      if (typeof stopPresenterBroadcast === 'function' && window.livePresenterState && window.livePresenterState.isBroadcasting) {
+        stopPresenterBroadcast(true);
       }
 
       try {
@@ -17997,12 +18300,10 @@ async function toggleLiveScreenShare() {
       if (screenContainer) screenContainer.classList.remove('hidden');
       if (standbyBox) standbyBox.classList.add('hidden');
       if (btnText) btnText.innerText = 'وەستاندنی شاشە';
-      if (btn) btn.className = 'flex flex-col items-center justify-center px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl sm:rounded-full bg-rose-50 hover:bg-rose-100 text-rose-600 ring-2 ring-rose-400/40 transition active:scale-95 min-w-[65px] sm:min-w-[80px] cursor-pointer group';
+      if (btn) btn.className = 'flex flex-col items-center justify-center flex-1 min-w-[30%] sm:flex-initial px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-xl sm:rounded-full bg-rose-50 hover:bg-rose-100 text-rose-600 ring-2 ring-rose-400/40 transition active:scale-95 sm:min-w-[80px] cursor-pointer group';
 
       isLocalScreenSharing = true;
-      socket.emit('live_screen_start');
-
-      // Immediately broadcast screen stream to all room participants
+      socket.emit('live_screen_start', { room_id: currentClassroomId || 1 });
       broadcastLiveMediaToAll();
 
       localLiveScreenStream.getVideoTracks()[0].onended = () => {
@@ -18020,11 +18321,15 @@ async function toggleLiveScreenShare() {
 // Mobile Landscape & Fullscreen for Viewers (سەرلاکردنی شاشەی شەیرکراو و شاشەی پڕ)
 function toggleScreenShareLandscape() {
   const container = document.getElementById('liveScreenContainer');
+  const modal = document.getElementById('liveLessonModal');
+  const video = document.getElementById('liveScreenVideo');
   const btnText = document.getElementById('screenRotateBtnText');
   const btn = document.getElementById('screenRotateBtn');
   if (!container) return;
 
   const isLandscape = container.classList.toggle('live-screen-landscape-active');
+  if (modal) modal.classList.toggle('live-modal-landscape-mode', isLandscape);
+
   if (isLandscape) {
     if (btnText) btnText.textContent = 'ئاسایی 📱';
     if (btn) {
@@ -18048,7 +18353,23 @@ function toggleScreenShareLandscape() {
       }
     } catch (e) {}
   }
+  if (video && video.srcObject) {
+    try { video.play().catch(() => {}); } catch (e) {}
+  }
 }
+
+window.addEventListener('orientationchange', () => {
+  setTimeout(() => {
+    const container = document.getElementById('liveScreenContainer');
+    const video = document.getElementById('liveScreenVideo');
+    if (container && !container.classList.contains('hidden') && video && video.srcObject) {
+      try { video.play().catch(() => {}); } catch (e) {}
+    }
+    if (window.livePresenterState && typeof renderPresenterComposite === 'function') {
+      try { renderPresenterComposite(); } catch (e) {}
+    }
+  }, 160);
+});
 
 function toggleScreenShareFullscreen() {
   const container = document.getElementById('liveScreenContainer');
@@ -18566,8 +18887,80 @@ function closeLiveParticipantActionModal() {
 window.openLiveParticipantActionModal = openLiveParticipantActionModal;
 window.closeLiveParticipantActionModal = closeLiveParticipantActionModal;
 
+function syncFloatingAndLiveBannerVisibility() {
+  const floatingBar = document.getElementById('floatingLiveBar');
+  const chatStage = document.getElementById('classroomChatStage');
+  const inRoomChat = Boolean(currentClassroomId && chatStage && !chatStage.classList.contains('hidden'));
+  const isLiveBg = Boolean(window._isLiveMinimizedInBg && currentLiveLessonState && currentLiveLessonState.isActive);
+
+  if (floatingBar) {
+    if (isLiveBg && !inRoomChat) {
+      floatingBar.classList.remove('hidden');
+      floatingBar.style.display = '';
+    } else {
+      floatingBar.classList.add('hidden');
+      floatingBar.style.display = 'none';
+    }
+  }
+}
+
+function syncChatLiveScreenCard(data) {
+  const wrapper = document.getElementById('chatLiveScreenWrapper');
+  const titleEl = document.getElementById('chatLiveScreenTitle');
+  const presenterEl = document.getElementById('chatLiveScreenPresenter');
+  const pillTextEl = document.getElementById('chatLiveScreenPillText');
+  const enterBtn = document.getElementById('chatLiveEnterBtn');
+  const bgControls = document.getElementById('chatLiveBgControls');
+  if (!wrapper) {
+    syncFloatingAndLiveBannerVisibility();
+    return;
+  }
+
+  const activeRoomId = currentClassroomId ? Number(currentClassroomId) : null;
+  const dataRoomId = data && data.roomId ? Number(data.roomId) : activeRoomId;
+  if (!activeRoomId || !data || !data.isActive || dataRoomId !== activeRoomId) {
+    wrapper.classList.add('hidden');
+    syncFloatingAndLiveBannerVisibility();
+    return;
+  }
+
+  const liveModal = document.getElementById('liveLessonModal');
+  const isModalClosed = !liveModal || liveModal.classList.contains('hidden') || liveModal.style.display === 'none';
+  const isListeningInBg = Boolean(window._isLiveMinimizedInBg && isModalClosed && currentLiveLessonState && currentLiveLessonState.isActive);
+
+  if (enterBtn) enterBtn.classList.toggle('hidden', isListeningInBg);
+  if (bgControls) bgControls.classList.toggle('hidden', !isListeningInBg);
+  if (pillTextEl) pillTextEl.innerText = isListeningInBg ? 'چالاکە' : 'ڕاستەوخۆ';
+
+  const rawTitle = String(data.title || '').trim();
+  if (titleEl) {
+    if (isListeningInBg) {
+      titleEl.innerText = (rawTitle && rawTitle !== 'وانەی ڕاستەوخۆ') ? `${rawTitle} • لە پاشبنەما` : 'دەنگی وانە لە پاشبنەما پەخش دەبێت 🎧';
+    } else {
+      titleEl.innerText = (rawTitle && rawTitle !== 'وانەی ڕاستەوخۆ') ? rawTitle : 'پەخشی دەنگی و شاشە چالاکە';
+    }
+  }
+
+  if (presenterEl) {
+    const count = Number(data.participantsCount) || 0;
+    const countStr = count > 0 ? ` • ${count} بەشداربوو` : '';
+    presenterEl.innerText = `لایڤ کراوەیە${countStr}`;
+  }
+
+  wrapper.classList.remove('hidden');
+  syncFloatingAndLiveBannerVisibility();
+}
+
 // Live Socket Event Handlers
 function handleLiveLessonStateUpdate(state) {
+  const stateRoomId = Number(state && state.roomId) || 1;
+  const activeRoomId = Number(currentClassroomId) || 1;
+  if (currentClassroomId && stateRoomId !== activeRoomId) {
+    return;
+  }
+  if (currentClassroomId && stateRoomId === activeRoomId) {
+    syncChatLiveScreenCard(state);
+  }
   const previouslyActive = (currentLiveLessonState && currentLiveLessonState.isActive) || wasLiveLessonActive;
   currentLiveLessonState = state;
   const isNowActive = !!(state && state.isActive);
@@ -18577,8 +18970,6 @@ function handleLiveLessonStateUpdate(state) {
   if (previouslyActive && !isNowActive) {
     closeAndCleanLiveRoom('وانەی ڕاستەوخۆ کۆتایی پێهات و ژوورەکە بۆ هەمووان داخرا ⏹️');
   }
-
-  const isAdmin = canUserManageLive(currentUser);
 
   const deskDot = document.getElementById('liveLessonPulseDot');
   const mobDot = document.getElementById('mobileLiveLessonPulseDot');
@@ -18606,8 +18997,8 @@ function handleLiveLessonStateUpdate(state) {
     if (modalBadge) modalBadge.classList.remove('hidden');
     if (timerBox) timerBox.classList.remove('hidden');
     if (modalTitle) modalTitle.innerText = state.title || 'ژووری وانەی ڕاستەوخۆ';
-    if (presenterText && state.startedBy) {
-      presenterText.innerText = `وانەبێژ: ${state.startedBy.name} (${state.startedBy.role === 'teacher' ? 'مامۆستا' : 'ئەدمین'})`;
+    if (presenterText) {
+      presenterText.innerText = 'لایڤ کراوەیە';
     }
     const isTeacherOrSuperAdmin = canUserManageLive(currentUser);
     if (startEndBtn) {
@@ -18615,7 +19006,7 @@ function handleLiveLessonStateUpdate(state) {
         startEndBtn.classList.remove('hidden');
         startEndBtn.classList.add('flex');
         startEndBtn.style.setProperty('display', 'flex', 'important');
-        startEndBtn.className = 'flex flex-col items-center justify-center px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-xl sm:rounded-full bg-rose-600 hover:bg-rose-700 text-white font-black text-xs transition active:scale-95 shadow-sm min-w-[75px] sm:min-w-[90px] cursor-pointer group animate-pulse';
+        startEndBtn.className = 'flex flex-col items-center justify-center flex-1 min-w-[30%] sm:flex-initial px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-xl sm:rounded-full bg-rose-600 hover:bg-rose-700 text-white font-black text-xs transition active:scale-95 shadow-sm sm:min-w-[90px] cursor-pointer group animate-pulse';
         if (startEndBtnText) startEndBtnText.innerText = 'کۆتاییهێنان';
       } else {
         startEndBtn.classList.add('hidden');
@@ -18656,7 +19047,7 @@ function handleLiveLessonStateUpdate(state) {
         startEndBtn.classList.remove('hidden');
         startEndBtn.classList.add('flex');
         startEndBtn.style.setProperty('display', 'flex', 'important');
-        startEndBtn.className = 'flex flex-col items-center justify-center px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-xl sm:rounded-full bg-blue-600 hover:bg-blue-700 text-white font-black text-xs transition active:scale-95 shadow-sm min-w-[75px] sm:min-w-[90px] cursor-pointer group';
+        startEndBtn.className = 'flex flex-col items-center justify-center flex-1 min-w-[30%] sm:flex-initial px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-xl sm:rounded-full bg-blue-600 hover:bg-blue-700 text-white font-black text-xs transition active:scale-95 shadow-sm sm:min-w-[90px] cursor-pointer group';
         if (startEndBtnText) startEndBtnText.innerText = 'دەستپێکردن';
       } else {
         startEndBtn.classList.add('hidden');
@@ -18684,164 +19075,49 @@ function handleLiveLessonStateUpdate(state) {
   }
 
   const countBadge = document.getElementById('liveParticipantsCountBadge');
-  const listEl = document.getElementById('liveParticipantsList');
-  const participants = state.participants || [];
-  if (countBadge) countBadge.innerText = participants.length;
-
-  // Hand raised ALWAYS sorted to the VERY TOP!
-  const sortedParticipants = [...participants].sort((a, b) => {
-    if (a.handRaised && !b.handRaised) return -1;
-    if (!a.handRaised && b.handRaised) return 1;
-    return 0;
-  });
-
-  if (listEl) {
-    if (sortedParticipants.length === 0) {
-      listEl.innerHTML = `
-        <div class="col-span-full py-16 text-center text-slate-500 flex flex-col items-center justify-center">
-          <div class="w-16 h-16 rounded-3xl bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-600 text-2xl mb-3 shadow-inner">
-            <i class="fa-solid fa-users"></i>
-          </div>
-          <p class="text-xs font-bold text-slate-400">هیچ ئەندامێک لە ژوورەکەدا نییە</p>
-        </div>
-      `;
-    } else {
-      const discordGradients = [
-        'from-pink-600 to-rose-700',
-        'from-amber-600 to-orange-700',
-        'from-emerald-600 to-teal-800',
-        'from-indigo-600 to-blue-800',
-        'from-purple-600 to-indigo-900',
-        'from-sky-600 to-cyan-800',
-        'from-teal-600 to-emerald-800',
-        'from-fuchsia-600 to-pink-800'
-      ];
-
-      listEl.innerHTML = sortedParticipants.map(p => {
-        const isMe = currentUser && Number(p.userId) === Number(currentUser.id);
-        const roleLabel = (p.role === 'super_admin' || p.role === 'admin') ? 'ئەدمین' : (p.role === 'teacher' ? 'مامۆستا' : 'بەشداربوو');
-        const roleColor = (p.role === 'super_admin' || p.role === 'admin') 
-          ? 'bg-indigo-600/30 text-indigo-300 border-indigo-500/40' 
-          : (p.role === 'teacher' ? 'bg-amber-600/30 text-amber-300 border-amber-500/40' : 'bg-slate-800/80 text-slate-400 border-slate-700/60');
-        const isSpeaking = !p.isMuted && p.hasMicPermission;
-        const q = p.networkQuality || 'good';
-
-        const colIndex = Math.abs(Number(p.userId) || 0) % discordGradients.length;
-        const avatarGrad = discordGradients[colIndex];
-
-        // Discord tile state styling
-        let cardBorderClass = 'border-slate-800/90 hover:border-slate-700 bg-slate-900/85';
-        let avatarRingClass = 'ring-2 ring-slate-800/90';
-
-        if (p.handRaised) {
-          cardBorderClass = 'border-indigo-500 bg-indigo-950/25 shadow-xl shadow-indigo-950/50 ring-1 ring-indigo-500/50';
-          avatarRingClass = 'ring-4 ring-indigo-500 shadow-[0_0_20px_rgba(99,102,241,0.6)]';
-        } else if (isSpeaking) {
-          cardBorderClass = 'border-emerald-500 bg-emerald-950/20 shadow-xl shadow-emerald-950/50 ring-1 ring-emerald-500/50';
-          avatarRingClass = 'ring-4 ring-emerald-500 shadow-[0_0_22px_rgba(16,185,129,0.7)] animate-pulse';
-        } else if (q === 'poor') {
-          cardBorderClass = 'border-rose-500/60 bg-rose-950/15';
-        }
-
-        // Mod buttons (for host/admin looking at other users)
-        let modButtonsHtml = '';
-        if (isAdmin && !isMe) {
-          modButtonsHtml = `
-            <div class="flex items-center gap-1.5 mt-2 pt-1.5 border-t border-slate-800/90 w-full justify-center">
-              ${p.hasMicPermission ? `
-                <button onclick="revokeLiveMicPermission(${p.userId})" class="px-2 py-0.5 bg-slate-800 hover:bg-slate-700 text-rose-300 rounded-lg text-[10px] font-bold border border-slate-700 transition active:scale-95 shadow-sm" title="سەندنەوەی مایک">
-                  سەندنەوە 🔇
-                </button>
-              ` : `
-                <button onclick="grantLiveMicPermission(${p.userId})" class="px-2 py-0.5 bg-emerald-600/30 hover:bg-emerald-600 text-emerald-300 hover:text-white rounded-lg text-[10px] font-bold border border-emerald-500/40 transition active:scale-95 shadow-sm" title="مۆڵەتدان بە مایک">
-                  مۆڵەت 🎙️
-                </button>
-              `}
-              <button onclick="kickUserFromLive(${p.userId}, '${escapeHtml(p.fullName)}')" class="px-2 py-0.5 bg-rose-600/20 hover:bg-rose-600 text-rose-300 hover:text-white rounded-lg text-[10px] font-bold border border-rose-500/40 transition active:scale-95 shadow-sm" title="دەرکردن لە وانە">
-                🚫
-              </button>
-            </div>
-          `;
-        }
-
-        // Avatar inner (image or colored gradient)
-        const avatarContent = p.avatar_url ? `
-          <img src="${escapeHtml(p.avatar_url)}" alt="${escapeHtml(p.fullName)}" class="w-full h-full object-cover rounded-full pointer-events-none select-none no-zoom-avatar" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
-          <div class="hidden w-full h-full rounded-full bg-gradient-to-br ${avatarGrad} items-center justify-center text-white text-xl sm:text-2xl font-black">
-            ${getGenderEmoji(p.gender)}
-          </div>
-        ` : `
-          <div class="w-full h-full rounded-full bg-gradient-to-br ${avatarGrad} flex items-center justify-center text-white text-xl sm:text-2xl font-black shadow-inner">
-            ${getGenderEmoji(p.gender)}
-          </div>
-        `;
-
-        return `
-          <div onclick="openLiveParticipantActionModal(${p.userId})" class="relative rounded-2xl ${cardBorderClass} p-2 sm:p-2.5 flex flex-col items-center justify-between text-center transition-all duration-200 min-h-[105px] sm:min-h-[120px] shadow-md group select-none cursor-pointer hover:border-rose-400/60 active:scale-95">
-            
-            <!-- Top Badges Row -->
-            <div class="w-full flex items-center justify-between pointer-events-none shrink-0 z-10 mb-0.5">
-              <div class="flex items-center gap-1">
-                ${p.handRaised ? `
-                  <span class="px-1.5 py-0.5 rounded-full bg-indigo-600 text-white text-[9px] font-black border border-indigo-400 shadow animate-pulse flex items-center gap-0.5">
-                    <span>✋</span>
-                  </span>
-                ` : `
-                  <span class="px-1.5 py-0.2 rounded-full ${roleColor} text-[8px] sm:text-[9px] font-bold border truncate max-w-[65px]">
-                    ${roleLabel}
-                  </span>
-                `}
-              </div>
-
-              <div class="flex items-center gap-1">
-                ${q === 'poor' ? `
-                  <span class="px-1 py-0.2 rounded bg-rose-500/20 text-rose-400 text-[9px] font-black border border-rose-500/30" title="خەتی لاوازە">⚠️</span>
-                ` : (q === 'fair' ? `
-                  <span class="w-1.5 h-1.5 rounded-full bg-amber-400" title="خەت مامناوەند"></span>
-                ` : '')}
-              </div>
-            </div>
-
-            <!-- Center Avatar (Compact circle) -->
-            <div class="relative my-auto flex items-center justify-center shrink-0">
-              <div class="w-11 h-11 sm:w-13 sm:h-13 md:w-14 md:h-14 rounded-full ${avatarRingClass} bg-slate-800 flex items-center justify-center overflow-hidden transition-all duration-300 shadow-md">
-                ${avatarContent}
-              </div>
-              ${p.handRaised ? `
-                <span class="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-indigo-600 text-white text-[10px] font-black flex items-center justify-center shadow-lg border-2 border-slate-900 animate-bounce">✋</span>
-              ` : ''}
-            </div>
-
-            <!-- Bottom Pill: Mic Status & Name -->
-            <div class="w-full flex flex-col items-center shrink-0 mt-1 pointer-events-none">
-              <div class="bg-black/85 backdrop-blur-md px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold text-white flex items-center gap-1 shadow border border-white/10 max-w-[98%] truncate">
-                ${isSpeaking ? `
-                  <i class="fa-solid fa-microphone text-emerald-400 text-[10px] animate-pulse"></i>
-                ` : `
-                  <i class="fa-solid fa-microphone-slash text-slate-400 text-[9px]"></i>
-                `}
-                <span class="truncate">${escapeHtml(p.fullName)}</span>
-                ${isMe ? '<span class="text-[8px] text-sky-400 font-bold shrink-0">(خۆت)</span>' : ''}
-              </div>
-            </div>
-
-          </div>
-        `;
-      }).join('');
+  const rawParticipants = state.participants || [];
+  const dedupMap = new Map();
+  rawParticipants.forEach(p => {
+    const key = Number(p.userId) || p.socketId;
+    const prev = dedupMap.get(key);
+    if (!prev || (!p.isMuted && prev.isMuted)) {
+      dedupMap.set(key, p);
     }
+  });
+  const participants = Array.from(dedupMap.values());
+  const totalCount = Math.max(participants.length, Number(state.totalParticipantsCount || state.participantsCount || 0));
+  if (countBadge && countBadge.innerText !== String(totalCount)) {
+    countBadge.innerText = totalCount;
   }
 
-  // Update student's raise hand button state dynamically
+  const liveModal = document.getElementById('liveLessonModal');
+  const isLiveModalOpen = Boolean(liveModal && !liveModal.classList.contains('hidden') && liveModal.style.display !== 'none');
+  if (!isLiveModalOpen) {
+    window._liveParticipantsDirty = true;
+  } else if (typeof renderLiveParticipantsGrid === 'function') {
+    window._liveParticipantsDirty = false;
+    renderLiveParticipantsGrid(state, participants);
+  }
+
+  // Update student's raise hand button & mic permission UI state dynamically
   const myParticipant = participants.find(p => currentUser && Number(p.userId) === Number(currentUser.id));
+  if (myParticipant) {
+    localMicPermissionGranted = !!(canUserManageLive(currentUser) || myParticipant.hasMicPermission);
+    window._myLiveHandRaised = !!myParticipant.handRaised;
+    updateLiveMicUI(isLocalMicMuted, localMicPermissionGranted);
+  } else {
+    updateLiveMicUI(isLocalMicMuted, canUserManageLive(currentUser) || localMicPermissionGranted);
+  }
   const raiseHandBtn = document.getElementById('liveRaiseHandBtn');
   const raiseHandText = document.getElementById('liveRaiseHandText');
+  const effectiveHandRaised = myParticipant ? !!myParticipant.handRaised : !!window._myLiveHandRaised;
   if (raiseHandBtn && raiseHandText) {
-    if (myParticipant && myParticipant.handRaised) {
-      raiseHandText.innerText = 'دەستت بەرزکراوەتەوە ✋';
-      raiseHandBtn.className = 'px-3.5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white border border-indigo-400 rounded-xl text-xs font-bold transition flex items-center gap-2 shadow active:scale-95 animate-pulse';
+    if (effectiveHandRaised) {
+      raiseHandText.innerText = 'دەستت بەرزکردەوە';
+      raiseHandBtn.className = 'is-hand-raised flex flex-col items-center justify-center flex-1 min-w-[30%] sm:flex-initial px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-xl sm:rounded-full bg-indigo-600 text-white transition active:scale-95 sm:min-w-[80px] cursor-pointer group shadow-sm animate-pulse';
     } else {
-      raiseHandText.innerText = 'دەست بەرزکردنەوە ✋';
-      raiseHandBtn.className = 'px-3.5 py-2 bg-indigo-600/20 hover:bg-indigo-600 text-indigo-300 hover:text-white border border-indigo-500/40 rounded-xl text-xs font-bold transition flex items-center gap-2 shadow active:scale-95';
+      raiseHandText.innerText = 'دەست بەرزکردنەوە';
+      raiseHandBtn.className = 'flex flex-col items-center justify-center flex-1 min-w-[30%] sm:flex-initial px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-xl sm:rounded-full hover:bg-slate-100 transition active:scale-95 sm:min-w-[80px] cursor-pointer group text-slate-800';
     }
   }
 
@@ -18849,27 +19125,555 @@ function handleLiveLessonStateUpdate(state) {
   const standbyBox = document.getElementById('liveStandbyBox');
   const sharerNameEl = document.getElementById('liveScreenSharerName');
 
-  if (state.screenSharingBy) {
+  const isLocalPresenterStreaming = !!(window.livePresenterState && window.livePresenterState.isBroadcasting && isLocalScreenSharing);
+  if (state.screenSharingBy && !isLocalPresenterStreaming) {
     if (screenContainer) screenContainer.classList.remove('hidden');
     if (standbyBox) standbyBox.classList.add('hidden');
     if (sharerNameEl) sharerNameEl.innerText = `شاشەی ${state.screenSharingBy.name}`;
-  } else if (!localLiveScreenStream) {
+  } else if (!localLiveScreenStream || isLocalPresenterStreaming) {
     if (screenContainer) screenContainer.classList.add('hidden');
     if (standbyBox) standbyBox.classList.remove('hidden');
   }
 
   if (state.quranState && state.quranState.isPlaying) {
-    handleLiveQuranPlaying(state.quranState);
+    handleLiveQuranPlaying(state.quranState, { fromStateSync: true });
   } else {
     handleLiveQuranStopped();
   }
+
+  if (typeof syncLiveFeatureControls === 'function') {
+    syncLiveFeatureControls(state);
+  }
+  if (typeof initLiveScreenPinchZoom === 'function') {
+    initLiveScreenPinchZoom();
+  }
+}
+
+function renderLiveParticipantsGrid(state, precomputedParticipants = null) {
+  const listEl = document.getElementById('liveParticipantsList');
+  if (!listEl || !state) return;
+
+  let participants = precomputedParticipants;
+  if (!participants) {
+    const rawParticipants = state.participants || [];
+    const dedupMap = new Map();
+    rawParticipants.forEach(p => {
+      const key = Number(p.userId) || p.socketId;
+      const prev = dedupMap.get(key);
+      if (!prev || (!p.isMuted && prev.isMuted)) dedupMap.set(key, p);
+    });
+    participants = Array.from(dedupMap.values());
+  }
+
+  const starterIdNum = Number(state.starterId || (state.startedBy && state.startedBy.id) || 0);
+  const speakers = [];
+  const raisedHands = [];
+  const listeners = [];
+
+  participants.forEach(p => {
+    const isSpeaker = !!(p.hasMicPermission || (starterIdNum && Number(p.userId) === starterIdNum));
+    if (isSpeaker) {
+      speakers.push(p);
+    } else if (p.handRaised) {
+      raisedHands.push(p);
+    } else {
+      listeners.push(p);
+    }
+  });
+
+  raisedHands.sort((a, b) => (Number(a.handRaisedAt) || 0) - (Number(b.handRaisedAt) || 0));
+
+  const totalCount = Math.max(participants.length, Number(state.totalParticipantsCount || state.participantsCount || 0));
+  const sig = `${totalCount}::${starterIdNum}::` +
+    speakers.map(p => `S${p.userId}:${p.isMuted?1:0}:${p.networkQuality||''}:${p.avatar_url||''}`).join('|') + '::' +
+    raisedHands.map((p, i) => `R${p.userId}:${i}:${p.handRaisedAt||0}:${p.networkQuality||''}:${p.avatar_url||''}`).join('|') + '::' +
+    listeners.map(p => `L${p.userId}:${p.networkQuality||''}:${p.avatar_url||''}`).join('|');
+  if (window._lastRenderedLiveParticipantsSig === sig && listEl.children.length > 0) {
+    return;
+  }
+  window._lastRenderedLiveParticipantsSig = sig;
+
+  if (participants.length === 0) {
+    listEl.innerHTML = `
+      <div class="py-16 text-center text-slate-500 flex flex-col items-center justify-center">
+        <div class="w-16 h-16 rounded-3xl bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-600 text-2xl mb-3 shadow-inner">
+          <i class="fa-solid fa-users"></i>
+        </div>
+        <p class="text-xs font-bold text-slate-400">هیچ ئەندامێک لە ژوورەکەدا نییە</p>
+      </div>
+    `;
+    return;
+  }
+
+  const discordGradients = [
+    'from-pink-600 to-rose-700',
+    'from-amber-600 to-orange-700',
+    'from-emerald-600 to-teal-800',
+    'from-indigo-600 to-blue-800',
+    'from-purple-600 to-indigo-900',
+    'from-sky-600 to-cyan-800',
+    'from-teal-600 to-emerald-800',
+    'from-fuchsia-600 to-pink-800'
+  ];
+
+  const toKuNum = (n) => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+
+  const buildParticipantCard = (p, opts = {}) => {
+    const { isStage = false, queueIndex = 0 } = opts;
+    const isMe = currentUser && Number(p.userId) === Number(currentUser.id);
+    const roleLabel = (p.role === 'super_admin' || p.role === 'admin') ? 'ئەدمین' : (p.role === 'teacher' ? 'مامۆستا' : 'بەشداربوو');
+    const roleColor = (p.role === 'super_admin' || p.role === 'admin')
+      ? 'bg-indigo-600/30 text-indigo-300 border-indigo-500/40'
+      : (p.role === 'teacher' ? 'bg-amber-600/30 text-amber-300 border-amber-500/40' : 'bg-slate-800/80 text-slate-400 border-slate-700/60');
+    const isSpeaking = !p.isMuted && p.hasMicPermission;
+    const q = p.networkQuality || 'good';
+
+    const colIndex = Math.abs(Number(p.userId) || 0) % discordGradients.length;
+    const avatarGrad = discordGradients[colIndex];
+
+    let cardBorderClass = 'border-slate-800/90 hover:border-slate-700 bg-slate-900/85';
+    let avatarRingClass = 'ring-2 ring-slate-800/90';
+
+    if (p.handRaised && !isStage) {
+      cardBorderClass = 'border-indigo-500 bg-indigo-950/25 shadow-xl shadow-indigo-950/50 ring-1 ring-indigo-500/50';
+      avatarRingClass = 'ring-4 ring-indigo-500 shadow-[0_0_20px_rgba(99,102,241,0.6)]';
+    } else if (isSpeaking) {
+      if (q === 'poor') {
+        cardBorderClass = 'border-rose-500 bg-rose-950/25 shadow-xl ring-1 ring-rose-500/60 live-net-speaking-poor';
+        avatarRingClass = 'ring-4 ring-rose-500 animate-pulse live-net-ring-poor';
+      } else if (q === 'fair') {
+        cardBorderClass = 'border-amber-500 bg-amber-950/20 shadow-xl ring-1 ring-amber-500/60 live-net-speaking-fair';
+        avatarRingClass = 'ring-4 ring-amber-500 animate-pulse live-net-ring-fair';
+      } else {
+        cardBorderClass = 'border-emerald-500 bg-emerald-950/20 shadow-xl ring-1 ring-emerald-500/60 live-net-speaking-good';
+        avatarRingClass = 'ring-4 ring-emerald-500 animate-pulse live-net-ring-good';
+      }
+    } else if (q === 'poor') {
+      cardBorderClass = 'border-rose-500/70 bg-rose-950/15';
+      avatarRingClass = 'ring-2 ring-rose-500/60';
+    } else if (q === 'fair') {
+      cardBorderClass = 'border-amber-500/60 bg-amber-950/10';
+      avatarRingClass = 'ring-2 ring-amber-500/50';
+    } else {
+      cardBorderClass = 'border-emerald-500/45 bg-slate-900/85';
+      avatarRingClass = 'ring-2 ring-emerald-500/45';
+    }
+
+    const avatarContent = p.avatar_url ? `
+      <img src="${escapeHtml(p.avatar_url)}" alt="${escapeHtml(p.fullName)}" class="w-full h-full object-cover rounded-full pointer-events-none select-none no-zoom-avatar" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+      <div class="hidden w-full h-full rounded-full bg-gradient-to-br ${avatarGrad} items-center justify-center text-white text-xl sm:text-2xl font-black">
+        ${getGenderEmoji(p.gender)}
+      </div>
+    ` : `
+      <div class="w-full h-full rounded-full bg-gradient-to-br ${avatarGrad} flex items-center justify-center text-white text-xl sm:text-2xl font-black shadow-inner">
+        ${getGenderEmoji(p.gender)}
+      </div>
+    `;
+
+    const avatarSizeClass = isStage
+      ? 'w-14 h-14 sm:w-16 sm:h-16 md:w-[70px] md:h-[70px]'
+      : 'w-10 h-10 sm:w-12 sm:h-12 md:w-13 md:h-13';
+    const cardMinHeight = isStage ? 'min-h-[124px] sm:min-h-[138px]' : 'min-h-[96px] sm:min-h-[110px]';
+
+    return `
+      <div onclick="openLiveParticipantActionModal(${p.userId})" class="relative rounded-2xl ${cardBorderClass} p-2 sm:p-2.5 flex flex-col items-center justify-between text-center transition-all duration-200 ${cardMinHeight} shadow-md group select-none cursor-pointer hover:border-rose-400/60 active:scale-95">
+        <div class="w-full flex items-center justify-between pointer-events-none shrink-0 z-10 mb-0.5">
+          <div class="flex items-center gap-1">
+            ${queueIndex > 0 ? `
+              <span class="px-1.5 py-0.5 rounded-full bg-indigo-600 text-white text-[10px] font-black border border-indigo-400 shadow flex items-center gap-0.5">
+                <span>#${toKuNum(queueIndex)}</span>
+                <span>✋</span>
+              </span>
+            ` : `
+              <span class="px-1.5 py-0.2 rounded-full ${roleColor} text-[8px] sm:text-[9px] font-bold border truncate max-w-[70px]">
+                ${roleLabel}
+              </span>
+            `}
+          </div>
+          <div class="flex items-center gap-1">
+            ${q === 'poor' ? `
+              <span class="px-1 py-0.2 rounded bg-rose-500/20 text-rose-400 text-[9px] font-black border border-rose-500/30" title="خەتی لاوازە">⚠️</span>
+            ` : (q === 'fair' ? `
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-400" title="خەت مامناوەند"></span>
+            ` : '')}
+          </div>
+        </div>
+        <div class="relative my-auto flex items-center justify-center shrink-0">
+          <div class="${avatarSizeClass} rounded-full ${avatarRingClass} bg-slate-800 flex items-center justify-center overflow-hidden transition-all duration-300 shadow-md">
+            ${avatarContent}
+          </div>
+          ${queueIndex > 0 ? `
+            <span class="absolute -top-1 -right-1 px-1.5 h-5 rounded-full bg-indigo-600 text-white text-[9px] font-black flex items-center justify-center shadow-lg border-2 border-slate-900 animate-bounce">#${toKuNum(queueIndex)}</span>
+          ` : ''}
+        </div>
+        <div class="w-full flex flex-col items-center shrink-0 mt-1 pointer-events-none">
+          <div class="bg-black/85 px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold text-white flex items-center gap-1 shadow border border-white/10 max-w-[98%] truncate">
+            ${isSpeaking ? `
+              <i class="fa-solid fa-microphone ${q === 'poor' ? 'text-rose-400' : (q === 'fair' ? 'text-amber-400' : 'text-emerald-400')} text-[10px] animate-pulse"></i>
+            ` : `
+              <i class="fa-solid fa-microphone-slash text-slate-400 text-[9px]"></i>
+            `}
+            <span class="truncate">${escapeHtml(p.fullName)}</span>
+            ${isMe ? '<span class="text-[8px] text-sky-400 font-bold shrink-0">(خۆت)</span>' : ''}
+          </div>
+        </div>
+      </div>
+    `;
+  };
+
+  const extraListenersCount = Math.max(0, totalCount - participants.length);
+  const extraBadgeHtml = extraListenersCount > 0 ? `
+    <div class="col-span-full py-2 px-3 rounded-2xl bg-slate-900/75 border border-amber-500/35 flex items-center justify-center gap-2 text-xs font-black text-amber-300 shadow">
+      <i class="fa-solid fa-users text-amber-400"></i>
+      <span>+ ${extraListenersCount} بەشداربووی تری گوێگر لە ژوورەکەدان 🎧</span>
+    </div>
+  ` : '';
+
+  let htmlParts = [];
+
+  if (speakers.length > 0) {
+    htmlParts.push(`
+      <div class="space-y-1.5">
+        <div class="flex items-center justify-between px-1">
+          <span class="text-[11px] font-black text-amber-300 flex items-center gap-1.5">
+            <i class="fa-solid fa-microphone-lines"></i>
+            <span>سەکۆی قسەکەران (${toKuNum(speakers.length)})</span>
+          </span>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 sm:gap-2.5">
+          ${speakers.map(p => buildParticipantCard(p, { isStage: true })).join('')}
+        </div>
+      </div>
+    `);
+  }
+
+  if (raisedHands.length > 0) {
+    htmlParts.push(`
+      <div class="space-y-1.5">
+        <div class="flex items-center justify-between px-1">
+          <span class="text-[11px] font-black text-rose-300 flex items-center gap-1.5">
+            <span>✋ ڕیزبەندی دەستبەرزکردنەوە (${toKuNum(raisedHands.length)})</span>
+          </span>
+        </div>
+        <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-2">
+          ${raisedHands.map((p, idx) => buildParticipantCard(p, { queueIndex: idx + 1 })).join('')}
+        </div>
+      </div>
+    `);
+  }
+
+  if (listeners.length > 0 || extraListenersCount > 0) {
+    htmlParts.push(`
+      <div class="space-y-1.5">
+        <div class="flex items-center justify-between px-1">
+          <span class="text-[11px] font-bold text-slate-400 flex items-center gap-1.5">
+            <i class="fa-solid fa-headphones"></i>
+            <span>گوێگرەکان (${toKuNum(listeners.length + extraListenersCount)})</span>
+          </span>
+        </div>
+        <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-2">
+          ${listeners.map(p => buildParticipantCard(p)).join('')}
+          ${extraBadgeHtml}
+        </div>
+      </div>
+    `);
+  }
+
+  listEl.innerHTML = htmlParts.join('');
+}
+
+function syncLiveFeatureControls(state) {
+  const isAdmin = canUserManageLive(currentUser);
+  const qaEnabled = !!(state && state.qaEnabled);
+  const quranBtn = document.getElementById('liveQuranToggleBtn');
+  if (quranBtn) {
+    quranBtn.classList.toggle('hidden', !isAdmin);
+  }
+  const muteAllBtn = document.getElementById('liveMuteAllBtn');
+  if (muteAllBtn) {
+    muteAllBtn.classList.toggle('hidden', !(state && state.isActive && isAdmin));
+  }
+  const countdownBtn = document.getElementById('liveCountdownConfigBtn');
+  if (countdownBtn) {
+    countdownBtn.classList.toggle('hidden', !(!state?.isActive && isAdmin));
+  }
+
+  const qaToggleBtn = document.getElementById('liveQaToggleBtn');
+  if (qaToggleBtn) {
+    qaToggleBtn.classList.toggle('hidden', !(state && state.isActive && (isAdmin || qaEnabled)));
+  }
+
+  const qaOpenBanner = document.getElementById('liveQaOpenBanner');
+  if (qaOpenBanner) {
+    qaOpenBanner.classList.toggle('hidden', !(state && state.isActive && qaEnabled));
+  }
+  if (!state || !state.isActive) {
+    window._myLastLiveQaSentAt = 0;
+  }
+
+  const qaPanel = document.getElementById('liveQaPanel');
+  if (qaPanel && !isAdmin && !qaEnabled) {
+    qaPanel.classList.add('hidden');
+  }
+  const qaAdminRow = document.getElementById('liveQaAdminToggleRow');
+  const qaStatusLabel = document.getElementById('liveQaStatusLabel');
+  const qaEnableBtn = document.getElementById('liveQaEnableBtn');
+  if (qaAdminRow) qaAdminRow.classList.toggle('hidden', !isAdmin);
+  if (qaStatusLabel) {
+    qaStatusLabel.textContent = qaEnabled ? 'دۆخی چات و پرسیار: کراوەیە 🔓' : 'دۆخی چات و پرسیار: داخراوە 🔒';
+  }
+  if (qaEnableBtn) {
+    if (qaEnabled) {
+      qaEnableBtn.textContent = '🔒 داخستنی چات و پرسیار';
+      qaEnableBtn.style.cssText = 'background: linear-gradient(135deg, #be123c, #e11d48) !important; color: #ffffff !important; border: 1px solid rgba(251, 113, 133, 0.7) !important;';
+    } else {
+      qaEnableBtn.textContent = '🔓 کردنەوەی چات و پرسیار';
+      qaEnableBtn.style.cssText = 'background: linear-gradient(135deg, #059669, #10b981) !important; color: #ffffff !important; border: 1px solid rgba(52, 211, 153, 0.7) !important;';
+    }
+  }
+
+  const qaInputRow = document.getElementById('liveQaInputRow');
+  const qaInput = document.getElementById('liveQaInput');
+  const qaSendBtn = document.getElementById('liveQaSendBtn');
+  const qaCooldownNote = document.getElementById('liveQaCooldownNote');
+  if (qaInputRow) qaInputRow.classList.toggle('hidden', !qaEnabled);
+  const cooldownLeftMs = 600000 - (Date.now() - (window._myLastLiveQaSentAt || 0));
+  if (qaInput && qaSendBtn && qaCooldownNote) {
+    if (qaEnabled && cooldownLeftMs > 0) {
+      const minsLeft = Math.ceil(cooldownLeftMs / 60000);
+      qaInput.disabled = true;
+      qaSendBtn.disabled = true;
+      qaCooldownNote.textContent = `تۆ پرسیارێکت ناردووە؛ دوای ${minsLeft} خولەک دەتوانیت پرسیاری تر بنووسیت.`;
+      qaCooldownNote.classList.remove('hidden');
+    } else {
+      qaInput.disabled = false;
+      qaSendBtn.disabled = false;
+      qaCooldownNote.classList.add('hidden');
+    }
+  }
+
+  const pinnedBanner = document.getElementById('livePinnedQuestionBanner');
+  const pinnedAuthor = document.getElementById('livePinnedAuthor');
+  const pinnedText = document.getElementById('livePinnedText');
+  const unpinBtn = document.getElementById('liveUnpinQaBtn');
+  const pinned = state && state.pinnedQuestion;
+  if (pinnedBanner && pinnedText && pinnedAuthor) {
+    if (pinned && pinned.text) {
+      const authorName = pinned.fullName || pinned.userName || '';
+      pinnedAuthor.textContent = authorName ? `(${authorName})` : '';
+      pinnedText.textContent = pinned.text;
+      pinnedBanner.classList.remove('hidden');
+      if (unpinBtn) unpinBtn.classList.toggle('hidden', !isAdmin);
+    } else {
+      pinnedBanner.classList.add('hidden');
+    }
+  }
+
+  const qaList = document.getElementById('liveQaList');
+  const qaBadge = document.getElementById('liveQaBadgeCount');
+  const questions = (state && Array.isArray(state.qaQuestions)) ? state.qaQuestions : [];
+  if (qaBadge) {
+    qaBadge.textContent = questions.length;
+    qaBadge.classList.toggle('hidden', questions.length === 0 || (!isAdmin && !qaEnabled));
+  }
+  if (qaList) {
+    if (questions.length === 0) {
+      qaList.innerHTML = '<div class="text-center text-slate-500 py-2 text-[11px]">هێشتا هیچ پرسیارێک نییە</div>';
+    } else {
+      qaList.innerHTML = questions.slice().reverse().map(q => {
+        const isPinned = pinned && pinned.id === q.id;
+        return `
+          <div class="flex items-start justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-slate-950/80 border ${isPinned ? 'border-amber-400/60' : 'border-slate-800'}">
+            <div class="min-w-0">
+              <span class="text-[10px] font-black text-sky-300">${escapeHtml(q.fullName || q.userName || 'بەشداربوو')}: </span>
+              <span class="text-[11px] text-slate-200 break-words">${escapeHtml(q.text)}</span>
+            </div>
+            ${isAdmin ? `
+              <button type="button" onclick="pinLiveQaQuestion('${escapeHtml(q.id)}', ${isPinned ? 'true' : 'false'})" class="shrink-0 px-2 py-0.5 rounded-lg ${isPinned ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30'} text-[10px] font-black transition cursor-pointer">
+                ${isPinned ? 'لابردن' : 'Pin'}
+              </button>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+  }
+
+  syncChatLiveCountdownCard(state);
+}
+
+function muteAllLiveParticipants() {
+  if (!socket || !canUserManageLive(currentUser)) return;
+  socket.emit('live_mute_all', { roomId: currentClassroomId || 1 });
+}
+
+function toggleLiveQaPanel() {
+  const panel = document.getElementById('liveQaPanel');
+  if (!panel) return;
+  panel.classList.toggle('hidden');
+  if (!panel.classList.contains('hidden')) {
+    const input = document.getElementById('liveQaInput');
+    if (input) setTimeout(() => input.focus(), 80);
+  }
+}
+
+function toggleLiveQaEnabled() {
+  if (!socket || !canUserManageLive(currentUser)) return;
+  socket.emit('live_qa_toggle_enabled', { roomId: currentClassroomId || 1 });
+}
+
+function submitLiveQaQuestion() {
+  const input = document.getElementById('liveQaInput');
+  if (!input || !socket) return;
+  if (currentLiveLessonState && !currentLiveLessonState.qaEnabled) return;
+  const cooldownLeftMs = 600000 - (Date.now() - (window._myLastLiveQaSentAt || 0));
+  if (cooldownLeftMs > 0) return;
+  const text = input.value.trim();
+  if (!text) return;
+  window._myLastLiveQaSentAt = Date.now();
+  socket.emit('live_qa_submit', { roomId: currentClassroomId || 1, text });
+  input.value = '';
+  if (currentLiveLessonState) syncLiveFeatureControls(currentLiveLessonState);
+}
+
+function pinLiveQaQuestion(questionId, unpin = false) {
+  if (!socket || !canUserManageLive(currentUser)) return;
+  socket.emit('live_qa_pin', { roomId: currentClassroomId || 1, questionId, unpin: !!unpin });
+}
+
+function openLiveCountdownMenu() {
+  if (!canUserManageLive(currentUser)) return;
+  const val = prompt('کاتی دەستپێکردنی وانە بە خولەک بنووسە (بۆ نموونە: 15، 25، 60 — یان 0 بۆ هەڵوەشاندنەوە):', '25');
+  if (val === null) return;
+  const mins = parseInt(val.trim(), 10);
+  if (isNaN(mins) || mins < 0) return;
+  scheduleLiveCountdown(mins);
+}
+
+function scheduleLiveCountdown(minutes) {
+  if (!socket || !canUserManageLive(currentUser)) return;
+  socket.emit('live_schedule_countdown', { roomId: currentClassroomId || 1, minutes: Number(minutes) || 0 });
+}
+
+function syncChatLiveCountdownCard(state) {
+  const card = document.getElementById('chatLiveCountdownCard');
+  const timerEl = document.getElementById('chatLiveCountdownTimer');
+  const cancelBtn = document.getElementById('chatLiveCountdownCancelBtn');
+  if (!card || !timerEl) return;
+
+  if (window._chatLiveCountdownInterval) {
+    clearInterval(window._chatLiveCountdownInterval);
+    window._chatLiveCountdownInterval = null;
+  }
+
+  const sched = state && state.scheduledLive;
+  if (!sched || !sched.targetAt || (state && state.isActive)) {
+    card.classList.add('hidden');
+    return;
+  }
+
+  const updateTick = () => {
+    const remainingSec = Math.max(0, Math.ceil((Number(sched.targetAt) - Date.now()) / 1000));
+    if (remainingSec <= 0) {
+      card.classList.add('hidden');
+      if (window._chatLiveCountdownInterval) {
+        clearInterval(window._chatLiveCountdownInterval);
+        window._chatLiveCountdownInterval = null;
+      }
+      return;
+    }
+    const mins = String(Math.floor(remainingSec / 60)).padStart(2, '0');
+    const secs = String(remainingSec % 60).padStart(2, '0');
+    timerEl.textContent = `${mins}:${secs}`;
+  };
+
+  if (cancelBtn) {
+    cancelBtn.classList.toggle('hidden', !canUserManageLive(currentUser));
+  }
+  updateTick();
+  card.classList.remove('hidden');
+  window._chatLiveCountdownInterval = setInterval(updateTick, 1000);
+}
+
+function initLiveScreenPinchZoom() {
+  const shield = document.querySelector('#liveScreenContainer .live-screen-shield');
+  const video = document.getElementById('liveScreenVideo');
+  const badge = document.getElementById('liveScreenZoomBadge');
+  if (!shield || !video || shield._pinchZoomReady) return;
+  shield._pinchZoomReady = true;
+
+  let scale = 1;
+  let tx = 0;
+  let ty = 0;
+  let startDist = 0;
+  let startScale = 1;
+  let lastTouchX = 0;
+  let lastTouchY = 0;
+  let lastTapAt = 0;
+
+  const applyTransform = () => {
+    if (scale <= 1.02) {
+      scale = 1;
+      tx = 0;
+      ty = 0;
+      video.style.transform = '';
+      if (badge) badge.classList.add('hidden');
+    } else {
+      const maxOffset = (scale - 1) * 160;
+      tx = Math.max(-maxOffset, Math.min(maxOffset, tx));
+      ty = Math.max(-maxOffset, Math.min(maxOffset, ty));
+      video.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`;
+      if (badge) {
+        badge.textContent = `${scale.toFixed(1)}x`;
+        badge.classList.remove('hidden');
+      }
+    }
+  };
+
+  const getTouchDist = (t1, t2) => Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+
+  shield.addEventListener('touchstart', (e) => {
+    if (e.touches.length === 2) {
+      e.preventDefault();
+      startDist = getTouchDist(e.touches[0], e.touches[1]);
+      startScale = scale;
+    } else if (e.touches.length === 1) {
+      const now = Date.now();
+      if (now - lastTapAt < 280) {
+        scale = scale > 1.05 ? 1 : 2;
+        tx = 0;
+        ty = 0;
+        applyTransform();
+      }
+      lastTapAt = now;
+      lastTouchX = e.touches[0].clientX;
+      lastTouchY = e.touches[0].clientY;
+    }
+  }, { passive: false });
+
+  shield.addEventListener('touchmove', (e) => {
+    if (e.touches.length === 2 && startDist > 0) {
+      e.preventDefault();
+      const nextScale = startScale * (getTouchDist(e.touches[0], e.touches[1]) / startDist);
+      scale = Math.max(1, Math.min(4, nextScale));
+      applyTransform();
+    } else if (e.touches.length === 1 && scale > 1.02) {
+      e.preventDefault();
+      const dx = e.touches[0].clientX - lastTouchX;
+      const dy = e.touches[0].clientY - lastTouchY;
+      lastTouchX = e.touches[0].clientX;
+      lastTouchY = e.touches[0].clientY;
+      tx += dx;
+      ty += dy;
+      applyTransform();
+    }
+  }, { passive: false });
 }
 
 function handleLiveStartedAlert(data) {
   playSound('star');
-  showLiveToastNotification(`🔴 وانەی ڕاستەوخۆ دەستیپێکرد: ${data.title || 'وانەی ڕاستەوخۆ'} (${data.startedBy || 'مامۆستا'})`, 'emerald');
+  showLiveToastNotification(`🔴 لایڤ کراوەیە${data.title && data.title !== 'وانەی ڕاستەوخۆ' ? `: ${data.title}` : ''}`, 'emerald');
 
-  // Automatically open the live lesson room for everyone so they enter seamlessly!
   const modal = document.getElementById('liveLessonModal');
   if (!modal || modal.classList.contains('hidden') || modal.style.display === 'none') {
     openLiveLessonModal();
@@ -18882,12 +19686,14 @@ function handleLiveEndedNotice() {
 
 function handleLiveMicGranted() {
   localMicPermissionGranted = true;
+  window._myLiveHandRaised = false;
   playSound('star');
-  showLiveToastNotification('مۆڵەتی مایکت پێبەخشرا لەلایەن مامۆستاوە! دەتوانیت مایک بکەیتەوە و قسە بکەیت 🎙️', 'emerald');
+  showLiveToastNotification('مۆڵەتی مایکت پێبەخشرا لەلایەن مامۆستاوە! ئێستا دەست بنێ بە دوگمەی مایک بۆ قسەکردن 🎙️', 'emerald');
   const myParticipant = currentLiveLessonState && currentLiveLessonState.participants 
     ? currentLiveLessonState.participants.find(p => Number(p.userId) === (currentUser ? Number(currentUser.id) : null))
     : null;
   if (myParticipant) myParticipant.hasMicPermission = true;
+  updateLiveMicUI(isLocalMicMuted, true);
 }
 
 function handleLiveMicRevoked() {
@@ -18897,7 +19703,8 @@ function handleLiveMicRevoked() {
   if (localLiveAudioStream) {
     localLiveAudioStream.getAudioTracks().forEach(t => t.enabled = false);
   }
-  updateLiveMicUI(true);
+  updateLiveMicUI(true, false);
+  broadcastLiveMediaToAll();
 }
 
 function handleLiveKicked(reason) {
@@ -18905,20 +19712,15 @@ function handleLiveKicked(reason) {
 }
 
 function handleLiveScreenStarted(sharer) {
+  const isSelfPresenter = !!(sharer && sharer.socketId === socket.id && window.livePresenterState && window.livePresenterState.isBroadcasting);
   const screenContainer = document.getElementById('liveScreenContainer');
   const standbyBox = document.getElementById('liveStandbyBox');
   const sharerNameEl = document.getElementById('liveScreenSharerName');
-  if (screenContainer) screenContainer.classList.remove('hidden');
-  if (standbyBox) standbyBox.classList.add('hidden');
-  if (sharerNameEl) sharerNameEl.innerText = `شاشەی ${sharer ? (sharer.name || sharer.fullName) : 'مامۆستا'}`;
-
-  // If we are not the sharer, request live stream from the sharer
-  if (sharer && sharer.socketId && sharer.socketId !== socket.id) {
-    socket.emit('live_signal', {
-      to: sharer.socketId,
-      type: 'request_stream'
-    });
+  if (!isSelfPresenter) {
+    if (screenContainer) screenContainer.classList.remove('hidden');
+    if (standbyBox) standbyBox.classList.add('hidden');
   }
+  if (sharerNameEl) sharerNameEl.innerText = `شاشەی ${sharer ? (sharer.name || sharer.fullName) : 'مامۆستا'}`;
 }
 
 function handleLiveScreenStopped() {
@@ -18932,7 +19734,7 @@ function handleLiveScreenStopped() {
 }
 
 // =========================================================================
-// 6. LIVE WEBRTC REAL-TIME PEER-TO-PEER ENGINE (AUDIO & SCREEN SHARE)
+// 6. LIVE AUDIO & VIDEO SFU + WEBRTC ENGINE (500-1000 VIEWER SCALE)
 // =========================================================================
 
 function createOrGetLivePeerConnection(peerSocketId) {
@@ -18951,7 +19753,6 @@ function createOrGetLivePeerConnection(peerSocketId) {
   pc = new RTCPeerConnection(rtcLiveIceConfig);
   livePeerConnections.set(peerSocketId, pc);
 
-  // 1. Inbound tracks handler (Works for BOTH offerer and answerer!)
   pc.ontrack = (event) => {
     const stream = (event.streams && event.streams[0]) || new MediaStream([event.track]);
     if (event.track.kind === 'video') {
@@ -18972,7 +19773,6 @@ function createOrGetLivePeerConnection(peerSocketId) {
     }
   };
 
-  // 2. ICE candidates
   pc.onicecandidate = (event) => {
     if (event.candidate) {
       socket.emit('live_signal', {
@@ -18983,7 +19783,6 @@ function createOrGetLivePeerConnection(peerSocketId) {
     }
   };
 
-  // 3. Connection state changes
   pc.onconnectionstatechange = () => {
     if (pc.connectionState === 'disconnected' || pc.connectionState === 'failed' || pc.connectionState === 'closed') {
       try { pc.close(); } catch (e) {}
@@ -18994,42 +19793,57 @@ function createOrGetLivePeerConnection(peerSocketId) {
   return pc;
 }
 
-function syncLocalTracksToPC(pc) {
+function syncLocalTracksToPC(pc, isAnswerer = false) {
   if (!pc) return;
-  const senders = pc.getSenders();
+  const transceivers = pc.getTransceivers ? pc.getTransceivers() : [];
 
-  // Screen share tracks
-  if (localLiveScreenStream) {
-    localLiveScreenStream.getTracks().forEach(track => {
-      const existing = senders.find(s => s.track && s.track.kind === track.kind);
-      if (existing) {
-        try { existing.replaceTrack(track); } catch (e) {}
-      } else {
-        try { pc.addTrack(track, localLiveScreenStream); } catch (e) {}
+  const activeVideoTrack = localLiveScreenStream
+    ? localLiveScreenStream.getVideoTracks().find(t => t.readyState === 'live')
+    : null;
+  const videoTransceiver = transceivers.find(t =>
+    (t.receiver && t.receiver.track && t.receiver.track.kind === 'video') ||
+    (t.sender && t.sender.track && t.sender.track.kind === 'video')
+  );
+  if (activeVideoTrack) {
+    if (videoTransceiver) {
+      if (!videoTransceiver.sender.track || videoTransceiver.sender.track.id !== activeVideoTrack.id) {
+        try { videoTransceiver.sender.replaceTrack(activeVideoTrack); } catch (e) {}
       }
-    });
+      try { videoTransceiver.direction = 'sendrecv'; } catch (e) {}
+    } else if (!isAnswerer) {
+      try { pc.addTrack(activeVideoTrack, localLiveScreenStream); } catch (e) {}
+    }
+  } else if (videoTransceiver) {
+    if (videoTransceiver.sender && videoTransceiver.sender.track) {
+      try { videoTransceiver.sender.replaceTrack(null); } catch (e) {}
+    }
+    try { videoTransceiver.direction = 'recvonly'; } catch (e) {}
   }
 
-  // Microphone audio tracks
-  if (localLiveAudioStream && !isLocalMicMuted) {
-    localLiveAudioStream.getAudioTracks().forEach(track => {
-      if (track.enabled) {
-        const existing = senders.find(s => s.track && s.track.kind === 'audio');
-        if (existing) {
-          try { existing.replaceTrack(track); } catch (e) {}
-        } else {
-          try { pc.addTrack(track, localLiveAudioStream); } catch (e) {}
-        }
-      }
-    });
-  }
+  const activeAudioTrack = (localLiveAudioStream && !isLocalMicMuted)
+    ? localLiveAudioStream.getAudioTracks().find(t => t.enabled && t.readyState === 'live')
+    : null;
+  const audioTransceiver = transceivers.find(t =>
+    (t.receiver && t.receiver.track && t.receiver.track.kind === 'audio') ||
+    (t.sender && t.sender.track && t.sender.track.kind === 'audio')
+  );
 
-  // Ensure audio transceiver exists so audio can ALWAYS be received both ways
-  const hasAudioSender = pc.getSenders().some(s => s.track && s.track.kind === 'audio');
-  if (!hasAudioSender) {
-    const transceivers = pc.getTransceivers ? pc.getTransceivers() : [];
-    const hasAudioTransceiver = transceivers.some(t => t.receiver && t.receiver.track && t.receiver.track.kind === 'audio');
-    if (!hasAudioTransceiver) {
+  if (activeAudioTrack) {
+    if (audioTransceiver) {
+      if (!audioTransceiver.sender.track || audioTransceiver.sender.track.id !== activeAudioTrack.id) {
+        try { audioTransceiver.sender.replaceTrack(activeAudioTrack); } catch (e) {}
+      }
+      try { audioTransceiver.direction = 'sendrecv'; } catch (e) {}
+    } else if (!isAnswerer) {
+      try { pc.addTrack(activeAudioTrack, localLiveAudioStream); } catch (e) {}
+    }
+  } else {
+    if (audioTransceiver) {
+      if (audioTransceiver.sender && audioTransceiver.sender.track) {
+        try { audioTransceiver.sender.replaceTrack(null); } catch (e) {}
+      }
+      try { audioTransceiver.direction = 'recvonly'; } catch (e) {}
+    } else if (!isAnswerer) {
       try {
         pc.addTransceiver('audio', { direction: 'recvonly' });
       } catch (e) {}
@@ -19039,17 +19853,21 @@ function syncLocalTracksToPC(pc) {
 
 async function broadcastLiveMediaToPeer(targetSocketId) {
   if (!targetSocketId || targetSocketId === socket.id) return;
-
   const pc = createOrGetLivePeerConnection(targetSocketId);
   if (!pc) return;
-
-  syncLocalTracksToPC(pc);
-
+  if (pc.signalingState !== 'stable') {
+    if (!pc._renegotiateQueued) {
+      pc._renegotiateQueued = true;
+      setTimeout(() => {
+        pc._renegotiateQueued = false;
+        broadcastLiveMediaToPeer(targetSocketId);
+      }, 250);
+    }
+    return;
+  }
+  syncLocalTracksToPC(pc, false);
   try {
-    const offer = await pc.createOffer({
-      offerToReceiveAudio: true,
-      offerToReceiveVideo: true
-    });
+    const offer = await pc.createOffer({ offerToReceiveAudio: true, offerToReceiveVideo: true });
     await pc.setLocalDescription(offer);
     socket.emit('live_signal', {
       to: targetSocketId,
@@ -19063,17 +19881,281 @@ async function broadcastLiveMediaToPeer(targetSocketId) {
   }
 }
 
-function broadcastLiveMediaToAll() {
-  if (!currentLiveLessonState || !currentLiveLessonState.participants) return;
-  currentLiveLessonState.participants.forEach(p => {
-    if (p.socketId && p.socketId !== socket.id) {
-      broadcastLiveMediaToPeer(p.socketId);
-    }
+let liveKitLoadPromise = null;
+let liveKitRoom = null;
+let liveKitMicPub = null;
+let liveKitScreenPub = null;
+let liveKitConnectedRoomId = null;
+let liveKitConnectPromise = null;
+
+function ensureLiveKitSdkLoaded() {
+  if (window.LivekitClient) return Promise.resolve(window.LivekitClient);
+  if (liveKitLoadPromise) return liveKitLoadPromise;
+  liveKitLoadPromise = new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = '/vendor/livekit/livekit-client.umd.min.js?v=2.0';
+    s.async = true;
+    s.onload = () => {
+      if (window.LivekitClient) resolve(window.LivekitClient);
+      else reject(new Error('LivekitClient unavailable'));
+    };
+    s.onerror = () => {
+      liveKitLoadPromise = null;
+      reject(new Error('Failed to load LiveKit SDK'));
+    };
+    document.head.appendChild(s);
   });
+  return liveKitLoadPromise;
+}
+
+function disconnectLiveKitRoom() {
+  liveKitConnectPromise = null;
+  liveKitConnectedRoomId = null;
+  liveKitMicPub = null;
+  liveKitScreenPub = null;
+  if (liveKitRoom) {
+    try { liveKitRoom.disconnect(); } catch (e) {}
+    liveKitRoom = null;
+  }
+}
+
+async function connectLiveKitRoom(roomId = 1, forceReconnect = false) {
+  const rId = Number(roomId) || 1;
+  if (!forceReconnect && liveKitRoom && liveKitRoom.state === 'connected' && liveKitConnectedRoomId === rId) {
+    return liveKitRoom;
+  }
+  if (!forceReconnect && liveKitConnectPromise && liveKitConnectedRoomId === rId) {
+    return liveKitConnectPromise;
+  }
+
+  liveKitConnectedRoomId = rId;
+  liveKitConnectPromise = (async () => {
+    const LK = await ensureLiveKitSdkLoaded();
+    const res = await fetch('/api/live/token', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      },
+      body: JSON.stringify({ roomId: rId })
+    });
+    const data = await res.json();
+    if (!res.ok || !data.token) {
+      throw new Error(data.error || 'Failed to get LiveKit token');
+    }
+
+    if (liveKitRoom) {
+      try { liveKitRoom.disconnect(); } catch (e) {}
+      liveKitRoom = null;
+      liveKitMicPub = null;
+      liveKitScreenPub = null;
+    }
+
+    const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+    const wsUrl = `${wsProtocol}//${window.location.host}${data.wsPath || '/livekit'}`;
+
+    const room = new LK.Room({
+      adaptiveStream: true,
+      dynacast: true,
+      stopLocalTrackOnUnpublish: false,
+      audioCaptureDefaults: {
+        echoCancellation: true,
+        noiseSuppression: true,
+        autoGainControl: true,
+        channelCount: 1
+      }
+    });
+
+    const handleSubscribedTrack = (track, publication, participant) => {
+      const pKey = String((participant && participant.identity) || track.sid || Date.now());
+      if (track.kind === 'video') {
+        const video = document.getElementById('liveScreenVideo');
+        const screenContainer = document.getElementById('liveScreenContainer');
+        const standbyBox = document.getElementById('liveStandbyBox');
+        const sharerNameEl = document.getElementById('liveScreenSharerName');
+        const isSelf = !!(participant && participant.isLocal) || (currentUser && Number(pKey) === Number(currentUser.id));
+        const isSelfPresenter = !!(isSelf && window.livePresenterState && window.livePresenterState.isBroadcasting);
+        if (video) {
+          video.srcObject = new MediaStream([track.mediaStreamTrack]);
+          video.playsInline = true;
+          video.autoplay = true;
+          video.muted = true;
+          video.play().catch(() => {});
+        }
+        if (!isSelfPresenter) {
+          if (screenContainer) screenContainer.classList.remove('hidden');
+          if (standbyBox) standbyBox.classList.add('hidden');
+        }
+        if (sharerNameEl && participant && participant.name) {
+          sharerNameEl.innerText = `شاشەی ${participant.name}`;
+        }
+      } else if (track.kind === 'audio') {
+        if (participant && participant.isLocal) return;
+        const stream = new MediaStream([track.mediaStreamTrack]);
+        handleIncomingLiveAudio(track.mediaStreamTrack, stream, 'lk_' + pKey);
+      }
+    };
+
+    room.on(LK.RoomEvent.TrackSubscribed, handleSubscribedTrack);
+
+    room.on(LK.RoomEvent.TrackUnsubscribed, (track, publication, participant) => {
+      const pKey = String((participant && participant.identity) || track.sid || '');
+      if (track.kind === 'video') {
+        const video = document.getElementById('liveScreenVideo');
+        const screenContainer = document.getElementById('liveScreenContainer');
+        const standbyBox = document.getElementById('liveStandbyBox');
+        if (!localLiveScreenStream) {
+          if (video) video.srcObject = null;
+          if (screenContainer) screenContainer.classList.add('hidden');
+          if (standbyBox) standbyBox.classList.remove('hidden');
+        }
+      } else if (track.kind === 'audio') {
+        closeLivePeerConnection('lk_' + pKey);
+      }
+    });
+
+    room.on(LK.RoomEvent.ParticipantDisconnected, (participant) => {
+      if (participant && participant.identity) {
+        closeLivePeerConnection('lk_' + String(participant.identity));
+      }
+    });
+
+    room.on(LK.RoomEvent.AudioPlaybackStatusChanged, () => {
+      if (!room.canPlaybackAudio) {
+        if (!window._liveAudioUnlockHintShown) {
+          window._liveAudioUnlockHintShown = true;
+          showLiveToastNotification('بۆ بیستنی دەنگ جارێک پەنجە بنێ بە شاشەکەدا 🔊', 'amber');
+        }
+        const unlock = () => {
+          room.startAudio().catch(() => {});
+          window._liveAudioUnlockHintShown = false;
+          document.removeEventListener('pointerdown', unlock);
+          document.removeEventListener('click', unlock);
+        };
+        document.addEventListener('pointerdown', unlock, { once: true });
+        document.addEventListener('click', unlock, { once: true });
+      } else {
+        window._liveAudioUnlockHintShown = false;
+      }
+    });
+
+    room.on(LK.RoomEvent.ParticipantPermissionsChanged, () => {
+      if (!isLocalMicMuted || localLiveScreenStream) {
+        syncLiveKitLocalMedia().catch(() => {});
+      }
+    });
+
+    await room.connect(wsUrl, data.token);
+    liveKitRoom = room;
+    try { await room.startAudio(); } catch (e) {}
+
+    room.remoteParticipants.forEach((rp) => {
+      rp.trackPublications.forEach((pub) => {
+        if (pub.isSubscribed && pub.track) {
+          handleSubscribedTrack(pub.track, pub, rp);
+        }
+      });
+    });
+
+    await syncLiveKitLocalMedia();
+    return room;
+  })().catch((err) => {
+    console.error('LiveKit connection error:', err);
+    liveKitConnectPromise = null;
+    return null;
+  });
+
+  return liveKitConnectPromise;
+}
+
+async function syncLiveKitLocalMedia() {
+  const activeAudioTrack = (localLiveAudioStream && !isLocalMicMuted)
+    ? localLiveAudioStream.getAudioTracks().find(t => t.enabled && t.readyState === 'live')
+    : null;
+  const activeVideoTrack = localLiveScreenStream
+    ? localLiveScreenStream.getVideoTracks().find(t => t.readyState === 'live')
+    : null;
+
+  if (!liveKitRoom || liveKitRoom.state !== 'connected') {
+    if (activeAudioTrack || activeVideoTrack) {
+      await connectLiveKitRoom(currentClassroomId || 1);
+    }
+    if (!liveKitRoom || liveKitRoom.state !== 'connected') return;
+  }
+
+  const LK = window.LivekitClient;
+  if (!LK) return;
+
+  if ((activeAudioTrack || activeVideoTrack) && liveKitRoom.localParticipant && liveKitRoom.localParticipant.permissions && !liveKitRoom.localParticipant.permissions.canPublish) {
+    await connectLiveKitRoom(currentClassroomId || 1, true);
+    if (!liveKitRoom || liveKitRoom.state !== 'connected') return;
+  }
+
+  try {
+    if (activeAudioTrack) {
+      const existingPubTrack = liveKitMicPub && liveKitMicPub.track ? liveKitMicPub.track.mediaStreamTrack : null;
+      if (!liveKitMicPub || !existingPubTrack || existingPubTrack.id !== activeAudioTrack.id) {
+        if (liveKitMicPub && liveKitMicPub.track) {
+          await liveKitRoom.localParticipant.unpublishTrack(liveKitMicPub.track, false);
+        }
+        liveKitMicPub = await liveKitRoom.localParticipant.publishTrack(activeAudioTrack, {
+          name: 'mic',
+          source: LK.Track.Source.Microphone,
+          dtx: true,
+          red: true
+        });
+      }
+    } else if (liveKitMicPub) {
+      if (liveKitMicPub.track) {
+        await liveKitRoom.localParticipant.unpublishTrack(liveKitMicPub.track, false);
+      }
+      liveKitMicPub = null;
+    }
+  } catch (err) {
+    console.error('LiveKit mic publish sync error:', err);
+  }
+
+  try {
+    if (activeVideoTrack) {
+      const existingVidTrack = liveKitScreenPub && liveKitScreenPub.track ? liveKitScreenPub.track.mediaStreamTrack : null;
+      if (!liveKitScreenPub || !existingVidTrack || existingVidTrack.id !== activeVideoTrack.id) {
+        if (liveKitScreenPub && liveKitScreenPub.track) {
+          await liveKitRoom.localParticipant.unpublishTrack(liveKitScreenPub.track, false);
+        }
+        const isPresenterBoard = Boolean(window.livePresenterState && window.livePresenterState.isBroadcasting);
+        liveKitScreenPub = await liveKitRoom.localParticipant.publishTrack(activeVideoTrack, {
+          name: 'live-screen',
+          source: LK.Track.Source.ScreenShare,
+          videoEncoding: {
+            maxBitrate: isPresenterBoard ? 750000 : 1100000,
+            maxFramerate: isPresenterBoard ? 15 : 20
+          },
+          degradationPreference: 'maintain-resolution',
+          simulcast: false
+        });
+      }
+    } else if (liveKitScreenPub) {
+      if (liveKitScreenPub.track) {
+        await liveKitRoom.localParticipant.unpublishTrack(liveKitScreenPub.track, false);
+      }
+      liveKitScreenPub = null;
+    }
+  } catch (err) {
+    console.error('LiveKit screen publish sync error:', err);
+  }
+}
+
+function broadcastLiveMediaToAll() {
+  syncLiveKitLocalMedia().catch(e => console.error('LiveKit media sync:', e));
 }
 
 function closeLivePeerConnection(targetSocketId) {
   liveRemoteAudioStreams.delete(targetSocketId);
+  const srcNode = liveRemoteAudioSourceNodes.get(targetSocketId);
+  if (srcNode) {
+    try { srcNode.disconnect(); } catch (e) {}
+    liveRemoteAudioSourceNodes.delete(targetSocketId);
+  }
   if (livePeerConnections.has(targetSocketId)) {
     try {
       livePeerConnections.get(targetSocketId).close();
@@ -19081,7 +20163,13 @@ function closeLivePeerConnection(targetSocketId) {
     livePeerConnections.delete(targetSocketId);
   }
   const audioElem = document.getElementById(`live_audio_${targetSocketId}`);
-  if (audioElem) audioElem.remove();
+  if (audioElem) {
+    try {
+      audioElem.pause();
+      audioElem.srcObject = null;
+    } catch (e) {}
+    audioElem.remove();
+  }
 }
 
 async function handleLiveSignal(data) {
@@ -19095,18 +20183,15 @@ async function handleLiveSignal(data) {
     }
 
     if (data.type === 'offer' && data.sdp) {
-      let pc = livePeerConnections.get(fromSocketId);
-      if (pc) {
-        try { pc.close(); } catch (e) {}
-        livePeerConnections.delete(fromSocketId);
+      const pc = createOrGetLivePeerConnection(fromSocketId);
+      if (!pc) return;
+      if (pc.signalingState !== 'stable') {
+        const isPolite = String(socket.id) < String(fromSocketId);
+        if (!isPolite) return;
+        try { await pc.setLocalDescription({ type: 'rollback' }); } catch (rbErr) {}
       }
-
-      pc = createOrGetLivePeerConnection(fromSocketId);
-      syncLocalTracksToPC(pc);
-
       await pc.setRemoteDescription(new RTCSessionDescription(data.sdp));
-
-      // Process any queued candidates
+      syncLocalTracksToPC(pc, true);
       if (pendingLiveCandidates.has(fromSocketId)) {
         const queue = pendingLiveCandidates.get(fromSocketId) || [];
         for (const c of queue) {
@@ -19114,15 +20199,9 @@ async function handleLiveSignal(data) {
         }
         pendingLiveCandidates.delete(fromSocketId);
       }
-
       const answer = await pc.createAnswer();
       await pc.setLocalDescription(answer);
-
-      socket.emit('live_signal', {
-        to: fromSocketId,
-        type: 'answer',
-        sdp: answer
-      });
+      socket.emit('live_signal', { to: fromSocketId, type: 'answer', sdp: answer });
       return;
     }
 
@@ -19165,21 +20244,22 @@ function handleIncomingLiveAudio(track, stream, fromSocketId) {
   liveRemoteAudioStreams.set(fromSocketId, mediaStream);
 
   const targetVol = (currentLiveAudioOutputMode === 'earpiece' ? 0.22 : 1.0);
+  const liveRoomAudio = document.getElementById('liveRoomAudio');
+  const isFloatingMuted = !!(liveRoomAudio && liveRoomAudio.muted);
 
-  // 1. Dual output A: Off-screen HTML5 Audio element
   let audioElem = document.getElementById(`live_audio_${fromSocketId}`);
   if (!audioElem) {
     audioElem = document.createElement('audio');
     audioElem.id = `live_audio_${fromSocketId}`;
     audioElem.autoplay = true;
     audioElem.playsInline = true;
-    // Offscreen positioning to avoid display:none media pipeline suspension
     audioElem.style.cssText = 'position:fixed;top:-9999px;left:-9999px;width:1px;height:1px;opacity:0.01;pointer-events:none;';
     document.body.appendChild(audioElem);
   }
 
   audioElem.srcObject = mediaStream;
   audioElem.volume = targetVol;
+  audioElem.muted = isFloatingMuted;
 
   const playAudio = () => {
     audioElem.play().catch(err => {
@@ -19190,41 +20270,26 @@ function handleIncomingLiveAudio(track, stream, fromSocketId) {
   playAudio();
   track.onunmute = () => {
     playAudio();
-    try {
-      if (liveAudioContext && liveAudioContext.state === 'suspended') {
-        liveAudioContext.resume().catch(() => {});
-      }
-    } catch (e) {}
   };
 
-  // 2. Dual output B: Web Audio API routing through incomingBus and recording mixer
   try {
-    const { masterGain, incomingBus } = getLiveAudioMasterGain();
-    if (liveAudioContext && incomingBus && masterGain) {
-      if (liveAudioContext.state === 'suspended') {
-        liveAudioContext.resume().catch(() => {});
+    const prevNode = liveRemoteAudioSourceNodes.get(fromSocketId);
+    if (prevNode) {
+      try { prevNode.disconnect(); } catch (e) {}
+      liveRemoteAudioSourceNodes.delete(fromSocketId);
+    }
+    if (liveRecordingDestination && liveAudioContext) {
+      const { incomingBus } = getLiveAudioMasterGain();
+      if (incomingBus) {
+        const srcNode = liveAudioContext.createMediaStreamSource(mediaStream);
+        srcNode.connect(incomingBus);
+        liveRemoteAudioSourceNodes.set(fromSocketId, srcNode);
       }
-      const srcNode = liveAudioContext.createMediaStreamSource(mediaStream);
-      srcNode.connect(incomingBus);
-
-      // If recording is active, pipe student's voice directly into recording destination
-      if (liveRecordingDestination) {
-        try {
-          srcNode.connect(liveRecordingDestination);
-        } catch (recErr) {}
-      }
-
-      // Web Audio is handling output with master gain control; mute HTML element to eliminate echo/doubling
-      audioElem.muted = true;
-    } else {
-      audioElem.muted = false;
     }
   } catch (e) {
-    console.log('WebAudio live direct routing note, fallback to HTML5 audio:', e);
-    audioElem.muted = false;
+    console.log('WebAudio live recording tap note:', e);
   }
 
-  // Apply volume / earphone mode
   applyLiveAudioOutputMode(audioElem);
 }
 
@@ -19235,8 +20300,7 @@ function applyLiveAudioOutputMode(audioElem) {
 }
 
 function handleLivePeerJoined(data) {
-  if (!data || !data.socketId) return;
-  broadcastLiveMediaToPeer(data.socketId);
+  // Handled by LiveKit SFU automatically at 500-1000+ viewer scale
 }
 
 function handleLivePeerLeft(data) {
@@ -19245,17 +20309,7 @@ function handleLivePeerLeft(data) {
 }
 
 function handleLivePeerMicState(data) {
-  if (!data || !data.socketId) return;
-  if (!data.isMuted && data.socketId !== socket.id) {
-    // When an attendee un-mutes, immediately ensure connection and request their audio stream
-    const pc = livePeerConnections.get(data.socketId);
-    if (!pc || pc.connectionState === 'disconnected' || pc.connectionState === 'failed') {
-      socket.emit('live_signal', {
-        to: data.socketId,
-        type: 'request_stream'
-      });
-    }
-  }
+  // Handled by LiveKit SFU automatically
 }
 
 function handleLiveAudioChunk(data) {
@@ -22188,6 +23242,21 @@ document.addEventListener('visibilitychange', () => {
         : ((typeof getHighestVisibleMessageId === 'function') ? getHighestVisibleMessageId() : 0);
       if (lastVisible > 0) {
         syncLastReadMessageWithServer(lastVisible, true);
+      }
+    } catch (e) {}
+  } else if (document.visibilityState === 'visible' && window._joinedLiveRoomId) {
+    try {
+      if (typeof socket !== 'undefined' && socket) {
+        if (!socket.connected) {
+          socket.connect();
+        } else {
+          socket.emit('live_join', { roomId: window._joinedLiveRoomId });
+        }
+      }
+      if (typeof connectLiveKitRoom === 'function' && (!liveKitRoom || liveKitRoom.state !== 'connected')) {
+        connectLiveKitRoom(window._joinedLiveRoomId);
+      } else if (liveKitRoom && liveKitRoom.state === 'connected') {
+        liveKitRoom.startAudio().catch(() => {});
       }
     } catch (e) {}
   }
@@ -26818,7 +27887,8 @@ function initHeroMoonlightOrbit() {
       onDone({ x: 0, y: 0 });
       return;
     }
-    const rx = Math.min(r.height / 2, r.width / 2);
+    const computedRadius = parseFloat(getComputedStyle(pill).borderTopLeftRadius);
+    const rx = Math.min(Number.isFinite(computedRadius) ? computedRadius : (r.height / 2), r.height / 2, r.width / 2);
     orbitRect.setAttribute('x', r.left.toFixed(1));
     orbitRect.setAttribute('y', r.top.toFixed(1));
     orbitRect.setAttribute('width', r.width.toFixed(1));
@@ -26932,8 +28002,10 @@ function initHeroMoonlightOrbit() {
         firstPill.classList.add('hero-moon-kiss');
 
         const firstRect = firstPill.getBoundingClientRect();
+        const firstCompRad = parseFloat(getComputedStyle(firstPill).borderTopLeftRadius);
+        const firstRadius = Math.min(Number.isFinite(firstCompRad) ? firstCompRad : (firstRect.height / 2), firstRect.height / 2, firstRect.width / 2);
         const firstEntry = {
-          x: firstRect.left + Math.min(firstRect.height / 2, firstRect.width / 2),
+          x: firstRect.left + firstRadius,
           y: firstRect.top
         };
 
@@ -29346,3 +30418,1337 @@ function handleStepByStepBackNavigation() {
     }
   });
 })();
+
+/// =========================================================================
+// 7. TEACHER PRESENTER STUDIO (60FPS INK ENGINE + TEXT + PROTECTED PDF + IMAGE)
+// =========================================================================
+window.livePresenterState = {
+  isOpen: false,
+  isExpanded: false,
+  isBroadcasting: false,
+  mode: 'whiteboard', // 'whiteboard' | 'pdf' | 'image'
+  boardTheme: 'ivory', // 'ivory' | 'lined' | 'chalkboard'
+  tool: 'pen', // 'pen' | 'text' | 'highlighter' | 'laser' | 'eraser' | 'pan'
+  color: '#111827',
+  strokeSize: 6,
+  zoom: 1,
+  panX: 0,
+  panY: 0,
+  pdfDoc: null,
+  pdfPage: 1,
+  pdfTotalPages: 0,
+  pdfBgCanvas: null,
+  pdfLastRenderKey: '',
+  images: [],
+  imageIndex: 0,
+  imageRotation: 0,
+  strokesBySlide: new Map(), // slideKey -> Array of strokes & text boxes
+  activeStroke: null,
+  pendingTextCoord: null,
+  selectedTextIdx: -1,
+  draggingTextIdx: -1,
+  dragTextOffset: null,
+  activePointers: new Map(),
+  pinchSession: null,
+  isPointerDown: false,
+  panStart: null,
+  laserPoint: null,
+  eraserCursorPoint: null,
+  heartbeatTimer: null,
+  listenersBound: false,
+  lastHeartbeatTick: 0,
+  rafScheduled: false
+};
+
+let presenterBaseCanvas = null;
+let presenterInkCanvas = null;
+let presenterBaseDirty = true;
+let presenterInkDirty = true;
+let pdfJsLoadPromise = null;
+
+function ensurePdfJsLoaded() {
+  if (window.pdfjsLib) {
+    try {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = '/vendor/pdfjs/pdf.worker.min.js';
+    } catch (e) {}
+    return Promise.resolve(window.pdfjsLib);
+  }
+  if (pdfJsLoadPromise) return pdfJsLoadPromise;
+  pdfJsLoadPromise = new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = '/vendor/pdfjs/pdf.min.js';
+    s.async = true;
+    s.onload = () => {
+      if (window.pdfjsLib) {
+        try {
+          window.pdfjsLib.GlobalWorkerOptions.workerSrc = '/vendor/pdfjs/pdf.worker.min.js';
+        } catch (e) {}
+        resolve(window.pdfjsLib);
+      } else {
+        reject(new Error('pdfjsLib unavailable'));
+      }
+    };
+    s.onerror = () => {
+      pdfJsLoadPromise = null;
+      reject(new Error('Failed to load PDF viewer engine'));
+    };
+    document.head.appendChild(s);
+  });
+  return pdfJsLoadPromise;
+}
+
+function getPresenterSlideKey() {
+  const st = window.livePresenterState;
+  if (st.mode === 'pdf') return `pdf_${st.pdfPage}`;
+  if (st.mode === 'image') return `img_${st.imageIndex}`;
+  return `wb_${st.boardTheme}`;
+}
+
+function getPresenterSlideStrokes(slideKey = getPresenterSlideKey()) {
+  const st = window.livePresenterState;
+  if (!st.strokesBySlide.has(slideKey)) {
+    st.strokesBySlide.set(slideKey, []);
+  }
+  return st.strokesBySlide.get(slideKey);
+}
+
+function markPresenterLayersDirty(baseDirty = true, inkDirty = true) {
+  if (baseDirty) presenterBaseDirty = true;
+  if (inkDirty) presenterInkDirty = true;
+}
+
+function schedulePresenterComposite() {
+  const st = window.livePresenterState;
+  if (st.rafScheduled) return;
+  st.rafScheduled = true;
+  requestAnimationFrame(() => {
+    st.rafScheduled = false;
+    renderPresenterComposite();
+  });
+}
+
+function toggleLivePresenterStudio() {
+  if (!canUserManageLive(currentUser)) return;
+  const st = window.livePresenterState;
+  if (st.isOpen) {
+    closePresenterStudio();
+  } else {
+    openLivePresenterStudio();
+  }
+}
+
+function openLivePresenterStudio() {
+  if (!canUserManageLive(currentUser)) return;
+  const st = window.livePresenterState;
+  const studio = document.getElementById('livePresenterStudio');
+  if (!studio) return;
+
+  st.isOpen = true;
+  studio.classList.remove('hidden');
+  studio.style.setProperty('display', 'flex', 'important');
+  bindPresenterCanvasEvents();
+  markPresenterLayersDirty(true, true);
+  syncPresenterToolbarUI();
+  renderPresenterComposite();
+
+  const btn = document.getElementById('livePresenterBtn');
+  if (btn) btn.classList.add('bg-amber-50', 'ring-2', 'ring-amber-400/50');
+}
+
+function closePresenterStudio(forceSilent = false) {
+  const st = window.livePresenterState;
+  const studio = document.getElementById('livePresenterStudio');
+  cancelPresenterTextComposer();
+  if (st.isBroadcasting && !forceSilent) {
+    stopPresenterBroadcast();
+  }
+  st.isOpen = false;
+  st.isExpanded = false;
+  const liveModal = document.getElementById('liveLessonModal');
+  if (liveModal) liveModal.classList.remove('presenter-expanded-active', 'presenter-typing-active');
+  if (studio) {
+    studio.classList.remove('is-expanded');
+    studio.classList.add('hidden');
+    studio.style.setProperty('display', 'none', 'important');
+  }
+  const wrap = document.getElementById('presenterCanvasWrap');
+  if (wrap) wrap.classList.remove('is-expanded');
+  const btn = document.getElementById('livePresenterBtn');
+  if (btn) btn.classList.remove('bg-amber-50', 'ring-2', 'ring-amber-400/50');
+}
+
+function togglePresenterExpand() {
+  if (!canUserManageLive(currentUser)) return;
+  const st = window.livePresenterState;
+  st.isExpanded = !st.isExpanded;
+  const studio = document.getElementById('livePresenterStudio');
+  const wrap = document.getElementById('presenterCanvasWrap');
+  const icon = document.getElementById('presenterExpandIcon');
+  const liveModal = document.getElementById('liveLessonModal');
+  if (studio) studio.classList.toggle('is-expanded', st.isExpanded);
+  if (wrap) wrap.classList.toggle('is-expanded', st.isExpanded);
+  if (liveModal) liveModal.classList.toggle('presenter-expanded-active', st.isExpanded);
+  if (icon) {
+    icon.className = st.isExpanded
+      ? 'fa-solid fa-down-left-and-up-right-to-center'
+      : 'fa-solid fa-up-right-and-down-left-from-center';
+  }
+}
+
+function syncPresenterToolbarUI() {
+  const st = window.livePresenterState;
+
+  const tabWb = document.getElementById('presenterTabWhiteboard');
+  const tabPdf = document.getElementById('presenterTabPdf');
+  const tabImg = document.getElementById('presenterTabImage');
+  if (tabWb) tabWb.classList.toggle('is-active', st.mode === 'whiteboard');
+  if (tabPdf) tabPdf.classList.toggle('is-active', st.mode === 'pdf');
+  if (tabImg) tabImg.classList.toggle('is-active', st.mode === 'image');
+
+  document.querySelectorAll('.presenter-tool-btn').forEach(btn => {
+    btn.classList.toggle('is-active', btn.dataset.tool === st.tool);
+  });
+  document.querySelectorAll('.presenter-color-swatch').forEach(btn => {
+    btn.classList.toggle('is-active', btn.dataset.color === st.color);
+  });
+  document.querySelectorAll('.presenter-size-btn').forEach(btn => {
+    btn.classList.toggle('is-active', Number(btn.dataset.size) === Number(st.strokeSize));
+  });
+  document.querySelectorAll('.presenter-board-btn').forEach(btn => {
+    btn.classList.toggle('is-active', btn.dataset.board === st.boardTheme);
+  });
+
+  const boardGroup = document.getElementById('presenterBoardThemeGroup');
+  if (boardGroup) {
+    boardGroup.classList.toggle('hidden', st.mode !== 'whiteboard');
+  }
+
+  const mediaNav = document.getElementById('presenterMediaNavBar');
+  const pageInfo = document.getElementById('presenterPageInfo');
+  const zoomLabel = document.getElementById('presenterZoomLabel');
+  const rotateBtn = document.getElementById('presenterRotateImgBtn');
+
+  if (mediaNav) {
+    const showNav = (st.mode === 'pdf' && st.pdfDoc) || (st.mode === 'image' && st.images.length > 0);
+    mediaNav.classList.toggle('hidden', !showNav);
+    mediaNav.classList.toggle('flex', showNav);
+  }
+  if (pageInfo) {
+    if (st.mode === 'pdf') pageInfo.textContent = `${st.pdfPage} / ${st.pdfTotalPages || 1}`;
+    else if (st.mode === 'image') pageInfo.textContent = `${st.imageIndex + 1} / ${st.images.length || 1}`;
+  }
+  if (zoomLabel) {
+    zoomLabel.textContent = `${Math.round(st.zoom * 100)}%`;
+  }
+  if (rotateBtn) {
+    rotateBtn.classList.toggle('hidden', st.mode !== 'image');
+    rotateBtn.classList.toggle('flex', st.mode === 'image');
+  }
+
+  const bBtn = document.getElementById('presenterBroadcastBtn');
+  const bText = document.getElementById('presenterBroadcastText');
+  const liveDot = document.getElementById('presenterLiveDot');
+  if (bBtn && bText) {
+    bBtn.classList.toggle('is-live', st.isBroadcasting);
+    bText.textContent = st.isBroadcasting ? 'وەستاندنی پەخش' : 'پەخشکردن';
+  }
+  if (liveDot) {
+    liveDot.classList.toggle('hidden', !st.isBroadcasting);
+  }
+}
+
+function switchPresenterMode(mode) {
+  if (!canUserManageLive(currentUser)) return;
+  const st = window.livePresenterState;
+  st.mode = mode;
+  st.zoom = 1;
+  st.panX = 0;
+  st.panY = 0;
+  if (st.tool === 'pan' && mode === 'whiteboard') st.tool = 'pen';
+  cancelPresenterTextComposer();
+  markPresenterLayersDirty(true, true);
+  syncPresenterToolbarUI();
+  renderPresenterComposite();
+}
+
+function openPresenterPdfPicker() {
+  if (!canUserManageLive(currentUser)) return;
+  const st = window.livePresenterState;
+  if (st.pdfDoc && st.mode !== 'pdf') {
+    switchPresenterMode('pdf');
+    return;
+  }
+  const input = document.getElementById('presenterPdfInput');
+  if (input) {
+    input.value = '';
+    input.click();
+  }
+}
+
+function openPresenterImagePicker() {
+  if (!canUserManageLive(currentUser)) return;
+  const st = window.livePresenterState;
+  if (st.images.length > 0 && st.mode !== 'image') {
+    switchPresenterMode('image');
+    return;
+  }
+  const input = document.getElementById('presenterImageInput');
+  if (input) {
+    input.value = '';
+    input.click();
+  }
+}
+
+function reopenPresenterCurrentFilePicker() {
+  if (!canUserManageLive(currentUser)) return;
+  const st = window.livePresenterState;
+  if (st.mode === 'pdf') {
+    const input = document.getElementById('presenterPdfInput');
+    if (input) { input.value = ''; input.click(); }
+  } else if (st.mode === 'image') {
+    const input = document.getElementById('presenterImageInput');
+    if (input) { input.value = ''; input.click(); }
+  }
+}
+
+async function handlePresenterPdfSelected(event) {
+  if (!canUserManageLive(currentUser)) return;
+  const file = event.target && event.target.files && event.target.files[0];
+  if (!file) return;
+
+  const loading = document.getElementById('presenterLoadingOverlay');
+  if (loading) loading.classList.remove('hidden');
+
+  try {
+    const pdfjsLib = await ensurePdfJsLoaded();
+    const arrayBuffer = await file.arrayBuffer();
+    const doc = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+    const st = window.livePresenterState;
+
+    Array.from(st.strokesBySlide.keys()).forEach(k => {
+      if (k.startsWith('pdf_')) st.strokesBySlide.delete(k);
+    });
+
+    st.pdfDoc = doc;
+    st.pdfTotalPages = doc.numPages || 1;
+    st.pdfPage = 1;
+    st.pdfLastRenderKey = '';
+    st.mode = 'pdf';
+    st.zoom = 1;
+    st.panX = 0;
+    st.panY = 0;
+    if (st.color === '#FFFFFF') st.color = '#E11D48';
+
+    await renderPresenterPdfPageToCache(1);
+    markPresenterLayersDirty(true, true);
+    syncPresenterToolbarUI();
+    renderPresenterComposite();
+
+    if (!st.isBroadcasting) {
+      startPresenterBroadcast();
+    }
+  } catch (err) {
+    console.error('PDF load error:', err);
+    alert('نەتوانرا فایلی PDF بکرێتەوە. تکایە دڵنیابە فایلەکە دروستە.');
+  } finally {
+    if (loading) loading.classList.add('hidden');
+  }
+}
+
+async function renderPresenterPdfPageToCache(pageNum) {
+  const st = window.livePresenterState;
+  if (!st.pdfDoc) return;
+  const renderKey = `${pageNum}_${Math.round(Math.min(2.5, Math.max(1, st.zoom)) * 100)}`;
+  if (st.pdfLastRenderKey === renderKey && st.pdfBgCanvas) return;
+
+  const page = await st.pdfDoc.getPage(pageNum);
+  const baseViewport = page.getViewport({ scale: 1 });
+  const targetW = 1280;
+  const targetH = 960;
+  const fitScale = Math.min(targetW / baseViewport.width, targetH / baseViewport.height);
+  const qualityScale = fitScale * Math.min(2.5, Math.max(1.35, st.zoom * 1.25));
+  const viewport = page.getViewport({ scale: qualityScale });
+
+  const offCanvas = document.createElement('canvas');
+  offCanvas.width = Math.max(1, Math.round(viewport.width));
+  offCanvas.height = Math.max(1, Math.round(viewport.height));
+  const ctx = offCanvas.getContext('2d', { alpha: false });
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillRect(0, 0, offCanvas.width, offCanvas.height);
+
+  await page.render({ canvasContext: ctx, viewport }).promise;
+  st.pdfBgCanvas = offCanvas;
+  st.pdfLastRenderKey = renderKey;
+}
+
+async function handlePresenterImagesSelected(event) {
+  if (!canUserManageLive(currentUser)) return;
+  const files = event.target && event.target.files ? Array.from(event.target.files) : [];
+  if (files.length === 0) return;
+
+  const loading = document.getElementById('presenterLoadingOverlay');
+  if (loading) loading.classList.remove('hidden');
+
+  try {
+    const loadedImages = await Promise.all(files.map(file => new Promise((resolve, reject) => {
+      const objUrl = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        URL.revokeObjectURL(objUrl);
+        resolve(img);
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(objUrl);
+        reject(new Error('Image load failed'));
+      };
+      img.src = objUrl;
+    })));
+
+    const st = window.livePresenterState;
+    Array.from(st.strokesBySlide.keys()).forEach(k => {
+      if (k.startsWith('img_')) st.strokesBySlide.delete(k);
+    });
+    st.images = loadedImages;
+    st.imageIndex = 0;
+    st.imageRotation = 0;
+    st.mode = 'image';
+    st.zoom = 1;
+    st.panX = 0;
+    st.panY = 0;
+    if (st.color === '#FFFFFF') st.color = '#E11D48';
+
+    markPresenterLayersDirty(true, true);
+    syncPresenterToolbarUI();
+    renderPresenterComposite();
+
+    if (!st.isBroadcasting) {
+      startPresenterBroadcast();
+    }
+  } catch (err) {
+    console.error('Presenter image load error:', err);
+    alert('نەتوانرا وێنەکە باربکرێت.');
+  } finally {
+    if (loading) loading.classList.add('hidden');
+  }
+}
+
+async function presenterPrevPage() {
+  const st = window.livePresenterState;
+  if (st.mode === 'pdf' && st.pdfDoc && st.pdfPage > 1) {
+    st.pdfPage -= 1;
+    st.panX = 0;
+    st.panY = 0;
+    await renderPresenterPdfPageToCache(st.pdfPage);
+    markPresenterLayersDirty(true, true);
+    syncPresenterToolbarUI();
+    renderPresenterComposite();
+  } else if (st.mode === 'image' && st.imageIndex > 0) {
+    st.imageIndex -= 1;
+    st.imageRotation = 0;
+    st.panX = 0;
+    st.panY = 0;
+    markPresenterLayersDirty(true, true);
+    syncPresenterToolbarUI();
+    renderPresenterComposite();
+  }
+}
+
+async function presenterNextPage() {
+  const st = window.livePresenterState;
+  if (st.mode === 'pdf' && st.pdfDoc && st.pdfPage < st.pdfTotalPages) {
+    st.pdfPage += 1;
+    st.panX = 0;
+    st.panY = 0;
+    await renderPresenterPdfPageToCache(st.pdfPage);
+    markPresenterLayersDirty(true, true);
+    syncPresenterToolbarUI();
+    renderPresenterComposite();
+  } else if (st.mode === 'image' && st.imageIndex < st.images.length - 1) {
+    st.imageIndex += 1;
+    st.imageRotation = 0;
+    st.panX = 0;
+    st.panY = 0;
+    markPresenterLayersDirty(true, true);
+    syncPresenterToolbarUI();
+    renderPresenterComposite();
+  }
+}
+
+async function promptPresenterJumpToPage() {
+  const st = window.livePresenterState;
+  const maxPages = st.mode === 'pdf' ? st.pdfTotalPages : st.images.length;
+  const curPage = st.mode === 'pdf' ? st.pdfPage : (st.imageIndex + 1);
+  if (!maxPages || maxPages <= 1) return;
+  const val = prompt(`ژمارەی پەڕە بنووسە (1 تا ${maxPages}):`, String(curPage));
+  if (!val) return;
+  const n = parseInt(val.trim(), 10);
+  if (isNaN(n) || n < 1 || n > maxPages) return;
+  if (st.mode === 'pdf' && st.pdfDoc) {
+    st.pdfPage = n;
+    st.panX = 0;
+    st.panY = 0;
+    await renderPresenterPdfPageToCache(n);
+    markPresenterLayersDirty(true, true);
+    syncPresenterToolbarUI();
+    renderPresenterComposite();
+  } else if (st.mode === 'image') {
+    st.imageIndex = n - 1;
+    st.imageRotation = 0;
+    st.panX = 0;
+    st.panY = 0;
+    markPresenterLayersDirty(true, true);
+    syncPresenterToolbarUI();
+    renderPresenterComposite();
+  }
+}
+
+async function adjustPresenterZoom(delta) {
+  const st = window.livePresenterState;
+  const next = Math.min(3, Math.max(1, Math.round((st.zoom + delta) * 100) / 100));
+  if (next === st.zoom) return;
+  st.zoom = next;
+  if (st.zoom === 1) {
+    st.panX = 0;
+    st.panY = 0;
+  }
+  if (st.mode === 'pdf' && st.pdfDoc) {
+    await renderPresenterPdfPageToCache(st.pdfPage);
+  }
+  markPresenterLayersDirty(true, false);
+  syncPresenterToolbarUI();
+  renderPresenterComposite();
+}
+
+async function resetPresenterView() {
+  const st = window.livePresenterState;
+  st.zoom = 1;
+  st.panX = 0;
+  st.panY = 0;
+  if (st.mode === 'pdf' && st.pdfDoc) {
+    await renderPresenterPdfPageToCache(st.pdfPage);
+  }
+  markPresenterLayersDirty(true, false);
+  syncPresenterToolbarUI();
+  renderPresenterComposite();
+}
+
+function rotatePresenterImage() {
+  const st = window.livePresenterState;
+  if (st.mode !== 'image') return;
+  st.imageRotation = (st.imageRotation + 90) % 360;
+  markPresenterLayersDirty(true, false);
+  renderPresenterComposite();
+}
+
+function setPresenterTool(tool) {
+  const st = window.livePresenterState;
+  st.tool = tool;
+  if (tool !== 'text') cancelPresenterTextComposer();
+  const canvas = document.getElementById('presenterCompositeCanvas');
+  if (canvas) {
+    canvas.style.cursor = tool === 'pan' ? 'grab' : (tool === 'text' ? 'text' : (tool === 'laser' ? 'cell' : 'crosshair'));
+  }
+  syncPresenterToolbarUI();
+}
+
+function setPresenterColor(color) {
+  const st = window.livePresenterState;
+  st.color = color;
+  if (st.tool === 'eraser' || st.tool === 'pan') {
+    st.tool = 'pen';
+  }
+  syncPresenterToolbarUI();
+}
+
+function setPresenterStrokeSize(size) {
+  window.livePresenterState.strokeSize = Number(size) || 6;
+  syncPresenterToolbarUI();
+}
+
+function setPresenterBoardTheme(theme) {
+  const st = window.livePresenterState;
+  st.boardTheme = theme;
+  if (theme === 'chalkboard' && st.color === '#111827') {
+    st.color = '#FFFFFF';
+  } else if (theme !== 'chalkboard' && st.color === '#FFFFFF') {
+    st.color = '#111827';
+  }
+  markPresenterLayersDirty(true, true);
+  syncPresenterToolbarUI();
+  renderPresenterComposite();
+}
+
+function undoPresenterStroke() {
+  const strokes = getPresenterSlideStrokes();
+  if (strokes.length > 0) {
+    strokes.pop();
+    markPresenterLayersDirty(false, true);
+    renderPresenterComposite();
+  }
+}
+
+function clearAndResetPresenterScreen() {
+  if (!canUserManageLive(currentUser)) return;
+  const st = window.livePresenterState;
+  cancelPresenterTextComposer();
+
+  // Wipe ALL strokes/text + unload any PDF/Image so user starts completely fresh
+  st.strokesBySlide.clear();
+  st.pdfDoc = null;
+  st.pdfPage = 1;
+  st.pdfTotalPages = 0;
+  st.pdfBgCanvas = null;
+  st.pdfLastRenderKey = '';
+  st.images = [];
+  st.imageIndex = 0;
+  st.imageRotation = 0;
+  st.zoom = 1;
+  st.panX = 0;
+  st.panY = 0;
+  st.mode = 'whiteboard';
+  if (st.tool === 'pan') st.tool = 'pen';
+
+  markPresenterLayersDirty(true, true);
+  syncPresenterToolbarUI();
+  renderPresenterComposite();
+
+  if (typeof showLiveToastNotification === 'function') {
+    showLiveToastNotification('هەموو شاشەکە پاککرایەوە و لابرا ✨', 'amber');
+  }
+}
+
+function openPresenterTextComposerAt(pt) {
+  const st = window.livePresenterState;
+  st.pendingTextCoord = pt;
+  const liveModal = document.getElementById('liveLessonModal');
+  if (liveModal) liveModal.classList.add('presenter-typing-active');
+  const box = document.getElementById('presenterTextComposer');
+  const input = document.getElementById('presenterTextInput');
+  if (box && input) {
+    box.classList.remove('hidden');
+    box.classList.add('flex');
+    input.value = '';
+    setTimeout(() => input.focus(), 40);
+  }
+}
+
+function cancelPresenterTextComposer() {
+  const st = window.livePresenterState;
+  st.pendingTextCoord = null;
+  const liveModal = document.getElementById('liveLessonModal');
+  if (liveModal) liveModal.classList.remove('presenter-typing-active');
+  const box = document.getElementById('presenterTextComposer');
+  const input = document.getElementById('presenterTextInput');
+  if (box) {
+    box.classList.add('hidden');
+    box.classList.remove('flex');
+  }
+  if (input) {
+    input.blur();
+    input.value = '';
+  }
+}
+
+function commitPresenterTextInput() {
+  const st = window.livePresenterState;
+  const input = document.getElementById('presenterTextInput');
+  const textVal = input ? input.value.trim() : '';
+  if (!textVal) {
+    cancelPresenterTextComposer();
+    return;
+  }
+  const pt = st.pendingTextCoord || { x: 640, y: 480 };
+  const fontSize = st.strokeSize >= 10 ? 54 : (st.strokeSize <= 4 ? 30 : 42);
+  const slideKey = getPresenterSlideKey();
+  const strokes = getPresenterSlideStrokes(slideKey);
+  strokes.push({
+    tool: 'text',
+    text: textVal,
+    x: pt.x,
+    y: pt.y,
+    color: st.color,
+    fontSize
+  });
+  st.selectedTextIdx = strokes.length - 1;
+  cancelPresenterTextComposer();
+  markPresenterLayersDirty(false, true);
+  renderPresenterComposite();
+  if (!st.isBroadcasting) {
+    startPresenterBroadcast();
+  }
+}
+
+function showPresenterPinchBadge(label) {
+  const badge = document.getElementById('presenterPinchBadge');
+  if (!badge) return;
+  badge.textContent = label;
+  badge.classList.remove('hidden');
+}
+
+function hidePresenterPinchBadge() {
+  const badge = document.getElementById('presenterPinchBadge');
+  if (badge) badge.classList.add('hidden');
+}
+
+function findBestTextIdxForPinch(strokes, midPt) {
+  const st = window.livePresenterState;
+  const direct = findTextItemAtPoint(strokes, midPt);
+  if (direct !== -1) return direct;
+  if (st.selectedTextIdx >= 0 && strokes[st.selectedTextIdx] && strokes[st.selectedTextIdx].tool === 'text') {
+    return st.selectedTextIdx;
+  }
+  let closestIdx = -1;
+  let bestDist = Infinity;
+  for (let i = strokes.length - 1; i >= 0; i--) {
+    if (strokes[i].tool === 'text') {
+      const d = Math.hypot(strokes[i].x - midPt.x, strokes[i].y - midPt.y);
+      if (d < bestDist) {
+        bestDist = d;
+        closestIdx = i;
+      }
+    }
+  }
+  return closestIdx;
+}
+
+function findTextItemAtPoint(strokes, pt) {
+  for (let i = strokes.length - 1; i >= 0; i--) {
+    const s = strokes[i];
+    if (s.tool !== 'text') continue;
+    const estW = Math.max(140, (s.text || '').length * (s.fontSize || 38) * 0.55);
+    const estH = (s.fontSize || 38) * 1.4;
+    if (Math.abs(pt.x - s.x) <= estW / 2 && Math.abs(pt.y - s.y) <= estH / 2) {
+      return i;
+    }
+  }
+  return -1;
+}
+
+function appendInkSegmentToLayer(actx, p0, p1, p2, stroke) {
+  if (!actx) return;
+  actx.save();
+  actx.lineCap = 'round';
+  actx.lineJoin = 'round';
+  if (stroke.tool === 'eraser') {
+    actx.globalCompositeOperation = 'destination-out';
+    actx.strokeStyle = 'rgba(0,0,0,1)';
+    actx.fillStyle = 'rgba(0,0,0,1)';
+    actx.globalAlpha = 1;
+  } else if (stroke.tool === 'highlighter') {
+    // Highlighter looks cleanest via full ink rebuild so alpha overlaps don't double-darken
+    actx.restore();
+    return false;
+  } else {
+    actx.globalCompositeOperation = 'source-over';
+    actx.strokeStyle = stroke.color;
+    actx.fillStyle = stroke.color;
+    actx.globalAlpha = 1;
+  }
+  actx.lineWidth = stroke.size;
+  actx.beginPath();
+  if (!p1) {
+    actx.arc(p0.x, p0.y, stroke.size / 2, 0, Math.PI * 2);
+    actx.fill();
+  } else if (!p2) {
+    actx.moveTo(p0.x, p0.y);
+    actx.lineTo(p1.x, p1.y);
+    actx.stroke();
+  } else {
+    const mid1X = (p0.x + p1.x) / 2;
+    const mid1Y = (p0.y + p1.y) / 2;
+    const mid2X = (p1.x + p2.x) / 2;
+    const mid2Y = (p1.y + p2.y) / 2;
+    actx.moveTo(mid1X, mid1Y);
+    actx.quadraticCurveTo(p1.x, p1.y, mid2X, mid2Y);
+    actx.stroke();
+  }
+  actx.restore();
+  return true;
+}
+
+function bindPresenterCanvasEvents() {
+  const canvas = document.getElementById('presenterCompositeCanvas');
+  const st = window.livePresenterState;
+  if (!canvas || st.listenersBound) return;
+  st.listenersBound = true;
+
+  const clientToCanvas = (clientX, clientY) => {
+    const rect = canvas.getBoundingClientRect();
+    return {
+      x: ((clientX - rect.left) * canvas.width) / Math.max(1, rect.width),
+      y: ((clientY - rect.top) * canvas.height) / Math.max(1, rect.height)
+    };
+  };
+
+  const getPinchMetrics = () => {
+    const pts = Array.from(st.activePointers.values());
+    if (pts.length < 2) return null;
+    const p1 = pts[0];
+    const p2 = pts[1];
+    return {
+      dist: Math.max(12, Math.hypot(p2.x - p1.x, p2.y - p1.y)),
+      mid: { x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2 }
+    };
+  };
+
+  canvas.addEventListener('pointerdown', (e) => {
+    if (!canUserManageLive(currentUser)) return;
+    if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+    e.preventDefault();
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+    const pt = clientToCanvas(e.clientX, e.clientY);
+    st.activePointers.set(e.pointerId, pt);
+
+    // 2-Finger Pinch Mode (Resize Text OR Zoom PDF/Image)
+    if (st.activePointers.size >= 2) {
+      const strokes = getPresenterSlideStrokes();
+      if (st.activeStroke && st.activeStroke.points && st.activeStroke.points.length <= 5) {
+        const strIdx = strokes.indexOf(st.activeStroke);
+        if (strIdx !== -1) strokes.splice(strIdx, 1);
+      }
+      st.activeStroke = null;
+      st.isPointerDown = false;
+      st.panStart = null;
+      st.draggingTextIdx = -1;
+      st.eraserCursorPoint = null;
+      st.laserPoint = null;
+
+      const metrics = getPinchMetrics();
+      if (metrics) {
+        const textIdx = (st.tool === 'text' || findTextItemAtPoint(strokes, metrics.mid) !== -1)
+          ? findBestTextIdxForPinch(strokes, metrics.mid)
+          : -1;
+        if (textIdx !== -1 && strokes[textIdx]) {
+          st.selectedTextIdx = textIdx;
+          st.pinchSession = {
+            type: 'text',
+            textIdx,
+            origDist: metrics.dist,
+            origMid: metrics.mid,
+            origFontSize: strokes[textIdx].fontSize || 42,
+            origX: strokes[textIdx].x,
+            origY: strokes[textIdx].y
+          };
+          showPresenterPinchBadge(`${Math.round(st.pinchSession.origFontSize)}px`);
+        } else {
+          st.pinchSession = {
+            type: 'zoom',
+            origDist: metrics.dist,
+            origMid: metrics.mid,
+            origZoom: st.zoom,
+            origPanX: st.panX,
+            origPanY: st.panY
+          };
+          showPresenterPinchBadge(`${Math.round(st.zoom * 100)}%`);
+        }
+        markPresenterLayersDirty(true, true);
+        schedulePresenterComposite();
+      }
+      return;
+    }
+
+    st.isPointerDown = true;
+
+    if (st.tool === 'pan') {
+      st.panStart = { clientX: e.clientX, clientY: e.clientY, origX: st.panX, origY: st.panY };
+      canvas.style.cursor = 'grabbing';
+      return;
+    }
+
+    if (st.tool === 'text') {
+      const strokes = getPresenterSlideStrokes();
+      const hitIdx = findTextItemAtPoint(strokes, pt);
+      if (hitIdx !== -1) {
+        st.selectedTextIdx = hitIdx;
+        st.draggingTextIdx = hitIdx;
+        st.dragTextOffset = { dx: strokes[hitIdx].x - pt.x, dy: strokes[hitIdx].y - pt.y };
+        return;
+      }
+      st.isPointerDown = false;
+      openPresenterTextComposerAt(pt);
+      return;
+    }
+
+    if (st.tool === 'laser') {
+      st.laserPoint = pt;
+      schedulePresenterComposite();
+      return;
+    }
+
+    const slideKey = getPresenterSlideKey();
+    const strokes = getPresenterSlideStrokes(slideKey);
+
+    if (st.tool === 'eraser') {
+      st.eraserCursorPoint = pt;
+      const hitTextIdx = findTextItemAtPoint(strokes, pt);
+      if (hitTextIdx !== -1) {
+        strokes.splice(hitTextIdx, 1);
+        if (st.selectedTextIdx === hitTextIdx) st.selectedTextIdx = -1;
+        markPresenterLayersDirty(false, true);
+        schedulePresenterComposite();
+      }
+    }
+
+    const stroke = {
+      tool: st.tool,
+      color: st.color,
+      size: st.tool === 'highlighter' ? st.strokeSize * 3.8 : (st.tool === 'eraser' ? Math.max(24, st.strokeSize * 4.5) : st.strokeSize),
+      points: [pt]
+    };
+    st.activeStroke = stroke;
+    strokes.push(stroke);
+
+    if (!presenterInkCanvas) {
+      markPresenterLayersDirty(false, true);
+    } else if (stroke.tool !== 'highlighter') {
+      const actx = presenterInkCanvas.getContext('2d');
+      appendInkSegmentToLayer(actx, pt, null, null, stroke);
+    } else {
+      markPresenterLayersDirty(false, true);
+    }
+
+    schedulePresenterComposite();
+    if (!st.isBroadcasting) {
+      startPresenterBroadcast();
+    }
+  }, { passive: false });
+
+  canvas.addEventListener('pointermove', (e) => {
+    const curPt = clientToCanvas(e.clientX, e.clientY);
+    if (st.activePointers.has(e.pointerId)) {
+      st.activePointers.set(e.pointerId, curPt);
+    }
+
+    // Active 2-Finger Pinch (Resize Text OR Zoom/Pan PDF/Image)
+    if (st.activePointers.size >= 2 && st.pinchSession) {
+      e.preventDefault();
+      const metrics = getPinchMetrics();
+      if (!metrics) return;
+      const scale = metrics.dist / Math.max(12, st.pinchSession.origDist);
+      const dx = metrics.mid.x - st.pinchSession.origMid.x;
+      const dy = metrics.mid.y - st.pinchSession.origMid.y;
+
+      if (st.pinchSession.type === 'text') {
+        const strokes = getPresenterSlideStrokes();
+        const item = strokes[st.pinchSession.textIdx];
+        if (item && item.tool === 'text') {
+          item.fontSize = Math.round(Math.min(140, Math.max(16, st.pinchSession.origFontSize * scale)));
+          item.x = st.pinchSession.origX + dx;
+          item.y = st.pinchSession.origY + dy;
+          showPresenterPinchBadge(`${item.fontSize}px`);
+          markPresenterLayersDirty(false, true);
+          schedulePresenterComposite();
+        }
+      } else if (st.pinchSession.type === 'zoom') {
+        st.zoom = Math.min(3, Math.max(1, Math.round(st.pinchSession.origZoom * scale * 100) / 100));
+        if (st.zoom <= 1.02) {
+          st.zoom = 1;
+          st.panX = 0;
+          st.panY = 0;
+        } else {
+          const maxPanX = (canvas.width * (st.zoom - 1)) / 2 + 160;
+          const maxPanY = (canvas.height * (st.zoom - 1)) / 2 + 160;
+          st.panX = Math.max(-maxPanX, Math.min(maxPanX, st.pinchSession.origPanX + dx));
+          st.panY = Math.max(-maxPanY, Math.min(maxPanY, st.pinchSession.origPanY + dy));
+        }
+        showPresenterPinchBadge(`${Math.round(st.zoom * 100)}%`);
+        markPresenterLayersDirty(true, false);
+        syncPresenterToolbarUI();
+        schedulePresenterComposite();
+      }
+      return;
+    }
+
+    if (!st.isPointerDown) return;
+    e.preventDefault();
+
+    if (st.tool === 'pan' && st.panStart) {
+      const rect = canvas.getBoundingClientRect();
+      const dx = ((e.clientX - st.panStart.clientX) * canvas.width) / Math.max(1, rect.width);
+      const dy = ((e.clientY - st.panStart.clientY) * canvas.height) / Math.max(1, rect.height);
+      const maxPanX = (canvas.width * (st.zoom - 1)) / 2 + 160;
+      const maxPanY = (canvas.height * (st.zoom - 1)) / 2 + 160;
+      st.panX = Math.max(-maxPanX, Math.min(maxPanX, st.panStart.origX + dx));
+      st.panY = Math.max(-maxPanY, Math.min(maxPanY, st.panStart.origY + dy));
+      markPresenterLayersDirty(true, false);
+      schedulePresenterComposite();
+      return;
+    }
+
+    if (st.tool === 'text' && st.draggingTextIdx !== -1 && st.dragTextOffset) {
+      const strokes = getPresenterSlideStrokes();
+      if (strokes[st.draggingTextIdx]) {
+        strokes[st.draggingTextIdx].x = curPt.x + st.dragTextOffset.dx;
+        strokes[st.draggingTextIdx].y = curPt.y + st.dragTextOffset.dy;
+        markPresenterLayersDirty(false, true);
+        schedulePresenterComposite();
+      }
+      return;
+    }
+
+    if (st.tool === 'laser') {
+      st.laserPoint = curPt;
+      schedulePresenterComposite();
+      return;
+    }
+
+    if (!st.activeStroke) return;
+
+    const coalesced = (typeof e.getCoalescedEvents === 'function') ? e.getCoalescedEvents() : null;
+    const eventsToProcess = (coalesced && coalesced.length > 0) ? coalesced : [e];
+    const pts = st.activeStroke.points;
+    const actx = presenterInkCanvas ? presenterInkCanvas.getContext('2d') : null;
+    let addedAny = false;
+
+    for (let i = 0; i < eventsToProcess.length; i++) {
+      const ev = eventsToProcess[i];
+      const pt = clientToCanvas(ev.clientX, ev.clientY);
+      const last = pts[pts.length - 1];
+      if (!last || Math.hypot(pt.x - last.x, pt.y - last.y) >= 1.2) {
+        pts.push(pt);
+        addedAny = true;
+        if (st.tool === 'eraser') {
+          st.eraserCursorPoint = pt;
+          const strokes = getPresenterSlideStrokes();
+          const hitTextIdx = findTextItemAtPoint(strokes, pt);
+          if (hitTextIdx !== -1 && hitTextIdx !== strokes.length - 1) {
+            strokes.splice(hitTextIdx, 1);
+            if (st.selectedTextIdx === hitTextIdx) st.selectedTextIdx = -1;
+            markPresenterLayersDirty(false, true);
+          }
+        }
+        if (actx && !presenterInkDirty) {
+          const n = pts.length;
+          if (n === 2) {
+            const ok = appendInkSegmentToLayer(actx, pts[0], pts[1], null, st.activeStroke);
+            if (!ok) markPresenterLayersDirty(false, true);
+          } else if (n >= 3) {
+            const ok = appendInkSegmentToLayer(actx, pts[n - 3], pts[n - 2], pts[n - 1], st.activeStroke);
+            if (!ok) markPresenterLayersDirty(false, true);
+          }
+        }
+      }
+    }
+
+    if (addedAny) {
+      schedulePresenterComposite();
+    }
+  }, { passive: false });
+
+  const endPointer = async (e) => {
+    st.activePointers.delete(e.pointerId);
+    if (st.pinchSession && st.activePointers.size < 2) {
+      const wasZoomPinch = st.pinchSession.type === 'zoom';
+      st.pinchSession = null;
+      hidePresenterPinchBadge();
+      if (wasZoomPinch && st.mode === 'pdf' && st.pdfDoc) {
+        await renderPresenterPdfPageToCache(st.pdfPage);
+        markPresenterLayersDirty(true, false);
+        schedulePresenterComposite();
+      }
+    }
+
+    if (!st.isPointerDown) {
+      try { canvas.releasePointerCapture(e.pointerId); } catch (err) {}
+      return;
+    }
+    st.isPointerDown = false;
+    st.activeStroke = null;
+    st.panStart = null;
+    st.draggingTextIdx = -1;
+    st.dragTextOffset = null;
+    st.eraserCursorPoint = null;
+    if (st.tool === 'pan') canvas.style.cursor = 'grab';
+    if (st.laserPoint) st.laserPoint = null;
+    markPresenterLayersDirty(false, true);
+    schedulePresenterComposite();
+    try { canvas.releasePointerCapture(e.pointerId); } catch (err) {}
+  };
+
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
+}
+
+function rebuildPresenterBaseLayer(W, H) {
+  if (!presenterBaseCanvas) {
+    presenterBaseCanvas = document.createElement('canvas');
+    presenterBaseCanvas.width = W;
+    presenterBaseCanvas.height = H;
+  }
+  const bctx = presenterBaseCanvas.getContext('2d', { alpha: false });
+  const st = window.livePresenterState;
+
+  if (st.mode === 'whiteboard') {
+    if (st.boardTheme === 'chalkboard') {
+      bctx.fillStyle = '#112D25';
+      bctx.fillRect(0, 0, W, H);
+      bctx.strokeStyle = 'rgba(255, 255, 255, 0.04)';
+      bctx.lineWidth = 1;
+      for (let gx = 40; gx < W; gx += 40) {
+        bctx.beginPath(); bctx.moveTo(gx, 0); bctx.lineTo(gx, H); bctx.stroke();
+      }
+      for (let gy = 40; gy < H; gy += 40) {
+        bctx.beginPath(); bctx.moveTo(0, gy); bctx.lineTo(W, gy); bctx.stroke();
+      }
+    } else if (st.boardTheme === 'lined') {
+      bctx.fillStyle = '#FFFFFF';
+      bctx.fillRect(0, 0, W, H);
+      bctx.strokeStyle = '#DBEAFE';
+      bctx.lineWidth = 1.5;
+      for (let y = 52; y < H; y += 44) {
+        bctx.beginPath(); bctx.moveTo(0, y); bctx.lineTo(W, y); bctx.stroke();
+      }
+      bctx.strokeStyle = '#FECACA';
+      bctx.lineWidth = 2;
+      bctx.beginPath(); bctx.moveTo(W - 96, 0); bctx.lineTo(W - 96, H); bctx.stroke();
+    } else {
+      bctx.fillStyle = '#FAF7F0';
+      bctx.fillRect(0, 0, W, H);
+      bctx.fillStyle = 'rgba(156, 120, 78, 0.14)';
+      for (let dx = 36; dx < W; dx += 36) {
+        for (let dy = 36; dy < H; dy += 36) {
+          bctx.fillRect(dx, dy, 1.5, 1.5);
+        }
+      }
+    }
+  } else if (st.mode === 'pdf') {
+    bctx.fillStyle = '#1E242B';
+    bctx.fillRect(0, 0, W, H);
+    if (st.pdfBgCanvas) {
+      const pw = st.pdfBgCanvas.width;
+      const ph = st.pdfBgCanvas.height;
+      const baseScale = Math.min(W / pw, H / ph);
+      const drawW = pw * baseScale * st.zoom;
+      const drawH = ph * baseScale * st.zoom;
+      const drawX = (W - drawW) / 2 + st.panX;
+      const drawY = (H - drawH) / 2 + st.panY;
+      bctx.drawImage(st.pdfBgCanvas, drawX, drawY, drawW, drawH);
+    }
+  } else if (st.mode === 'image') {
+    bctx.fillStyle = '#14191F';
+    bctx.fillRect(0, 0, W, H);
+    const img = st.images[st.imageIndex];
+    if (img) {
+      const isRotated = st.imageRotation % 180 !== 0;
+      const iw = isRotated ? img.height : img.width;
+      const ih = isRotated ? img.width : img.height;
+      const baseScale = Math.min(W / iw, H / ih);
+      const drawW = img.width * baseScale * st.zoom;
+      const drawH = img.height * baseScale * st.zoom;
+      bctx.save();
+      bctx.translate(W / 2 + st.panX, H / 2 + st.panY);
+      bctx.rotate((st.imageRotation * Math.PI) / 180);
+      bctx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
+      bctx.restore();
+    }
+  }
+  presenterBaseDirty = false;
+}
+
+function rebuildPresenterInkLayer(W, H) {
+  if (!presenterInkCanvas) {
+    presenterInkCanvas = document.createElement('canvas');
+    presenterInkCanvas.width = W;
+    presenterInkCanvas.height = H;
+  }
+  const actx = presenterInkCanvas.getContext('2d');
+  actx.clearRect(0, 0, W, H);
+  actx.lineCap = 'round';
+  actx.lineJoin = 'round';
+
+  const strokes = getPresenterSlideStrokes();
+  for (let i = 0; i < strokes.length; i++) {
+    const s = strokes[i];
+    if (s.tool === 'text') {
+      actx.save();
+      actx.globalCompositeOperation = 'source-over';
+      actx.globalAlpha = 1;
+      const fSize = s.fontSize || 38;
+      actx.font = `700 ${fSize}px Vazirmatn, "Noto Naskh Arabic", sans-serif`;
+      actx.textAlign = 'center';
+      actx.textBaseline = 'middle';
+      actx.lineWidth = Math.max(3, Math.round(fSize / 8));
+      actx.strokeStyle = (s.color === '#FFFFFF') ? 'rgba(0,0,0,0.65)' : 'rgba(255,255,255,0.85)';
+      actx.strokeText(s.text || '', s.x, s.y);
+      actx.fillStyle = s.color || '#111827';
+      actx.fillText(s.text || '', s.x, s.y);
+      actx.restore();
+      continue;
+    }
+
+    if (!s.points || s.points.length === 0) continue;
+    actx.save();
+    if (s.tool === 'eraser') {
+      actx.globalCompositeOperation = 'destination-out';
+      actx.strokeStyle = 'rgba(0,0,0,1)';
+      actx.fillStyle = 'rgba(0,0,0,1)';
+      actx.globalAlpha = 1;
+    } else if (s.tool === 'highlighter') {
+      actx.globalCompositeOperation = 'source-over';
+      actx.strokeStyle = s.color;
+      actx.fillStyle = s.color;
+      actx.globalAlpha = 0.34;
+    } else {
+      actx.globalCompositeOperation = 'source-over';
+      actx.strokeStyle = s.color;
+      actx.fillStyle = s.color;
+      actx.globalAlpha = 1;
+    }
+    actx.lineWidth = s.size;
+
+    if (s.points.length === 1) {
+      actx.beginPath();
+      actx.arc(s.points[0].x, s.points[0].y, s.size / 2, 0, Math.PI * 2);
+      actx.fill();
+    } else {
+      actx.beginPath();
+      actx.moveTo(s.points[0].x, s.points[0].y);
+      for (let j = 1; j < s.points.length - 1; j++) {
+        const midX = (s.points[j].x + s.points[j + 1].x) / 2;
+        const midY = (s.points[j].y + s.points[j + 1].y) / 2;
+        actx.quadraticCurveTo(s.points[j].x, s.points[j].y, midX, midY);
+      }
+      const last = s.points[s.points.length - 1];
+      actx.lineTo(last.x, last.y);
+      actx.stroke();
+    }
+    actx.restore();
+  }
+  presenterInkDirty = false;
+}
+
+function renderPresenterComposite() {
+  const canvas = document.getElementById('presenterCompositeCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d', { alpha: false });
+  const W = canvas.width;
+  const H = canvas.height;
+  const st = window.livePresenterState;
+
+  if (presenterBaseDirty || !presenterBaseCanvas) rebuildPresenterBaseLayer(W, H);
+  if (presenterInkDirty || !presenterInkCanvas) rebuildPresenterInkLayer(W, H);
+
+  ctx.drawImage(presenterBaseCanvas, 0, 0);
+  ctx.drawImage(presenterInkCanvas, 0, 0);
+
+  if (st.laserPoint) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(st.laserPoint.x, st.laserPoint.y, 18, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(225, 29, 72, 0.28)';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(st.laserPoint.x, st.laserPoint.y, 7, 0, Math.PI * 2);
+    ctx.fillStyle = '#F43F5E';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(st.laserPoint.x, st.laserPoint.y, 3, 0, Math.PI * 2);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fill();
+    ctx.restore();
+  }
+
+  if (st.eraserCursorPoint) {
+    const r = Math.max(12, Math.max(24, st.strokeSize * 4.5) / 2);
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(st.eraserCursorPoint.x, st.eraserCursorPoint.y, r, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(225, 29, 72, 0.85)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  if (st.mode === 'pdf' || st.mode === 'image') {
+    ctx.save();
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.45)';
+    ctx.fillRect(14, H - 34, 174, 22);
+    ctx.fillStyle = 'rgba(253, 230, 138, 0.90)';
+    ctx.font = 'bold 12px Vazirmatn, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('pryaska.net • پەخشی پارێزراو', 22, H - 23);
+    ctx.restore();
+  } else {
+    st.lastHeartbeatTick = (st.lastHeartbeatTick + 1) % 2;
+    ctx.fillStyle = st.lastHeartbeatTick ? 'rgba(0,0,0,0.01)' : 'rgba(255,255,255,0.01)';
+    ctx.fillRect(0, 0, 2, 2);
+  }
+}
+
+function togglePresenterBroadcast() {
+  if (!canUserManageLive(currentUser)) return;
+  if (window.livePresenterState.isBroadcasting) {
+    stopPresenterBroadcast();
+  } else {
+    startPresenterBroadcast();
+  }
+}
+
+function startPresenterBroadcast() {
+  if (!canUserManageLive(currentUser)) return;
+  const canvas = document.getElementById('presenterCompositeCanvas');
+  if (!canvas || typeof canvas.captureStream !== 'function') {
+    alert('ئەم وێبگەڕە پشتگیری پەخشی راستەوخۆی تەختە ناکات.');
+    return;
+  }
+
+  const st = window.livePresenterState;
+  renderPresenterComposite();
+
+  if (localLiveScreenStream) {
+    try { localLiveScreenStream.getTracks().forEach(t => t.stop()); } catch (e) {}
+    localLiveScreenStream = null;
+  }
+
+  try {
+    localLiveScreenStream = canvas.captureStream(24);
+  } catch (err) {
+    console.error('captureStream error:', err);
+    alert('نەتوانرا پەخشی تەختە دەستپێبکرێت.');
+    return;
+  }
+
+  st.isBroadcasting = true;
+  isLocalScreenSharing = true;
+
+  if (st.heartbeatTimer) clearInterval(st.heartbeatTimer);
+  st.heartbeatTimer = setInterval(() => {
+    if (!st.isBroadcasting || st.isPointerDown) return;
+    renderPresenterComposite();
+  }, 750);
+
+  socket.emit('live_screen_start', { room_id: currentClassroomId || 1, mode: st.mode });
+  broadcastLiveMediaToAll();
+  syncPresenterToolbarUI();
+
+  if (typeof showLiveToastNotification === 'function') {
+    showLiveToastNotification('پەخشی تەختە و وانە بۆ هەموو خوێندکاران دەستیپێکرد 📡', 'emerald');
+  }
+}
+
+function stopPresenterBroadcast(forceSilent = false) {
+  const st = window.livePresenterState;
+  if (st.heartbeatTimer) {
+    clearInterval(st.heartbeatTimer);
+    st.heartbeatTimer = null;
+  }
+  const wasBroadcasting = st.isBroadcasting;
+  st.isBroadcasting = false;
+
+  if (wasBroadcasting) {
+    if (localLiveScreenStream) {
+      try { localLiveScreenStream.getTracks().forEach(t => t.stop()); } catch (e) {}
+      localLiveScreenStream = null;
+    }
+    isLocalScreenSharing = false;
+    try { socket.emit('live_screen_stop', { room_id: currentClassroomId || 1 }); } catch (e) {}
+    if (localLiveAudioStream && !isLocalMicMuted) {
+      try { broadcastLiveMediaToAll(); } catch (e) {}
+    }
+    if (!forceSilent && typeof showLiveToastNotification === 'function') {
+      showLiveToastNotification('پەخشی تەختە وەستێنرا ⏹️', 'amber');
+    }
+  }
+  syncPresenterToolbarUI();
+}
