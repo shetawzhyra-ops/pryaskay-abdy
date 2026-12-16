@@ -28083,10 +28083,10 @@ function initHeroLogoMorphEngine() {
   if (!ctx) return;
 
   const LOGO_SRC = '/images/pryaska_icon.webp?v=6';
-  const LOGO_HOLD_MS = 1800;
-  const UNFURL_MS = 2900;
-  const TITLE_HOLD_MS = 6800;
-  const GATHER_MS = 2700;
+  const LOGO_HOLD_MS = 2000;
+  const UNFURL_MS = 3300;
+  const TITLE_HOLD_MS = 7200;
+  const GATHER_MS = 3100;
 
   let isDarkTheme = document.documentElement.classList.contains('dark') ||
     document.body.classList.contains('dark-theme') ||
@@ -28096,15 +28096,14 @@ function initHeroLogoMorphEngine() {
   let fontsReady = false;
   let particles = [];
   let deepStars = [];
-  let nebulaClouds = [];
   let stageW = 0;
   let stageH = 0;
   let stageCX = 0;
   let stageCY = 0;
   let rafId = null;
 
-  // Pre-rendered radial glow sprites for 60fps additive starlight & cosmic haze
-  function createGlowSprite(size, stops) {
+  // Tiny ultra-soft halo sprite reserved ONLY for the few calm lead stars
+  function createCalmHaloSprite(size) {
     const c = document.createElement('canvas');
     c.width = size;
     c.height = size;
@@ -28112,48 +28111,16 @@ function initHeroLogoMorphEngine() {
     if (!gctx) return c;
     const half = size / 2;
     const g = gctx.createRadialGradient(half, half, 0, half, half, half);
-    for (let i = 0; i < stops.length; i++) {
-      g.addColorStop(stops[i][0], stops[i][1]);
-    }
+    g.addColorStop(0, 'rgba(255, 254, 249, 0.85)');
+    g.addColorStop(0.22, 'rgba(248, 250, 252, 0.22)');
+    g.addColorStop(0.55, 'rgba(241, 245, 249, 0.05)');
+    g.addColorStop(1, 'rgba(241, 245, 249, 0)');
     gctx.fillStyle = g;
     gctx.fillRect(0, 0, size, size);
     return c;
   }
 
-  const spriteStarWhite = createGlowSprite(48, [
-    [0, 'rgba(255, 255, 255, 1)'],
-    [0.16, 'rgba(255, 252, 240, 0.92)'],
-    [0.42, 'rgba(254, 243, 199, 0.34)'],
-    [1, 'rgba(254, 243, 199, 0)']
-  ]);
-
-  const spriteStarGold = createGlowSprite(48, [
-    [0, 'rgba(255, 253, 242, 0.96)'],
-    [0.2, 'rgba(253, 224, 71, 0.82)'],
-    [0.48, 'rgba(245, 158, 11, 0.28)'],
-    [1, 'rgba(217, 119, 6, 0)']
-  ]);
-
-  const spriteStarAmber = createGlowSprite(48, [
-    [0, 'rgba(254, 243, 199, 0.94)'],
-    [0.24, 'rgba(251, 191, 36, 0.72)'],
-    [0.54, 'rgba(180, 83, 9, 0.22)'],
-    [1, 'rgba(180, 83, 9, 0)']
-  ]);
-
-  const spriteNebulaGold = createGlowSprite(96, [
-    [0, 'rgba(254, 243, 199, 0.28)'],
-    [0.4, 'rgba(251, 191, 36, 0.13)'],
-    [0.72, 'rgba(245, 158, 11, 0.04)'],
-    [1, 'rgba(245, 158, 11, 0)']
-  ]);
-
-  const spriteNebulaJade = createGlowSprite(96, [
-    [0, 'rgba(209, 250, 229, 0.24)'],
-    [0.42, 'rgba(52, 211, 153, 0.11)'],
-    [0.75, 'rgba(16, 185, 129, 0.03)'],
-    [1, 'rgba(16, 185, 129, 0)']
-  ]);
+  const spriteLeadStarHalo = createCalmHaloSprite(40);
 
   // Phase machine: 'logoHold' | 'unfurl' | 'titleHold' | 'gather'
   let phase = 'logoHold';
@@ -28329,7 +28296,7 @@ function initHeroLogoMorphEngine() {
     stageCX = stageW / 2;
     stageCY = stageH / 2;
 
-    const desiredCount = stageW < 420 ? 920 : 1220;
+    const desiredCount = stageW < 420 ? 1250 : 1650;
     const logoPts = sampleLogoPoints(rect, desiredCount);
     if (logoPts.length < 40) return false;
 
@@ -28338,8 +28305,6 @@ function initHeroLogoMorphEngine() {
 
     const count = Math.min(logoPts.length, textPts.length);
     const rebuilt = new Array(count);
-    const ribbonEvery = Math.max(20, Math.floor(count / 30));
-    const glintEvery = Math.max(28, Math.floor(count / 26));
 
     for (let i = 0; i < count; i++) {
       const lp = logoPts[i];
@@ -28350,94 +28315,72 @@ function initHeroLogoMorphEngine() {
       const dy = lp.y - stageCY;
       const normDist = Math.min(1, Math.hypot(dx, dy) / Math.max(24, stageH * 0.45));
 
-      // Gentle burst wave from belly core outward + 3D spiral galaxy parameters
       const unfurlDelay = lp.isInner
-        ? 0.0 + normDist * 0.12 + seed * 0.06
-        : 0.10 + (1 - normDist) * 0.12 + seed * 0.08;
+        ? 0.0 + normDist * 0.14 + seed * 0.07
+        : 0.11 + (1 - normDist) * 0.12 + seed * 0.09;
 
       const sideNorm = Math.abs(tp.x - stageCX) / Math.max(60, stageW * 0.42);
       const gatherDelay = (1 - Math.min(1, sideNorm)) * 0.16 + seed * 0.10;
 
-      // ~45% of stars soar deep into background Z (+160..+460) shrinking into distant galaxies before returning
-      const depthPeak = seedB < 0.45
-        ? 160 + seedB * 620
-        : -35 + (seedB - 0.45) * 210;
+      // Quiet 3D cosmic depth arc: many stars drift far back (+200..+640 Z) looking distant and tranquil
+      const depthPeak = seedB < 0.55
+        ? 180 + seedB * 860
+        : -25 + (seedB - 0.55) * 180;
 
-      const sprite = seed > 0.72 ? spriteStarWhite : seed > 0.34 ? spriteStarGold : spriteStarAmber;
+      // Pinpoint star brightness tier: mostly faint distant dust, rare calm lead stars
+      const tier = seed > 0.965 ? 3 : seed > 0.80 ? 2 : seed > 0.45 ? 1 : 0;
 
       rebuilt[i] = {
         x0: lp.x,
         y0: lp.y,
         x1: tp.x,
         y1: tp.y,
-        prevX: lp.x,
-        prevY: lp.y,
-        hasPrev: false,
         isInner: lp.isInner,
-        tone: seed,
-        sprite,
-        baseSize: (stageW < 420 ? 5.4 : 6.4) + seed * 4.4,
-        wavePhase: seed * Math.PI * 2 + (lp.x * 0.025),
-        armIndex: i % 3,
-        spiralSpin: (0.42 + seedB * 0.58) * (i % 2 === 0 ? 1 : -1),
-        radialExpand: 1.05 + seed * 0.34,
+        tier,
+        baseRadius: tier === 3 ? 1.15 : tier === 2 ? 0.85 : tier === 1 ? 0.65 : 0.46,
+        wavePhase: seed * Math.PI * 2 + (lp.x * 0.02),
+        twinkleSpeed: 0.002 + seedB * 0.0035,
+        spiralSpin: (0.28 + seedB * 0.44) * (i % 2 === 0 ? 1 : -1),
+        radialExpand: 1.03 + seed * 0.28,
         depthPeak,
-        liftAmp: (8 + seed * 14) * (lp.isInner ? 1.15 : 0.85),
+        liftAmp: (6 + seed * 10) * (lp.isInner ? 1.1 : 0.85),
         unfurlDelay,
         gatherDelay,
-        isRibbon: i % ribbonEvery === 0,
-        isGlint: i % glintEvery === 0 && seed > 0.48,
-        trail: []
+        isSparkStar: i % Math.max(120, Math.floor(count / 5)) === 0 && seed > 0.72
       };
     }
 
-    // Build distant Milky Way / Spiral Galaxy backdrop starfield across full sky canvas
-    const bgCount = stageW < 420 ? 115 : 155;
+    // Tranquil distant Milky Way starfield: hundreds of tiny faint dust pinpoints + subtle few lead stars
+    const bgCount = stageW < 420 ? 190 : 260;
     const bgBuilt = new Array(bgCount);
     for (let j = 0; j < bgCount; j++) {
       const s1 = (j * 2654435761 % 1000) / 1000;
       const s2 = ((j + 71) * 1597334677 % 1000) / 1000;
       const s3 = ((j + 193) * 3266489917 % 1000) / 1000;
-      const arm = j % 3;
-      const radialFrac = Math.pow(s1, 0.72);
-      const radiusX = radialFrac * (stageW * 0.48);
-      const radiusY = radialFrac * (stageH * 0.46);
-      const baseAngle = arm * ((Math.PI * 2) / 3) + radialFrac * 2.8 + (s2 - 0.5) * 1.1;
-      const zDepth = 140 + s3 * 680; // Deep space distance Z
+      // Soft diagonal Milky Way band + natural elliptical scatter
+      const u = (s1 - 0.5) * 2;
+      const v = (s2 - 0.5) * 2;
+      const bandJitter = (s3 - 0.5) * 0.55;
+      const xFrac = u * 0.47;
+      const yFrac = (v * 0.36 + u * 0.14 + bandJitter * 0.25);
+      const zDepth = 180 + s3 * 760;
       const persp = 280 / (280 + zDepth);
+      const isLeadCross = j < 5; // Only 5 quiet hairline cross-stars across entire galaxy sky
       bgBuilt[j] = {
-        radiusX,
-        radiusY,
-        baseAngle,
+        bx: stageCX + xFrac * stageW,
+        by: stageCY + yFrac * stageH,
         persp,
-        size: (2.6 + (1 - s3) * 5.4) * (0.45 + 0.55 * persp),
-        sprite: s2 > 0.65 ? spriteStarWhite : s2 > 0.30 ? spriteStarGold : spriteStarAmber,
+        r: isLeadCross ? 1.25 : (0.35 + (1 - s3) * 0.65) * (0.55 + 0.45 * persp),
+        tier: isLeadCross ? 3 : s2 > 0.75 ? 2 : s2 > 0.35 ? 1 : 0,
         twinklePhase: s1 * Math.PI * 2,
-        twinkleSpeed: 0.004 + s2 * 0.008,
-        isCross: s3 < 0.22
-      };
-    }
-
-    // Soft distant nebula cloud blossoms riding spiral arms
-    const cloudCount = 10;
-    const cloudsBuilt = new Array(cloudCount);
-    for (let c = 0; c < cloudCount; c++) {
-      const sc1 = (c * 1103515245 % 1000) / 1000;
-      const sc2 = ((c + 19) * 214013 % 1000) / 1000;
-      const armAngle = (c % 2) * Math.PI + c * 0.65;
-      const frac = 0.22 + sc1 * 0.52;
-      cloudsBuilt[c] = {
-        armAngle,
-        rx: stageW * 0.32 * frac,
-        ry: stageH * 0.34 * frac,
-        radius: (stageW < 420 ? 34 : 46) + sc2 * 36,
-        sprite: c % 3 === 0 ? spriteNebulaJade : spriteNebulaGold
+        twinkleSpeed: 0.0018 + s2 * 0.0028,
+        driftSpeed: 0.18 + 0.25 * persp,
+        isCross: isLeadCross
       };
     }
 
     particles = rebuilt;
     deepStars = bgBuilt;
-    nebulaClouds = cloudsBuilt;
     needsResample = false;
     stage.classList.add('is-morph-ready');
     return true;
@@ -28446,23 +28389,54 @@ function initHeroLogoMorphEngine() {
   function applyCrossfades(logoOp, titleOp, breathScale) {
     logoLayer.style.opacity = logoOp.toFixed(3);
     titleEl.style.opacity = titleOp.toFixed(3);
-    const scaleLogo = (0.95 + 0.05 * logoOp) * (breathScale || 1);
+    const scaleLogo = (0.96 + 0.04 * logoOp) * (breathScale || 1);
     logoLayer.style.transform = `scale(${scaleLogo.toFixed(4)})`;
   }
 
-  function drawFourPointStar(x, y, r, alpha, colorRgb) {
-    ctx.fillStyle = `rgba(${colorRgb}, ${alpha.toFixed(3)})`;
+  function drawHairlineStar(x, y, armLen, alpha) {
+    // Whisper-thin delicate needle diffraction rays (calm & realistic, not heavy diamonds)
+    const core = spriteLeadStarHalo;
+    const haloR = armLen * 1.15;
+    ctx.save();
+    ctx.globalAlpha = alpha * 0.65;
+    ctx.drawImage(core, x - haloR, y - haloR, haloR * 2, haloR * 2);
+
+    ctx.globalAlpha = 1;
+    const rayAlpha = (alpha * 0.55).toFixed(3);
+    const gradH = ctx.createLinearGradient(x - armLen, y, x + armLen, y);
+    gradH.addColorStop(0, 'rgba(255, 255, 255, 0)');
+    gradH.addColorStop(0.5, `rgba(255, 253, 248, ${rayAlpha})`);
+    gradH.addColorStop(1, 'rgba(255, 255, 255, 0)');
+
+    const gradV = ctx.createLinearGradient(x, y - armLen, x, y + armLen);
+    gradV.addColorStop(0, 'rgba(255, 255, 255, 0)');
+    gradV.addColorStop(0.5, `rgba(255, 253, 248, ${rayAlpha})`);
+    gradV.addColorStop(1, 'rgba(255, 255, 255, 0)');
+
+    ctx.lineWidth = 0.6;
+    ctx.strokeStyle = gradH;
     ctx.beginPath();
-    ctx.moveTo(x, y - r);
-    ctx.lineTo(x + r * 0.22, y - r * 0.22);
-    ctx.lineTo(x + r, y);
-    ctx.lineTo(x + r * 0.22, y + r * 0.22);
-    ctx.lineTo(x, y + r);
-    ctx.lineTo(x - r * 0.22, y + r * 0.22);
-    ctx.lineTo(x - r, y);
-    ctx.lineTo(x - r * 0.22, y - r * 0.22);
-    ctx.closePath();
-    ctx.fill();
+    ctx.moveTo(x - armLen, y);
+    ctx.lineTo(x + armLen, y);
+    ctx.stroke();
+
+    ctx.strokeStyle = gradV;
+    ctx.beginPath();
+    ctx.moveTo(x, y - armLen);
+    ctx.lineTo(x, y + armLen);
+    ctx.stroke();
+
+    // Soft tiny diagonal cross ticks (45 deg, shorter)
+    const dLen = armLen * 0.45;
+    ctx.lineWidth = 0.45;
+    ctx.strokeStyle = `rgba(255, 253, 248, ${(alpha * 0.28).toFixed(3)})`;
+    ctx.beginPath();
+    ctx.moveTo(x - dLen, y - dLen);
+    ctx.lineTo(x + dLen, y + dLen);
+    ctx.moveTo(x + dLen, y - dLen);
+    ctx.lineTo(x - dLen, y + dLen);
+    ctx.stroke();
+    ctx.restore();
   }
 
   function drawSilkTransition(dirSign, progress, now) {
@@ -28471,60 +28445,42 @@ function initHeroLogoMorphEngine() {
     const archPeak = Math.sin(clamp(progress, 0, 1) * Math.PI);
     const focal = 280;
 
-    // 1. Subtle deep-sky twilight halo in Light Mode so luminous galaxies gleam softly instead of looking washed out
+    // Gentle calm night-jade sky veil in Light Mode so delicate pinpoint stars remain serene & readable without glare
     if (!isDarkTheme && archPeak > 0.02) {
-      const skyAlpha = (archPeak * 0.25).toFixed(3);
-      const skyGrad = ctx.createRadialGradient(stageCX, stageCY, 8, stageCX, stageCY, stageW * 0.52);
-      skyGrad.addColorStop(0, `rgba(14, 46, 31, ${skyAlpha})`);
-      skyGrad.addColorStop(0.55, `rgba(20, 58, 39, ${(archPeak * 0.14).toFixed(3)})`);
-      skyGrad.addColorStop(1, 'rgba(20, 58, 39, 0)');
+      const skyAlpha = (archPeak * 0.16).toFixed(3);
+      const skyGrad = ctx.createRadialGradient(stageCX, stageCY, 10, stageCX, stageCY, stageW * 0.50);
+      skyGrad.addColorStop(0, `rgba(14, 38, 25, ${skyAlpha})`);
+      skyGrad.addColorStop(0.6, `rgba(18, 48, 32, ${(archPeak * 0.08).toFixed(3)})`);
+      skyGrad.addColorStop(1, 'rgba(18, 48, 32, 0)');
       ctx.fillStyle = skyGrad;
       ctx.fillRect(0, 0, stageW, stageH);
     }
 
-    ctx.save();
-    ctx.globalCompositeOperation = 'lighter';
+    // 4 subtle star brightness buckets (standard calm blending - zero blowout glare)
+    const dotBuckets = [[], [], [], []];
+    const leadCrossStars = [];
 
-    // 2. Soft spinning Milky Way Nebula Clouds in far cosmic depth
-    const galaxyAngle = dirSign * progress * 0.85;
-    if (archPeak > 0.02) {
-      ctx.globalAlpha = archPeak * (isDarkTheme ? 0.75 : 0.62);
-      for (let c = 0; c < nebulaClouds.length; c++) {
-        const nc = nebulaClouds[c];
-        const a = nc.armAngle + galaxyAngle * 0.55;
-        const nx = stageCX + Math.cos(a) * nc.rx;
-        const ny = stageCY + Math.sin(a) * nc.ry;
-        const r = nc.radius * (0.75 + 0.35 * archPeak);
-        ctx.drawImage(nc.sprite, nx - r, ny - r, r * 2, r * 2);
-      }
+    // 1. Calm Distant Galaxy Dust Field (slow drifting pinpoints across cosmic depth)
+    const driftShift = dirSign * progress * 8;
+    for (let j = 0; j < deepStars.length; j++) {
+      const ds = deepStars[j];
+      const sx = ds.bx + driftShift * ds.driftSpeed;
+      const sy = ds.by - progress * 2.5 * ds.driftSpeed;
+      if (sx < 6 || sx > stageW - 6 || sy < 6 || sy > stageH - 6) continue;
 
-      // 3. Distant Deep-Space Galaxy Stars ("ئەستێرە و گەلە ئەستێرەی دوور")
-      for (let j = 0; j < deepStars.length; j++) {
-        const ds = deepStars[j];
-        const angle = ds.baseAngle + galaxyAngle * (0.35 + 0.4 * ds.persp);
-        const expand = 0.82 + 0.26 * archPeak;
-        const sx = stageCX + Math.cos(angle) * ds.radiusX * expand;
-        const sy = stageCY + Math.sin(angle) * ds.radiusY * expand;
-        if (sx < 6 || sx > stageW - 6 || sy < 6 || sy > stageH - 6) continue;
+      const breath = 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(now * ds.twinkleSpeed + ds.twinklePhase));
+      const a = archPeak * breath;
+      if (a < 0.04) continue;
 
-        const twinkle = 0.38 + 0.62 * (0.5 + 0.5 * Math.sin(now * ds.twinkleSpeed + ds.twinklePhase));
-        const starAlpha = archPeak * twinkle * (0.35 + 0.65 * ds.persp);
-        ctx.globalAlpha = starAlpha;
-        const r = ds.size * (0.85 + 0.25 * archPeak);
-        ctx.drawImage(ds.sprite, sx - r, sy - r, r * 2, r * 2);
-
-        if (ds.isCross && starAlpha > 0.22) {
-          ctx.globalAlpha = 1;
-          drawFourPointStar(sx, sy, r * 0.9, starAlpha * 0.82, '255, 253, 245');
-        }
+      if (ds.isCross) {
+        leadCrossStars.push({ x: sx, y: sy, arm: 6.5 * (0.7 + 0.3 * archPeak), alpha: archPeak * 0.72 * breath });
+      } else {
+        dotBuckets[ds.tier].push(sx, sy, ds.r * clamp(archPeak * 2.4, 0, 1));
       }
     }
 
-    // 4. Foreground -> Deep-Space Morphing Stars along 3D Spiral Galaxy Arms
-    const ribbons = [];
-    const glints = [];
-    const starAlphaEnv = 0.38 + 0.62 * Math.min(1, archPeak * 1.55);
-
+    // 2. Morphing Calligraphy <-> Pouch Stars gliding softly in peaceful spiral flow
+    const mainFadeEnv = 0.25 + 0.75 * Math.min(1, archPeak * 1.45);
     for (let i = 0; i < particles.length; i++) {
       const p = particles[i];
       const delay = dirSign > 0 ? p.unfurlDelay : p.gatherDelay;
@@ -28537,103 +28493,73 @@ function initHeroLogoMorphEngine() {
       const ty = dirSign > 0 ? p.y1 : p.y0;
 
       const arch = Math.sin(e * Math.PI);
-
-      // Base linear interpolation around stage center, gently spiraled in cosmic flight
       const bx = lerp(sx, tx, e);
       const by = lerp(sy, ty, e);
       const rx = bx - stageCX;
       const ry = by - stageCY;
 
-      const spinTheta = p.spiralSpin * arch * 0.55;
+      const spinTheta = p.spiralSpin * arch * 0.46;
       const cosT = Math.cos(spinTheta);
       const sinT = Math.sin(spinTheta);
       const rad = 1 + (p.radialExpand - 1) * arch;
 
       const worldX = stageCX + (rx * cosT - ry * sinT) * rad;
-      const worldY = stageCY + (rx * sinT + ry * cosT) * rad - (dirSign > 0 ? p.liftAmp * arch * 0.45 : -p.liftAmp * arch * 0.35);
+      const worldY = stageCY + (rx * sinT + ry * cosT) * rad - (dirSign > 0 ? p.liftAmp * arch * 0.4 : -p.liftAmp * arch * 0.3);
 
-      // True 3D Z perspective: far stars zoom deep into cosmic distance before crystallizing cleanly forward
+      // Perspective Z: distant stars sink quietly deep into galaxy space before returning cleanly forward
       const z = p.depthPeak * arch;
-      const persp = focal / Math.max(120, focal + z);
-      const cx = clamp(stageCX + (worldX - stageCX) * persp, 10, stageW - 10);
-      const cy = clamp(stageCY + (worldY - stageCY) * persp, 8, stageH - 8);
+      const persp = focal / Math.max(130, focal + z);
+      const cx = clamp(stageCX + (worldX - stageCX) * persp, 8, stageW - 8);
+      const cy = clamp(stageCY + (worldY - stageCY) * persp, 6, stageH - 6);
 
-      const prevX = p.hasPrev ? p.prevX : cx;
-      const prevY = p.hasPrev ? p.prevY : cy;
-      p.prevX = cx;
-      p.prevY = cy;
-      p.hasPrev = true;
+      const r = p.baseRadius * persp * (0.78 + 0.32 * arch);
 
-      // Subtle radiant glow orb scaled by perspective depth Z
-      const twinkle = 0.72 + 0.28 * Math.sin(now * 0.008 + p.wavePhase);
-      const alpha = clamp(starAlphaEnv * twinkle * Math.min(1.05, persp * 1.15), 0.05, 0.96);
-      const spriteHalf = p.baseSize * persp * (0.72 + 0.48 * arch);
-
-      ctx.globalAlpha = alpha;
-      ctx.drawImage(p.sprite, cx - spriteHalf, cy - spriteHalf, spriteHalf * 2, spriteHalf * 2);
-
-      // Short stardust comet streak when moving briskly
-      const dxMove = cx - prevX;
-      const dyMove = cy - prevY;
-      if (dxMove * dxMove + dyMove * dyMove > 1.2 && arch > 0.12) {
-        ctx.globalAlpha = 1;
-        ctx.strokeStyle = `rgba(255, 249, 224, ${(alpha * 0.36).toFixed(3)})`;
-        ctx.lineWidth = Math.max(0.5, 1.05 * persp);
-        ctx.beginPath();
-        ctx.moveTo(cx - dxMove * 1.8, cy - dyMove * 1.8);
-        ctx.lineTo(cx, cy);
-        ctx.stroke();
-      }
-
-      if (p.isRibbon) {
-        p.trail.push({ x: cx, y: cy });
-        if (p.trail.length > 9) p.trail.shift();
-        if (p.trail.length >= 4 && arch > 0.08) {
-          ribbons.push({ trail: p.trail, arch, persp });
-        }
-      }
-
-      if (p.isGlint && arch > 0.16 && persp > 0.55) {
-        glints.push({ x: cx, y: cy, r: (2.2 + arch * 2.4) * persp * twinkle, alpha: arch * twinkle });
+      if (p.isSparkStar && arch > 0.22 && persp > 0.62) {
+        const sparkBreath = 0.5 + 0.5 * Math.sin(now * p.twinkleSpeed + p.wavePhase);
+        leadCrossStars.push({ x: cx, y: cy, arm: (5.2 + arch * 3.0) * persp, alpha: mainFadeEnv * arch * sparkBreath * 0.68 });
+      } else {
+        dotBuckets[p.tier].push(cx, cy, r);
       }
     }
 
-    // 5. Luminous Spiral Constellation Ribbon Trails
-    ctx.globalAlpha = 1;
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    for (let r = 0; r < ribbons.length; r++) {
-      const rib = ribbons[r];
-      const tr = rib.trail;
+    // Batch fill all pinpoint stars cleanly across 4 calm silver-ivory luminosity tiers
+    const tierColors = isDarkTheme
+      ? [
+          `rgba(203, 213, 225, ${(mainFadeEnv * 0.30).toFixed(3)})`,
+          `rgba(226, 232, 240, ${(mainFadeEnv * 0.48).toFixed(3)})`,
+          `rgba(254, 249, 232, ${(mainFadeEnv * 0.68).toFixed(3)})`,
+          `rgba(255, 255, 255, ${(mainFadeEnv * 0.86).toFixed(3)})`
+        ]
+      : [
+          `rgba(241, 245, 249, ${(mainFadeEnv * 0.32).toFixed(3)})`,
+          `rgba(255, 253, 246, ${(mainFadeEnv * 0.50).toFixed(3)})`,
+          `rgba(252, 238, 198, ${(mainFadeEnv * 0.68).toFixed(3)})`,
+          `rgba(255, 255, 255, ${(mainFadeEnv * 0.84).toFixed(3)})`
+        ];
+
+    for (let b = 0; b < 4; b++) {
+      const pts = dotBuckets[b];
+      if (!pts.length) continue;
+      ctx.fillStyle = tierColors[b];
       ctx.beginPath();
-      ctx.moveTo(tr[0].x, tr[0].y);
-      for (let k = 1; k < tr.length - 1; k++) {
-        const mx = (tr[k].x + tr[k + 1].x) * 0.5;
-        const my = (tr[k].y + tr[k + 1].y) * 0.5;
-        ctx.quadraticCurveTo(tr[k].x, tr[k].y, mx, my);
+      for (let k = 0; k < pts.length; k += 3) {
+        const px = pts[k];
+        const py = pts[k + 1];
+        const pr = pts[k + 2];
+        ctx.moveTo(px + pr, py);
+        ctx.arc(px, py, pr, 0, Math.PI * 2);
       }
-      const last = tr[tr.length - 1];
-      ctx.lineTo(last.x, last.y);
-      ctx.strokeStyle = `rgba(254, 243, 199, ${(0.24 * rib.arch * rib.persp).toFixed(3)})`;
-      ctx.lineWidth = Math.max(0.6, 1.25 * rib.persp);
-      ctx.stroke();
+      ctx.fill();
     }
 
-    // 6. Twinkling 4-Point Lead Galaxy Stars
-    for (let g = 0; g < glints.length; g++) {
-      const gl = glints[g];
-      drawFourPointStar(gl.x, gl.y, gl.r, gl.alpha * 0.9, '255, 253, 245');
-    }
-
-    ctx.restore();
-  }
-
-  function resetTrails() {
-    for (let i = 0; i < particles.length; i++) {
-      particles[i].hasPrev = false;
-      if (particles[i].trail.length) particles[i].trail.length = 0;
+    // Draw the handful of delicate hairline cross-stars (subtle & tranquil)
+    for (let s = 0; s < leadCrossStars.length; s++) {
+      const st = leadCrossStars[s];
+      drawHairlineStar(st.x, st.y, st.arm, st.alpha);
     }
   }
+
+  function resetTrails() {}
 
   function tick(now) {
     if (!isSceneReady()) {
