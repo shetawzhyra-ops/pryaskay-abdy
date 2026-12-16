@@ -27835,7 +27835,6 @@ function initHeroMoonlightOrbit() {
   let activeRaf = null;
   let waitTimer = null;
   let litPills = [];
-  let hasCompletedOrbit = false;
 
   function clearVisuals() {
     if (flightTrail) flightTrail.style.opacity = '0';
@@ -27900,8 +27899,9 @@ function initHeroMoonlightOrbit() {
     const t0 = performance.now();
     function frame(now) {
       if (!isSceneReady()) {
+        activeRaf = null;
         clearVisuals();
-        waitTimer = setTimeout(runCycle, 650);
+        if (!waitTimer) waitTimer = setTimeout(runCycle, 650);
         return;
       }
       const raw = Math.min(1, (now - t0) / durationMs);
@@ -27952,8 +27952,9 @@ function initHeroMoonlightOrbit() {
 
     function frame(now) {
       if (!isSceneReady()) {
+        activeRaf = null;
         clearVisuals();
-        if (!hasCompletedOrbit) waitTimer = setTimeout(runCycle, 650);
+        if (!waitTimer) waitTimer = setTimeout(runCycle, 650);
         return;
       }
       const raw = Math.min(1, (now - t0) / totalDurationMs);
@@ -27997,7 +27998,6 @@ function initHeroMoonlightOrbit() {
   }
 
   function runCycle() {
-    if (hasCompletedOrbit) return;
     if (waitTimer) {
       clearTimeout(waitTimer);
       waitTimer = null;
@@ -28038,9 +28038,10 @@ function initHeroMoonlightOrbit() {
     logoEl.classList.add('hero-logo-spark');
 
     waitTimer = setTimeout(() => {
+      waitTimer = null;
       if (!isSceneReady()) {
         clearVisuals();
-        if (!hasCompletedOrbit) waitTimer = setTimeout(runCycle, 650);
+        waitTimer = setTimeout(runCycle, 650);
         return;
       }
       // Stage 0: Arc gracefully from Logo Emblem into Crescent Moon inside 'خەونەکەت بنێرە'
@@ -28056,12 +28057,13 @@ function initHeroMoonlightOrbit() {
           y: firstRect.top
         };
 
-        // Short hop from Moon center to perimeter entry, orbit primary button 2 clean laps, then finish calmly
+        // Short hop from Moon center to perimeter entry, orbit primary button 2 clean laps, pause 5s, repeat
         animateFlight(moonTarget, firstEntry, 240, 0.08, () => {
           setTimeout(() => primaryPill.classList.remove('hero-moon-kiss'), 240);
           animatePillOrbit(primaryPill, 2, 1320, () => {
-            hasCompletedOrbit = true;
+            activeRaf = null;
             clearVisuals();
+            waitTimer = setTimeout(runCycle, 5000);
           });
         });
       });
@@ -28069,8 +28071,19 @@ function initHeroMoonlightOrbit() {
   }
 
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) clearVisuals();
-    else if (!hasCompletedOrbit && !waitTimer) waitTimer = setTimeout(runCycle, 450);
+    if (document.hidden) {
+      if (waitTimer) {
+        clearTimeout(waitTimer);
+        waitTimer = null;
+      }
+      if (activeRaf) {
+        cancelAnimationFrame(activeRaf);
+        activeRaf = null;
+      }
+      clearVisuals();
+    } else if (!waitTimer && !activeRaf) {
+      waitTimer = setTimeout(runCycle, 800);
+    }
   });
 
   // Start gracefully after landing elements settle

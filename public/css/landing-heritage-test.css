@@ -686,6 +686,8 @@ body.dark-mode #heroSubtitle .hero-sub-word.is-gleam {
 }
 
 #landingPage .quran-hero-pill-primary {
+  position: relative !important;
+  overflow: hidden !important;
   min-height: 45px !important;
   border-radius: 1.05rem !important;
   background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 55%, #d97706 100%) !important;
@@ -695,6 +697,53 @@ body.dark-mode #heroSubtitle .hero-sub-word.is-gleam {
     0 12px 24px -6px rgba(180, 83, 9, 0.40),
     inset 0 1px 0 rgba(255, 252, 236, 0.80),
     inset 0 0 0 1px rgba(180, 83, 9, 0.25) !important;
+  animation: dreamPrimaryGentleBreath 5.4s ease-in-out infinite;
+}
+
+#landingPage .quran-hero-pill-primary > * {
+  position: relative;
+  z-index: 1;
+}
+
+#landingPage .quran-hero-pill-primary::after {
+  content: "";
+  position: absolute;
+  top: -35%;
+  left: -65%;
+  width: 46%;
+  height: 170%;
+  background: linear-gradient(110deg, transparent 15%, rgba(255, 253, 240, 0.24) 50%, transparent 85%);
+  transform: skewX(-18deg);
+  pointer-events: none;
+  z-index: 0;
+  animation: dreamPrimarySubtleSheen 5.4s ease-in-out infinite;
+}
+
+@keyframes dreamPrimaryGentleBreath {
+  0%, 100% {
+    filter: drop-shadow(0 0 0 rgba(251, 191, 36, 0));
+  }
+  50% {
+    filter: drop-shadow(0 0 9px rgba(251, 191, 36, 0.28));
+  }
+}
+
+@keyframes dreamPrimarySubtleSheen {
+  0%, 18% {
+    left: -65%;
+    opacity: 0;
+  }
+  26% {
+    opacity: 1;
+  }
+  52% {
+    left: 125%;
+    opacity: 0.9;
+  }
+  58%, 100% {
+    left: 125%;
+    opacity: 0;
+  }
 }
 
 #landingPage .quran-hero-pill-primary:hover {
@@ -2095,8 +2144,12 @@ body.dark-mode #heroMoonCometLayer .comet-star-inner {
 @media (prefers-reduced-motion: reduce) {
   #heroMoonCometLayer,
   #landingPage #landingQuranHero #heroMorphCanvas.hero-morph-canvas,
-  #landingPage #landingQuranHero #heroMorphLogoLayer.hero-morph-logo-layer {
+  #landingPage #landingQuranHero #heroMorphLogoLayer.hero-morph-logo-layer,
+  #landingPage .quran-hero-pill-primary::after {
     display: none !important;
+  }
+  #landingPage .quran-hero-pill-primary {
+    animation: none !important;
   }
   #landingPage #landingQuranHero #heroTitle.quran-hero-main-title {
     opacity: 1 !important;
