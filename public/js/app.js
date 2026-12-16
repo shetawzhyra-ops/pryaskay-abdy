@@ -28083,7 +28083,7 @@ function initHeroLogoMorphEngine() {
   if (!ctx) return;
 
   const LOGO_SRC = '/images/pryaska_icon.webp?v=6';
-  const LOGO_HOLD_MS = 2000;
+  const LOGO_HOLD_MS = 3800;
   const UNFURL_MS = 3300;
   const TITLE_HOLD_MS = 7200;
   const GATHER_MS = 3100;
@@ -28254,17 +28254,33 @@ function initHeroLogoMorphEngine() {
     if (!octx) return [];
 
     const titleRect = titleEl.getBoundingClientRect();
+    let inlineRect = titleRect;
+    try {
+      if (titleEl.firstChild && typeof document.createRange === 'function') {
+        const rng = document.createRange();
+        rng.selectNodeContents(titleEl);
+        const rr = rng.getBoundingClientRect();
+        if (rr && rr.width > 10 && rr.height > 10) inlineRect = rr;
+      }
+    } catch (e) {}
+
     const cs = getComputedStyle(titleEl);
-    const cx = (titleRect.left + titleRect.width / 2) - canvasRect.left;
-    const cy = (titleRect.top + titleRect.height / 2) - canvasRect.top;
+    const cx = (inlineRect.left + inlineRect.width / 2) - canvasRect.left;
+    const inlineMidY = (inlineRect.top + inlineRect.height / 2) - canvasRect.top;
 
     octx.setTransform(ss, 0, 0, ss, 0, 0);
     octx.font = `${cs.fontWeight || 700} ${cs.fontSize || '34px'} ${cs.fontFamily || "'Aref Ruqaa', serif"}`;
     octx.direction = 'rtl';
     octx.textAlign = 'center';
-    octx.textBaseline = 'middle';
+    octx.textBaseline = 'alphabetic';
+    const metrics = octx.measureText(text);
+    const fontPx = parseFloat(cs.fontSize) || 32;
+    const asc = Number.isFinite(metrics.fontBoundingBoxAscent) ? metrics.fontBoundingBoxAscent : fontPx * 0.92;
+    const desc = Number.isFinite(metrics.fontBoundingBoxDescent) ? metrics.fontBoundingBoxDescent : fontPx * 0.36;
+    // Exact CSS inline-box alphabetic baseline so star letters align 1:1 with #heroTitle DOM glyphs
+    const baselineY = inlineMidY + (asc - desc) / 2;
     octx.fillStyle = '#ffffff';
-    octx.fillText(text, cx, cy);
+    octx.fillText(text, cx, baselineY);
 
     let data;
     try {
