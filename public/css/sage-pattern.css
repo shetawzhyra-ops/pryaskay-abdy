@@ -97,13 +97,20 @@ html:not(.dark) main {
   background-image: none !important;
 }
 
-/* Keep outer hero & backdrop clean without faint pattern icons/stars in Light or Dark mode */
+/* Keep outer hero & backdrop clean without faint pattern icons/stars or blur orbs in Light or Dark mode */
 #landingPage .landing-grid-pattern,
 html:not(.dark) #landingPage .landing-grid-pattern,
 html.dark #landingPage .landing-grid-pattern,
 body.dark-theme #landingPage .landing-grid-pattern,
-body.dark-mode #landingPage .landing-grid-pattern {
+body.dark-mode #landingPage .landing-grid-pattern,
+html:not(.dark) #landingPage .landing-ambient-backdrop,
+html:not(.dark) #landingPage .landing-orb,
+html.light-theme #landingPage .landing-ambient-backdrop,
+html.light-theme #landingPage .landing-orb,
+html.light-mode #landingPage .landing-ambient-backdrop,
+html.light-mode #landingPage .landing-orb {
   background-image: none !important;
+  display: none !important;
   opacity: 0 !important;
 }
 

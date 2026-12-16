@@ -28448,36 +28448,8 @@ function initHeroLogoMorphEngine() {
       };
     }
 
-    // 2x Dense tranquil golden Milky Way background starfield across the entire galaxy sky
-    const bgCount = stageW < 420 ? 680 : 960;
-    const bgBuilt = new Array(bgCount);
-    for (let j = 0; j < bgCount; j++) {
-      const s1 = (j * 2654435761 % 1000) / 1000;
-      const s2 = ((j + 71) * 1597334677 % 1000) / 1000;
-      const s3 = ((j + 193) * 3266489917 % 1000) / 1000;
-      const u = (s1 - 0.5) * 2;
-      const v = (s2 - 0.5) * 2;
-      const bandJitter = (s3 - 0.5) * 0.55;
-      const xFrac = u * 0.47;
-      const yFrac = (v * 0.37 + u * 0.14 + bandJitter * 0.25);
-      const zDepth = 180 + s3 * 780;
-      const persp = 280 / (280 + zDepth);
-      const isLeadCross = j < 14;
-      bgBuilt[j] = {
-        bx: stageCX + xFrac * stageW,
-        by: stageCY + yFrac * stageH,
-        persp,
-        r: isLeadCross ? 1.15 : (0.32 + (1 - s3) * 0.55) * (0.52 + 0.48 * persp),
-        tier: isLeadCross ? 3 : s2 > 0.75 ? 2 : s2 > 0.35 ? 1 : 0,
-        twinklePhase: s1 * Math.PI * 2,
-        twinkleSpeed: 0.0018 + s2 * 0.0028,
-        driftSpeed: 0.16 + 0.24 * persp,
-        isCross: isLeadCross
-      };
-    }
-
     particles = rebuilt;
-    deepStars = bgBuilt;
+    deepStars = [];
     needsResample = false;
     stage.classList.add('is-morph-ready');
     return true;
@@ -28542,41 +28514,11 @@ function initHeroLogoMorphEngine() {
     const archPeak = Math.sin(clamp(progress, 0, 1) * Math.PI);
     const focal = 280;
 
-    // Gentle calm night-jade sky veil in Light Mode so yellow-gold pinpoint stars read peacefully without glare
-    if (!isDarkTheme && archPeak > 0.02) {
-      const skyAlpha = (archPeak * 0.22).toFixed(3);
-      const skyGrad = ctx.createRadialGradient(stageCX, stageCY, 10, stageCX, stageCY, stageW * 0.50);
-      skyGrad.addColorStop(0, `rgba(12, 34, 22, ${skyAlpha})`);
-      skyGrad.addColorStop(0.6, `rgba(16, 44, 29, ${(archPeak * 0.11).toFixed(3)})`);
-      skyGrad.addColorStop(1, 'rgba(16, 44, 29, 0)');
-      ctx.fillStyle = skyGrad;
-      ctx.fillRect(0, 0, stageW, stageH);
-    }
-
-    // 4 subtle star brightness buckets (standard calm blending - zero blowout glare)
+    // 4 subtle star brightness buckets (clean transparent canvas over backdrop — zero dark halo box)
     const dotBuckets = [[], [], [], []];
     const leadCrossStars = [];
 
-    // 1. Calm Distant Galaxy Dust Field (slow drifting pinpoints across cosmic depth)
-    const driftShift = dirSign * progress * 8;
-    for (let j = 0; j < deepStars.length; j++) {
-      const ds = deepStars[j];
-      const sx = ds.bx + driftShift * ds.driftSpeed;
-      const sy = ds.by - progress * 2.5 * ds.driftSpeed;
-      if (sx < 6 || sx > stageW - 6 || sy < 6 || sy > stageH - 6) continue;
-
-      const breath = 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(now * ds.twinkleSpeed + ds.twinklePhase));
-      const a = archPeak * breath;
-      if (a < 0.04) continue;
-
-      if (ds.isCross) {
-        leadCrossStars.push({ x: sx, y: sy, arm: 6.5 * (0.7 + 0.3 * archPeak), alpha: archPeak * 0.72 * breath });
-      } else {
-        dotBuckets[ds.tier].push(sx, sy, ds.r * clamp(archPeak * 2.4, 0, 1));
-      }
-    }
-
-    // 2. Morphing Calligraphy <-> Pouch Stars gliding softly in peaceful spiral flow
+    // Morphing Calligraphy <-> Pouch Stars gliding softly in peaceful spiral flow
     // Keep foreground star-letters crisp & legible cleanly past p=0.78 landing
     const mainFadeEnv = dirSign > 0
       ? (pFadeIn(progress))
@@ -28651,10 +28593,10 @@ function initHeroLogoMorphEngine() {
             `rgba(254, 240, 138, ${(mainFadeEnv * 0.92).toFixed(3)})`
           ]
         : [
-            `rgba(254, 240, 178, ${(mainFadeEnv * 0.38).toFixed(3)})`,
-            `rgba(250, 212, 92, ${(mainFadeEnv * 0.56).toFixed(3)})`,
-            `rgba(245, 188, 52, ${(mainFadeEnv * 0.74).toFixed(3)})`,
-            `rgba(255, 248, 210, ${(mainFadeEnv * 0.88).toFixed(3)})`
+            `rgba(224, 174, 42, ${(mainFadeEnv * 0.56).toFixed(3)})`,
+            `rgba(240, 190, 56, ${(mainFadeEnv * 0.72).toFixed(3)})`,
+            `rgba(196, 132, 18, ${(mainFadeEnv * 0.84).toFixed(3)})`,
+            `rgba(254, 240, 138, ${(mainFadeEnv * 0.90).toFixed(3)})`
           ];
 
     for (let b = 0; b < 4; b++) {

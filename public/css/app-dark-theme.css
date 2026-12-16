@@ -2022,7 +2022,8 @@ html.dark .dream-search-snippet-btn:hover {
 
 /* Landing Hero Calligraphic Title & Subtitle (Dark Mode Preservation) */
 html.dark #landingPage #landingQuranHero .quran-hero-calligraphy-wrap {
-  background: radial-gradient(ellipse 74% 78% at 50% 48%, rgba(16, 185, 129, 0.08) 0%, rgba(251, 191, 36, 0.04) 48%, transparent 76%) !important;
+  background: transparent !important;
+  background-image: none !important;
 }
 
 html.dark #landingPage #landingQuranHero #heroTitle.quran-hero-main-title {
