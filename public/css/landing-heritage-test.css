@@ -294,9 +294,9 @@ html:not(.dark) #landingPage #landingQuranHero .quran-hero-calligraphy-wrap {
 
 #landingPage #landingQuranHero #heroMorphCanvas.hero-morph-canvas {
   position: absolute;
-  inset: -24px -16px;
-  width: calc(100% + 32px);
-  height: calc(100% + 48px);
+  inset: -42px -12px;
+  width: calc(100% + 24px);
+  height: calc(100% + 84px);
   pointer-events: none;
   z-index: 3;
 }
