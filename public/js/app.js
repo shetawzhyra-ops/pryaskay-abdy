@@ -28287,32 +28287,79 @@ function initHeroLogoMorphEngine() {
 
     const titleRect = titleEl.getBoundingClientRect();
     let inlineRect = titleRect;
+    let domSingleLine = true;
     try {
-      if (titleEl.firstChild && typeof document.createRange === 'function') {
-        const rng = document.createRange();
-        rng.selectNodeContents(titleEl);
-        const rr = rng.getBoundingClientRect();
-        if (rr && rr.width > 10 && rr.height > 10) inlineRect = rr;
+      if (typeof document.createRange === 'function') {
+        const walker = document.createTreeWalker(titleEl, NodeFilter.SHOW_TEXT, null);
+        let firstNode = null;
+        let lastNode = null;
+        let node;
+        while ((node = walker.nextNode())) {
+          if (node.nodeValue && node.nodeValue.trim().length > 0) {
+            if (!firstNode) firstNode = node;
+            lastNode = node;
+          }
+        }
+        if (firstNode && lastNode) {
+          const rng = document.createRange();
+          const startOff = firstNode.nodeValue.search(/\S/);
+          const endOff = lastNode.nodeValue.trimEnd().length;
+          rng.setStart(firstNode, Math.max(0, startOff));
+          rng.setEnd(lastNode, Math.max(0, endOff));
+          const rr = rng.getBoundingClientRect();
+          if (rr && rr.width > 10 && rr.height > 10) {
+            inlineRect = rr;
+            const rects = rng.getClientRects ? rng.getClientRects() : null;
+            if (rects && rects.length > 1) domSingleLine = false;
+          }
+        }
       }
     } catch (e) {}
 
     const cs = getComputedStyle(titleEl);
+    const fontWeight = cs.fontWeight || '700';
+    const baseFontPx = parseFloat(cs.fontSize) || 32;
+    const fontFamily = cs.fontFamily || "'Aref Ruqaa', serif";
     const cx = (inlineRect.left + inlineRect.width / 2) - canvasRect.left;
     const inlineMidY = (inlineRect.top + inlineRect.height / 2) - canvasRect.top;
 
     octx.setTransform(ss, 0, 0, ss, 0, 0);
-    octx.font = `${cs.fontWeight || 700} ${cs.fontSize || '34px'} ${cs.fontFamily || "'Aref Ruqaa', serif"}`;
     octx.direction = 'rtl';
     octx.textAlign = 'center';
     octx.textBaseline = 'alphabetic';
+    octx.font = `${fontWeight} ${baseFontPx}px ${fontFamily}`;
+
+    // Calibrate Canvas font size 1:1 against live DOM inline text width
+    // so WebView textZoom, system font scaling, or font-swap shifts stay locked to #heroTitle
+    const rawMetrics = octx.measureText(text);
+    let drawFontPx = baseFontPx;
+    let fineScaleX = 1;
+    if (domSingleLine && rawMetrics.width > 20 && inlineRect.width > 20) {
+      const ratio = clamp(inlineRect.width / rawMetrics.width, 0.55, 1.45);
+      if (Math.abs(ratio - 1) > 0.015) {
+        drawFontPx = baseFontPx * ratio;
+        octx.font = `${fontWeight} ${drawFontPx.toFixed(3)}px ${fontFamily}`;
+      }
+    }
+
     const metrics = octx.measureText(text);
-    const fontPx = parseFloat(cs.fontSize) || 32;
-    const asc = Number.isFinite(metrics.fontBoundingBoxAscent) ? metrics.fontBoundingBoxAscent : fontPx * 0.92;
-    const desc = Number.isFinite(metrics.fontBoundingBoxDescent) ? metrics.fontBoundingBoxDescent : fontPx * 0.36;
+    if (domSingleLine && metrics.width > 20 && inlineRect.width > 20) {
+      fineScaleX = clamp(inlineRect.width / metrics.width, 0.90, 1.12);
+    }
+
+    const asc = Number.isFinite(metrics.fontBoundingBoxAscent) ? metrics.fontBoundingBoxAscent : drawFontPx * 0.92;
+    const desc = Number.isFinite(metrics.fontBoundingBoxDescent) ? metrics.fontBoundingBoxDescent : drawFontPx * 0.36;
     // Exact CSS inline-box alphabetic baseline so star letters align 1:1 with #heroTitle DOM glyphs
     const baselineY = inlineMidY + (asc - desc) / 2;
+
     octx.fillStyle = '#ffffff';
-    octx.fillText(text, cx, baselineY);
+    octx.save();
+    octx.translate(cx, baselineY);
+    if (Math.abs(fineScaleX - 1) > 0.002) {
+      octx.scale(fineScaleX, 1);
+    }
+    octx.fillText(text, 0, 0);
+    octx.restore();
 
     let data;
     try {
@@ -28664,14 +28711,17 @@ function initHeroLogoMorphEngine() {
       needsResample = true;
     }
 
-    if (needsResample || !particles.length) {
+    if (!particles.length || (needsResample && (phase === 'logoHold' || phase === 'titleHold'))) {
+      const hadParticles = particles.length > 0;
       if (!buildMorphPairs()) {
         applyCrossfades(0, 1, 1);
         rafId = requestAnimationFrame(tick);
         return;
       }
-      phase = 'logoHold';
-      phaseStart = now;
+      if (!hadParticles) {
+        phase = 'logoHold';
+        phaseStart = now;
+      }
     }
 
     const elapsed = now - phaseStart;
@@ -28720,6 +28770,17 @@ function initHeroLogoMorphEngine() {
     rafId = requestAnimationFrame(tick);
   }
 
+  function ensureTitleFontLoaded() {
+    if (!document.fonts || typeof document.fonts.load !== 'function') return;
+    const t = (titleEl.textContent || 'پریاسکەی ئازادی موعەبیر').trim();
+    const csNow = getComputedStyle(titleEl);
+    document.fonts.load(`${csNow.fontWeight || '700'} ${csNow.fontSize || '34px'} "Aref Ruqaa"`, t)
+      .then((loaded) => {
+        if (loaded && loaded.length) needsResample = true;
+      })
+      .catch(() => {});
+  }
+
   window.triggerHeroMorphImpulse = function triggerHeroMorphImpulse() {
     if (!particles.length) return;
     resetTrails();
@@ -28736,14 +28797,29 @@ function initHeroLogoMorphEngine() {
   window.refreshHeroMorphTitle = function refreshHeroMorphTitle() {
     needsResample = true;
     resetTrails();
+    ensureTitleFontLoaded();
   };
 
   let resizeTimer = null;
-  window.addEventListener('resize', () => {
+  function scheduleResample() {
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(() => {
       needsResample = true;
-    }, 180);
+    }, 140);
+  }
+
+  window.addEventListener('resize', scheduleResample);
+
+  if (typeof ResizeObserver === 'function') {
+    const titleResizeObs = new ResizeObserver(scheduleResample);
+    titleResizeObs.observe(titleEl);
+    titleResizeObs.observe(stage);
+  }
+
+  const rootScaleObs = new MutationObserver(scheduleResample);
+  rootScaleObs.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['style', 'data-public-font-scaled', 'class']
   });
 
   // Load pouch icon & calligraphy font asynchronously without blocking render
@@ -28757,11 +28833,19 @@ function initHeroLogoMorphEngine() {
   const markFonts = () => {
     fontsReady = true;
     needsResample = true;
+    ensureTitleFontLoaded();
   };
   if (document.fonts && document.fonts.ready) {
+    const t0 = (titleEl.textContent || 'پریاسکەی ئازادی موعەبیر').trim();
     const loads = [document.fonts.ready];
     if (typeof document.fonts.load === 'function') {
-      loads.push(document.fonts.load('700 36px "Aref Ruqaa"').catch(() => {}));
+      loads.push(document.fonts.load('700 36px "Aref Ruqaa"', t0).catch(() => {}));
+    }
+    if (typeof document.fonts.addEventListener === 'function') {
+      document.fonts.addEventListener('loadingdone', () => {
+        fontsReady = true;
+        needsResample = true;
+      });
     }
     Promise.all(loads).then(markFonts).catch(markFonts);
   } else {
