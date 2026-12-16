@@ -1754,13 +1754,13 @@ background: rgba(56, 189, 248, 0.85);
 }
 </style>
 <!-- Experimental Modern Heritage Landing Style (Non-color-changing, clean revertable) -->
-  <link id="landingHeritageTestCss" rel="stylesheet" href="/css/landing-heritage-test.min.css?v=31.0&t=1803400000">
+  <link id="landingHeritageTestCss" rel="stylesheet" href="/css/landing-heritage-test.min.css?v=32.0&t=1803700000">
   <!-- Inside Application Modern Heritage / Manuscript Luxe Style -->
   <link id="appHeritageCss" rel="stylesheet" href="/css/app-heritage.min.css?v=41.0&t=1803200000">
   <!-- Botanical & Pouch Ornamental Overlay for Sage Light Mode -->
   <link rel="stylesheet" href="/css/sage-pattern.css?v=4.1&t=1801000000">
   <!-- Inside Application Nocturnal Emerald-Obsidian Dark Mode -->
-  <link id="appDarkThemeCss" rel="stylesheet" href="/css/app-dark-theme.min.css?v=39.0&t=1803200000">
+  <link id="appDarkThemeCss" rel="stylesheet" href="/css/app-dark-theme.min.css?v=40.0&t=1803700000">
 </head>
 <body class="light-theme light-mode bg-slate-950 text-slate-100 min-h-screen flex flex-col antialiased selection:bg-amber-400 selection:text-slate-950 in-landing">
 <!-- ================= QURANIC AYAH INTRO SPLASH ================= -->
@@ -2061,12 +2061,34 @@ data-dialect="hawrami"
 <!-- Main Content Container for Landing -->
 <main class="relative z-10 flex-1 max-w-7xl w-full mx-auto px-3 sm:px-8 py-3 sm:py-5 space-y-4 sm:space-y-6 pt-[4.25rem] sm:pt-20">
 <!-- Quran.com-Inspired Frameless Top Hero Stage (No Boxed Card) -->
-<section id="landingQuranHero" class="landing-quran-hero relative z-20 max-w-4xl mx-auto pt-1 pb-0.5 sm:pt-3 sm:pb-2 text-center">
-<!-- Ornate Calligraphic Centerpiece (Directly on canvas, no box) -->
-<div class="quran-hero-calligraphy-wrap select-none space-y-1 mb-4 sm:mb-5">
+<section id="landingQuranHero" class="landing-quran-hero relative z-20 max-w-4xl mx-auto pt-0.5 pb-0.5 sm:pt-2 sm:pb-2 text-center">
+<!-- Ornate Calligraphic Centerpiece + Floating Royal Crest (Unified on canvas) -->
+<div class="quran-hero-calligraphy-wrap select-none mb-3.5 sm:mb-4">
+<button type="button" id="heroCrestMedallion" onclick="showLogoPopupAnimation(this)" class="hero-crest-medallion group focus:outline-none" title="کلیک بکە بۆ گەورەکردنی لۆگۆ" aria-label="لۆگۆی پریاسکەی ئازادی موعەبیر">
+<span class="hero-crest-aura" aria-hidden="true"></span>
+<svg class="hero-crest-orbit" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+<circle cx="50" cy="50" r="46" stroke="currentColor" stroke-width="0.9" stroke-dasharray="2.4 3.6" opacity="0.58"/>
+<circle cx="50" cy="50" r="41" stroke="currentColor" stroke-width="0.7" opacity="0.34"/>
+<path d="M50 1.8 L51.7 5 L50 8.2 L48.3 5 Z M98.2 50 L95 51.7 L91.8 50 L95 48.3 Z M50 98.2 L48.3 95 L50 91.8 L51.7 95 Z M1.8 50 L5 48.3 L8.2 50 L5 51.7 Z" fill="currentColor" opacity="0.72"/>
+<circle cx="17.5" cy="17.5" r="1.35" fill="currentColor" opacity="0.58"/>
+<circle cx="82.5" cy="17.5" r="1.35" fill="currentColor" opacity="0.58"/>
+<circle cx="82.5" cy="82.5" r="1.35" fill="currentColor" opacity="0.58"/>
+<circle cx="17.5" cy="82.5" r="1.35" fill="currentColor" opacity="0.58"/>
+</svg>
+<span class="hero-crest-core" aria-hidden="true">
+<span class="hero-crest-sweep"></span>
+<span class="hero-crest-pouch"></span>
+</span>
+</button>
+<span class="hero-crest-stem" aria-hidden="true"><span class="hero-crest-stem-gem"></span></span>
 <h2 id="heroTitle" class="quran-hero-main-title">
 پریاسکەی ئازادی موعەبیر
 </h2>
+<div id="heroCrestDivider" class="hero-crest-divider" aria-hidden="true">
+<span class="hero-crest-line hero-crest-line-start"></span>
+<span class="hero-crest-star">✦</span>
+<span class="hero-crest-line hero-crest-line-end"></span>
+</div>
 <p id="heroSubtitle" class="quran-hero-subtitle">
 تایبەت بە فێربوونی زانستی تەعبیر و لێکدانەوەی خەونەکانتان
 </p>
