@@ -233,7 +233,7 @@
                   <h4 class="font-bold text-sm sm:text-base text-[#361c0c]">
                     ${escapeHtml(art.author_name)}
                   </h4>
-                  <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-[#78350f] border border-[#9c784e]/30">
+                  <span class="article-author-role-badge text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-[#78350f] border border-[#9c784e]/30">
                     ${authorRoleLabel}
                   </span>
                 </div>
@@ -244,7 +244,7 @@
             </div>
 
             <!-- Verified Approval Badge -->
-            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-700/12 border border-emerald-700/30 text-emerald-900 text-xs font-bold">
+            <div class="article-approved-badge inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-700/12 border border-emerald-700/30 text-emerald-900 text-xs font-bold">
               <i class="fa-solid fa-circle-check text-emerald-700"></i>
               <span>پەسەندکراوە</span>
             </div>

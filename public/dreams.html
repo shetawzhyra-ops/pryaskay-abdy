@@ -77,8 +77,8 @@
     #modalEditDreamPost.hidden {
       display: none !important;
     }
-    #modalNewDreamPost .modal-content,
-    #modalEditDreamPost .modal-content {
+    html:not(.dark) #modalNewDreamPost .modal-content,
+    html:not(.dark) #modalEditDreamPost .modal-content {
       position: relative !important;
       margin: auto !important;
       max-height: calc(100vh - 3.5rem) !important;
@@ -90,41 +90,41 @@
       color: #361c0c !important;
       z-index: 100001 !important;
     }
-    #modalNewDreamPost input,
-    #modalNewDreamPost textarea,
-    #modalEditDreamPost input,
-    #modalEditDreamPost textarea {
+    html:not(.dark) #modalNewDreamPost input,
+    html:not(.dark) #modalNewDreamPost textarea,
+    html:not(.dark) #modalEditDreamPost input,
+    html:not(.dark) #modalEditDreamPost textarea {
       background: #fbf7f0 !important;
       border: 1px solid rgba(156, 120, 78, 0.35) !important;
       color: #361c0c !important;
     }
-    #modalNewDreamPost input:focus,
-    #modalNewDreamPost textarea:focus,
-    #modalEditDreamPost input:focus,
-    #modalEditDreamPost textarea:focus {
+    html:not(.dark) #modalNewDreamPost input:focus,
+    html:not(.dark) #modalNewDreamPost textarea:focus,
+    html:not(.dark) #modalEditDreamPost input:focus,
+    html:not(.dark) #modalEditDreamPost textarea:focus {
       border-color: #b45309 !important;
       outline: none !important;
       box-shadow: 0 0 0 3px rgba(180, 83, 9, 0.18) !important;
     }
-    #modalNewDreamPost label,
-    #modalEditDreamPost label {
+    html:not(.dark) #modalNewDreamPost label,
+    html:not(.dark) #modalEditDreamPost label {
       color: #361c0c !important;
       font-weight: 700 !important;
     }
   </style>
   <style>
     /* Global Sage Green background for Dreams page - 100% Solid Matte Sage Green (#86b89c) with no shiny gradient */
-    html, body {
+    html:not(.dark), html:not(.dark) body {
       background-color: #86b89c !important;
       background: #86b89c !important;
       background-image: none !important;
     }
-    #dreamsHeader {
+    html:not(.dark) #dreamsHeader {
       background: rgba(236, 222, 202, 0.95) !important;
       border-bottom: 1px solid rgba(156, 120, 78, 0.28) !important;
       box-shadow: 0 4px 20px -4px rgba(50, 35, 20, 0.08) !important;
     }
-    .brand-title {
+    html:not(.dark) .brand-title {
       background: none !important;
       -webkit-background-clip: unset !important;
       -webkit-text-fill-color: #361c0c !important;
@@ -132,32 +132,32 @@
       text-shadow: none !important;
       filter: none !important;
     }
-    #btnBackToHome, #btnDialectDropdown {
+    html:not(.dark) #btnBackToHome, html:not(.dark) #btnDialectDropdown {
       background: rgba(222, 204, 180, 0.95) !important;
       border: 1px solid rgba(156, 120, 78, 0.35) !important;
       color: #361c0c !important;
     }
-    #btnBackToHome i, #btnDialectDropdown i {
+    html:not(.dark) #btnBackToHome i, html:not(.dark) #btnDialectDropdown i {
       color: #85430e !important;
     }
-    .glass-card, .fb-post-card, .modal-content {
+    html:not(.dark) .glass-card, html:not(.dark) .fb-post-card, html:not(.dark) .modal-content {
       background: linear-gradient(165deg, rgba(239, 227, 209, 0.98) 0%, rgba(228, 212, 189, 0.97) 100%) !important;
       border: 1px solid rgba(156, 120, 78, 0.30) !important;
       box-shadow: 0 16px 38px -10px rgba(50, 35, 20, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.55) !important;
       color: #54371f !important;
     }
-    #dreamsPageTitle, .fb-post-title, h1, h2, h3, h4 {
+    html:not(.dark) #dreamsPageTitle, html:not(.dark) .fb-post-title, html:not(.dark) h1, html:not(.dark) h2, html:not(.dark) h3, html:not(.dark) h4 {
       color: #361c0c !important;
     }
-    #dreamsPageSubtitle, .fb-post-text, p {
+    html:not(.dark) #dreamsPageSubtitle, html:not(.dark) .fb-post-text, html:not(.dark) p {
       color: #54371f !important;
     }
-    #dreamsCountBadge, #dreamsExpertBadge {
+    html:not(.dark) #dreamsCountBadge, html:not(.dark) #dreamsExpertBadge {
       background: rgba(222, 204, 180, 0.9) !important;
       border: 1px solid rgba(156, 120, 78, 0.35) !important;
       color: #361c0c !important;
     }
-    #dreamsCountBadge i, #dreamsExpertBadge i {
+    html:not(.dark) #dreamsCountBadge i, html:not(.dark) #dreamsExpertBadge i {
       color: #85430e !important;
     }
     @media (max-width: 639px) {
@@ -198,9 +198,9 @@
     }
   </style>
   <!-- Modern Heritage / Manuscript Luxe Styling for Dreams Section -->
-  <link id="dreamsHeritageCss" rel="stylesheet" href="/css/dreams-heritage.min.css?v=4.1&t=1801900000">
-  <link rel="stylesheet" href="/css/sage-pattern.css?v=4.2&t=1805100000">
-  <link rel="stylesheet" href="/css/app-dark-theme.min.css?v=30.0&t=1801900000">
+  <link id="dreamsHeritageCss" rel="stylesheet" href="/css/dreams-heritage.min.css?v=4.2&t=1805600000">
+  <link rel="stylesheet" href="/css/sage-pattern.css?v=4.3&t=1805600000">
+  <link rel="stylesheet" href="/css/app-dark-theme.min.css?v=46.0&t=1805600000">
 </head>
 <body class="light-theme light-mode in-landing text-slate-900 font-kurdish min-h-screen flex flex-col antialiased selection:bg-amber-400 selection:text-slate-950">
 
@@ -728,6 +728,6 @@
   <!-- PWA & Android App Installation Controller -->
   <script src="/js/pwa-install.min.js?v=7.1&t=1801900000" defer></script>
   <script src="/js/site-stats.js?v=2.1&t=1801900000" defer></script>
-  <script src="/js/global-search.js?v=4.1&t=1801900000" defer></script>
+  <script src="/js/global-search.js?v=4.3&t=1805600000" defer></script>
 </body>
 </html>

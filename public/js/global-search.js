@@ -243,6 +243,100 @@
       }
       .pgs-trigger-btn i { color: #b45309 !important; }
       .pgs-trigger-btn:hover i { color: #2b1406 !important; }
+
+      /* Dark Mode Support for Global Search Trigger & Modal */
+      html.dark .pgs-trigger-btn {
+        background: linear-gradient(145deg, rgba(24, 39, 31, 0.96) 0%, rgba(14, 24, 19, 0.96) 100%) !important;
+        border: 1px solid rgba(245, 158, 11, 0.34) !important;
+        color: #fef3c7 !important;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 4px 12px -4px rgba(0, 0, 0, 0.45) !important;
+      }
+      html.dark .pgs-trigger-btn:hover {
+        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important;
+        border-color: rgba(251, 191, 36, 0.65) !important;
+        color: #1c1006 !important;
+      }
+      html.dark .pgs-trigger-btn i { color: #fbbf24 !important; }
+      html.dark .pgs-trigger-btn:hover i { color: #1c1006 !important; }
+
+      html.dark #pryaskaGlobalSearchOverlay {
+        background: rgba(4, 9, 6, 0.78);
+      }
+      html.dark #pryaskaGlobalSearchDialog {
+        background: linear-gradient(166deg, rgba(19, 33, 25, 0.99) 0%, rgba(11, 20, 15, 0.99) 100%);
+        border: 1.5px solid rgba(245, 158, 11, 0.34);
+        box-shadow: 0 28px 64px -14px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+        color: #fff8eb;
+      }
+      html.dark #pryaskaGlobalSearchDialog::before {
+        border-color: rgba(245, 158, 11, 0.16);
+      }
+      html.dark .pgs-head {
+        border-bottom-color: rgba(245, 158, 11, 0.2);
+      }
+      html.dark .pgs-input-wrap i {
+        color: #fbbf24;
+      }
+      html.dark #pryaskaGlobalSearchInput {
+        background: #0e1913 !important;
+        border-color: rgba(245, 158, 11, 0.34) !important;
+        color: #fff8eb !important;
+        box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35) !important;
+      }
+      html.dark #pryaskaGlobalSearchInput::placeholder {
+        color: #94b8a6 !important;
+      }
+      html.dark .pgs-close {
+        border-color: rgba(245, 158, 11, 0.3);
+        background: rgba(24, 39, 31, 0.95);
+        color: #fde68a;
+      }
+      html.dark .pgs-close:hover {
+        background: rgba(225, 29, 72, 0.24);
+        border-color: rgba(251, 113, 133, 0.55);
+        color: #fda4af;
+      }
+      html.dark .pgs-filters {
+        border-bottom-color: rgba(245, 158, 11, 0.16);
+      }
+      html.dark .pgs-chip {
+        border-color: rgba(245, 158, 11, 0.28);
+        background: rgba(24, 39, 31, 0.92);
+        color: #e2e8f0;
+      }
+      html.dark .pgs-chip:hover {
+        border-color: rgba(251, 191, 36, 0.55);
+        color: #fef3c7;
+      }
+      html.dark .pgs-chip.active {
+        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        border-color: rgba(251, 191, 36, 0.65);
+        color: #1c1006;
+      }
+      html.dark .pgs-empty {
+        color: #94b8a6;
+      }
+      html.dark .pgs-item {
+        background: linear-gradient(166deg, rgba(22, 37, 28, 0.96) 0%, rgba(14, 24, 19, 0.96) 100%);
+        border-color: rgba(245, 158, 11, 0.26);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 4px 12px -4px rgba(0, 0, 0, 0.4);
+        color: #fff8eb;
+      }
+      html.dark .pgs-item:hover {
+        border-color: rgba(251, 191, 36, 0.55);
+        box-shadow: 0 10px 22px -6px rgba(0, 0, 0, 0.55);
+      }
+      html.dark .pgs-item-title {
+        color: #fef3c7;
+      }
+      html.dark .pgs-badge {
+        background: rgba(16, 185, 129, 0.18);
+        border-color: rgba(52, 211, 153, 0.38);
+        color: #6ee7b7;
+      }
+      html.dark .pgs-snippet {
+        color: #cbd5e1;
+      }
     `;
     document.head.appendChild(style);
   }

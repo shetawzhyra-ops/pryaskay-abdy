@@ -1819,3 +1819,40 @@ test('Dream chat supports text & voice replies with teacher alias masking, edit 
     }
   }
 });
+
+test('Public pages (dreams, articles, feedback, poems, faq) and global search have complete Dark Mode coverage', () => {
+  const pubDir = path.join(__dirname, '..', 'public');
+  const darkCss = fs.readFileSync(path.join(pubDir, 'css', 'app-dark-theme.css'), 'utf8');
+  const globalSearchJs = fs.readFileSync(path.join(pubDir, 'js', 'global-search.js'), 'utf8');
+  const dreamsHtml = fs.readFileSync(path.join(pubDir, 'dreams.html'), 'utf8');
+  const articlesHtml = fs.readFileSync(path.join(pubDir, 'articles.html'), 'utf8');
+
+  // Dreams inline styles must stay scoped to light mode so dark cards/modals never turn beige
+  assert.ok(!dreamsHtml.includes('\n    .glass-card, .fb-post-card, .modal-content {'));
+  assert.ok(dreamsHtml.includes('html:not(.dark) .glass-card, html:not(.dark) .fb-post-card, html:not(.dark) .modal-content {'));
+  assert.ok(dreamsHtml.includes('html:not(.dark) #modalNewDreamPost .modal-content'));
+
+  // Articles hero pills have dark-mode targets
+  assert.ok(articlesHtml.includes('id="articlesCountBadge"'));
+  assert.ok(articlesHtml.includes('id="articlesAudienceBadge"'));
+
+  // All 5 subpages reference synced dark theme & global search assets
+  ['dreams.html', 'articles.html', 'feedback.html', 'poems.html', 'faq.html'].forEach((file) => {
+    const html = fs.readFileSync(path.join(pubDir, file), 'utf8');
+    assert.ok(html.includes('/css/app-dark-theme.min.css?v=46.0'), `${file} missing updated dark CSS version`);
+    assert.ok(html.includes('/js/global-search.js?v=4.3'), `${file} missing updated global search version`);
+  });
+
+  // Dark theme stylesheet covers feedback body box, dreams fb-post-card, articles badges, reactions & dropdown
+  assert.ok(darkCss.includes('.fb-post-card'));
+  assert.ok(darkCss.includes('#feedbackFeed'));
+  assert.ok(darkCss.includes('.feedback-body-text'));
+  assert.ok(darkCss.includes('.article-author-role-badge'));
+  assert.ok(darkCss.includes('.article-approved-badge'));
+  assert.ok(darkCss.includes('#dialectDropdownMenu'));
+  assert.ok(darkCss.includes('.dream-react-pill.is-liked[data-reaction="dua"]'));
+
+  // Global search navbar trigger and dialog support html.dark
+  assert.ok(globalSearchJs.includes('html.dark .pgs-trigger-btn'));
+  assert.ok(globalSearchJs.includes('html.dark #pryaskaGlobalSearchDialog'));
+});

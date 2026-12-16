@@ -1716,7 +1716,7 @@ html.dark :is(#faqHeader, #feedbackHeader, #poemsHeader, #articlesHeader, #dream
   color: #fbbf24 !important;
 }
 
-html.dark main :is(.glass-card, .faq-card, .feedback-card, .poem-card, .article-card, .dream-post-card, .modal-content) {
+html.dark main :is(.glass-card, .faq-card, .feedback-card, .poem-card, .article-card, .dream-post-card, .fb-post-card, .modal-content) {
   background: linear-gradient(155deg, rgba(20, 34, 26, 0.76) 0%, rgba(12, 21, 16, 0.70) 100%) !important;
   backdrop-filter: blur(18px) saturate(155%) !important;
   -webkit-backdrop-filter: blur(18px) saturate(155%) !important;
@@ -1729,8 +1729,14 @@ html.dark main :is(h1, h2, h3, h4, .faq-title, .poem-title, .article-title) {
   color: #fef3c7 !important;
 }
 
-html.dark main :is(p, .faq-body-text, .poem-verse-text, .article-content, .article-body-text) {
+html.dark main :is(p, .faq-body-text, .feedback-body-text, .poem-verse-text, .article-content, .article-body-text) {
   color: #dbe7df !important;
+}
+
+html.dark main .relative > i.fa-magnifying-glass,
+html.dark main .relative > .fa-magnifying-glass,
+html.dark main .relative > div > i.fa-magnifying-glass {
+  color: #fbbf24 !important;
 }
 
 html.dark main input[type="search"]:not(#heroInlineSearchInput):not(.quran-hero-search-input),
@@ -1821,10 +1827,16 @@ html.dark #feedbackPageSubtitle {
   color: #cbd5e1 !important;
 }
 
-html.dark :is(#dreamsCountBadge, #dreamsExpertBadgePill, #poemsCountBadge, #faqCountBadge, #feedbackCountBadge, #articlesCountBadge, #faqSortOrderBtn, #feedbackSortOrderBtn) {
+html.dark :is(#dreamsCountBadge, #dreamsExpertBadgePill, #poemsCountBadge, #faqCountBadge, #feedbackCountBadge, #articlesCountBadge, #articlesAudienceBadge, #faqSortOrderBtn, #feedbackSortOrderBtn),
+html.dark main section span.rounded-full[class*="bg-[#e4d4bd]"] {
   background: rgba(24, 39, 31, 0.96) !important;
   border-color: rgba(245, 158, 11, 0.34) !important;
   color: #fde68a !important;
+}
+
+html.dark :is(#dreamsCountBadge, #dreamsExpertBadgePill, #poemsCountBadge, #faqCountBadge, #feedbackCountBadge, #articlesCountBadge, #articlesAudienceBadge, #faqSortOrderBtn, #feedbackSortOrderBtn) i,
+html.dark main section span.rounded-full[class*="bg-[#e4d4bd]"] i {
+  color: #fbbf24 !important;
 }
 
 /* FAQ & Course Feedback Numbered Index Accordion List (Dark Mode) */
@@ -1859,30 +1871,34 @@ html.dark :is(#faqFeed, #feedbackFeed) .faq-index-item.is-open .faq-chevron {
   color: #fbbf24 !important;
 }
 
-html.dark #faqFeed .faq-answer-drawer {
+html.dark :is(#faqFeed, #feedbackFeed) .faq-answer-drawer,
+html.dark #feedbackFeed [id^="feedbackPanel_"],
+html.dark #faqFeed [id^="faqAnswer_"] {
   border-top-color: rgba(245, 158, 11, 0.22) !important;
 }
 
-html.dark #faqFeed .bg-\[\#e4d4bd\]\/85,
-html.dark #faqFeed .bg-\[\#e4d4bd\]\/70 {
+html.dark :is(#faqFeed, #feedbackFeed, #poemsFeed, #articlesFeed, #dreamPostsFeed) :is(.bg-\[\#e4d4bd\]\/85, .bg-\[\#e4d4bd\]\/70, [class*="bg-[#e4d4bd]"]) {
   background: rgba(24, 39, 31, 0.95) !important;
   border-color: rgba(245, 158, 11, 0.30) !important;
   color: #fde68a !important;
 }
 
-html.dark #faqFeed .text-\[\#78350f\],
-html.dark #faqFeed .text-\[\#785336\] {
+html.dark :is(#faqFeed, #feedbackFeed, #poemsFeed, #articlesFeed, #dreamPostsFeed) :is(.text-\[\#78350f\], .text-\[\#785336\]) {
   color: #fde68a !important;
 }
 
-html.dark #faqSearchInput {
+html.dark :is(#faqFeed, #feedbackFeed, #poemsFeed, #articlesFeed, #dreamPostsFeed) :is(.text-\[\#b45309\], .text-\[\#85430e\]) {
+  color: #fbbf24 !important;
+}
+
+html.dark :is(#faqSearchInput, #feedbackSearchInput, #articleSearchInput, #poemsSearchInput) {
   background: rgba(14, 24, 18, 0.96) !important;
   border-color: rgba(245, 158, 11, 0.34) !important;
   color: #fff8eb !important;
 }
 
-html.dark #faqSearchInput::placeholder {
-  color: #94a3b8 !important;
+html.dark :is(#faqSearchInput, #feedbackSearchInput, #articleSearchInput, #poemsSearchInput)::placeholder {
+  color: #94b8a6 !important;
 }
 
 /* Post Heart / Like & Reaction States Across All Public Pages (Dark Mode) */
@@ -1913,15 +1929,21 @@ html.dark #dreamPostsFeed .dream-react-pill.is-liked[data-reaction="heart"] i {
 }
 
 html.dark #dreamPostsFeed .dream-react-pill.is-liked[data-reaction="dua"] {
-  background: rgba(16, 185, 129, 0.22) !important;
-  border-color: rgba(52, 211, 153, 0.65) !important;
-  color: #6ee7b7 !important;
+  background: rgba(16, 185, 129, 0.24) !important;
+  border-color: rgba(52, 211, 153, 0.70) !important;
+  color: #a7f3d0 !important;
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.22) !important;
 }
 
 html.dark #dreamPostsFeed .dream-react-pill.is-liked[data-reaction="like"] {
-  background: rgba(245, 158, 11, 0.22) !important;
-  border-color: rgba(251, 191, 36, 0.65) !important;
-  color: #fde68a !important;
+  background: rgba(245, 158, 11, 0.24) !important;
+  border-color: rgba(251, 191, 36, 0.70) !important;
+  color: #fef3c7 !important;
+  box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.22) !important;
+}
+
+html.dark #dreamPostsFeed .dream-react-pill.is-liked span {
+  color: inherit !important;
 }
 
 /* Dream Anonymous Publish Consent Card (Dark Mode) */
@@ -1977,17 +1999,17 @@ html.dark .dream-consent-decline-btn {
   border-color: rgba(251, 113, 133, 0.48) !important;
 }
 
-html.dark main :is(#poemsFeed, #faqFeed, #articlesFeed, #dreamPostsFeed) :is(.bg-\[\#fbf7f0\]\/90, .bg-\[\#fbf7f0\], [class*="fbf7f0"], .fb-post-dream-box, .fb-post-interpretation-box, .fb-post-text-box) {
+html.dark main :is(#poemsFeed, #faqFeed, #feedbackFeed, #articlesFeed, #dreamPostsFeed) :is(.bg-\[\#fbf7f0\]\/90, .bg-\[\#fbf7f0\], [class*="fbf7f0"], .fb-post-dream-box, .fb-post-interpretation-box, .fb-post-text-box) {
   background: rgba(14, 24, 18, 0.94) !important;
   border-color: rgba(245, 158, 11, 0.24) !important;
   color: #f1f5f9 !important;
 }
 
-html.dark main :is(.poem-verse-text, .faq-body-text, .article-body-text, .fb-post-text) {
+html.dark main :is(.poem-verse-text, .faq-body-text, .feedback-body-text, .article-body-text, .fb-post-text) {
   color: #e2ece6 !important;
 }
 
-html.dark main :is(.text-\[\#361c0c\], .text-\[\#54371f\], .text-\[\#785336\], .fb-post-title) {
+html.dark main :is(.text-\[\#361c0c\], .text-\[\#54371f\], .text-\[\#785336\], .text-\[\#78350f\], .fb-post-title) {
   color: #fef3c7 !important;
 }
 
@@ -2189,4 +2211,127 @@ html.dark #lobbyWatermarkEmblem .lobby-watermark-img {
   background-color: #fbbf24 !important;
   opacity: 0.13 !important;
   filter: none !important;
+}
+
+/* Articles & Dreams Public Cards, Badges, Avatars, Dropdown & Subpage Modals (Dark Mode) */
+html.dark #articlesFeed .article-author-role-badge,
+html.dark #articlesFeed span.rounded-full.bg-amber-500\/15 {
+  background: rgba(245, 158, 11, 0.16) !important;
+  border-color: rgba(245, 158, 11, 0.36) !important;
+  color: #fde68a !important;
+}
+
+html.dark #articlesFeed .article-approved-badge,
+html.dark #articlesFeed div.rounded-full[class*="bg-emerald-"] {
+  background: rgba(16, 185, 129, 0.16) !important;
+  border-color: rgba(52, 211, 153, 0.42) !important;
+  color: #6ee7b7 !important;
+}
+
+html.dark #articlesFeed .article-approved-badge i,
+html.dark #articlesFeed div.rounded-full[class*="bg-emerald-"] i {
+  color: #34d399 !important;
+}
+
+html.dark #dreamPostsFeed .fb-post-card [class*="bg-[#fdf6ec]"],
+html.dark #dreamPostsFeed .fb-post-card .bg-\[\#fdf6ec\] {
+  background: rgba(20, 34, 26, 0.96) !important;
+}
+
+html.dark #dreamPostsFeed .fb-post-card [class*="bg-[#fdf6ec]"] i,
+html.dark #dreamPostsFeed .fb-post-card .bg-\[\#fdf6ec\] i {
+  color: #fbbf24 !important;
+}
+
+html.dark #dreamPostsFeed .fb-post-card .fa-circle-check {
+  color: #34d399 !important;
+}
+
+html.dark #dreamPostsFeed .fb-post-card :is(.btn-edit-dream-post, .btn-share-dream-header, .btn-delete-dream-post) {
+  color: #cbd5e1 !important;
+}
+
+html.dark #dreamPostsFeed .fb-post-card :is(.btn-edit-dream-post, .btn-share-dream-header):hover {
+  color: #fbbf24 !important;
+}
+
+html.dark #dreamPostsFeed .fb-post-card .btn-delete-dream-post:hover {
+  color: #fda4af !important;
+}
+
+html.dark #dreamPostsFeed .dream-views-pill {
+  background: rgba(24, 39, 31, 0.95) !important;
+  border-color: rgba(245, 158, 11, 0.30) !important;
+  color: #fef3c7 !important;
+}
+
+html.dark #dreamPostsFeed .dream-views-pill i {
+  color: #fbbf24 !important;
+}
+
+html.dark #articlesLoadingSkeleton [class*="bg-[#d9c4a6]"],
+html.dark [id$="LoadingSkeleton"] [class*="bg-[#d9c4a6]"] {
+  background: rgba(45, 72, 56, 0.45) !important;
+}
+
+html.dark #dialectDropdownMenu {
+  background: linear-gradient(166deg, rgba(20, 34, 26, 0.98) 0%, rgba(12, 21, 16, 0.99) 100%) !important;
+  border-color: rgba(245, 158, 11, 0.35) !important;
+  color: #fff8eb !important;
+}
+
+html.dark #dialectDropdownMenu span,
+html.dark #dialectDropdownMenu .font-bold {
+  color: #fef3c7 !important;
+}
+
+html.dark #dialectDropdownMenu .text-\[\#785336\],
+html.dark #dialectDropdownMenu .text-\[\#78350f\] {
+  color: #94b8a6 !important;
+}
+
+html.dark body.in-landing .modal-content,
+html.dark #modalNewDreamPost .modal-content,
+html.dark #modalEditDreamPost .modal-content,
+html.dark #modalNewFeedback .modal-content,
+html.dark #modalEditFeedback .modal-content,
+html.dark #modalArticlePageWrite .modal-content,
+html.dark #modalArticlePageEdit .modal-content {
+  background: linear-gradient(166deg, rgba(20, 34, 26, 0.98) 0%, rgba(11, 20, 15, 0.99) 100%) !important;
+  border: 1.5px solid rgba(245, 158, 11, 0.32) !important;
+  color: #fff8eb !important;
+}
+
+html.dark body.in-landing .modal-content :is(h1, h2, h3, h4, label),
+html.dark #modalNewDreamPost label,
+html.dark #modalEditDreamPost label {
+  color: #fef3c7 !important;
+}
+
+html.dark body.in-landing .modal-content :is(p, .text-\[\#54371f\], .text-\[\#78350f\]) {
+  color: #cbd5e1 !important;
+}
+
+html.dark body.in-landing .modal-content :is(input:not([type="file"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea, select),
+html.dark #modalNewDreamPost :is(input, textarea),
+html.dark #modalEditDreamPost :is(input, textarea) {
+  background: #16241c !important;
+  border-color: rgba(245, 158, 11, 0.34) !important;
+  color: #fff8eb !important;
+}
+
+html.dark body.in-landing .modal-content :is(input::placeholder, textarea::placeholder) {
+  color: #94b8a6 !important;
+}
+
+html.dark body.in-landing .modal-content :is([class*="bg-[#fbf7f0]"], #dreamSectionAudio, #dreamSectionImage, #dreamSectionVideo, .dream-media-tab) {
+  background: rgba(16, 29, 22, 0.95) !important;
+  border-color: rgba(245, 158, 11, 0.28) !important;
+  color: #fde68a !important;
+}
+
+html.dark body.in-landing .modal-content button[class*="bg-[#e4d4bd]"] {
+  background: rgba(24, 39, 31, 0.95) !important;
+  border-color: rgba(245, 158, 11, 0.34) !important;
+  color: #fef3c7 !important;
 }
