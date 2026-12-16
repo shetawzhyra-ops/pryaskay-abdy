@@ -200,23 +200,24 @@ html body #landingHeader .landing-brand-word::after {
 
 #landingHeader.landing-nav-login-btn,
 #landingHeader .landing-nav-login-btn {
-  background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 55%, #d97706 100%) !important;
-  color: #2b1406 !important;
-  border: 1px solid rgba(255, 248, 225, 0.72) !important;
+  background: linear-gradient(155deg, #256242 0%, #17492f 56%, #113823 100%) !important;
+  color: #fdf6ec !important;
+  border: 1px solid rgba(255, 250, 240, 0.56) !important;
   border-radius: 9999px !important;
   box-shadow:
-    inset 0 1px 0 rgba(255, 250, 230, 0.75),
-    inset 0 0 0 1px rgba(180, 83, 9, 0.25),
-    0 5px 14px -4px rgba(180, 83, 9, 0.34) !important;
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 0 0 1px rgba(13, 52, 32, 0.30),
+    0 5px 14px -4px rgba(17, 56, 35, 0.38) !important;
   transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
 }
 
 #landingHeader .landing-nav-login-btn:hover {
+  background: linear-gradient(155deg, #2c714d 0%, #1b5437 56%, #144129 100%) !important;
+  border-color: rgba(255, 252, 242, 0.78) !important;
   transform: translateY(-1.5px) !important;
-  filter: brightness(1.04) !important;
   box-shadow:
-    inset 0 1px 0 rgba(255, 250, 230, 0.8),
-    0 10px 22px -4px rgba(180, 83, 9, 0.45) !important;
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    0 9px 20px -4px rgba(17, 56, 35, 0.44) !important;
 }
 
 /* 3. HERO STAGE — QURAN.COM INSPIRED FRAMELESS CALLIGRAPHIC CENTERPIECE */
@@ -241,18 +242,18 @@ html body #landingPage main {
 }
 
 #landingHeader #btnDialectDropdown.landing-nav-icon-btn {
-  background: rgba(235, 219, 198, 0.92) !important;
-  border: 1px solid rgba(156, 120, 78, 0.38) !important;
-  color: #361c0c !important;
+  background: linear-gradient(160deg, rgba(252, 247, 238, 0.88) 0%, rgba(238, 224, 202, 0.78) 100%) !important;
+  border: 1px solid rgba(156, 120, 78, 0.30) !important;
+  color: #3d220e !important;
   border-radius: 9999px !important;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.7),
-    0 3px 8px -2px rgba(42, 24, 10, 0.14) !important;
+    inset 0 1px 0 rgba(255, 255, 255, 0.88),
+    0 3px 8px -3px rgba(24, 48, 34, 0.15) !important;
 }
 
 #landingHeader #btnDialectDropdown.landing-nav-icon-btn:hover {
-  background: rgba(226, 206, 180, 0.98) !important;
-  border-color: rgba(180, 83, 9, 0.52) !important;
+  background: linear-gradient(160deg, rgba(255, 251, 245, 0.96) 0%, rgba(232, 214, 188, 0.90) 100%) !important;
+  border-color: rgba(120, 82, 42, 0.46) !important;
   transform: translateY(-1px);
 }
 
@@ -1854,9 +1855,13 @@ body.dark-mode #landingPage footer.landing-footer p {
 #landingHeader #btnLoginPublic,
 #landingHeader #btnLandingThemeToggle,
 #landingHeader #btnDialectDropdown {
-  height: 2.35rem !important;
-  min-height: 2.35rem !important;
+  height: 2.375rem !important;
+  min-height: 2.375rem !important;
+  width: 2.375rem !important;
+  min-width: 2.375rem !important;
+  padding: 0 !important;
   margin: 0 !important;
+  border-radius: 9999px !important;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -1865,49 +1870,103 @@ body.dark-mode #landingPage footer.landing-footer p {
   box-sizing: border-box !important;
 }
 
-#landingHeader #btnLandingThemeToggle {
-  width: 2.35rem !important;
-  min-width: 2.35rem !important;
-  padding: 0 !important;
+#landingHeader #btnLoginPublic .landing-login-label,
+#landingHeader #btnDialectDropdown #currentDialectLabel,
+#landingHeader #btnDialectDropdown #dialectChevron {
+  display: none !important;
 }
 
-#landingHeader #btnDialectDropdown {
-  min-width: 2.35rem !important;
-  padding: 0 0.75rem !important;
+#landingHeader #btnLoginPublic i,
+#landingHeader #btnLandingThemeToggle i,
+#landingHeader #btnDialectDropdown i.fa-globe {
+  font-size: 0.95rem !important;
+  line-height: 1 !important;
 }
 
-@media (max-width: 767px) {
+@media (min-width: 768px), (orientation: landscape) and (min-width: 520px) {
   #landingHeader #btnLoginPublic {
-    height: 2.2rem !important;
-    min-height: 2.2rem !important;
-    padding-inline: 0.75rem !important;
-    font-size: 0.72rem !important;
+    width: auto !important;
+    min-width: auto !important;
+    padding: 0 1rem !important;
+    gap: 0.45rem !important;
   }
+  #landingHeader #btnLoginPublic .landing-login-label {
+    display: inline !important;
+    font-size: 0.8rem !important;
+    font-weight: 800 !important;
+    white-space: nowrap !important;
+    line-height: 1.1 !important;
+  }
+}
+
+@media (min-width: 768px) {
+  #landingHeader #btnLoginPublic,
   #landingHeader #btnLandingThemeToggle,
   #landingHeader #btnDialectDropdown {
-    width: 2.2rem !important;
-    min-width: 2.2rem !important;
-    height: 2.2rem !important;
-    min-height: 2.2rem !important;
-    padding: 0 !important;
+    height: 2.45rem !important;
+    min-height: 2.45rem !important;
+  }
+  #landingHeader #btnLandingThemeToggle {
+    width: 2.45rem !important;
+    min-width: 2.45rem !important;
+  }
+  #landingHeader #btnDialectDropdown {
+    width: auto !important;
+    min-width: 2.45rem !important;
+    padding: 0 0.85rem !important;
+    gap: 0.4rem !important;
+  }
+  #landingHeader #btnDialectDropdown #currentDialectLabel,
+  #landingHeader #btnDialectDropdown #dialectChevron {
+    display: inline-block !important;
   }
 }
 
 /* Light mode unified look for both icon buttons (Frosted Beige Glass) */
 html:not(.dark) #landingHeader #btnLandingThemeToggle.landing-nav-icon-btn,
 html:not(.dark) #landingHeader #btnDialectDropdown.landing-nav-icon-btn {
-  background: linear-gradient(160deg, rgba(252, 246, 236, 0.78) 0%, rgba(240, 226, 204, 0.68) 100%) !important;
+  background: linear-gradient(160deg, rgba(252, 247, 238, 0.88) 0%, rgba(238, 224, 202, 0.78) 100%) !important;
   backdrop-filter: blur(12px) saturate(150%) !important;
   -webkit-backdrop-filter: blur(12px) saturate(150%) !important;
-  border: 1px solid rgba(255, 250, 240, 0.68) !important;
-  color: #361c0c !important;
+  border: 1px solid rgba(156, 120, 78, 0.30) !important;
+  color: #3d220e !important;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.85),
-    inset 0 0 0 1px rgba(156, 120, 78, 0.18),
-    0 4px 10px -3px rgba(24, 48, 34, 0.16) !important;
+    inset 0 1px 0 rgba(255, 255, 255, 0.88),
+    0 3px 8px -3px rgba(24, 48, 34, 0.15) !important;
 }
 
-/* Dark mode high-specificity styling for BOTH #btnDialectDropdown & #btnLandingThemeToggle */
+html:not(.dark) #landingHeader #btnLandingThemeToggle.landing-nav-icon-btn:hover,
+html:not(.dark) #landingHeader #btnDialectDropdown.landing-nav-icon-btn:hover {
+  background: linear-gradient(160deg, rgba(255, 251, 245, 0.96) 0%, rgba(232, 214, 188, 0.90) 100%) !important;
+  border-color: rgba(120, 82, 42, 0.46) !important;
+  transform: translateY(-1px) !important;
+}
+
+html:not(.dark) #landingHeader #btnLandingThemeToggle i,
+html:not(.dark) #landingHeader #btnDialectDropdown i {
+  color: #5c3415 !important;
+}
+
+/* Dark mode high-specificity styling for Login, Dialect & Theme controls */
+html.dark #landingHeader #btnLoginPublic.landing-nav-login-btn,
+body.dark-theme #landingHeader #btnLoginPublic.landing-nav-login-btn,
+body.dark-mode #landingHeader #btnLoginPublic.landing-nav-login-btn {
+  background: linear-gradient(155deg, #1b5e40 0%, #11432d 56%, #0c3121 100%) !important;
+  color: #fef6e4 !important;
+  border: 1px solid rgba(52, 211, 153, 0.40) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 6px 16px -4px rgba(0, 0, 0, 0.52) !important;
+}
+
+html.dark #landingHeader #btnLoginPublic.landing-nav-login-btn:hover,
+body.dark-theme #landingHeader #btnLoginPublic.landing-nav-login-btn:hover,
+body.dark-mode #landingHeader #btnLoginPublic.landing-nav-login-btn:hover {
+  background: linear-gradient(155deg, #216f4c 0%, #145036 56%, #0e3b27 100%) !important;
+  border-color: rgba(110, 231, 183, 0.58) !important;
+  color: #ffffff !important;
+}
+
 html.dark #landingHeader #btnDialectDropdown.landing-nav-icon-btn,
 html.dark #landingHeader #btnDialectDropdown,
 html.dark #landingHeader #btnLandingThemeToggle.landing-nav-icon-btn,

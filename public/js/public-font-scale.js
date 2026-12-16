@@ -70,22 +70,27 @@
           font-size: 16px !important;
           line-height: 1.2 !important;
         }
-        html:not(.in-app-mode)[data-public-font-scaled="1"] #landingHeader #btnLoginPublic {
-          height: 34px !important;
-          padding: 0 12px !important;
-          font-size: 12px !important;
-          gap: 5px !important;
-        }
+        html:not(.in-app-mode)[data-public-font-scaled="1"] #landingHeader #btnLoginPublic,
         html:not(.in-app-mode)[data-public-font-scaled="1"] #landingHeader #btnLandingThemeToggle,
         html:not(.in-app-mode)[data-public-font-scaled="1"] #landingHeader #btnDialectDropdown {
-          height: 34px !important;
-          min-width: 34px !important;
-          width: 34px !important;
+          height: 36px !important;
+          min-height: 36px !important;
+          min-width: 36px !important;
+          width: 36px !important;
           padding: 0 !important;
-          font-size: 13px !important;
+          font-size: 14px !important;
+        }
+        @media (orientation: landscape) and (min-width: 520px) {
+          html:not(.in-app-mode)[data-public-font-scaled="1"] #landingHeader #btnLoginPublic {
+            width: auto !important;
+            min-width: auto !important;
+            padding: 0 14px !important;
+            font-size: 12.5px !important;
+            gap: 6px !important;
+          }
         }
         html:not(.in-app-mode)[data-public-font-scaled="1"] #landingHeader i {
-          font-size: 13px !important;
+          font-size: 14px !important;
         }
         html:not(.in-app-mode)[data-public-font-scaled="1"] #landingPage main {
           padding-top: calc(68px + env(safe-area-inset-top, 0px)) !important;

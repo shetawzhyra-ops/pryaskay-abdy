@@ -27559,17 +27559,13 @@ function updateLandingLoginButton() {
   const btn = document.getElementById('btnLoginPublic');
   if (!btn) return;
   const hasToken = localStorage.getItem('seereen_token') || localStorage.getItem('ferga_token');
+  btn.innerHTML = `
+    <span class="landing-login-label">چوونەژوورەوە</span>
+    <i class="fa-solid fa-arrow-right-to-bracket landing-login-icon opacity-95" aria-hidden="true"></i>
+  `;
   if (currentUser || hasToken) {
-    btn.innerHTML = `
-      <span>چوونەژوورەوە</span>
-      <i class="fa-solid fa-arrow-right-to-bracket text-xs opacity-90"></i>
-    `;
     btn.setAttribute('title', 'گەڕانەوە بۆ ژوورەوە بە یەک کلیک (بەبێ پێویستی بە داخڵکردنی ناو و پاسوۆرد)');
   } else {
-    btn.innerHTML = `
-      <span>چوونەژوورەوە</span>
-      <i class="fa-solid fa-arrow-right-to-bracket text-xs opacity-90"></i>
-    `;
     btn.setAttribute('title', 'چوونەژوورەوە بۆ فێرگە');
   }
 }

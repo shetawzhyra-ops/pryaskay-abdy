@@ -1473,9 +1473,9 @@ body.light-theme #mainMenuDrawerPanel .overflow-y-auto button:not(#drawerCreateG
   <meta name="apple-mobile-web-app-title" content="pryaska">
   <link rel="preload" href="/css/tailwind.built.css?v=2.0" as="style">
   <link rel="preload" href="/css/style.min.css?v=118.0&t=1803400000" as="style">
-  <link rel="preload" href="/js/app.min.js?v=211.0&t=1805000000" as="script">
+  <link rel="preload" href="/js/app.min.js?v=212.0&t=1805200000" as="script">
   <link rel="preload" href="/js/triple-calendar.min.js?v=3.2&t=1801900000" as="script">
-  <script src="/js/public-font-scale.min.js?v=3.5&t=1802600000" defer></script>
+  <script src="/js/public-font-scale.min.js?v=3.6&t=1805200000" defer></script>
 <!-- Tailwind CSS -->
 <link rel="stylesheet" href="/css/tailwind.built.css?v=2.0">
 <!-- FontAwesome Icons (Non-blocking) -->
@@ -1754,7 +1754,7 @@ background: rgba(56, 189, 248, 0.85);
 }
 </style>
 <!-- Experimental Modern Heritage Landing Style (Non-color-changing, clean revertable) -->
-  <link id="landingHeritageTestCss" rel="stylesheet" href="/css/landing-heritage-test.min.css?v=42.0&t=1804900000">
+  <link id="landingHeritageTestCss" rel="stylesheet" href="/css/landing-heritage-test.min.css?v=43.0&t=1805200000">
   <!-- Inside Application Modern Heritage / Manuscript Luxe Style -->
   <link id="appHeritageCss" rel="stylesheet" href="/css/app-heritage.min.css?v=41.0&t=1803200000">
   <!-- Botanical & Pouch Ornamental Overlay for Sage Light Mode -->
@@ -1967,17 +1967,19 @@ background: rgba(56, 189, 248, 0.85);
 </h1>
 </div>
 </button>
-<!-- Left in RTL: Login Pill + Search + Dialect Globe -->
-<div class="flex items-center gap-1.5 sm:gap-2">
-<!-- Login Pill Button (Quran.com "تسجيل الدخول" style) -->
-<button 
-type="button" 
+<!-- Left in RTL: Login Button + Dark Mode + Dialect Globe -->
+<div class="flex items-center gap-2 sm:gap-2.5">
+<!-- Login Button (Compact circular icon on mobile portrait; expands with label on landscape/desktop) -->
+<button
+type="button"
 id="btnLoginPublic"
-onclick="openAuthScreen()" 
-class="landing-nav-login-btn h-9 sm:h-10 px-3.5 sm:px-4 text-xs sm:text-sm font-black rounded-full inline-flex items-center justify-center gap-1.5 cursor-pointer shadow-sm leading-none shrink-0"
+onclick="openAuthScreen()"
+aria-label="چوونەژوورەوە"
+title="چوونەژوورەوە بۆ فێرگە"
+class="landing-nav-login-btn h-[2.375rem] w-[2.375rem] rounded-full inline-flex items-center justify-center cursor-pointer shadow-sm leading-none shrink-0"
 >
-<span>چوونەژوورەوە</span>
-<i class="fa-solid fa-arrow-right-to-bracket text-[11px] opacity-90"></i>
+<span class="landing-login-label">چوونەژوورەوە</span>
+<i class="fa-solid fa-arrow-right-to-bracket landing-login-icon opacity-95" aria-hidden="true"></i>
 </button>
 <!-- Dark Mode Toggle Button (Icon Only) -->
 <button 
@@ -8943,7 +8945,7 @@ class="w-full bg-slate-950/80 border border-slate-700 rounded-xl px-3 py-2 text-
 <!-- Interactive Kurdish, Hijri & Gregorian Calendar Widget -->
 <script src="/js/triple-calendar.min.js?v=3.2&t=1801900000" defer></script>
 <!-- Main Application Logic -->
-<script src="/js/app.min.js?v=211.0&t=1805000000" defer></script>
+<script src="/js/app.min.js?v=212.0&t=1805200000" defer></script>
 <!-- Store Compliance (Account Deletion, UGC Report & User Blocking) -->
 <script src="/js/compliance.js?v=1.0&t=1796090000" defer></script>
   <!-- PWA & Android App Installation Controller -->
