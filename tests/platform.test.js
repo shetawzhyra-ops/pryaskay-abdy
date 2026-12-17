@@ -1870,6 +1870,7 @@ test('Dreamer chat entry buttons display animated oath text and green confirmati
   assert.ok(indexHtml.includes(expectedOath));
   assert.equal((indexHtml.match(new RegExp(expectedOath, 'g')) || []).length >= 2, true);
   assert.ok(indexHtml.includes('dream-oath-btn'));
+  assert.ok(indexHtml.includes('grid grid-cols-2 gap-2 sm:gap-2.5'));
 
   assert.ok(heritageCss.includes('.dream-oath-btn'));
   assert.ok(heritageCss.includes('dreamOathBreathe'));
