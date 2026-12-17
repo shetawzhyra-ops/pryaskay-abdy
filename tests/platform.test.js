@@ -1856,3 +1856,28 @@ test('Public pages (dreams, articles, feedback, poems, faq) and global search ha
   assert.ok(globalSearchJs.includes('html.dark .pgs-trigger-btn'));
   assert.ok(globalSearchJs.includes('html.dark #pryaskaGlobalSearchDialog'));
 });
+
+test('Dreamer chat entry buttons display animated oath text and green confirmation state in light and dark modes', () => {
+  const pubDir = path.join(__dirname, '..', 'public');
+  const indexHtml = fs.readFileSync(path.join(pubDir, 'index.html'), 'utf8');
+  const appJs = fs.readFileSync(path.join(pubDir, 'js', 'app.js'), 'utf8');
+  const heritageCss = fs.readFileSync(path.join(pubDir, 'css', 'app-heritage.css'), 'utf8');
+  const darkCss = fs.readFileSync(path.join(pubDir, 'css', 'app-dark-theme.css'), 'utf8');
+  const expectedOath = 'سوێند بە اللە تعالی ئەمەی دەیگێڕمەوە تەنهاو تەنها خەون و پرسیاری خۆمە';
+
+  assert.ok(indexHtml.includes('id="btnSubmitDirectDream"'));
+  assert.ok(indexHtml.includes('id="btnSubmitDreamAuth"'));
+  assert.ok(indexHtml.includes(expectedOath));
+  assert.equal((indexHtml.match(new RegExp(expectedOath, 'g')) || []).length >= 2, true);
+  assert.ok(indexHtml.includes('dream-oath-btn'));
+
+  assert.ok(heritageCss.includes('.dream-oath-btn'));
+  assert.ok(heritageCss.includes('dreamOathBreathe'));
+  assert.ok(heritageCss.includes('.dream-oath-btn.is-oath-confirmed'));
+  assert.ok(darkCss.includes('.dream-oath-btn'));
+  assert.ok(darkCss.includes('.dream-oath-btn.is-oath-confirmed'));
+
+  assert.ok(appJs.includes('setDreamOathButtonState'));
+  assert.ok(appJs.includes('is-oath-confirmed'));
+  assert.ok(appJs.includes(expectedOath));
+});

@@ -13096,12 +13096,44 @@ async function openDreamSection() {
   openDreamAuthModal();
 }
 
+const DREAM_OATH_BTN_TEXT = 'سوێند بە اللە تعالی ئەمەی دەیگێڕمەوە تەنهاو تەنها خەون و پرسیاری خۆمە';
+
+function setDreamOathButtonState(btnOrId, isConfirmed = false) {
+  const btn = typeof btnOrId === 'string' ? document.getElementById(btnOrId) : btnOrId;
+  if (!btn) return;
+  const iconWrap = btn.querySelector('.dream-oath-icon-wrap');
+  const textEl = btn.querySelector('.dream-oath-text');
+  const trailEl = btn.querySelector('.dream-oath-trail');
+
+  if (textEl) {
+    textEl.textContent = DREAM_OATH_BTN_TEXT;
+  }
+
+  if (isConfirmed) {
+    btn.classList.add('is-oath-confirmed');
+    btn.disabled = true;
+    btn.setAttribute('aria-pressed', 'true');
+    if (iconWrap) iconWrap.innerHTML = '<i class="fa-solid fa-circle-check text-xs"></i>';
+    if (trailEl) trailEl.innerHTML = '<i class="fa-solid fa-spinner fa-spin text-xs"></i>';
+    if (navigator.vibrate) {
+      try { navigator.vibrate(25); } catch (e) {}
+    }
+  } else {
+    btn.classList.remove('is-oath-confirmed');
+    btn.disabled = false;
+    btn.setAttribute('aria-pressed', 'false');
+    if (iconWrap) iconWrap.innerHTML = '<i class="fa-solid fa-hand-pointer dream-oath-icon"></i>';
+    if (trailEl) trailEl.innerHTML = '<i class="fa-solid fa-arrow-left dream-oath-arrow text-xs"></i>';
+  }
+}
+
 function openDreamAuthModal() {
   if (hasSuperAdminPrivileges(currentUser)) {
     alert('بەشداربووان و میوانان دەتوانن خەون بنێرن بۆ لێکدانەوە.');
     return;
   }
 
+  setDreamOathButtonState('btnSubmitDreamAuth', false);
   fetchDreamAvailability();
   const modal = document.getElementById('dreamAuthModal');
   if (modal) modal.classList.remove('hidden');
@@ -13135,6 +13167,7 @@ function openDreamAuthModal() {
 }
 
 function closeDreamAuthModal() {
+  setDreamOathButtonState('btnSubmitDreamAuth', false);
   const modal = document.getElementById('dreamAuthModal');
   if (modal) modal.classList.add('hidden');
 }
@@ -13156,22 +13189,29 @@ async function submitDreamerStart() {
   });
   if (!payload) return;
 
+  const btn = document.getElementById('btnSubmitDreamAuth');
+  setDreamOathButtonState(btn, true);
+
   try {
     const headers = { 'Content-Type': 'application/json' };
     if (token) headers['Authorization'] = `Bearer ${token}`;
 
-    const reqBody = { ...payload };
+    const reqBody = { ...payload, oath_confirmed: true };
     if (window.__pendingIncompleteDreamToken) {
       reqBody.token = window.__pendingIncompleteDreamToken;
     }
 
-    const res = await fetch('/api/dream/start', {
-      method: 'POST',
-      headers,
-      body: JSON.stringify(reqBody)
-    });
+    const [res] = await Promise.all([
+      fetch('/api/dream/start', {
+        method: 'POST',
+        headers,
+        body: JSON.stringify(reqBody)
+      }),
+      new Promise((resolve) => setTimeout(resolve, 560))
+    ]);
     const data = await res.json();
     if (!res.ok) {
+      setDreamOathButtonState(btn, false);
       showDreamFormError(document.getElementById('dreamAuthFormError'), data.error || 'هەڵەیەک ڕوویدا');
       return;
     }
@@ -13182,6 +13222,7 @@ async function submitDreamerStart() {
     openDreamChatModalWithSession(data.session, data.messages);
     initDreamSocket(data.token);
   } catch (err) {
+    setDreamOathButtonState(btn, false);
     showDreamFormError(document.getElementById('dreamAuthFormError'), 'پەیوەندی لەگەڵ سێرڤەر ناتەواوە');
   }
 }
@@ -31172,6 +31213,7 @@ async function openDirectDreamPrompt() {
   const modal = document.getElementById('dreamDirectPromptModal');
   if (!modal) return;
   modal.classList.remove('hidden');
+  setDreamOathButtonState('btnSubmitDirectDream', false);
   hideDreamFormError(document.getElementById('directDreamFormError'));
 
   const nameInput = document.getElementById('directDreamerName');
@@ -31212,6 +31254,7 @@ async function openDirectDreamPrompt() {
 }
 
 function closeDirectDreamPrompt() {
+  setDreamOathButtonState('btnSubmitDirectDream', false);
   const modal = document.getElementById('dreamDirectPromptModal');
   if (modal) modal.classList.add('hidden');
 }
@@ -31238,25 +31281,26 @@ async function handleDirectDreamSubmit(e) {
   } catch (err) {}
 
   const btn = document.getElementById('btnSubmitDirectDream');
-  if (btn) {
-    btn.disabled = true;
-    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>داخڵبوون...</span>';
-  }
+  setDreamOathButtonState(btn, true);
 
   try {
-    const reqBody = { ...payload, isGuestTest: true };
+    const reqBody = { ...payload, isGuestTest: true, oath_confirmed: true };
     if (window.__pendingIncompleteDreamToken) {
       reqBody.token = window.__pendingIncompleteDreamToken;
     }
 
-    const res = await fetch('/api/dream/start', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(reqBody)
-    });
+    const [res] = await Promise.all([
+      fetch('/api/dream/start', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(reqBody)
+      }),
+      new Promise((resolve) => setTimeout(resolve, 560))
+    ]);
 
     const data = await res.json();
     if (!res.ok) {
+      setDreamOathButtonState(btn, false);
       showDreamFormError(document.getElementById('directDreamFormError'), data.error || 'هەڵەیەک ڕوویدا لە دروستکردنی چاتی خەون');
       return;
     }
@@ -31269,12 +31313,8 @@ async function handleDirectDreamSubmit(e) {
     initDreamSocket(data.token);
   } catch (err) {
     console.error('Error starting dream chat:', err);
+    setDreamOathButtonState(btn, false);
     showDreamFormError(document.getElementById('directDreamFormError'), 'پەیوەندی لەگەڵ سێرڤەر ناتەواوە');
-  } finally {
-    if (btn) {
-      btn.disabled = false;
-      btn.innerHTML = '<span>داخڵبوون بۆ چاتی خەون</span><i class="fa-solid fa-arrow-left text-xs"></i>';
-    }
   }
 }
 

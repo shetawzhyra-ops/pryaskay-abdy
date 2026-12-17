@@ -2937,3 +2937,155 @@ html:not(.dark) #dreamAdminMarksList .dream-mark-pill.is-active span {
   background: rgba(225, 29, 72, 0.12);
   color: #be123c;
 }
+
+/* Dreamer Entry Sacred Oath Animated Button */
+@keyframes dreamOathBreathe {
+  0%, 100% {
+    transform: translateY(0) scale(1);
+    box-shadow: 0 8px 20px -5px rgba(180, 83, 9, 0.42), 0 0 0 0 rgba(245, 158, 11, 0.42);
+  }
+  50% {
+    transform: translateY(-1.5px) scale(1.016);
+    box-shadow: 0 12px 28px -5px rgba(217, 119, 6, 0.56), 0 0 0 5px rgba(251, 191, 36, 0.22);
+  }
+}
+
+@keyframes dreamOathSheen {
+  0%, 18% {
+    transform: translateX(130%) skewX(-22deg);
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.9;
+  }
+  55% {
+    transform: translateX(-140%) skewX(-22deg);
+    opacity: 0.85;
+  }
+  65%, 100% {
+    transform: translateX(-140%) skewX(-22deg);
+    opacity: 0;
+  }
+}
+
+@keyframes dreamOathIconBeckon {
+  0%, 100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-2px) scale(1.12);
+  }
+}
+
+@keyframes dreamOathArrowNudge {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(-4px);
+  }
+}
+
+@keyframes dreamOathGreenConfirm {
+  0% {
+    transform: scale(0.97);
+  }
+  55% {
+    transform: scale(1.022);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.dream-oath-btn {
+  position: relative;
+  overflow: hidden;
+  border: 1.5px solid rgba(254, 243, 199, 0.48) !important;
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 55%, #b45309 100%) !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  transition: background 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease, transform 0.2s ease !important;
+  animation: dreamOathBreathe 2.15s ease-in-out infinite;
+  will-change: transform, box-shadow;
+}
+
+.dream-oath-btn *,
+.dream-oath-btn span,
+.dream-oath-btn i {
+  position: relative;
+  z-index: 2;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+.dream-oath-btn::after {
+  content: "";
+  position: absolute;
+  top: -20%;
+  left: 0;
+  width: 44%;
+  height: 140%;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.34) 50%, transparent 100%);
+  pointer-events: none;
+  z-index: 1;
+  animation: dreamOathSheen 3s ease-in-out infinite;
+}
+
+.dream-oath-btn:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+
+.dream-oath-btn:active:not(:disabled) {
+  transform: scale(0.985) !important;
+}
+
+.dream-oath-icon-wrap {
+  width: 28px;
+  height: 28px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.20);
+  border: 1px solid rgba(255, 255, 255, 0.36);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.dream-oath-btn:not(.is-oath-confirmed) .dream-oath-icon {
+  font-size: 12px;
+  animation: dreamOathIconBeckon 1.5s ease-in-out infinite;
+}
+
+.dream-oath-btn:not(.is-oath-confirmed) .dream-oath-arrow {
+  animation: dreamOathArrowNudge 1.2s ease-in-out infinite;
+}
+
+.dream-oath-btn.is-oath-confirmed,
+.dream-oath-btn.is-oath-confirmed:disabled {
+  opacity: 1 !important;
+  cursor: default !important;
+  background: linear-gradient(135deg, #10b981 0%, #059669 52%, #047857 100%) !important;
+  border-color: rgba(167, 243, 208, 0.88) !important;
+  box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.34), 0 14px 30px -6px rgba(5, 150, 105, 0.62) !important;
+  animation: dreamOathGreenConfirm 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
+}
+
+.dream-oath-btn.is-oath-confirmed::after {
+  animation: none !important;
+  opacity: 0 !important;
+}
+
+.dream-oath-btn.is-oath-confirmed .dream-oath-icon-wrap {
+  background: rgba(255, 255, 255, 0.28);
+  border-color: rgba(236, 253, 245, 0.72);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dream-oath-btn,
+  .dream-oath-btn::after,
+  .dream-oath-btn .dream-oath-icon,
+  .dream-oath-btn .dream-oath-arrow {
+    animation: none !important;
+  }
+}
