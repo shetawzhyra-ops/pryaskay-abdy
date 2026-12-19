@@ -32,7 +32,7 @@ let archiver;
 try { archiver = require('archiver'); } catch (e) {}
 let DatabaseSync;
 try { DatabaseSync = require('node:sqlite').DatabaseSync; } catch (e) {}
-const { db, dbPath, classrooms, initDb, users, poemsDb, articlesDb, faqDb, feedbackDb, messages, questions, library, dreamSessions, dreamMessages, settings, passwordResets, privateMessages, messageReactions, profileChangeRequests, pushSubscriptions, calculateStars, liveRecordings, recordedLessons, lessonTeachers, lessonFolders, lessonProgress, getDreamTeacherAlias, maskDreamMessageForDreamer, aiSecurity, advisorDb, buttonClicks, customGroups, pollsDb, alarmsDb, complaints, attendanceDb, examsDb, hezaraDb, complianceDb, getAnnouncements, createAnnouncement, updateAnnouncement, deleteAnnouncement, getDreamPosts, reactToDreamPost, createDreamPost, deleteDreamPost, updateDreamPost } = require('./db');
+const { db, dbPath, classrooms, initDb, users, poemsDb, articlesDb, faqDb, feedbackDb, messages, questions, library, dreamSessions, dreamBans, dreamMessages, settings, passwordResets, privateMessages, messageReactions, profileChangeRequests, pushSubscriptions, calculateStars, liveRecordings, recordedLessons, lessonTeachers, lessonFolders, lessonProgress, getDreamTeacherAlias, maskDreamMessageForDreamer, aiSecurity, advisorDb, buttonClicks, customGroups, pollsDb, alarmsDb, complaints, attendanceDb, examsDb, hezaraDb, complianceDb, getAnnouncements, createAnnouncement, updateAnnouncement, deleteAnnouncement, getDreamPosts, reactToDreamPost, createDreamPost, deleteDreamPost, updateDreamPost } = require('./db');
 
 const DEFAULT_DEV_JWT = 'seereen_group_chat_super_secret_key_2026';
 if (process.env.NODE_ENV === 'production' && (!process.env.JWT_SECRET || process.env.JWT_SECRET === DEFAULT_DEV_JWT)) {
@@ -9254,6 +9254,111 @@ function emitToDreamAdmins(event, payload) {
   io.to('dream_admins').emit(event, payload);
 }
 
+function parseCookieValue(cookieHeader, key) {
+  if (!cookieHeader || !key) return '';
+  const parts = String(cookieHeader).split(';');
+  for (const part of parts) {
+    const idx = part.indexOf('=');
+    if (idx === -1) continue;
+    const k = part.slice(0, idx).trim();
+    if (k === key) {
+      try { return decodeURIComponent(part.slice(idx + 1).trim()); } catch (e) { return part.slice(idx + 1).trim(); }
+    }
+  }
+  return '';
+}
+
+function sanitizeDreamIdentifier(rawVal, maxLen = 80) {
+  if (rawVal == null) return '';
+  const s = String(rawVal).trim();
+  if (!s || s.length > maxLen) return '';
+  return /^[a-zA-Z0-9._:-]+$/.test(s) ? s : '';
+}
+
+function extractIpFromRequest(req) {
+  const raw = (req && req.ip) ||
+    (req && req.headers && req.headers['x-forwarded-for']) ||
+    (req && req.socket && req.socket.remoteAddress) ||
+    '';
+  return String(raw).split(',')[0].trim().replace(/^::ffff:/, '').slice(0, 64);
+}
+
+function extractDreamClientMeta(req, res = null, userId = null) {
+  const cookieDid = sanitizeDreamIdentifier(parseCookieValue(req && req.headers ? req.headers.cookie : '', 'pryaska_did'));
+  const headerDid = sanitizeDreamIdentifier(req && req.headers ? req.headers['x-dream-device-id'] : '');
+  const bodyDid = sanitizeDreamIdentifier(req && req.body ? req.body.device_id : '');
+  const deviceFp = sanitizeDreamIdentifier(
+    (req && req.headers && req.headers['x-dream-device-fp']) || (req && req.body ? req.body.device_fp : '')
+  );
+  const ipAddress = extractIpFromRequest(req);
+  const deviceIds = Array.from(new Set([cookieDid, headerDid, bodyDid].filter(Boolean)));
+  const primaryDeviceId = cookieDid || headerDid || bodyDid || `did_${Date.now()}_${crypto.randomBytes(6).toString('hex')}`;
+  if (res && typeof res.cookie === 'function' && cookieDid !== primaryDeviceId) {
+    try {
+      res.cookie('pryaska_did', primaryDeviceId, {
+        httpOnly: true,
+        sameSite: 'lax',
+        maxAge: 10 * 365 * 24 * 60 * 60 * 1000,
+        path: '/'
+      });
+    } catch (e) {}
+  }
+  return {
+    deviceId: primaryDeviceId,
+    deviceIds: deviceIds.length > 0 ? deviceIds : [primaryDeviceId],
+    deviceFp: deviceFp || null,
+    ipAddress: ipAddress || null,
+    userId: userId ? Number(userId) : null
+  };
+}
+
+function formatDreamBanRemainingKurdish(remainingMs) {
+  const totalMins = Math.max(1, Math.ceil(Number(remainingMs || 0) / 60000));
+  const hours = Math.floor(totalMins / 60);
+  const mins = totalMins % 60;
+  if (hours > 0 && mins > 0) return `${hours} کاتژمێر و ${mins} خولەک`;
+  if (hours > 0) return `${hours} کاتژمێر`;
+  return `${mins} خولەک`;
+}
+
+function buildDreamBanErrorPayload(banRow) {
+  if (!banRow) return null;
+  const isPermanent = banRow.ban_type === 'permanent';
+  const remainingMs = isPermanent ? null : Math.max(0, Number(banRow.expires_at || 0) - Date.now());
+  const reasonLine = banRow.reason ? `\nهۆکار: ${banRow.reason}` : '';
+  const error = isPermanent
+    ? `⛔ ئەم تەلەفونە/ئامێرە بە شێوەی هەمیشەیی بلۆک کراوە لە بەشی لێکدانەوەی خەون و ناتوانیت خەون بنێریت تا ئەو کاتەی لەلایەن بەڕێوەبەرەوە بلۆکەکە لادەبرێت.${reasonLine}`
+    : `❄️ ئەم ئامێرە بۆ ماوەی ٢٤ کاتژمێر سڕکراوە لە ناردنی خەون (کاتی ماوە: ${formatDreamBanRemainingKurdish(remainingMs)}).${reasonLine}`;
+  return {
+    error,
+    banned: true,
+    banType: isPermanent ? 'permanent' : 'freeze_24h',
+    expiresAt: isPermanent ? null : Number(banRow.expires_at),
+    remainingMs,
+    reason: banRow.reason || '',
+    bannedAt: Number(banRow.created_at || Date.now())
+  };
+}
+
+function checkAndSyncDreamBan({ sessionId = null, token = null, meta = {} } = {}) {
+  const banRow = dreamBans.findActiveBan({
+    sessionId,
+    token,
+    deviceIds: meta.deviceIds || (meta.deviceId ? [meta.deviceId] : []),
+    deviceFp: meta.deviceFp || null,
+    ipAddress: meta.ipAddress || null,
+    userId: meta.userId || null
+  });
+  if (!banRow) return null;
+  dreamBans.syncIdentifiers(banRow, {
+    deviceId: meta.deviceId || null,
+    deviceFp: meta.deviceFp || null,
+    ipAddress: meta.ipAddress || null,
+    userId: meta.userId || null
+  });
+  return buildDreamBanErrorPayload(banRow);
+}
+
 // 1. Dreamer Start or Resume Session
 app.post('/api/dream/start', (req, res) => {
   try {
@@ -9282,9 +9387,28 @@ app.post('/api/dream/start', (req, res) => {
       return res.status(403).json({ error: 'بەڕێوەبەرانی خەون ناتوانن خەون بنێرن بۆ لێکدانەوە' });
     }
 
+    const clientMeta = extractDreamClientMeta(req, res, authedUser ? authedUser.id : null);
     let session = null;
     if (token) {
       session = dreamSessions.findByToken(token);
+    }
+
+    const activeBanErr = checkAndSyncDreamBan({
+      sessionId: session ? session.id : null,
+      token: token || null,
+      meta: clientMeta
+    });
+    if (activeBanErr) {
+      return res.status(403).json(activeBanErr);
+    }
+
+    if (session) {
+      dreamSessions.updateDeviceInfo(session.id, {
+        device_id: clientMeta.deviceId,
+        device_fp: clientMeta.deviceFp,
+        ip_address: clientMeta.ipAddress,
+        dreamer_user_id: clientMeta.userId
+      });
     }
 
     if (session && !isDreamProfileComplete(session)) {
@@ -9327,7 +9451,11 @@ app.post('/api/dream/start', (req, res) => {
         age: check.data.age,
         marital_status: check.data.marital_status,
         city: check.data.city,
-        profession: check.data.profession
+        profession: check.data.profession,
+        device_id: clientMeta.deviceId,
+        device_fp: clientMeta.deviceFp,
+        ip_address: clientMeta.ipAddress,
+        dreamer_user_id: clientMeta.userId
       });
 
       const maritalLabel = check.data.marital_status === 'married' ? 'هاوسەرگیری کردووە' : 'هاوسەرگیری نەکردووە';
@@ -9392,9 +9520,35 @@ app.post('/api/dream/start', (req, res) => {
 app.get('/api/dream/session', (req, res) => {
   try {
     const token = req.headers['x-dream-token'];
+    let authedUserId = null;
+    const authHeader = req.headers['authorization'];
+    if (authHeader && authHeader.startsWith('Bearer ')) {
+      try {
+        const decoded = jwt.verify(authHeader.split(' ')[1], JWT_SECRET);
+        if (decoded && decoded.id) authedUserId = decoded.id;
+      } catch (e) {}
+    }
+    const clientMeta = extractDreamClientMeta(req, res, authedUserId);
+    const session = token ? dreamSessions.findByToken(token) : null;
+
+    const activeBanErr = checkAndSyncDreamBan({
+      sessionId: session ? session.id : null,
+      token: token || null,
+      meta: clientMeta
+    });
+    if (activeBanErr) {
+      return res.status(403).json(activeBanErr);
+    }
+
     if (!token) return res.status(401).json({ error: 'تۆکنی خەون نییە' });
-    const session = dreamSessions.findByToken(token);
     if (!session) return res.status(404).json({ error: 'دانیشتنەکە نەدۆزرایەوە' });
+
+    dreamSessions.updateDeviceInfo(session.id, {
+      device_id: clientMeta.deviceId,
+      device_fp: clientMeta.deviceFp,
+      ip_address: clientMeta.ipAddress,
+      dreamer_user_id: clientMeta.userId
+    });
 
     // Note: getBySessionForDreamer filters out secret call recordings!
     const msgs = dreamMessages.getBySessionForDreamer(session.id);
@@ -9530,11 +9684,26 @@ app.post('/api/dream/upload-voice', upload.single('voice'), (req, res) => {
     let targetSessionId = null;
 
     if (dreamToken) {
+      const clientMeta = extractDreamClientMeta(req, res, null);
       const session = dreamSessions.findByToken(dreamToken);
+      const activeBanErr = checkAndSyncDreamBan({
+        sessionId: session ? session.id : null,
+        token: dreamToken,
+        meta: clientMeta
+      });
+      if (activeBanErr) {
+        try { if (req.file && fs.existsSync(req.file.path)) fs.unlinkSync(req.file.path); } catch (e) {}
+        return res.status(403).json(activeBanErr);
+      }
       if (!session) {
         try { if (req.file && fs.existsSync(req.file.path)) fs.unlinkSync(req.file.path); } catch (e) {}
         return res.status(403).json({ error: 'ڕێگاپێدراو نییە' });
       }
+      dreamSessions.updateDeviceInfo(session.id, {
+        device_id: clientMeta.deviceId,
+        device_fp: clientMeta.deviceFp,
+        ip_address: clientMeta.ipAddress
+      });
       if (!isDreamProfileComplete(session)) {
         try { if (req.file && fs.existsSync(req.file.path)) fs.unlinkSync(req.file.path); } catch (e) {}
         return res.status(400).json({
@@ -9681,9 +9850,127 @@ app.post('/api/dream/upload-call-recording', upload.single('call_recording'), (r
 app.get('/api/dream/admin/sessions', authMiddleware, requireDreamManager, (req, res) => {
   try {
     const list = dreamSessions.getAll();
-    res.json({ sessions: list, canReply: true });
+    const bansCount = dreamBans.getActiveBansFormatted().length;
+    res.json({ sessions: list, bansCount, canReply: true });
   } catch (err) {
     res.status(500).json({ error: 'هەڵە لە وەرگرتنی لیست' });
+  }
+});
+
+// 6c. Admin Dream Freeze (24h) & Permanent Device Block Moderation
+app.get('/api/dream/admin/bans', authMiddleware, requireDreamManager, (req, res) => {
+  try {
+    const bans = dreamBans.getActiveBansFormatted();
+    res.json({ bans });
+  } catch (err) {
+    console.error('List dream bans error:', err);
+    res.status(500).json({ error: 'هەڵە لە وەرگرتنی لیستی بلۆککراوەکان' });
+  }
+});
+
+app.post('/api/dream/admin/session/:id/ban', authMiddleware, requireDreamManager, (req, res) => {
+  try {
+    const sessionId = parseInt(req.params.id, 10);
+    if (!Number.isInteger(sessionId) || sessionId <= 0) {
+      return res.status(400).json({ error: 'ناسنامەی دانیشتن نادروستە' });
+    }
+    const rawType = String(req.body?.banType || '').trim();
+    if (rawType !== 'freeze_24h' && rawType !== 'permanent') {
+      return res.status(400).json({ error: 'جۆری بلۆک یان سڕکردن نادروستە' });
+    }
+    const reason = String(req.body?.reason || '').trim().slice(0, 300);
+    const staffName = (req.user && req.user.full_name && req.user.full_name.trim()) ? req.user.full_name.trim() : (req.user?.username || 'بەڕێوەبەر');
+
+    const ban = dreamBans.banSession(sessionId, {
+      banType: rawType,
+      reason,
+      staffId: req.user ? req.user.id : null,
+      staffName
+    });
+    if (!ban) return res.status(404).json({ error: 'دانیشتن نەدۆزرایەوە' });
+
+    const bansCount = dreamBans.getActiveBansFormatted().length;
+    const banErrPayload = buildDreamBanErrorPayload(ban);
+    io.to(`dream_${sessionId}`).emit('dream_session_banned', banErrPayload);
+
+    // Disconnect active dreamer sockets for this session
+    try {
+      if (io && io.sockets && io.sockets.sockets) {
+        for (const [, sock] of io.sockets.sockets) {
+          if (sock.isDreamer && sock.dreamSession && Number(sock.dreamSession.id) === sessionId) {
+            setTimeout(() => { try { sock.disconnect(true); } catch (e) {} }, 120);
+          }
+        }
+      }
+    } catch (e) {}
+
+    emitToDreamAdmins('dream_session_ban_updated', {
+      sessionId,
+      active_ban: ban,
+      bansCount
+    });
+    res.json({ success: true, ban, bansCount });
+  } catch (err) {
+    console.error('Dream ban error:', err);
+    res.status(500).json({ error: 'هەڵە لە سڕکردن یان بلۆککردنی خەون بین' });
+  }
+});
+
+app.post('/api/dream/admin/session/:id/unban', authMiddleware, requireDreamManager, (req, res) => {
+  try {
+    const sessionId = parseInt(req.params.id, 10);
+    if (!Number.isInteger(sessionId) || sessionId <= 0) {
+      return res.status(400).json({ error: 'ناسنامەی دانیشتن نادروستە' });
+    }
+    const staffName = (req.user && req.user.full_name && req.user.full_name.trim()) ? req.user.full_name.trim() : (req.user?.username || 'بەڕێوەبەر');
+    const result = dreamBans.unbanBySessionId(sessionId, staffName);
+    if (!result) return res.status(404).json({ error: 'دانیشتن نەدۆزرایەوە' });
+
+    const bansCount = dreamBans.getActiveBansFormatted().length;
+    for (const sid of result.affectedSessionIds) {
+      emitToDreamAdmins('dream_session_ban_updated', {
+        sessionId: sid,
+        active_ban: null,
+        bansCount
+      });
+    }
+    res.json({ success: true, bansCount });
+  } catch (err) {
+    console.error('Dream unban error:', err);
+    res.status(500).json({ error: 'هەڵە لە لابردنی بلۆک' });
+  }
+});
+
+app.delete('/api/dream/admin/ban/:banId', authMiddleware, requireDreamManager, (req, res) => {
+  try {
+    const banId = parseInt(req.params.banId, 10);
+    if (!Number.isInteger(banId) || banId <= 0) {
+      return res.status(400).json({ error: 'ناسنامەی بلۆک نادروستە' });
+    }
+    const staffName = (req.user && req.user.full_name && req.user.full_name.trim()) ? req.user.full_name.trim() : (req.user?.username || 'بەڕێوەبەر');
+    const result = dreamBans.unbanById(banId, staffName);
+    if (!result) return res.status(404).json({ error: 'ئەم بلۆکە نەدۆزرایەوە' });
+
+    const bansCount = dreamBans.getActiveBansFormatted().length;
+    if (result.affectedSessionIds.length > 0) {
+      for (const sid of result.affectedSessionIds) {
+        emitToDreamAdmins('dream_session_ban_updated', {
+          sessionId: sid,
+          active_ban: null,
+          bansCount
+        });
+      }
+    } else {
+      emitToDreamAdmins('dream_session_ban_updated', {
+        sessionId: null,
+        active_ban: null,
+        bansCount
+      });
+    }
+    res.json({ success: true, bansCount });
+  } catch (err) {
+    console.error('Delete dream ban error:', err);
+    res.status(500).json({ error: 'هەڵە لە لابردنی بلۆک' });
   }
 });
 
@@ -9929,9 +10216,15 @@ app.post('/api/dream/admin/session/:id/request-publish-consent', authMiddleware,
 app.post('/api/dream/consent', (req, res) => {
   try {
     const dreamToken = req.headers['x-dream-token'];
+    const clientMeta = extractDreamClientMeta(req, res, null);
+    const session = dreamToken ? dreamSessions.findByToken(dreamToken) : null;
+    const activeBanErr = checkAndSyncDreamBan({
+      sessionId: session ? session.id : null,
+      token: dreamToken || null,
+      meta: clientMeta
+    });
+    if (activeBanErr) return res.status(403).json(activeBanErr);
     if (!dreamToken) return res.status(401).json({ error: 'تۆکنی خەون نییە' });
-
-    const session = dreamSessions.findByToken(dreamToken);
     if (!session) return res.status(404).json({ error: 'دانیشتن نەدۆزرایەوە' });
 
     const messageId = parseInt(req.body?.messageId, 10);
@@ -10233,6 +10526,24 @@ io.use((socket, next) => {
   if (dreamToken) {
     const session = dreamSessions.findByToken(dreamToken);
     if (!session) return next(new Error('دانیشتنی خەون نەدۆزرایەوە'));
+    const hsHeaders = (socket.handshake && socket.handshake.headers) || {};
+    const hsAuth = (socket.handshake && socket.handshake.auth) || {};
+    const cookieDid = sanitizeDreamIdentifier(parseCookieValue(hsHeaders.cookie || '', 'pryaska_did'));
+    const authDid = sanitizeDreamIdentifier(hsAuth.deviceId || '');
+    const authFp = sanitizeDreamIdentifier(hsAuth.deviceFp || '');
+    const hsIp = String(hsHeaders['x-forwarded-for'] || (socket.handshake && socket.handshake.address) || '')
+      .split(',')[0].trim().replace(/^::ffff:/, '').slice(0, 64);
+    const activeBanErr = checkAndSyncDreamBan({
+      sessionId: session.id,
+      token: dreamToken,
+      meta: {
+        deviceId: cookieDid || authDid || null,
+        deviceIds: [cookieDid, authDid].filter(Boolean),
+        deviceFp: authFp || null,
+        ipAddress: hsIp || null
+      }
+    });
+    if (activeBanErr) return next(new Error(activeBanErr.error));
     socket.isDreamer = true;
     socket.dreamSession = session;
     return next();
@@ -10259,6 +10570,12 @@ io.on('connection', (socket) => {
     socket.join(`dream_${session.id}`);
 
     socket.on('dream_call_start', (data) => {
+      const banErr = checkAndSyncDreamBan({ sessionId: session.id, token: session.dreamer_token });
+      if (banErr) {
+        socket.emit('dream_session_banned', banErr);
+        try { socket.disconnect(true); } catch (e) {}
+        return;
+      }
       socket.to(`dream_${session.id}`).emit('dream_incoming_call', {
         ...data,
         sessionId: session.id,

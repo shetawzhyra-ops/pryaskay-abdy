@@ -2931,6 +2931,12 @@ function initSocket() {
     }
   });
 
+  socket.on('dream_session_ban_updated', (data) => {
+    if (canUserManageDreams(currentUser) && typeof handleDreamAdminBanUpdated === 'function') {
+      handleDreamAdminBanUpdated(data);
+    }
+  });
+
   socket.on('dream_session_interpreted', (data) => {
     if (canUserManageDreams(currentUser)) {
       if (data && data.sessionId) {
@@ -13062,6 +13068,133 @@ function formatDreamMaritalLabel(status) {
 window.clampDreamTextInput = clampDreamTextInput;
 window.clampDreamAgeInput = clampDreamAgeInput;
 
+let fallbackDreamDeviceId = '';
+let dreamBanCountdownTimer = null;
+
+function getDreamDeviceId() {
+  const key = 'pryaska_dream_device_id';
+  try {
+    let val = localStorage.getItem(key);
+    if (val && /^[a-zA-Z0-9._:-]{8,80}$/.test(val)) return val;
+    const rand = (window.crypto && typeof window.crypto.randomUUID === 'function')
+      ? window.crypto.randomUUID().replace(/-/g, '')
+      : `${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 12)}`;
+    val = `dev_${rand}`.slice(0, 64);
+    localStorage.setItem(key, val);
+    return val;
+  } catch (e) {
+    if (!fallbackDreamDeviceId) {
+      fallbackDreamDeviceId = `dev_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
+    }
+    return fallbackDreamDeviceId;
+  }
+}
+
+function getDreamDeviceFingerprint() {
+  try {
+    const raw = [
+      (typeof screen !== 'undefined' && screen.width) ? screen.width : 0,
+      (typeof screen !== 'undefined' && screen.height) ? screen.height : 0,
+      window.devicePixelRatio || 1,
+      (navigator && navigator.platform) || '',
+      (navigator && navigator.hardwareConcurrency) || 0,
+      (navigator && navigator.maxTouchPoints) || 0,
+      (navigator && navigator.language) || '',
+      (typeof Intl !== 'undefined' && Intl.DateTimeFormat) ? (Intl.DateTimeFormat().resolvedOptions().timeZone || '') : ''
+    ].join('|');
+    let h1 = 0x811c9dc5;
+    let h2 = 0x9e3779b9;
+    for (let i = 0; i < raw.length; i += 1) {
+      const ch = raw.charCodeAt(i);
+      h1 ^= ch;
+      h1 = Math.imul(h1, 0x01000193);
+      h2 = Math.imul(h2 ^ ch, 0x85ebca6b);
+    }
+    return `fp_${(h1 >>> 0).toString(16)}_${(h2 >>> 0).toString(16)}`;
+  } catch (e) {
+    return '';
+  }
+}
+
+function getDreamDeviceHeaders(extra = {}) {
+  const headers = { ...extra };
+  headers['x-dream-device-id'] = getDreamDeviceId();
+  const fp = getDreamDeviceFingerprint();
+  if (fp) headers['x-dream-device-fp'] = fp;
+  return headers;
+}
+
+function formatDreamBanRemainingLabel(expiresAt) {
+  const ms = Math.max(0, Number(expiresAt || 0) - Date.now());
+  if (ms <= 0) return 'ئێستا کاتەکە تەواو بوو';
+  const totalSec = Math.ceil(ms / 1000);
+  const hrs = Math.floor(totalSec / 3600);
+  const mins = Math.floor((totalSec % 3600) / 60);
+  const secs = totalSec % 60;
+  return `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+}
+
+function showDreamBanNotice(data) {
+  if (dreamBanCountdownTimer) {
+    clearInterval(dreamBanCountdownTimer);
+    dreamBanCountdownTimer = null;
+  }
+  try { cancelDreamVoiceRecording(false); } catch (e) {}
+  ['dreamChatModal', 'dreamAuthModal', 'dreamDirectPromptModal'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.classList.add('hidden');
+  });
+
+  const modal = document.getElementById('dreamBanNoticeModal');
+  const iconWrap = document.getElementById('dreamBanNoticeIconWrap');
+  const titleEl = document.getElementById('dreamBanNoticeTitle');
+  const bodyEl = document.getElementById('dreamBanNoticeBody');
+  const timerBox = document.getElementById('dreamBanNoticeTimerBox');
+  const countdownEl = document.getElementById('dreamBanNoticeCountdown');
+  if (!modal || !titleEl || !bodyEl) {
+    alert((data && data.error) || 'ئەم ئامێرە سڕکراوە یان بلۆک کراوە.');
+    return;
+  }
+
+  const isPermanent = !data || data.banType === 'permanent';
+  if (isPermanent) {
+    if (iconWrap) {
+      iconWrap.className = 'w-16 h-16 rounded-2xl mx-auto flex items-center justify-center text-3xl bg-rose-500/15 text-rose-600 dark:text-rose-300 border border-rose-500/35';
+      iconWrap.innerHTML = '<i class="fa-solid fa-ban"></i>';
+    }
+    titleEl.textContent = 'بلۆککراو بە شێوەی هەمیشەیی ⛔';
+    if (timerBox) timerBox.classList.add('hidden');
+  } else {
+    if (iconWrap) {
+      iconWrap.className = 'w-16 h-16 rounded-2xl mx-auto flex items-center justify-center text-3xl bg-amber-500/15 text-amber-600 dark:text-amber-300 border border-amber-500/35';
+      iconWrap.innerHTML = '<i class="fa-solid fa-snowflake"></i>';
+    }
+    titleEl.textContent = 'سڕکردنی ٢٤ کاتژمێری ❄️';
+    if (timerBox && countdownEl && data.expiresAt) {
+      timerBox.classList.remove('hidden');
+      const tick = () => {
+        countdownEl.textContent = `کاتی ماوە: ${formatDreamBanRemainingLabel(data.expiresAt)}`;
+      };
+      tick();
+      dreamBanCountdownTimer = setInterval(tick, 1000);
+    } else if (timerBox) {
+      timerBox.classList.add('hidden');
+    }
+  }
+
+  bodyEl.textContent = (data && data.error) || 'دەستگەیشتن بە بەشی لێکدانەوەی خەون ڕاگیراوە.';
+  modal.classList.remove('hidden');
+}
+
+function closeDreamBanNoticeModal() {
+  if (dreamBanCountdownTimer) {
+    clearInterval(dreamBanCountdownTimer);
+    dreamBanCountdownTimer = null;
+  }
+  const modal = document.getElementById('dreamBanNoticeModal');
+  if (modal) modal.classList.add('hidden');
+}
+
 // 1b. Open Dream Section from Auth / Drawer Screen
 async function openDreamSection() {
   if (hasSuperAdminPrivileges(currentUser)) {
@@ -13073,9 +13206,18 @@ async function openDreamSection() {
   const dreamToken = localStorage.getItem('seereen_dream_token');
   if (dreamToken) {
     try {
+      const reqHeaders = getDreamDeviceHeaders({ 'x-dream-token': dreamToken });
+      if (token) reqHeaders['Authorization'] = `Bearer ${token}`;
       const res = await fetch('/api/dream/session', {
-        headers: { 'x-dream-token': dreamToken }
+        headers: reqHeaders
       });
+      if (res.status === 403) {
+        const banData = await res.json().catch(() => null);
+        if (banData && banData.banned) {
+          showDreamBanNotice(banData);
+          return;
+        }
+      }
       if (res.ok) {
         const data = await res.json();
         if (data.session && data.session.profileComplete) {
@@ -13193,7 +13335,7 @@ async function submitDreamerStart() {
   setDreamOathButtonState(btn, true);
 
   try {
-    const headers = { 'Content-Type': 'application/json' };
+    const headers = getDreamDeviceHeaders({ 'Content-Type': 'application/json' });
     if (token) headers['Authorization'] = `Bearer ${token}`;
 
     const reqBody = { ...payload, oath_confirmed: true };
@@ -13212,6 +13354,10 @@ async function submitDreamerStart() {
     const data = await res.json();
     if (!res.ok) {
       setDreamOathButtonState(btn, false);
+      if (res.status === 403 && data && data.banned) {
+        showDreamBanNotice(data);
+        return;
+      }
       showDreamFormError(document.getElementById('dreamAuthFormError'), data.error || 'هەڵەیەک ڕوویدا');
       return;
     }
@@ -13281,9 +13427,25 @@ function initDreamSocket(dreamToken) {
     dreamSocket = null;
   }
   dreamSocket = io({
-    auth: { dreamToken },
+    auth: {
+      dreamToken,
+      deviceId: getDreamDeviceId(),
+      deviceFp: getDreamDeviceFingerprint()
+    },
     forceNew: true,
     transports: ['websocket', 'polling']
+  });
+
+  dreamSocket.on('dream_session_banned', (data) => {
+    showDreamBanNotice(data);
+  });
+
+  dreamSocket.on('connect_error', (err) => {
+    const msg = err && err.message ? String(err.message) : '';
+    if (msg.includes('بلۆک') || msg.includes('سڕکراوە')) {
+      const isPerm = msg.includes('هەمیشەیی');
+      showDreamBanNotice({ error: msg, banType: isPerm ? 'permanent' : 'freeze_24h' });
+    }
   });
 
   dreamSocket.on('dream_new_message', (msg) => {
@@ -14172,14 +14334,18 @@ async function respondDreamPublishConsent(messageId, decision) {
   try {
     const res = await fetch('/api/dream/consent', {
       method: 'POST',
-      headers: {
+      headers: getDreamDeviceHeaders({
         'Content-Type': 'application/json',
         'x-dream-token': dreamToken
-      },
+      }),
       body: JSON.stringify({ messageId, decision })
     });
     const data = await res.json();
     if (!res.ok) {
+      if (res.status === 403 && data && data.banned) {
+        showDreamBanNotice(data);
+        return;
+      }
       alert(data.error || 'هەڵەیەک ڕوویدا لە تۆمارکردنی وەڵام');
       if (footer) footer.querySelectorAll('button').forEach(b => { b.disabled = false; });
       return;
@@ -14346,7 +14512,7 @@ async function stopAndSendDreamVoice(isAdmin = false) {
     } else {
       const dToken = localStorage.getItem('seereen_dream_token');
       if (!dToken) return;
-      headers['x-dream-token'] = dToken;
+      Object.assign(headers, getDreamDeviceHeaders({ 'x-dream-token': dToken }));
     }
 
     try {
@@ -14357,6 +14523,10 @@ async function stopAndSendDreamVoice(isAdmin = false) {
       });
       const data = await res.json();
       if (!res.ok) {
+        if (!isAdmin && res.status === 403 && data && data.banned) {
+          showDreamBanNotice(data);
+          return;
+        }
         alert(data.error || 'هەڵەیەک ڕوویدا لە ناردنی دەنگ');
         return;
       }
@@ -14595,6 +14765,7 @@ function resetDreamAdminChatStage(previewSession = null, options = {}) {
     updateDreamInterpretedCountUI(0, false, []);
     syncDreamInterpretButton(false);
     syncDreamConsentHeaderBadge(null);
+    syncDreamHeaderBanUI(null);
     return;
   }
 
@@ -14628,6 +14799,7 @@ function resetDreamAdminChatStage(previewSession = null, options = {}) {
   updateDreamInterpretedCountUI(totalInt, !!previewSession.is_interpreted);
   syncDreamInterpretButton(!!previewSession.is_interpreted);
   syncDreamConsentHeaderBadge(previewSession.publish_consent || null);
+  syncDreamHeaderBanUI(previewSession.active_ban || null);
 }
 
 function backToDreamAdminSessions() {
@@ -15077,6 +15249,15 @@ function renderDreamAdminSessionsCards() {
           ? `<span class="text-[9px] px-1.5 py-0.5 rounded bg-teal-100 dark:bg-teal-500/25 text-teal-900 dark:text-teal-200 border border-teal-400/50 font-bold inline-flex items-center gap-1"><i class="fa-regular fa-clock text-[8px]"></i> چاوەڕوانی مۆڵەت</span>`
           : '';
 
+    const activeBan = s.active_ban && (s.active_ban.ban_type === 'permanent' || Number(s.active_ban.expires_at || 0) > Date.now())
+      ? s.active_ban
+      : null;
+    const banCardBadge = activeBan
+      ? (activeBan.ban_type === 'permanent'
+          ? `<span class="text-[9px] px-1.5 py-0.5 rounded bg-rose-700 text-white font-black inline-flex items-center gap-1 shadow-sm"><i class="fa-solid fa-ban text-[8px]"></i> بلۆکی هەمیشەیی</span>`
+          : `<span class="text-[9px] px-1.5 py-0.5 rounded bg-amber-600 text-white font-black inline-flex items-center gap-1 shadow-sm"><i class="fa-solid fa-snowflake text-[8px]"></i> سڕکراوی ٢٤ سەعات</span>`)
+      : '';
+
     const metaParts = [];
     if (s.dreamer_age) metaParts.push(`${escapeHtml(String(s.dreamer_age))} ساڵ`);
     if (s.dreamer_marital_status) metaParts.push(formatDreamMaritalLabel(s.dreamer_marital_status));
@@ -15125,6 +15306,7 @@ function renderDreamAdminSessionsCards() {
           ${voiceBadgeHtml}
           ${interpBadge}
           ${consentCardBadge}
+          ${banCardBadge}
         </div>
       </div>
       ${matchedSnippetsHtml}
@@ -15158,6 +15340,7 @@ async function loadDreamAdminSessions() {
     if (!res.ok) return;
     const data = await res.json();
     dreamAdminSessionsCache = data.sessions || [];
+    if (data.bansCount != null) updateDreamAdminBansCountUI(data.bansCount);
     const modalEl = document.getElementById('dreamAdminModal');
     if (modalEl && !modalEl.classList.contains('hidden')) {
       markAllDreamSessionsVisited(dreamAdminSessionsCache);
@@ -15210,12 +15393,14 @@ async function selectDreamSession(sessionId, focusMessageId = null, options = {}
   const favBtn = document.getElementById('dreamAdminFavBtn');
   const favIcon = document.getElementById('dreamAdminFavIcon');
   const deleteBtn = document.getElementById('dreamAdminDeleteBtn');
+  const banHeaderBtn = document.getElementById('dreamAdminBanHeaderBtn');
 
   if (canAnswer) {
     if (inputBar) inputBar.classList.remove('hidden');
     if (callBtn) callBtn.classList.remove('hidden');
     if (teacherNotice) teacherNotice.classList.add('hidden');
     if (favBtn) favBtn.classList.remove('hidden');
+    if (banHeaderBtn) banHeaderBtn.classList.remove('hidden');
     if (deleteBtn) {
       if (isSuperAdmin) deleteBtn.classList.remove('hidden');
       else deleteBtn.classList.add('hidden');
@@ -15226,6 +15411,7 @@ async function selectDreamSession(sessionId, focusMessageId = null, options = {}
     if (callBtn) callBtn.classList.add('hidden');
     if (teacherNotice) teacherNotice.classList.remove('hidden');
     if (favBtn) favBtn.classList.add('hidden');
+    if (banHeaderBtn) banHeaderBtn.classList.add('hidden');
     if (deleteBtn) deleteBtn.classList.add('hidden');
   }
 
@@ -15296,6 +15482,7 @@ async function selectDreamSession(sessionId, focusMessageId = null, options = {}
 
     syncDreamInterpretButton(!!session.is_interpreted);
     syncDreamConsentHeaderBadge(session.publish_consent || null);
+    syncDreamHeaderBanUI(session.active_ban || null);
 
     const container = document.getElementById('dreamAdminMessagesContainer');
     if (container) {
@@ -15441,6 +15628,297 @@ async function deleteDreamSession(sessionId) {
 function deleteActiveDreamSession() {
   if (activeDreamAdminSessionId) {
     deleteDreamSession(activeDreamAdminSessionId);
+  }
+}
+
+function updateDreamAdminBansCountUI(count) {
+  const badge = document.getElementById('dreamAdminBansCountBadge');
+  if (!badge) return;
+  const n = Number(count || 0);
+  badge.innerText = n;
+  if (n > 0) {
+    badge.classList.remove('hidden');
+    badge.classList.add('inline-flex');
+  } else {
+    badge.classList.add('hidden');
+    badge.classList.remove('inline-flex');
+  }
+}
+
+function syncDreamHeaderBanUI(ban) {
+  const badge = document.getElementById('dreamAdminBanBadge');
+  const btn = document.getElementById('dreamAdminBanHeaderBtn');
+  const icon = document.getElementById('dreamAdminBanHeaderIcon');
+  const isActive = Boolean(ban && (ban.ban_type === 'permanent' || Number(ban.expires_at || 0) > Date.now()));
+
+  if (badge) {
+    if (!isActive) {
+      badge.className = 'hidden px-2 py-0.5 rounded-full text-[10px] font-black items-center gap-1 shadow-sm shrink-0';
+      badge.innerHTML = '';
+    } else if (ban.ban_type === 'permanent') {
+      badge.className = 'inline-flex px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-600 text-white border border-rose-500 items-center gap-1 shadow-sm shrink-0';
+      badge.innerHTML = '<i class="fa-solid fa-ban text-[9px]"></i> <span>بلۆکی هەمیشەیی</span>';
+    } else {
+      const remTxt = ban.expires_at ? formatDreamBanRemainingLabel(ban.expires_at) : '٢٤ سەعات';
+      badge.className = 'inline-flex px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-600 text-white border border-amber-500 items-center gap-1 shadow-sm shrink-0';
+      badge.innerHTML = `<i class="fa-solid fa-snowflake text-[9px]"></i> <span>سڕکراو (${escapeHtml(remTxt)})</span>`;
+    }
+  }
+
+  if (btn && icon) {
+    btn.classList.remove('is-banned-freeze', 'is-banned-permanent');
+    if (!isActive) {
+      icon.className = 'fa-solid fa-ban text-xs';
+      btn.title = 'سڕکردنی ٢٤ کاتژمێری یان بلۆکی هەمیشەیی';
+    } else if (ban.ban_type === 'permanent') {
+      btn.classList.add('is-banned-permanent');
+      icon.className = 'fa-solid fa-ban text-xs';
+      btn.title = 'ئەم ئامێرە بلۆکی هەمیشەیی کراوە (کلیک بکە بۆ گۆڕین یان لابردن)';
+    } else {
+      btn.classList.add('is-banned-freeze');
+      icon.className = 'fa-solid fa-snowflake text-xs';
+      btn.title = 'ئەم ئامێرە ٢٤ کاتژمێر سڕکراوە (کلیک بکە بۆ گۆڕین یان لابردن)';
+    }
+  }
+}
+
+function openDreamBanActionModal() {
+  if (!activeDreamAdminSessionId || !canUserManageDreams(currentUser)) return;
+  const session = dreamAdminSessionsCache.find(s => Number(s.id) === Number(activeDreamAdminSessionId));
+  const modal = document.getElementById('dreamBanActionModal');
+  if (!modal) return;
+
+  const targetEl = document.getElementById('dreamBanTargetName');
+  if (targetEl) targetEl.textContent = session ? (session.dreamer_name || 'خەون بین') : 'خەون بین';
+
+  const reasonEl = document.getElementById('dreamBanReasonInput');
+  if (reasonEl) reasonEl.value = (session && session.active_ban && session.active_ban.reason) ? session.active_ban.reason : '';
+
+  const curBox = document.getElementById('dreamBanCurrentStateBox');
+  const unbanBtn = document.getElementById('btnDreamUnbanSession');
+  const freezeBtn = document.getElementById('btnDreamFreeze24h');
+  const permBtn = document.getElementById('btnDreamBlockPermanent');
+
+  const ban = session && session.active_ban && (session.active_ban.ban_type === 'permanent' || Number(session.active_ban.expires_at || 0) > Date.now())
+    ? session.active_ban
+    : null;
+
+  if (curBox) {
+    if (ban) {
+      const isPerm = ban.ban_type === 'permanent';
+      curBox.className = isPerm
+        ? 'rounded-2xl p-3 border text-xs space-y-1 bg-rose-500/12 border-rose-500/40 text-rose-800 dark:text-rose-200 font-bold'
+        : 'rounded-2xl p-3 border text-xs space-y-1 bg-amber-500/12 border-amber-500/40 text-amber-900 dark:text-amber-200 font-bold';
+      curBox.innerHTML = isPerm
+        ? '<div>⛔ دۆخی ئێستا: <strong>بلۆکی هەمیشەیی</strong> (ئەم تەلەفونە بە تەواوی بلۆک کراوە)</div>'
+        : `<div>❄️ دۆخی ئێستا: <strong>سڕکردنی ٢٤ کاتژمێری</strong> (ماوە: ${escapeHtml(formatDreamBanRemainingLabel(ban.expires_at))})</div>`;
+      if (ban.reason) {
+        curBox.innerHTML += `<div class="text-[11px] opacity-85">هۆکار: ${escapeHtml(ban.reason)}</div>`;
+      }
+      curBox.classList.remove('hidden');
+    } else {
+      curBox.classList.add('hidden');
+      curBox.innerHTML = '';
+    }
+  }
+  if (unbanBtn) unbanBtn.classList.toggle('hidden', !ban);
+  if (freezeBtn) freezeBtn.classList.toggle('hidden', Boolean(ban && ban.ban_type === 'freeze_24h'));
+  if (permBtn) permBtn.classList.toggle('hidden', Boolean(ban && ban.ban_type === 'permanent'));
+
+  modal.classList.remove('hidden');
+}
+
+function closeDreamBanActionModal() {
+  const modal = document.getElementById('dreamBanActionModal');
+  if (modal) modal.classList.add('hidden');
+}
+
+async function confirmDreamSessionBan(banType) {
+  if (!activeDreamAdminSessionId || !token || !canUserManageDreams(currentUser)) return;
+  const reasonEl = document.getElementById('dreamBanReasonInput');
+  const reason = reasonEl ? reasonEl.value.trim() : '';
+
+  try {
+    const res = await fetch(`/api/dream/admin/session/${activeDreamAdminSessionId}/ban`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      },
+      body: JSON.stringify({ banType, reason })
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      alert(data.error || 'هەڵەیەک ڕوویدا');
+      return;
+    }
+
+    const session = dreamAdminSessionsCache.find(s => Number(s.id) === Number(activeDreamAdminSessionId));
+    if (session) session.active_ban = data.ban;
+    if (data.bansCount != null) updateDreamAdminBansCountUI(data.bansCount);
+    syncDreamHeaderBanUI(data.ban);
+    renderDreamAdminSessionsCards();
+    closeDreamBanActionModal();
+
+    if (typeof showLiveToastNotification === 'function') {
+      showLiveToastNotification(
+        banType === 'permanent'
+          ? '⛔ ئامێری ئەم خەون بینە بە شێوەی هەمیشەیی بلۆک کرا'
+          : '❄️ ئامێری ئەم خەون بینە بۆ ماوەی ٢٤ کاتژمێر سڕکرا',
+        banType === 'permanent' ? 'rose' : 'amber'
+      );
+    }
+  } catch (err) {
+    alert('پەیوەندی لەگەڵ سێرڤەر ناتەواوە');
+  }
+}
+
+async function unbanActiveDreamSession() {
+  if (!activeDreamAdminSessionId || !token || !canUserManageDreams(currentUser)) return;
+  try {
+    const res = await fetch(`/api/dream/admin/session/${activeDreamAdminSessionId}/unban`, {
+      method: 'POST',
+      headers: { 'Authorization': `Bearer ${token}` }
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      alert(data.error || 'هەڵەیەک ڕوویدا لە لابردنی بلۆک');
+      return;
+    }
+
+    const session = dreamAdminSessionsCache.find(s => Number(s.id) === Number(activeDreamAdminSessionId));
+    if (session) session.active_ban = null;
+    if (data.bansCount != null) updateDreamAdminBansCountUI(data.bansCount);
+    syncDreamHeaderBanUI(null);
+    renderDreamAdminSessionsCards();
+    closeDreamBanActionModal();
+
+    if (typeof showLiveToastNotification === 'function') {
+      showLiveToastNotification('بلۆک و سڕکردنەکە لابرا ✅', 'emerald');
+    }
+  } catch (err) {
+    alert('پەیوەندی لەگەڵ سێرڤەر ناتەواوە');
+  }
+}
+
+async function openDreamBansListModal() {
+  if (!token || !canUserManageDreams(currentUser)) return;
+  const modal = document.getElementById('dreamBansListModal');
+  const container = document.getElementById('dreamBansListContainer');
+  if (!modal || !container) return;
+  container.innerHTML = '<div class="py-10 text-center text-xs font-bold text-[#6b4829] dark:text-slate-400"><i class="fa-solid fa-spinner fa-spin ml-1"></i> بارکردن...</div>';
+  modal.classList.remove('hidden');
+  await refreshDreamBansList();
+}
+
+function closeDreamBansListModal() {
+  const modal = document.getElementById('dreamBansListModal');
+  if (modal) modal.classList.add('hidden');
+}
+
+async function refreshDreamBansList() {
+  if (!token || !canUserManageDreams(currentUser)) return;
+  const container = document.getElementById('dreamBansListContainer');
+  if (!container) return;
+  try {
+    const res = await fetch('/api/dream/admin/bans', {
+      headers: { 'Authorization': `Bearer ${token}` }
+    });
+    if (!res.ok) {
+      container.innerHTML = '<div class="py-8 text-center text-xs font-bold text-rose-600">هەڵە لە بارکردنی لیست</div>';
+      return;
+    }
+    const data = await res.json();
+    const list = Array.isArray(data.bans) ? data.bans : [];
+    updateDreamAdminBansCountUI(list.length);
+
+    if (list.length === 0) {
+      container.innerHTML = `
+        <div class="py-12 text-center space-y-2 text-[#6b4829] dark:text-slate-400">
+          <i class="fa-solid fa-shield-check text-3xl text-emerald-500/70"></i>
+          <div class="text-xs font-black">هیچ ئامێرێک لە ئێستادا سڕکراو یان بلۆککراو نییە</div>
+        </div>
+      `;
+      return;
+    }
+
+    container.innerHTML = list.map(b => {
+      const isPerm = b.ban_type === 'permanent';
+      const badgeHtml = isPerm
+        ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-600 text-white inline-flex items-center gap-1"><i class="fa-solid fa-ban text-[9px]"></i> بلۆکی هەمیشەیی</span>'
+        : `<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-600 text-white inline-flex items-center gap-1"><i class="fa-solid fa-snowflake text-[9px]"></i> ٢٤ سەعات (${escapeHtml(formatDreamBanRemainingLabel(b.expires_at))})</span>`;
+      const canOpenSession = Boolean(b.session_id && dreamAdminSessionsCache.some(s => Number(s.id) === Number(b.session_id)));
+      const openBtnHtml = canOpenSession
+        ? `<button type="button" onclick="closeDreamBansListModal(); selectDreamSession(${Number(b.session_id)})" class="px-2.5 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-800 dark:text-amber-300 border border-amber-500/35 text-[11px] font-black transition cursor-pointer">چوونە چات</button>`
+        : '';
+      return `
+        <div class="rounded-2xl p-3 border border-[#9c784e]/30 dark:border-slate-700 bg-white dark:bg-slate-800/80 space-y-2 shadow-sm">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div class="flex items-center gap-2 min-w-0">
+              <span>${getGenderEmoji(b.dreamer_gender)}</span>
+              <span class="font-black text-xs text-[#361c0c] dark:text-white truncate">${escapeHtml(b.dreamer_name || 'خەون بین')}</span>
+              ${b.dreamer_city ? `<span class="text-[10px] font-bold text-[#6b4829] dark:text-slate-400">(${escapeHtml(b.dreamer_city)})</span>` : ''}
+            </div>
+            ${badgeHtml}
+          </div>
+          ${b.reason ? `<div class="text-[11px] text-[#54371f] dark:text-slate-300 font-semibold">هۆکار: ${escapeHtml(b.reason)}</div>` : ''}
+          <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-[#9c784e]/15 dark:border-slate-700/70 text-[10px]">
+            <span class="text-[#6b4829] dark:text-slate-400 font-bold">لەلایەن: ${escapeHtml(b.banned_by_name || 'بەڕێوەبەر')}</span>
+            <div class="flex items-center gap-1.5">
+              ${openBtnHtml}
+              <button type="button" onclick="liftDreamBanById(${Number(b.id)})" class="px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-black transition cursor-pointer inline-flex items-center gap-1 shadow-sm">
+                <i class="fa-solid fa-unlock text-[10px]"></i>
+                <span>لابردنی بلۆک</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  } catch (err) {
+    container.innerHTML = '<div class="py-8 text-center text-xs font-bold text-rose-600">پەیوەندی لەگەڵ سێرڤەر ناتەواوە</div>';
+  }
+}
+
+async function liftDreamBanById(banId) {
+  if (!banId || !token || !canUserManageDreams(currentUser)) return;
+  try {
+    const res = await fetch(`/api/dream/admin/ban/${banId}`, {
+      method: 'DELETE',
+      headers: { 'Authorization': `Bearer ${token}` }
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      alert(data.error || 'هەڵەیەک ڕوویدا لە لابردنی بلۆک');
+      return;
+    }
+    if (data.bansCount != null) updateDreamAdminBansCountUI(data.bansCount);
+    await refreshDreamBansList();
+    loadDreamAdminSessions();
+    if (typeof showLiveToastNotification === 'function') {
+      showLiveToastNotification('بلۆکەکە بە سەرکەوتوویی لابرا ✅', 'emerald');
+    }
+  } catch (err) {
+    alert('پەیوەندی لەگەڵ سێرڤەر ناتەواوە');
+  }
+}
+
+function handleDreamAdminBanUpdated(data) {
+  if (!data) return;
+  if (data.bansCount != null) updateDreamAdminBansCountUI(data.bansCount);
+  if (data.sessionId) {
+    const s = dreamAdminSessionsCache.find(x => Number(x.id) === Number(data.sessionId));
+    if (s) s.active_ban = data.active_ban || null;
+    renderDreamAdminSessionsCards();
+    if (activeDreamAdminSessionId && Number(activeDreamAdminSessionId) === Number(data.sessionId)) {
+      syncDreamHeaderBanUI(data.active_ban || null);
+    }
+  } else {
+    loadDreamAdminSessions();
+  }
+  const bansModal = document.getElementById('dreamBansListModal');
+  if (bansModal && !bansModal.classList.contains('hidden')) {
+    refreshDreamBansList();
   }
 }
 
@@ -31095,9 +31573,18 @@ async function openDirectDreamPrompt() {
   const existingToken = localStorage.getItem('seereen_dream_token');
   if (existingToken) {
     try {
+      const reqHeaders = getDreamDeviceHeaders({ 'x-dream-token': existingToken });
+      if (token) reqHeaders['Authorization'] = `Bearer ${token}`;
       const res = await fetch('/api/dream/session', {
-        headers: { 'x-dream-token': existingToken }
+        headers: reqHeaders
       });
+      if (res.status === 403) {
+        const banData = await res.json().catch(() => null);
+        if (banData && banData.banned) {
+          showDreamBanNotice(banData);
+          return;
+        }
+      }
       if (res.ok) {
         const data = await res.json();
         if (data.session && data.session.profileComplete) {
@@ -31187,6 +31674,8 @@ async function handleDirectDreamSubmit(e) {
   setDreamOathButtonState(btn, true);
 
   try {
+    const reqHeaders = getDreamDeviceHeaders({ 'Content-Type': 'application/json' });
+    if (token) reqHeaders['Authorization'] = `Bearer ${token}`;
     const reqBody = { ...payload, isGuestTest: true, oath_confirmed: true };
     if (window.__pendingIncompleteDreamToken) {
       reqBody.token = window.__pendingIncompleteDreamToken;
@@ -31195,7 +31684,7 @@ async function handleDirectDreamSubmit(e) {
     const [res] = await Promise.all([
       fetch('/api/dream/start', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: reqHeaders,
         body: JSON.stringify(reqBody)
       }),
       new Promise((resolve) => setTimeout(resolve, 560))
@@ -31204,6 +31693,10 @@ async function handleDirectDreamSubmit(e) {
     const data = await res.json();
     if (!res.ok) {
       setDreamOathButtonState(btn, false);
+      if (res.status === 403 && data && data.banned) {
+        showDreamBanNotice(data);
+        return;
+      }
       showDreamFormError(document.getElementById('directDreamFormError'), data.error || 'هەڵەیەک ڕوویدا لە دروستکردنی چاتی خەون');
       return;
     }

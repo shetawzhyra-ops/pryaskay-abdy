@@ -1878,3 +1878,220 @@ test('Dreamer chat entry buttons display animated oath text and green confirmati
   assert.ok(appJs.includes('is-oath-confirmed'));
   assert.ok(appJs.includes(expectedOath));
 });
+
+test('Dream 24-hour freeze and permanent phone/device block enforce across new attempts and session deletion until unblocked', async () => {
+  try { require('dotenv').config(); } catch (e) {}
+  initDb();
+  const jwtSecret = process.env.JWT_SECRET || 'seereen_group_chat_super_secret_key_2026';
+  const suf = Date.now();
+  const phoneDid = `dev_ban_test_${suf}`;
+  const phoneFp = `fp_ban_test_${suf}`;
+  const otherDid = `dev_other_clean_${suf}`;
+  const createdUserIds = [];
+  const createdSessionIds = [];
+  const createdBanIds = [];
+
+  try {
+    let adminUser = db.prepare("SELECT * FROM users WHERE lower(trim(username)) = 'azad' OR role = 'super_admin' LIMIT 1").get();
+    if (!adminUser) {
+      const uid = Number(db.prepare(
+        "INSERT INTO users (username, password_hash, full_name, gender, role, status, is_blocked, created_at) VALUES (?, 'hash', 'ئەدمین بلۆک', 'male', 'super_admin', 'approved', 0, ?)"
+      ).run(`ban_admin_${suf}`, suf).lastInsertRowid);
+      createdUserIds.push(uid);
+      adminUser = db.prepare('SELECT * FROM users WHERE id = ?').get(uid);
+    }
+    const adminToken = jwt.sign({ id: adminUser.id, username: adminUser.username, role: adminUser.role }, jwtSecret, { expiresIn: '1h' });
+
+    // 1. Dreamer starts session from phoneDid + phoneFp
+    const startRes = await fetch(`${BASE_URL}/api/dream/start`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-dream-device-id': phoneDid,
+        'x-dream-device-fp': phoneFp
+      },
+      body: JSON.stringify({
+        name: 'کەسی_تێست',
+        age: 24,
+        marital_status: 'single',
+        city: 'هەولێر',
+        profession: 'خوێندکار',
+        gender: 'male',
+        isGuestTest: true
+      })
+    });
+    assert.equal(startRes.status, 200);
+    const startData = await startRes.json();
+    const sid = Number(startData.session.id);
+    const dreamToken = startData.token;
+    createdSessionIds.push(sid);
+
+    // 2. Staff applies 24-hour freeze
+    const freezeRes = await fetch(`${BASE_URL}/api/dream/admin/session/${sid}/ban`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${adminToken}` },
+      body: JSON.stringify({ banType: 'freeze_24h', reason: 'تێستی سڕکردنی ٢٤ کاتژمێری' })
+    });
+    assert.equal(freezeRes.status, 200);
+    const freezeData = await freezeRes.json();
+    assert.equal(freezeData.success, true);
+    assert.equal(freezeData.ban.ban_type, 'freeze_24h');
+    createdBanIds.push(Number(freezeData.ban.id));
+
+    // Existing session get blocked (403)
+    const getFrozenRes = await fetch(`${BASE_URL}/api/dream/session`, {
+      headers: { 'x-dream-token': dreamToken, 'x-dream-device-id': phoneDid, 'x-dream-device-fp': phoneFp }
+    });
+    assert.equal(getFrozenRes.status, 403);
+    const getFrozenData = await getFrozenRes.json();
+    assert.equal(getFrozenData.banned, true);
+    assert.equal(getFrozenData.banType, 'freeze_24h');
+
+    // Voice upload blocked (403)
+    const frozenVoiceForm = new FormData();
+    frozenVoiceForm.append('voice', new Blob([Buffer.from('dummy-frozen-voice')], { type: 'audio/webm' }), `frozen-${suf}.webm`);
+    frozenVoiceForm.append('duration', '0:03');
+    const frozenVoiceRes = await fetch(`${BASE_URL}/api/dream/upload-voice`, {
+      method: 'POST',
+      headers: { 'x-dream-token': dreamToken, 'x-dream-device-id': phoneDid, 'x-dream-device-fp': phoneFp },
+      body: frozenVoiceForm
+    });
+    assert.equal(frozenVoiceRes.status, 403);
+
+    // Simulate 25h expiry -> auto-unfrozen
+    db.prepare('UPDATE dream_bans SET expires_at = ? WHERE id = ?').run(Date.now() - 1000, Number(freezeData.ban.id));
+    const resumedAfterExpiry = await fetch(`${BASE_URL}/api/dream/session`, {
+      headers: { 'x-dream-token': dreamToken, 'x-dream-device-id': phoneDid, 'x-dream-device-fp': phoneFp }
+    });
+    assert.equal(resumedAfterExpiry.status, 200);
+
+    // 3. Staff applies PERMANENT phone block
+    const permRes = await fetch(`${BASE_URL}/api/dream/admin/session/${sid}/ban`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${adminToken}` },
+      body: JSON.stringify({ banType: 'permanent', reason: 'تێستی بلۆکی هەمیشەیی' })
+    });
+    assert.equal(permRes.status, 200);
+    const permData = await permRes.json();
+    assert.equal(permData.ban.ban_type, 'permanent');
+    const permBanId = Number(permData.ban.id);
+    createdBanIds.push(permBanId);
+
+    // Attempt starting brand-new session with cleared token from same phone (via device_fp or device_id) -> MUST BE BLOCKED 403!
+    const newAttemptSamePhone = await fetch(`${BASE_URL}/api/dream/start`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-dream-device-id': phoneDid,
+        'x-dream-device-fp': phoneFp
+      },
+      body: JSON.stringify({
+        name: 'ناوێکی تر',
+        age: 30,
+        marital_status: 'married',
+        city: 'سلێمانی',
+        profession: 'ئەندازیار',
+        gender: 'male',
+        isGuestTest: true
+      })
+    });
+    assert.equal(newAttemptSamePhone.status, 403);
+    const permErrData = await newAttemptSamePhone.json();
+    assert.equal(permErrData.banned, true);
+    assert.equal(permErrData.banType, 'permanent');
+
+    // Attempt from a DIFFERENT phone -> MUST BE ALLOWED 200!
+    const otherPhoneRes = await fetch(`${BASE_URL}/api/dream/start`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-dream-device-id': otherDid,
+        'x-dream-device-fp': `fp_other_${suf}`
+      },
+      body: JSON.stringify({
+        name: 'کەسێکی تر',
+        age: 22,
+        marital_status: 'single',
+        city: 'دهۆک',
+        profession: 'مامۆستا',
+        gender: 'female',
+        isGuestTest: true
+      })
+    });
+    assert.equal(otherPhoneRes.status, 200);
+    const otherPhoneData = await otherPhoneRes.json();
+    createdSessionIds.push(Number(otherPhoneData.session.id));
+
+    // Delete original session -> permanent ban MUST persist in /api/dream/admin/bans & keep blocking!
+    const delRes = await fetch(`${BASE_URL}/api/dream/admin/session/${sid}`, {
+      method: 'DELETE',
+      headers: { 'Authorization': `Bearer ${adminToken}` }
+    });
+    assert.equal(delRes.status, 200);
+
+    const bansListRes = await fetch(`${BASE_URL}/api/dream/admin/bans`, {
+      headers: { 'Authorization': `Bearer ${adminToken}` }
+    });
+    assert.equal(bansListRes.status, 200);
+    const bansListData = await bansListRes.json();
+    assert.ok((bansListData.bans || []).some(b => Number(b.id) === permBanId));
+
+    const blockedAfterDelRes = await fetch(`${BASE_URL}/api/dream/start`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-dream-device-id': `fresh_ls_${suf}`,
+        'x-dream-device-fp': phoneFp
+      },
+      body: JSON.stringify({
+        name: 'هەوڵی نوێ',
+        age: 27,
+        marital_status: 'single',
+        city: 'هەولێر',
+        profession: 'کاسب',
+        gender: 'male',
+        isGuestTest: true
+      })
+    });
+    assert.equal(blockedAfterDelRes.status, 403);
+
+    // 4. Staff lifts the permanent block -> phone works again!
+    const unbanRes = await fetch(`${BASE_URL}/api/dream/admin/ban/${permBanId}`, {
+      method: 'DELETE',
+      headers: { 'Authorization': `Bearer ${adminToken}` }
+    });
+    assert.equal(unbanRes.status, 200);
+
+    const unbannedStartRes = await fetch(`${BASE_URL}/api/dream/start`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-dream-device-id': phoneDid,
+        'x-dream-device-fp': phoneFp
+      },
+      body: JSON.stringify({
+        name: 'دوای لابردن',
+        age: 25,
+        marital_status: 'single',
+        city: 'سلێمانی',
+        profession: 'خوێندکار',
+        gender: 'male',
+        isGuestTest: true
+      })
+    });
+    assert.equal(unbannedStartRes.status, 200);
+    const unbannedStartData = await unbannedStartRes.json();
+    createdSessionIds.push(Number(unbannedStartData.session.id));
+  } finally {
+    for (const bid of createdBanIds) {
+      try { db.prepare('DELETE FROM dream_bans WHERE id = ?').run(Number(bid)); } catch (e) {}
+    }
+    for (const sid of createdSessionIds) {
+      try { db.prepare('DELETE FROM dream_messages WHERE session_id = ?').run(Number(sid)); } catch (e) {}
+      try { db.prepare('DELETE FROM dream_sessions WHERE id = ?').run(Number(sid)); } catch (e) {}
+    }
+    for (const uid of createdUserIds) {
+      try { db.prepare('DELETE FROM users WHERE id = ?').run(Number(uid)); } catch (e) {}
+    }
+  }
+});

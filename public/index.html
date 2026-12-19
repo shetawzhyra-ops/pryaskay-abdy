@@ -1473,7 +1473,7 @@ body.light-theme #mainMenuDrawerPanel .overflow-y-auto button:not(#drawerCreateG
   <meta name="apple-mobile-web-app-title" content="pryaska">
   <link rel="preload" href="/css/tailwind.built.css?v=2.3" as="style">
   <link rel="preload" href="/css/style.min.css?v=118.0&t=1803400000" as="style">
-  <link rel="preload" href="/js/app.min.js?v=217.0&t=1805800000" as="script">
+  <link rel="preload" href="/js/app.min.js?v=218.0&t=1805900000" as="script">
   <link rel="preload" href="/js/triple-calendar.min.js?v=3.2&t=1801900000" as="script">
   <script src="/js/public-font-scale.min.js?v=3.6&t=1805200000" defer></script>
 <!-- Tailwind CSS -->
@@ -1756,11 +1756,11 @@ background: rgba(56, 189, 248, 0.85);
 <!-- Experimental Modern Heritage Landing Style (Non-color-changing, clean revertable) -->
   <link id="landingHeritageTestCss" rel="stylesheet" href="/css/landing-heritage-test.min.css?v=44.0&t=1805300000">
   <!-- Inside Application Modern Heritage / Manuscript Luxe Style -->
-  <link id="appHeritageCss" rel="stylesheet" href="/css/app-heritage.min.css?v=43.0&t=1805700000">
+  <link id="appHeritageCss" rel="stylesheet" href="/css/app-heritage.min.css?v=44.0&t=1805900000">
   <!-- Botanical & Pouch Ornamental Overlay for Sage Light Mode -->
   <link rel="stylesheet" href="/css/sage-pattern.css?v=4.3&t=1805300000">
   <!-- Inside Application Nocturnal Emerald-Obsidian Dark Mode -->
-  <link id="appDarkThemeCss" rel="stylesheet" href="/css/app-dark-theme.min.css?v=48.0&t=1805800000">
+  <link id="appDarkThemeCss" rel="stylesheet" href="/css/app-dark-theme.min.css?v=49.0&t=1805900000">
 </head>
 <body class="light-theme light-mode bg-slate-950 text-slate-100 min-h-screen flex flex-col antialiased selection:bg-amber-400 selection:text-slate-950 in-landing">
 <!-- ================= QURANIC AYAH INTRO SPLASH ================= -->
@@ -5909,6 +5909,12 @@ class="w-full bg-slate-800/90 border border-slate-700/70 rounded-xl pr-8 pl-3 py
 <span id="dreamAvailabilityLabel">کارایە</span>
 </button>
 </div>
+<!-- Bans / Suspensions Management Button (Dream Managers Only) -->
+<button id="dreamAdminBansListBtn" onclick="openDreamBansListModal()" class="h-9 px-2.5 sm:px-3 rounded-xl text-[11px] font-black transition inline-flex items-center justify-center gap-1.5 bg-rose-500/15 hover:bg-rose-500/25 text-rose-800 dark:text-rose-200 border border-rose-500/35 cursor-pointer shadow-sm" title="لیستی سڕکراو و بلۆککراوەکان">
+<i class="fa-solid fa-ban text-xs"></i>
+<span class="dream-hdr-label">بلۆککراوەکان</span>
+<span id="dreamAdminBansCountBadge" class="hidden px-1.5 py-0.2 rounded-full text-[10px] font-mono font-black bg-rose-600 text-white">0</span>
+</button>
 <!-- Go to Public Dream Posts Link -->
 <a id="dreamPublicPostsLinkBtn" href="/dreams" target="_blank" class="h-9 px-2.5 sm:px-3 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-600/30 text-xs font-black transition inline-flex items-center justify-center gap-1.5 active:scale-95 shadow-sm" title="بینینی پەڕەی خەونە لێکدراوە بڵاوکراوەکان">
 <i class="fa-solid fa-layer-group text-xs"></i>
@@ -5993,6 +5999,7 @@ class="w-full bg-slate-800/90 border border-slate-700/70 rounded-xl pr-8 pl-3 py
 <i id="dreamAdminInterpretedCountChevron" class="fa-solid fa-chevron-down text-[8px] opacity-80 transition-transform duration-200"></i>
 </button>
 <span id="dreamAdminConsentBadge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-black items-center gap-1 shadow-sm shrink-0"></span>
+<span id="dreamAdminBanBadge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-black items-center gap-1 shadow-sm shrink-0"></span>
 </div>
 <div id="dreamAdminProfileMeta" class="hidden flex items-center gap-1 flex-wrap mt-1 text-[10px]"></div>
 <span id="dreamAdminChatStatus" class="text-[10px] text-slate-400 block truncate mt-0.5">کاتی دەستپێکردن</span>
@@ -6007,6 +6014,10 @@ class="w-full bg-slate-800/90 border border-slate-700/70 rounded-xl pr-8 pl-3 py
 <!-- Star / Favorite Button -->
 <button id="dreamAdminFavBtn" onclick="toggleActiveDreamFavorite()" class="w-8 h-8 inline-flex items-center justify-center text-slate-400 hover:text-amber-400 bg-slate-800 rounded-xl border border-slate-700 transition shrink-0 cursor-pointer" title="کردن بە دڵخواز ⭐">
 <i id="dreamAdminFavIcon" class="fa-regular fa-star text-xs"></i>
+</button>
+<!-- Freeze 24h / Permanent Device Block Button -->
+<button id="dreamAdminBanHeaderBtn" onclick="openDreamBanActionModal()" class="w-8 h-8 inline-flex items-center justify-center text-[#54371f] dark:text-slate-300 hover:text-rose-600 dark:hover:text-rose-400 bg-[#fbf7f0] dark:bg-slate-800 rounded-xl border border-[#9c784e]/35 dark:border-slate-700 transition shrink-0 cursor-pointer" title="سڕکردنی ٢٤ کاتژمێری یان بلۆکی هەمیشەیی">
+<i id="dreamAdminBanHeaderIcon" class="fa-solid fa-ban text-xs"></i>
 </button>
 <!-- Delete Session Button -->
 <button id="dreamAdminDeleteBtn" onclick="deleteActiveDreamSession()" class="w-8 h-8 inline-flex items-center justify-center text-slate-400 hover:text-rose-400 bg-slate-800 rounded-xl border border-slate-700 transition shrink-0 cursor-pointer" title="سڕینەوەی ئەم چاتە 🗑️">
@@ -6105,6 +6116,91 @@ class="flex-1 min-w-0 w-full px-3 py-2 bg-[#ffffff] border border-[#9c784e]/35 r
 </div>
 </div>
 </div>
+</div>
+</div>
+<!-- ================= MODAL: DREAM BAN & 24H FREEZE ACTION ================= -->
+<div id="dreamBanActionModal" class="hidden fixed inset-0 z-[75] flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm" onclick="if(event.target===this) closeDreamBanActionModal()">
+<div class="dream-mod-card bg-[#fbf7f0] dark:bg-slate-900 border border-[#9c784e]/40 dark:border-rose-500/35 rounded-3xl w-full max-w-md p-4 sm:p-5 shadow-2xl text-right space-y-3.5 animate-scale-up" onclick="event.stopPropagation()">
+<div class="flex items-center justify-between pb-3 border-b border-[#9c784e]/25 dark:border-slate-800">
+<div class="flex items-center gap-2.5 min-w-0">
+<span class="w-9 h-9 rounded-2xl bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/35 flex items-center justify-center text-sm shrink-0">
+<i class="fa-solid fa-user-slash"></i>
+</span>
+<div class="min-w-0">
+<h4 class="font-black text-sm text-[#361c0c] dark:text-white truncate">سڕکردن و بلۆککردنی خەون بین</h4>
+<p id="dreamBanTargetName" class="text-[11px] font-bold text-[#6b4829] dark:text-amber-300 truncate"></p>
+</div>
+</div>
+<button type="button" onclick="closeDreamBanActionModal()" class="w-8 h-8 rounded-xl bg-[#efe3d1] dark:bg-slate-800 text-[#54371f] dark:text-slate-300 hover:text-rose-600 flex items-center justify-center text-xs cursor-pointer">
+<i class="fa-solid fa-xmark"></i>
+</button>
+</div>
+<div id="dreamBanCurrentStateBox" class="hidden rounded-2xl p-3 border text-xs space-y-1.5"></div>
+<div>
+<label class="block text-[11px] font-extrabold text-[#54371f] dark:text-slate-300 mb-1">هۆکار (ئارەزوومەندانە)</label>
+<input id="dreamBanReasonInput" type="text" maxlength="200" placeholder="نموونە: بێڕێزی، سپام یان هەراسانکردن..." class="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-[#9c784e]/35 dark:border-slate-700 rounded-xl text-xs font-bold text-[#361c0c] dark:text-white placeholder-[#8c6846] dark:placeholder-slate-400 focus:outline-none focus:border-rose-500" />
+</div>
+<div class="space-y-2">
+<button id="btnDreamFreeze24h" type="button" onclick="confirmDreamSessionBan('freeze_24h')" class="w-full p-3 rounded-2xl border border-amber-500/45 bg-amber-500/12 hover:bg-amber-500/20 text-right transition flex items-start gap-3 cursor-pointer active:scale-[0.99]">
+<span class="w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center text-sm shrink-0 shadow-sm"><i class="fa-solid fa-snowflake"></i></span>
+<div class="min-w-0 flex-1">
+<div class="font-black text-xs sm:text-sm text-[#78350f] dark:text-amber-200">سڕکردنی ٢٤ کاتژمێری</div>
+<div class="text-[11px] text-[#6b4829] dark:text-slate-300 mt-0.5 leading-snug">بۆ ماوەی ٢٤ کاتژمێر ناتوانێت بەم ئامێرە خەون بنێرێت، پاشان خۆکارانە دەکرێتەوە.</div>
+</div>
+</button>
+<button id="btnDreamBlockPermanent" type="button" onclick="confirmDreamSessionBan('permanent')" class="w-full p-3 rounded-2xl border border-rose-500/45 bg-rose-500/12 hover:bg-rose-500/20 text-right transition flex items-start gap-3 cursor-pointer active:scale-[0.99]">
+<span class="w-9 h-9 rounded-xl bg-rose-600 text-white flex items-center justify-center text-sm shrink-0 shadow-sm"><i class="fa-solid fa-ban"></i></span>
+<div class="min-w-0 flex-1">
+<div class="font-black text-xs sm:text-sm text-rose-800 dark:text-rose-200">بلۆکی هەمیشەیی (بەم تەلەفونە)</div>
+<div class="text-[11px] text-rose-900/80 dark:text-slate-300 mt-0.5 leading-snug">بەم تەلەفون و ئامێرە بۆ ئەبەد ناتوانێت خەون بنێرێت تا ئێوە بلۆکەکە لانەبەن.</div>
+</div>
+</button>
+<button id="btnDreamUnbanSession" type="button" onclick="unbanActiveDreamSession()" class="hidden w-full p-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs sm:text-sm transition flex items-center justify-center gap-2 shadow-md cursor-pointer active:scale-[0.99]">
+<i class="fa-solid fa-circle-check"></i>
+<span>لابردنی سڕکردن / بلۆک</span>
+</button>
+</div>
+</div>
+</div>
+<!-- ================= MODAL: BLOCKED & FROZEN DREAMERS LIST ================= -->
+<div id="dreamBansListModal" class="hidden fixed inset-0 z-[75] flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm" onclick="if(event.target===this) closeDreamBansListModal()">
+<div class="dream-mod-card bg-[#fbf7f0] dark:bg-slate-900 border border-[#9c784e]/40 dark:border-rose-500/35 rounded-3xl w-full max-w-lg max-h-[85vh] flex flex-col shadow-2xl text-right overflow-hidden animate-scale-up" onclick="event.stopPropagation()">
+<div class="p-4 border-b border-[#9c784e]/25 dark:border-slate-800 flex items-center justify-between shrink-0">
+<div class="flex items-center gap-2.5 min-w-0">
+<span class="w-9 h-9 rounded-2xl bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/35 flex items-center justify-center text-sm shrink-0">
+<i class="fa-solid fa-shield-halved"></i>
+</span>
+<div class="min-w-0">
+<h4 class="font-black text-sm text-[#361c0c] dark:text-white truncate">لیستی سڕکراو و بلۆککراوەکان</h4>
+<p class="text-[11px] text-[#6b4829] dark:text-slate-400">ئامێرە سڕکراوەکانی ٢٤ کاتژمێر و بلۆکە هەمیشەییەکان</p>
+</div>
+</div>
+<button type="button" onclick="closeDreamBansListModal()" class="w-8 h-8 rounded-xl bg-[#efe3d1] dark:bg-slate-800 text-[#54371f] dark:text-slate-300 hover:text-rose-600 flex items-center justify-center text-xs cursor-pointer">
+<i class="fa-solid fa-xmark"></i>
+</button>
+</div>
+<div id="dreamBansListContainer" class="flex-1 overflow-y-auto p-3.5 space-y-2.5">
+<!-- Dynamically populated -->
+</div>
+</div>
+</div>
+<!-- ================= MODAL: DREAMER BLOCKED / FROZEN NOTICE ================= -->
+<div id="dreamBanNoticeModal" class="hidden fixed inset-0 z-[85] flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md" onclick="if(event.target===this) closeDreamBanNoticeModal()">
+<div class="dream-mod-card bg-[#fbf7f0] dark:bg-slate-900 border border-rose-500/45 rounded-3xl w-full max-w-sm p-5 shadow-2xl text-center space-y-4 animate-scale-up" onclick="event.stopPropagation()">
+<div id="dreamBanNoticeIconWrap" class="w-16 h-16 rounded-2xl mx-auto flex items-center justify-center text-3xl bg-rose-500/15 text-rose-600 dark:text-rose-300 border border-rose-500/35">
+<i class="fa-solid fa-ban"></i>
+</div>
+<div class="space-y-2">
+<h3 id="dreamBanNoticeTitle" class="font-black text-base text-[#361c0c] dark:text-white">بلۆککراو</h3>
+<p id="dreamBanNoticeBody" class="text-xs sm:text-sm font-semibold text-[#54371f] dark:text-slate-300 leading-relaxed whitespace-pre-line"></p>
+<div id="dreamBanNoticeTimerBox" class="hidden inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/35 text-amber-800 dark:text-amber-300 text-xs font-black">
+<i class="fa-regular fa-clock"></i>
+<span id="dreamBanNoticeCountdown"></span>
+</div>
+</div>
+<button type="button" onclick="closeDreamBanNoticeModal()" class="w-full py-2.5 bg-slate-800 hover:bg-slate-700 text-white font-black text-xs rounded-xl transition cursor-pointer">
+باشە / داخستن
+</button>
 </div>
 </div>
 <!-- ================= MODAL: LIVE AUDIO CALL OVERLAY (تەلەفۆن) ================= -->
@@ -8954,7 +9050,7 @@ class="w-full bg-slate-950/80 border border-slate-700 rounded-xl px-3 py-2 text-
 <!-- Interactive Kurdish, Hijri & Gregorian Calendar Widget -->
 <script src="/js/triple-calendar.min.js?v=3.2&t=1801900000" defer></script>
 <!-- Main Application Logic -->
-<script src="/js/app.min.js?v=217.0&t=1805800000" defer></script>
+<script src="/js/app.min.js?v=218.0&t=1805900000" defer></script>
 <!-- Store Compliance (Account Deletion, UGC Report & User Blocking) -->
 <script src="/js/compliance.js?v=1.0&t=1796090000" defer></script>
   <!-- PWA & Android App Installation Controller -->

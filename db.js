@@ -864,6 +864,36 @@ function initDb() {
   try { db.exec("ALTER TABLE dream_sessions ADD COLUMN dreamer_marital_status TEXT DEFAULT NULL"); } catch (e) {}
   try { db.exec("ALTER TABLE dream_sessions ADD COLUMN dreamer_city TEXT DEFAULT NULL"); } catch (e) {}
   try { db.exec("ALTER TABLE dream_sessions ADD COLUMN dreamer_profession TEXT DEFAULT NULL"); } catch (e) {}
+  try { db.exec("ALTER TABLE dream_sessions ADD COLUMN device_id TEXT DEFAULT NULL"); } catch (e) {}
+  try { db.exec("ALTER TABLE dream_sessions ADD COLUMN device_fp TEXT DEFAULT NULL"); } catch (e) {}
+  try { db.exec("ALTER TABLE dream_sessions ADD COLUMN ip_address TEXT DEFAULT NULL"); } catch (e) {}
+  try { db.exec("ALTER TABLE dream_sessions ADD COLUMN dreamer_user_id INTEGER DEFAULT NULL"); } catch (e) {}
+  try {
+    db.exec(`
+      CREATE TABLE IF NOT EXISTS dream_bans (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        session_id INTEGER DEFAULT NULL,
+        dreamer_token TEXT DEFAULT NULL,
+        device_id TEXT DEFAULT NULL,
+        device_fp TEXT DEFAULT NULL,
+        ip_address TEXT DEFAULT NULL,
+        user_id INTEGER DEFAULT NULL,
+        dreamer_name TEXT NOT NULL DEFAULT '',
+        dreamer_gender TEXT DEFAULT 'male',
+        dreamer_city TEXT DEFAULT '',
+        ban_type TEXT NOT NULL DEFAULT 'freeze_24h',
+        reason TEXT DEFAULT '',
+        expires_at INTEGER DEFAULT NULL,
+        banned_by_id INTEGER DEFAULT NULL,
+        banned_by_name TEXT DEFAULT '',
+        created_at INTEGER NOT NULL,
+        lifted_at INTEGER DEFAULT NULL,
+        lifted_by_name TEXT DEFAULT NULL
+      );
+      CREATE INDEX IF NOT EXISTS idx_dream_bans_active ON dream_bans(lifted_at, ban_type, expires_at);
+      CREATE INDEX IF NOT EXISTS idx_dream_bans_device ON dream_bans(device_id, dreamer_token, ip_address);
+    `);
+  } catch (e) {}
   try { db.exec("ALTER TABLE library_books ADD COLUMN cover_image TEXT DEFAULT ''"); } catch (e) {}
   try { db.exec("ALTER TABLE library_books ADD COLUMN author_image TEXT DEFAULT ''"); } catch (e) {}
   try { db.exec("ALTER TABLE recorded_lessons ADD COLUMN teacher_name TEXT DEFAULT ''"); } catch (e) {}
@@ -2196,16 +2226,40 @@ const dreamSessions = {
     const maritalVal = profile && profile.marital_status ? String(profile.marital_status) : null;
     const cityVal = profile && profile.city ? String(profile.city) : null;
     const profVal = profile && profile.profession ? String(profile.profession) : null;
+    const deviceIdVal = profile && profile.device_id ? String(profile.device_id).slice(0, 80) : null;
+    const deviceFpVal = profile && profile.device_fp ? String(profile.device_fp).slice(0, 80) : null;
+    const ipVal = profile && profile.ip_address ? String(profile.ip_address).slice(0, 64) : null;
+    const userIdVal = profile && profile.dreamer_user_id ? Number(profile.dreamer_user_id) : null;
     const stmt = db.prepare(`
       INSERT INTO dream_sessions (
         dreamer_token, dreamer_name, dreamer_gender,
         dreamer_age, dreamer_marital_status, dreamer_city, dreamer_profession,
+        device_id, device_fp, ip_address, dreamer_user_id,
         status, created_at, last_activity
       )
-      VALUES (?, ?, ?, ?, ?, ?, ?, 'open', ?, ?)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'open', ?, ?)
     `);
-    const res = stmt.run(token, name, gender, ageVal, maritalVal, cityVal, profVal, now, now);
+    const res = stmt.run(
+      token, name, gender,
+      ageVal, maritalVal, cityVal, profVal,
+      deviceIdVal, deviceFpVal, ipVal, userIdVal,
+      now, now
+    );
     return this.findById(res.lastInsertRowid);
+  },
+  updateDeviceInfo(sessionId, info = {}) {
+    if (!sessionId) return;
+    const s = db.prepare('SELECT id, device_id, device_fp, ip_address, dreamer_user_id FROM dream_sessions WHERE id = ?').get(sessionId);
+    if (!s) return;
+    const nextDid = info.device_id ? String(info.device_id).slice(0, 80) : s.device_id;
+    const nextFp = info.device_fp ? String(info.device_fp).slice(0, 80) : s.device_fp;
+    const nextIp = info.ip_address ? String(info.ip_address).slice(0, 64) : s.ip_address;
+    const nextUid = info.dreamer_user_id ? Number(info.dreamer_user_id) : s.dreamer_user_id;
+    db.prepare(`
+      UPDATE dream_sessions
+      SET device_id = ?, device_fp = ?, ip_address = ?, dreamer_user_id = ?
+      WHERE id = ?
+    `).run(nextDid || null, nextFp || null, nextIp || null, nextUid || null, sessionId);
   },
   updateProfile(sessionId, profile = {}) {
     const stmt = db.prepare(`
@@ -2241,7 +2295,10 @@ const dreamSessions = {
         ) as total_interpreted
       FROM dream_sessions s WHERE s.id = ?
     `);
-    return stmt.get(id);
+    const row = stmt.get(id);
+    if (!row) return null;
+    const activeBan = dreamBans.findActiveBanForSessionRow(row);
+    return { ...row, active_ban: activeBan || null };
   },
   getAll() {
     const stmt = db.prepare(`
@@ -2272,7 +2329,12 @@ const dreamSessions = {
       WHERE (SELECT COUNT(*) FROM dream_messages m WHERE m.session_id = s.id AND m.sender_type = 'dreamer') > 0
       ORDER BY s.last_activity DESC
     `);
-    return stmt.all();
+    const rows = stmt.all();
+    const activeBans = dreamBans.getActiveBans();
+    if (!activeBans.length) {
+      return rows.map(r => ({ ...r, active_ban: null }));
+    }
+    return rows.map(r => ({ ...r, active_ban: dreamBans.matchBanForSession(r, activeBans) || null }));
   },
   searchAdmin(rawQuery, viewerRole = 'teacher') {
     const cleanRaw = String(rawQuery || '').trim();
@@ -2594,6 +2656,7 @@ const dreamSessions = {
     };
   },
   delete(sessionId) {
+    try { db.prepare('UPDATE dream_bans SET session_id = NULL WHERE session_id = ?').run(sessionId); } catch (e) {}
     db.prepare('DELETE FROM dream_interpreted_marks WHERE session_id = ?').run(sessionId);
     db.prepare('DELETE FROM dream_messages WHERE session_id = ?').run(sessionId);
     return db.prepare('DELETE FROM dream_sessions WHERE id = ?').run(sessionId);
@@ -2603,6 +2666,234 @@ const dreamSessions = {
     const stmt = db.prepare('UPDATE dream_sessions SET publish_consent = ?, publish_consent_at = ?, last_activity = ? WHERE id = ?');
     stmt.run(status, now, now, sessionId);
     return this.findById(sessionId);
+  }
+};
+
+const DREAM_FREEZE_24H_MS = 24 * 60 * 60 * 1000;
+
+function formatPublicDreamBan(row) {
+  if (!row) return null;
+  const now = Date.now();
+  if (row.lifted_at) return null;
+  if (row.ban_type !== 'permanent' && (!row.expires_at || Number(row.expires_at) <= now)) {
+    return null;
+  }
+  return {
+    id: Number(row.id),
+    session_id: row.session_id ? Number(row.session_id) : null,
+    dreamer_token: row.dreamer_token || null,
+    device_id: row.device_id || null,
+    dreamer_name: row.dreamer_name || '',
+    dreamer_gender: row.dreamer_gender || 'male',
+    dreamer_city: row.dreamer_city || '',
+    ban_type: row.ban_type || 'freeze_24h',
+    reason: row.reason || '',
+    expires_at: row.ban_type === 'permanent' ? null : Number(row.expires_at),
+    remaining_ms: row.ban_type === 'permanent' ? null : Math.max(0, Number(row.expires_at) - now),
+    banned_by_name: row.banned_by_name || '',
+    created_at: Number(row.created_at)
+  };
+}
+
+const dreamBans = {
+  getActiveBans() {
+    const now = Date.now();
+    const rows = db.prepare(`
+      SELECT * FROM dream_bans
+      WHERE lifted_at IS NULL
+        AND (ban_type = 'permanent' OR (expires_at IS NOT NULL AND expires_at > ?))
+      ORDER BY CASE WHEN ban_type = 'permanent' THEN 0 ELSE 1 END, created_at DESC, id DESC
+    `).all(now);
+    return rows;
+  },
+  getActiveBansFormatted() {
+    return this.getActiveBans().map(formatPublicDreamBan).filter(Boolean);
+  },
+  matchBanForSession(sessionRow, activeBansList) {
+    if (!sessionRow) return null;
+    const list = Array.isArray(activeBansList) ? activeBansList : this.getActiveBans();
+    for (const b of list) {
+      if (sessionRow.id && b.session_id && Number(sessionRow.id) === Number(b.session_id)) return formatPublicDreamBan(b);
+      if (sessionRow.dreamer_token && b.dreamer_token && sessionRow.dreamer_token === b.dreamer_token) return formatPublicDreamBan(b);
+      if (sessionRow.device_id && b.device_id && sessionRow.device_id === b.device_id) return formatPublicDreamBan(b);
+      if (sessionRow.dreamer_user_id && b.user_id && Number(sessionRow.dreamer_user_id) === Number(b.user_id)) return formatPublicDreamBan(b);
+      if (sessionRow.device_fp && sessionRow.ip_address && b.device_fp && b.ip_address &&
+          sessionRow.device_fp === b.device_fp && sessionRow.ip_address === b.ip_address) {
+        return formatPublicDreamBan(b);
+      }
+    }
+    return null;
+  },
+  findActiveBanForSessionRow(sessionRow) {
+    return this.matchBanForSession(sessionRow, this.getActiveBans());
+  },
+  findActiveBan({ sessionId = null, token = null, deviceIds = [], deviceFp = null, ipAddress = null, userId = null } = {}) {
+    const cleanDidList = Array.from(new Set((Array.isArray(deviceIds) ? deviceIds : [deviceIds]).filter(v => v && String(v).trim()))).map(v => String(v).trim());
+    const cleanToken = token ? String(token).trim() : '';
+    const cleanFp = deviceFp ? String(deviceFp).trim() : '';
+    const cleanIp = ipAddress ? String(ipAddress).trim() : '';
+    const cleanUid = userId ? Number(userId) : 0;
+    const cleanSid = sessionId ? Number(sessionId) : 0;
+    const isLoopback = !cleanIp || cleanIp === '127.0.0.1' || cleanIp === '::1' || cleanIp === 'localhost';
+
+    const list = this.getActiveBans();
+    for (const b of list) {
+      if (cleanSid && b.session_id && Number(b.session_id) === cleanSid) return b;
+      if (cleanToken && b.dreamer_token && b.dreamer_token === cleanToken) return b;
+      if (b.device_id && cleanDidList.includes(b.device_id)) return b;
+      if (cleanUid && b.user_id && Number(b.user_id) === cleanUid) return b;
+      if (cleanFp && cleanIp && b.device_fp && b.ip_address && b.device_fp === cleanFp && b.ip_address === cleanIp) return b;
+      // Fallback for legacy banned sessions created without device_id/device_fp
+      if (!isLoopback && cleanIp && b.ip_address && b.ip_address === cleanIp && !b.device_id && !b.device_fp) return b;
+    }
+    return null;
+  },
+  syncIdentifiers(banRow, { deviceId = null, deviceFp = null, ipAddress = null, userId = null } = {}) {
+    if (!banRow || !banRow.id) return;
+    try {
+      const nextDid = banRow.device_id || (deviceId ? String(deviceId).slice(0, 80) : null);
+      const nextFp = banRow.device_fp || (deviceFp ? String(deviceFp).slice(0, 80) : null);
+      const nextIp = banRow.ip_address || (ipAddress ? String(ipAddress).slice(0, 64) : null);
+      const nextUid = banRow.user_id || (userId ? Number(userId) : null);
+      if (nextDid !== banRow.device_id || nextFp !== banRow.device_fp || nextIp !== banRow.ip_address || nextUid !== banRow.user_id) {
+        db.prepare('UPDATE dream_bans SET device_id = ?, device_fp = ?, ip_address = ?, user_id = ? WHERE id = ?')
+          .run(nextDid || null, nextFp || null, nextIp || null, nextUid || null, banRow.id);
+      }
+    } catch (e) {}
+  },
+  banSession(sessionId, { banType = 'freeze_24h', reason = '', staffId = null, staffName = '' } = {}) {
+    const rawSession = db.prepare('SELECT * FROM dream_sessions WHERE id = ?').get(sessionId);
+    if (!rawSession) return null;
+    const now = Date.now();
+    const normalizedType = banType === 'permanent' ? 'permanent' : 'freeze_24h';
+    const expiresAt = normalizedType === 'permanent' ? null : (now + DREAM_FREEZE_24H_MS);
+    const cleanReason = String(reason || '').trim().slice(0, 300);
+
+    // Supersede any existing active ban on this session/token/device
+    db.prepare(`
+      UPDATE dream_bans
+      SET lifted_at = ?, lifted_by_name = ?
+      WHERE lifted_at IS NULL
+        AND (
+          session_id = ?
+          OR (? != '' AND dreamer_token = ?)
+          OR (? != '' AND device_id = ?)
+        )
+    `).run(
+      now,
+      staffName || 'سیستەم',
+      rawSession.id,
+      rawSession.dreamer_token || '', rawSession.dreamer_token || '',
+      rawSession.device_id || '', rawSession.device_id || ''
+    );
+
+    const res = db.prepare(`
+      INSERT INTO dream_bans (
+        session_id, dreamer_token, device_id, device_fp, ip_address, user_id,
+        dreamer_name, dreamer_gender, dreamer_city,
+        ban_type, reason, expires_at, banned_by_id, banned_by_name, created_at
+      )
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `).run(
+      rawSession.id,
+      rawSession.dreamer_token || null,
+      rawSession.device_id || null,
+      rawSession.device_fp || null,
+      rawSession.ip_address || null,
+      rawSession.dreamer_user_id || null,
+      rawSession.dreamer_name || '',
+      rawSession.dreamer_gender || 'male',
+      rawSession.dreamer_city || '',
+      normalizedType,
+      cleanReason,
+      expiresAt,
+      staffId ? Number(staffId) : null,
+      staffName || '',
+      now
+    );
+    const created = db.prepare('SELECT * FROM dream_bans WHERE id = ?').get(Number(res.lastInsertRowid));
+    return formatPublicDreamBan(created);
+  },
+  unbanById(banId, staffName = '') {
+    const row = db.prepare('SELECT * FROM dream_bans WHERE id = ?').get(Number(banId));
+    if (!row) return null;
+    const now = Date.now();
+    const affected = db.prepare(`
+      SELECT id, session_id FROM dream_bans
+      WHERE lifted_at IS NULL
+        AND (
+          id = ?
+          OR (session_id IS NOT NULL AND session_id = ?)
+          OR (? != '' AND dreamer_token = ?)
+          OR (? != '' AND device_id = ?)
+        )
+    `).all(
+      row.id,
+      row.session_id || -1,
+      row.dreamer_token || '', row.dreamer_token || '',
+      row.device_id || '', row.device_id || ''
+    );
+    db.prepare(`
+      UPDATE dream_bans
+      SET lifted_at = ?, lifted_by_name = ?
+      WHERE lifted_at IS NULL
+        AND (
+          id = ?
+          OR (session_id IS NOT NULL AND session_id = ?)
+          OR (? != '' AND dreamer_token = ?)
+          OR (? != '' AND device_id = ?)
+        )
+    `).run(
+      now,
+      staffName || '',
+      row.id,
+      row.session_id || -1,
+      row.dreamer_token || '', row.dreamer_token || '',
+      row.device_id || '', row.device_id || ''
+    );
+    return {
+      unbannedId: row.id,
+      affectedSessionIds: Array.from(new Set(affected.map(x => x.session_id).filter(Boolean).map(Number)))
+    };
+  },
+  unbanBySessionId(sessionId, staffName = '') {
+    const rawSession = db.prepare('SELECT * FROM dream_sessions WHERE id = ?').get(Number(sessionId));
+    if (!rawSession) return null;
+    const now = Date.now();
+    const active = db.prepare(`
+      SELECT id, session_id FROM dream_bans
+      WHERE lifted_at IS NULL
+        AND (
+          session_id = ?
+          OR (? != '' AND dreamer_token = ?)
+          OR (? != '' AND device_id = ?)
+        )
+    `).all(
+      rawSession.id,
+      rawSession.dreamer_token || '', rawSession.dreamer_token || '',
+      rawSession.device_id || '', rawSession.device_id || ''
+    );
+    db.prepare(`
+      UPDATE dream_bans
+      SET lifted_at = ?, lifted_by_name = ?
+      WHERE lifted_at IS NULL
+        AND (
+          session_id = ?
+          OR (? != '' AND dreamer_token = ?)
+          OR (? != '' AND device_id = ?)
+        )
+    `).run(
+      now,
+      staffName || '',
+      rawSession.id,
+      rawSession.dreamer_token || '', rawSession.dreamer_token || '',
+      rawSession.device_id || '', rawSession.device_id || ''
+    );
+    return {
+      sessionId: Number(rawSession.id),
+      liftedCount: active.length,
+      affectedSessionIds: Array.from(new Set([Number(rawSession.id), ...active.map(x => x.session_id).filter(Boolean).map(Number)]))
+    };
   }
 };
 
@@ -5445,6 +5736,7 @@ module.exports = {
   questions,
   library,
   dreamSessions,
+  dreamBans,
   dreamMessages,
   settings,
   passwordResets,

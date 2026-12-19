@@ -1544,6 +1544,36 @@ html.dark #dreamAdminInterpretBtn.is-answered {
   box-shadow: 0 4px 14px -4px rgba(16, 185, 129, 0.45) !important;
 }
 
+html.dark #dreamAdminBanHeaderBtn {
+  background: rgba(24, 39, 31, 0.95) !important;
+  border-color: rgba(245, 158, 11, 0.34) !important;
+  color: #fecaca !important;
+}
+
+html.dark #dreamAdminBanHeaderBtn.is-banned-freeze {
+  background: rgba(217, 119, 6, 0.28) !important;
+  border-color: rgba(251, 191, 36, 0.65) !important;
+  color: #fde68a !important;
+}
+
+html.dark #dreamAdminBanHeaderBtn.is-banned-permanent {
+  background: rgba(225, 29, 72, 0.32) !important;
+  border-color: rgba(251, 113, 133, 0.72) !important;
+  color: #ffffff !important;
+}
+
+html.dark .dream-mod-card {
+  background: #0f1b15 !important;
+  border-color: rgba(245, 158, 11, 0.3) !important;
+  color: #f8fafc !important;
+}
+
+html.dark #dreamAdminBansListBtn {
+  background: rgba(225, 29, 72, 0.2) !important;
+  border-color: rgba(251, 113, 133, 0.45) !important;
+  color: #fecdd3 !important;
+}
+
 html.dark #dreamAdminModal #dreamAdminInputBar {
   background: rgba(14, 23, 18, 0.98) !important;
   border-top: 1px solid rgba(245, 158, 11, 0.24) !important;
