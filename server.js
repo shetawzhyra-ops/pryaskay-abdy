@@ -9734,6 +9734,12 @@ app.post('/api/dream/upload-voice', upload.single('voice'), (req, res) => {
       return res.status(400).json({ error: replyCheck.error });
     }
 
+    const prevDreamerMsgAt = senderType === 'dreamer'
+      ? dreamMessages.getLastDreamerMessageAt(targetSessionId)
+      : 0;
+    const DREAM_SALAM_COOLDOWN_MS = 24 * 60 * 60 * 1000;
+    const shouldSendAutoSalam = senderType === 'dreamer' && (!prevDreamerMsgAt || (Date.now() - prevDreamerMsgAt) >= DREAM_SALAM_COOLDOWN_MS);
+
     const voiceUrl = `/uploads/${req.file.filename}`;
     const content = durationText ? `پەیامی دەنگی (${durationText})` : 'پەیامی دەنگی';
     const msg = dreamMessages.create(targetSessionId, senderType, senderName, content, 'voice', voiceUrl, 0, null, replyCheck.replyToId);
@@ -9778,8 +9784,20 @@ app.post('/api/dream/upload-voice', upload.single('voice'), (req, res) => {
       }
     }
 
-    // No redundant questionnaire needed because profile is required before entering dream chat
     const autoMessages = [];
+    if (shouldSendAutoSalam) {
+      const salamText = 'وَعَلَيْكُمُ السَّلَامُ وَرَحْمَةُ اللهِ وَبَرَكَاتُهُ';
+      const salamMsg = dreamMessages.create(
+        targetSessionId,
+        'system',
+        'سیستەمی پریاسکە',
+        salamText,
+        'auto_greeting'
+      );
+      autoMessages.push(salamMsg);
+      io.to(`dream_${targetSessionId}`).emit('dream_new_message', salamMsg);
+      emitToDreamAdmins('dream_admin_new_message', { sessionId: targetSessionId, message: salamMsg });
+    }
     const hasSentVoice = senderType === 'dreamer' ? true : dreamMessages.hasDreamerVoice(targetSessionId);
 
     res.json({ success: true, message: isStaffReply ? adminVoiceMsg : dreamerVoiceMsg, auto_messages: autoMessages, hasSentVoice });

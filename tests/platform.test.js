@@ -2095,3 +2095,91 @@ test('Dream 24-hour freeze and permanent phone/device block enforce across new a
     }
   }
 });
+
+test('Dream voice upload triggers auto Salam greeting on first message and again after 24h of no dreamer messages', async () => {
+  initDb();
+  const suf = Date.now();
+  const uploadedFiles = [];
+  let sid = 0;
+
+  try {
+    const startRes = await fetch(`${BASE_URL}/api/dream/start`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-dream-device-id': `dev_salam_${suf}` },
+      body: JSON.stringify({
+        name: 'سڵاو_تێست',
+        age: 25,
+        marital_status: 'single',
+        city: 'سلێمانی',
+        profession: 'خوێندکار',
+        gender: 'female',
+        isGuestTest: true
+      })
+    });
+    assert.equal(startRes.status, 200);
+    const startData = await startRes.json();
+    sid = Number(startData.session.id);
+    const dreamToken = startData.token;
+
+    // 1. First dreamer voice message -> MUST trigger Salam greeting
+    const f1 = new FormData();
+    f1.append('voice', new Blob([Buffer.from('voice-1')], { type: 'audio/webm' }), `salam1-${suf}.webm`);
+    f1.append('duration', '0:04');
+    const r1 = await fetch(`${BASE_URL}/api/dream/upload-voice`, {
+      method: 'POST',
+      headers: { 'x-dream-token': dreamToken, 'x-dream-device-id': `dev_salam_${suf}` },
+      body: f1
+    });
+    assert.equal(r1.status, 200);
+    const d1 = await r1.json();
+    if (d1?.message?.attachment_url) uploadedFiles.push(path.join(__dirname, '..', 'public', d1.message.attachment_url.replace(/^\/+/, '')));
+    assert.equal(Array.isArray(d1.auto_messages), true);
+    assert.equal(d1.auto_messages.length, 1);
+    assert.equal(d1.auto_messages[0].type, 'auto_greeting');
+    assert.ok(String(d1.auto_messages[0].content || '').includes('وَعَلَيْكُمُ السَّلَامُ'));
+
+    // 2. Immediate second voice message (< 24h) -> MUST NOT repeat Salam greeting
+    const f2 = new FormData();
+    f2.append('voice', new Blob([Buffer.from('voice-2')], { type: 'audio/webm' }), `salam2-${suf}.webm`);
+    f2.append('duration', '0:05');
+    const r2 = await fetch(`${BASE_URL}/api/dream/upload-voice`, {
+      method: 'POST',
+      headers: { 'x-dream-token': dreamToken, 'x-dream-device-id': `dev_salam_${suf}` },
+      body: f2
+    });
+    assert.equal(r2.status, 200);
+    const d2 = await r2.json();
+    if (d2?.message?.attachment_url) uploadedFiles.push(path.join(__dirname, '..', 'public', d2.message.attachment_url.replace(/^\/+/, '')));
+    assert.equal(Array.isArray(d2.auto_messages), true);
+    assert.equal(d2.auto_messages.length, 0);
+
+    // 3. Backdate all dreamer messages in session by 25 hours -> next voice message triggers Salam again!
+    const twentyFiveHoursAgo = Date.now() - (25 * 60 * 60 * 1000);
+    db.prepare("UPDATE dream_messages SET created_at = ? WHERE session_id = ? AND sender_type = 'dreamer'")
+      .run(twentyFiveHoursAgo, sid);
+
+    const f3 = new FormData();
+    f3.append('voice', new Blob([Buffer.from('voice-3')], { type: 'audio/webm' }), `salam3-${suf}.webm`);
+    f3.append('duration', '0:06');
+    const r3 = await fetch(`${BASE_URL}/api/dream/upload-voice`, {
+      method: 'POST',
+      headers: { 'x-dream-token': dreamToken, 'x-dream-device-id': `dev_salam_${suf}` },
+      body: f3
+    });
+    assert.equal(r3.status, 200);
+    const d3 = await r3.json();
+    if (d3?.message?.attachment_url) uploadedFiles.push(path.join(__dirname, '..', 'public', d3.message.attachment_url.replace(/^\/+/, '')));
+    assert.equal(Array.isArray(d3.auto_messages), true);
+    assert.equal(d3.auto_messages.length, 1);
+    assert.equal(d3.auto_messages[0].type, 'auto_greeting');
+    assert.ok(String(d3.auto_messages[0].content || '').includes('وَعَلَيْكُمُ السَّلَامُ'));
+  } finally {
+    for (const fp of uploadedFiles) {
+      try { if (fs.existsSync(fp)) fs.unlinkSync(fp); } catch (e) {}
+    }
+    if (sid) {
+      try { db.prepare('DELETE FROM dream_messages WHERE session_id = ?').run(sid); } catch (e) {}
+      try { db.prepare('DELETE FROM dream_sessions WHERE id = ?').run(sid); } catch (e) {}
+    }
+  }
+});

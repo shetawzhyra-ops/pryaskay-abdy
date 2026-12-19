@@ -13964,6 +13964,19 @@ function appendDreamMessage(msg, isAdminView = false) {
           <p class="text-[10px] text-[#78350f] dark:text-amber-300 mt-1.5 font-semibold">⚠️ تێبینی: ئەم تۆمارە تەنها بۆ بەڕێوەبەرە و لای خەون بین ناخرێتەڕوو.</p>
         </div>
       `;
+    } else if (msg.type === 'auto_greeting') {
+      msgElem.className = 'flex justify-center my-2 w-full min-w-0';
+      msgElem.innerHTML = `
+        <div class="dream-auto-salam-card max-w-md w-[94%] sm:w-auto mx-auto rounded-2xl px-4 py-3 text-center shadow-sm">
+          <div class="dream-auto-salam-pill inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-black mb-1.5">
+            <i class="fa-solid fa-moon text-[9px]"></i>
+            <span>وەڵامی خۆکار • سیستەمی پریاسکە</span>
+          </div>
+          <div class="dream-auto-salam-arabic text-sm sm:text-base font-black leading-relaxed">${escapeHtml(msg.content || 'وَعَلَيْكُمُ السَّلَامُ وَرَحْمَةُ اللهِ وَبَرَكَاتُهُ')}</div>
+          <p class="dream-auto-salam-sub text-[11px] font-bold mt-1 leading-relaxed">بەخێربێیت، پەیامە دەنگییەکەت گەیشت و لە زووترین کاتدا وەڵامت دەدرێتەوە 🤍</p>
+          <div class="dream-auto-salam-time text-[9.5px] font-mono opacity-75 mt-1">${escapeHtml(dateStr)}</div>
+        </div>
+      `;
     } else {
       msgElem.className = 'flex justify-center my-1.5 w-full min-w-0';
       msgElem.innerHTML = `

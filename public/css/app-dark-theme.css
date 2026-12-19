@@ -1574,6 +1574,27 @@ html.dark #dreamAdminBansListBtn {
   color: #fecdd3 !important;
 }
 
+/* Dream Auto Salam Greeting Card (Dark Mode) */
+html.dark .dream-auto-salam-card {
+  background: linear-gradient(135deg, #10241b 0%, #162e23 100%) !important;
+  border-color: rgba(245, 158, 11, 0.38) !important;
+  box-shadow: 0 8px 22px -8px rgba(0, 0, 0, 0.55) !important;
+}
+html.dark .dream-auto-salam-pill {
+  background: rgba(16, 185, 129, 0.16) !important;
+  border-color: rgba(52, 211, 153, 0.42) !important;
+  color: #a7f3d0 !important;
+}
+html.dark .dream-auto-salam-arabic {
+  color: #fde68a !important;
+}
+html.dark .dream-auto-salam-sub {
+  color: #e2e8f0 !important;
+}
+html.dark .dream-auto-salam-time {
+  color: #94a3b8 !important;
+}
+
 html.dark #dreamAdminModal #dreamAdminInputBar {
   background: rgba(14, 23, 18, 0.98) !important;
   border-top: 1px solid rgba(245, 158, 11, 0.24) !important;

@@ -2405,6 +2405,28 @@ html:not(.dark) .dream-mod-card {
   color: #361c0c !important;
 }
 
+/* Dream Auto Salam Greeting Card (Light Heritage) */
+.dream-auto-salam-card {
+  background: linear-gradient(135deg, #fffdf8 0%, #f5ebd8 100%);
+  border: 1.5px solid rgba(180, 83, 9, 0.32);
+  box-shadow: 0 6px 18px -6px rgba(54, 28, 12, 0.14);
+}
+.dream-auto-salam-pill {
+  background: rgba(5, 150, 105, 0.12);
+  border: 1px solid rgba(5, 150, 105, 0.32);
+  color: #065f46;
+}
+.dream-auto-salam-arabic {
+  color: #065f46;
+  letter-spacing: 0.01em;
+}
+.dream-auto-salam-sub {
+  color: #54371f;
+}
+.dream-auto-salam-time {
+  color: #785336;
+}
+
 /* Dream Chat & Admin Bubbles, RTL Tails, Contrast & Responsive Labels */
 .dream-hdr-label {
   display: inline;

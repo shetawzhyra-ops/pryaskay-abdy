@@ -2322,9 +2322,9 @@ const dreamSessions = {
         END as answered_by_role,
         (SELECT COUNT(*) FROM dream_messages m WHERE m.session_id = s.id) as message_count,
         (SELECT COUNT(*) FROM dream_messages m WHERE m.session_id = s.id AND (m.type = 'voice' OR (m.attachment_url IS NOT NULL AND (m.attachment_url LIKE '%.webm%' OR m.attachment_url LIKE '%.ogg%' OR m.attachment_url LIKE '%.mp3%' OR m.attachment_url LIKE '%.m4a%')) OR m.content LIKE '%.webm%' OR m.content LIKE '%.ogg%' OR m.content LIKE '%.mp3%' OR m.content LIKE '%.m4a%') AND m.sender_type = 'dreamer') as has_voice,
-        (SELECT content FROM dream_messages m WHERE m.session_id = s.id ORDER BY m.created_at DESC LIMIT 1) as last_message_content,
-        (SELECT type FROM dream_messages m WHERE m.session_id = s.id ORDER BY m.created_at DESC LIMIT 1) as last_message_type,
-        (SELECT sender_type FROM dream_messages m WHERE m.session_id = s.id ORDER BY m.created_at DESC LIMIT 1) as last_message_sender_type
+        (SELECT content FROM dream_messages m WHERE m.session_id = s.id AND m.type != 'auto_greeting' ORDER BY m.created_at DESC LIMIT 1) as last_message_content,
+        (SELECT type FROM dream_messages m WHERE m.session_id = s.id AND m.type != 'auto_greeting' ORDER BY m.created_at DESC LIMIT 1) as last_message_type,
+        (SELECT sender_type FROM dream_messages m WHERE m.session_id = s.id AND m.type != 'auto_greeting' ORDER BY m.created_at DESC LIMIT 1) as last_message_sender_type
       FROM dream_sessions s 
       WHERE (SELECT COUNT(*) FROM dream_messages m WHERE m.session_id = s.id AND m.sender_type = 'dreamer') > 0
       ORDER BY s.last_activity DESC
@@ -3091,6 +3091,20 @@ const dreamMessages = {
       return Boolean(row && row.count > 0);
     } catch (e) {
       return false;
+    }
+  },
+  getLastDreamerMessageAt(sessionId) {
+    try {
+      const row = db.prepare(`
+        SELECT created_at
+        FROM dream_messages
+        WHERE session_id = ? AND sender_type = 'dreamer'
+        ORDER BY created_at DESC, id DESC
+        LIMIT 1
+      `).get(sessionId);
+      return row ? Number(row.created_at || 0) : 0;
+    } catch (e) {
+      return 0;
     }
   },
   getBySessionForAdmin(sessionId) {
