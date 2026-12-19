@@ -12,7 +12,7 @@ const { normalizePhoneNumber, createOTP, verifyOTP, isPhoneVerified, clearOTP, c
 const { addComment, getComments, deleteComment } = require('../lib/comments');
 const { buildApprovalWhatsAppMessage, sendWhatsAppApprovalNotice } = require('../lib/whatsapp');
 const jwt = require('jsonwebtoken');
-const { db, dbPath, initDb, users, dreamSessions, dreamMessages } = require('../db');
+const { db, dbPath, initDb, users, dreamSessions, dreamMessages, classroomVisits } = require('../db');
 
 const BASE_URL = process.env.TEST_BASE_URL || 'http://127.0.0.1:3000';
 
@@ -2180,6 +2180,63 @@ test('Dream voice upload triggers auto Salam greeting on first message and again
     if (sid) {
       try { db.prepare('DELETE FROM dream_messages WHERE session_id = ?').run(sid); } catch (e) {}
       try { db.prepare('DELETE FROM dream_sessions WHERE id = ?').run(sid); } catch (e) {}
+    }
+  }
+});
+
+test('Classroom chat presence bar tracks live online count and unique 24-hour visitors accurately', async () => {
+  try { require('dotenv').config(); } catch (e) {}
+  initDb();
+  const jwtSecret = process.env.JWT_SECRET || 'seereen_group_chat_super_secret_key_2026';
+  const ts = Date.now();
+  const testRoomId = 987654;
+  const createdUserIds = [];
+
+  try {
+    // 1. Unit checks on classroomVisits deduplication & 24h window
+    const u1 = Number(db.prepare("INSERT INTO users (username, full_name, password_hash, gender, role, status, created_at) VALUES (?, ?, 'hash', 'male', 'student', 'approved', ?)").run(`presence_u1_${ts}`, 'سەردانکەر ١', ts).lastInsertRowid);
+    const u2 = Number(db.prepare("INSERT INTO users (username, full_name, password_hash, gender, role, status, created_at) VALUES (?, ?, 'hash', 'female', 'student', 'approved', ?)").run(`presence_u2_${ts}`, 'سەردانکەر ٢', ts).lastInsertRowid);
+    createdUserIds.push(u1, u2);
+
+    const now = Date.now();
+    classroomVisits.recordVisit(testRoomId, u1, now - 1000);
+    classroomVisits.recordVisit(testRoomId, u1, now); // same user deduplicated
+    classroomVisits.recordVisit(testRoomId, u2, now - (25 * 60 * 60 * 1000)); // > 24h ago
+    assert.equal(classroomVisits.get24hCount(testRoomId, now - (24 * 60 * 60 * 1000)), 1);
+
+    // 2. HTTP integration checks: /api/chat/messages records visit and returns presence snapshot
+    const tokenU2 = jwt.sign({ id: u2, username: `presence_u2_${ts}`, role: 'student' }, jwtSecret, { expiresIn: '1h' });
+    const msgRes = await fetch(`${BASE_URL}/api/chat/messages?room_id=${testRoomId}`, {
+      headers: { 'Authorization': `Bearer ${tokenU2}` }
+    });
+    assert.equal(msgRes.status, 200);
+    const msgData = await msgRes.json();
+    assert.ok(msgData.presence && typeof msgData.presence === 'object');
+    assert.equal(msgData.presence.roomId, testRoomId);
+    assert.equal(typeof msgData.presence.onlineCount, 'number');
+    assert.ok(msgData.presence.visits24h >= 2);
+
+    const presRes = await fetch(`${BASE_URL}/api/chat/presence?room_id=${testRoomId}`, {
+      headers: { 'Authorization': `Bearer ${tokenU2}` }
+    });
+    assert.equal(presRes.status, 200);
+    const presData = await presRes.json();
+    assert.equal(presData.roomId, testRoomId);
+    assert.ok(presData.visits24h >= 2);
+
+    // 3. Frontend HTML & CSS presence pill wiring
+    const htmlRes = await fetch(`${BASE_URL}/`);
+    assert.equal(htmlRes.status, 200);
+    const html = await htmlRes.text();
+    assert.ok(html.includes('id="chatPresenceBar"'));
+    assert.ok(html.includes('id="chatOnlineNowCount"'));
+    assert.ok(html.includes('id="chatVisitors24hCount"'));
+    const heritageCss = await fetch(`${BASE_URL}/css/app-heritage.min.css`).then(r => r.text());
+    assert.ok(heritageCss.includes('chat-presence-pill'));
+  } finally {
+    try { db.prepare('DELETE FROM classroom_visits WHERE room_id = ?').run(testRoomId); } catch (e) {}
+    for (const uid of createdUserIds) {
+      try { db.prepare('DELETE FROM users WHERE id = ?').run(uid); } catch (e) {}
     }
   }
 });

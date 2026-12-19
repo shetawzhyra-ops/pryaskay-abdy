@@ -1012,6 +1012,49 @@ html:not(.dark) #topPostQuestionBtn span {
   color: #ffffff !important;
 }
 
+/* Compact Classroom Chat Presence Pill (Light Heritage Mode) */
+.chat-presence-bar {
+  background: transparent;
+}
+
+.chat-presence-pill {
+  background: rgba(251, 247, 240, 0.9);
+  border: 1px solid rgba(156, 120, 78, 0.34);
+  color: #4f351e;
+  box-shadow: 0 3px 10px -5px rgba(42, 24, 10, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.chat-presence-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: #10b981;
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.22);
+  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  flex-shrink: 0;
+}
+
+.chat-presence-icon {
+  color: #b45309;
+}
+
+.chat-presence-sep {
+  width: 1px;
+  height: 10px;
+  background: rgba(156, 120, 78, 0.36);
+  flex-shrink: 0;
+}
+
+#chatOnlineNowCount {
+  color: #047857;
+}
+
+#chatVisitors24hCount {
+  color: #92400e;
+}
+
 /* Group Chat Top Bar Font Size (+/-) Pill (Light Heritage Mode) */
 #chatFontControlBar .cfc-pill {
   display: inline-flex;

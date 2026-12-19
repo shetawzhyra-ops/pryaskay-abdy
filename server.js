@@ -32,7 +32,7 @@ let archiver;
 try { archiver = require('archiver'); } catch (e) {}
 let DatabaseSync;
 try { DatabaseSync = require('node:sqlite').DatabaseSync; } catch (e) {}
-const { db, dbPath, classrooms, initDb, users, poemsDb, articlesDb, faqDb, feedbackDb, messages, questions, library, dreamSessions, dreamBans, dreamMessages, settings, passwordResets, privateMessages, messageReactions, profileChangeRequests, pushSubscriptions, calculateStars, liveRecordings, recordedLessons, lessonTeachers, lessonFolders, lessonProgress, getDreamTeacherAlias, maskDreamMessageForDreamer, aiSecurity, advisorDb, buttonClicks, customGroups, pollsDb, alarmsDb, complaints, attendanceDb, examsDb, hezaraDb, complianceDb, getAnnouncements, createAnnouncement, updateAnnouncement, deleteAnnouncement, getDreamPosts, reactToDreamPost, createDreamPost, deleteDreamPost, updateDreamPost } = require('./db');
+const { db, dbPath, classrooms, classroomVisits, initDb, users, poemsDb, articlesDb, faqDb, feedbackDb, messages, questions, library, dreamSessions, dreamBans, dreamMessages, settings, passwordResets, privateMessages, messageReactions, profileChangeRequests, pushSubscriptions, calculateStars, liveRecordings, recordedLessons, lessonTeachers, lessonFolders, lessonProgress, getDreamTeacherAlias, maskDreamMessageForDreamer, aiSecurity, advisorDb, buttonClicks, customGroups, pollsDb, alarmsDb, complaints, attendanceDb, examsDb, hezaraDb, complianceDb, getAnnouncements, createAnnouncement, updateAnnouncement, deleteAnnouncement, getDreamPosts, reactToDreamPost, createDreamPost, deleteDreamPost, updateDreamPost } = require('./db');
 
 const DEFAULT_DEV_JWT = 'seereen_group_chat_super_secret_key_2026';
 if (process.env.NODE_ENV === 'production' && (!process.env.JWT_SECRET || process.env.JWT_SECRET === DEFAULT_DEV_JWT)) {
@@ -1023,6 +1023,37 @@ registerPublicCommentsRoutes(app, {
 });
 // Connected sockets map: socketId -> userObject
 const onlineUsers = new Map();
+
+function getClassroomPresenceSnapshot(roomId = 1) {
+  const rId = parseInt(roomId, 10) || 1;
+  const activeUserIds = new Set();
+  try {
+    const roomSockets = io.sockets.adapter.rooms.get(`classroom_${rId}`);
+    if (roomSockets) {
+      for (const sockId of roomSockets) {
+        const u = onlineUsers.get(sockId);
+        if (u && u.id) activeUserIds.add(u.id);
+      }
+    }
+  } catch (e) {}
+  const onlineCount = activeUserIds.size;
+  let visits24h = 0;
+  try {
+    visits24h = classroomVisits.get24hCount(rId);
+  } catch (e) {}
+  return {
+    roomId: rId,
+    onlineCount,
+    visits24h: Math.max(visits24h, onlineCount)
+  };
+}
+
+function broadcastClassroomPresence(roomId = 1) {
+  const rId = parseInt(roomId, 10) || 1;
+  const snapshot = getClassroomPresenceSnapshot(rId);
+  io.to(`classroom_${rId}`).emit('classroom_presence', snapshot);
+  return snapshot;
+}
 
 registerPublicViewsRoutes(app, {
   db,
@@ -8269,6 +8300,7 @@ app.get('/api/chat/leaderboard', authMiddleware, (req, res) => {
 // Message History with Reactions & Action Button Clicks
 app.get('/api/chat/messages', authMiddleware, (req, res) => {
   const roomId = req.query.room_id ? parseInt(req.query.room_id, 10) : 1;
+  try { classroomVisits.recordVisit(roomId, req.user.id); } catch (e) {}
   const history = messages.getRecent(120, roomId);
   const msgIds = history.map(m => m.id);
   const reactionsMap = messageReactions.getForMessages(msgIds, req.user.id);
@@ -8292,8 +8324,14 @@ app.get('/api/chat/messages', authMiddleware, (req, res) => {
   });
   res.json({ 
     messages: result,
-    last_read_message_id: req.user.last_read_message_id || 0
+    last_read_message_id: req.user.last_read_message_id || 0,
+    presence: getClassroomPresenceSnapshot(roomId)
   });
+});
+
+app.get('/api/chat/presence', authMiddleware, (req, res) => {
+  const roomId = req.query.room_id ? parseInt(req.query.room_id, 10) : 1;
+  res.json(getClassroomPresenceSnapshot(roomId));
 });
 
 // Chat Global Search (Words, Variations, Senders)
@@ -10878,6 +10916,7 @@ io.on('connection', (socket) => {
 
       const replyToId = data.reply_to_id || null;
       const roomId = data.room_id ? parseInt(data.room_id, 10) : (socket.activeClassroomId || 1);
+      try { classroomVisits.recordVisit(roomId, freshUser.id); } catch (e) {}
 
       const savedMsg = messages.create(
         freshUser.id,
@@ -10992,14 +11031,25 @@ io.on('connection', (socket) => {
   // --- MULTI-ROOM / CLASSROOM SOCKET HANDLERS ---
   socket.on('join_classroom', (roomData) => {
     const rId = Number(roomData && (roomData.roomId || roomData.room_id)) || 1;
+    const prevRId = socket.activeClassroomId;
+    if (prevRId && prevRId !== rId) {
+      socket.leave('classroom_' + prevRId);
+      broadcastClassroomPresence(prevRId);
+    }
     socket.activeClassroomId = rId;
     socket.join('classroom_' + rId);
+    try { classroomVisits.recordVisit(rId, user.id); } catch (e) {}
+    broadcastClassroomPresence(rId);
     socket.emit('live_lesson_state', getLiveLessonSnapshot(rId));
   });
 
   socket.on('leave_classroom', (roomData) => {
-    const rId = Number(roomData && (roomData.roomId || roomData.room_id)) || 1;
+    const rId = Number(roomData && (roomData.roomId || roomData.room_id)) || socket.activeClassroomId || 1;
     socket.leave('classroom_' + rId);
+    if (socket.activeClassroomId === rId) {
+      socket.activeClassroomId = null;
+    }
+    broadcastClassroomPresence(rId);
   });
 
   // --- LIVE LESSON ("وانە") REAL-TIME SOCKET HANDLERS ---
@@ -11542,7 +11592,11 @@ io.on('connection', (socket) => {
   });
 
   socket.on('disconnect', () => {
+    const prevClassroomId = socket.activeClassroomId;
     onlineUsers.delete(socket.id);
+    if (prevClassroomId) {
+      broadcastClassroomPresence(prevClassroomId);
+    }
     if (!global._onlineUsersBroadcastTimer) {
       const onlineDelay = onlineUsers.size > 150 ? 4000 : 1200;
       global._onlineUsersBroadcastTimer = setTimeout(() => {

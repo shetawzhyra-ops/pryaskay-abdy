@@ -425,6 +425,29 @@ html.dark #nightCurfewBanner span {
   color: #e2e8f0 !important;
 }
 
+html.dark #chatPresenceBar .chat-presence-pill {
+  background: rgba(18, 31, 24, 0.9) !important;
+  border-color: rgba(245, 158, 11, 0.32) !important;
+  color: #f1f5f9 !important;
+  box-shadow: 0 4px 12px -6px rgba(0, 0, 0, 0.55) !important;
+}
+
+html.dark #chatPresenceBar .chat-presence-sep {
+  background: rgba(245, 158, 11, 0.28) !important;
+}
+
+html.dark #chatPresenceBar .chat-presence-icon {
+  color: #fbbf24 !important;
+}
+
+html.dark #chatPresenceBar #chatOnlineNowCount {
+  color: #34d399 !important;
+}
+
+html.dark #chatPresenceBar #chatVisitors24hCount {
+  color: #fcd34d !important;
+}
+
 html.dark #chatFontControlBar .cfc-pill {
   background: linear-gradient(166deg, rgba(22, 38, 29, 0.96) 0%, rgba(15, 26, 20, 0.96) 100%) !important;
   border-color: rgba(245, 158, 11, 0.34) !important;

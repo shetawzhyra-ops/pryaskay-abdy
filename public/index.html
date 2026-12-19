@@ -1473,7 +1473,7 @@ body.light-theme #mainMenuDrawerPanel .overflow-y-auto button:not(#drawerCreateG
   <meta name="apple-mobile-web-app-title" content="pryaska">
   <link rel="preload" href="/css/tailwind.built.css?v=2.3" as="style">
   <link rel="preload" href="/css/style.min.css?v=118.0&t=1803400000" as="style">
-  <link rel="preload" href="/js/app.min.js?v=219.0&t=1806000000" as="script">
+  <link rel="preload" href="/js/app.min.js?v=220.0&t=1806100000" as="script">
   <link rel="preload" href="/js/triple-calendar.min.js?v=3.2&t=1801900000" as="script">
   <script src="/js/public-font-scale.min.js?v=3.6&t=1805200000" defer></script>
 <!-- Tailwind CSS -->
@@ -1756,11 +1756,11 @@ background: rgba(56, 189, 248, 0.85);
 <!-- Experimental Modern Heritage Landing Style (Non-color-changing, clean revertable) -->
   <link id="landingHeritageTestCss" rel="stylesheet" href="/css/landing-heritage-test.min.css?v=44.0&t=1805300000">
   <!-- Inside Application Modern Heritage / Manuscript Luxe Style -->
-  <link id="appHeritageCss" rel="stylesheet" href="/css/app-heritage.min.css?v=45.0&t=1806000000">
+  <link id="appHeritageCss" rel="stylesheet" href="/css/app-heritage.min.css?v=46.0&t=1806100000">
   <!-- Botanical & Pouch Ornamental Overlay for Sage Light Mode -->
   <link rel="stylesheet" href="/css/sage-pattern.css?v=4.3&t=1805300000">
   <!-- Inside Application Nocturnal Emerald-Obsidian Dark Mode -->
-  <link id="appDarkThemeCss" rel="stylesheet" href="/css/app-dark-theme.min.css?v=50.0&t=1806000000">
+  <link id="appDarkThemeCss" rel="stylesheet" href="/css/app-dark-theme.min.css?v=51.0&t=1806100000">
 </head>
 <body class="light-theme light-mode bg-slate-950 text-slate-100 min-h-screen flex flex-col antialiased selection:bg-amber-400 selection:text-slate-950 in-landing">
 <!-- ================= QURANIC AYAH INTRO SPLASH ================= -->
@@ -3441,6 +3441,22 @@ title="دروستکردنی پریاسکەی نوێ"
 </button>
 </div>
 </div>
+</div>
+</div>
+<!-- MINI COMPACT CHAT PRESENCE BAR (ONLINE NOW & 24H VISITORS) -->
+<div id="chatPresenceBar" class="chat-presence-bar shrink-0 flex justify-center px-2 pt-1 pb-0.5 z-10 select-none">
+<div class="chat-presence-pill inline-flex items-center gap-2 sm:gap-2.5 px-2.5 py-0.5 rounded-full text-[10.5px] sm:text-[11px] font-bold">
+<span class="chat-presence-item inline-flex items-center gap-1" title="ئەندامانی ئێستا لەناو چات">
+<span class="chat-presence-dot" aria-hidden="true"></span>
+<span id="chatOnlineNowCount" class="font-latin font-black">1</span>
+<span>ئێستا لە چات</span>
+</span>
+<span class="chat-presence-sep" aria-hidden="true"></span>
+<span class="chat-presence-item inline-flex items-center gap-1" title="کۆی سەردانکەرانی ئەم چاتە لە ٢٤ کاتژمێری ڕابردوودا">
+<i class="fa-solid fa-clock-rotate-left chat-presence-icon text-[9.5px]" aria-hidden="true"></i>
+<span id="chatVisitors24hCount" class="font-latin font-black">1</span>
+<span>سەردانی 24 سەعات</span>
+</span>
 </div>
 </div>
 <!-- SLIDE-DOWN SEARCH BAR IN CHAT -->
@@ -9050,7 +9066,7 @@ class="w-full bg-slate-950/80 border border-slate-700 rounded-xl px-3 py-2 text-
 <!-- Interactive Kurdish, Hijri & Gregorian Calendar Widget -->
 <script src="/js/triple-calendar.min.js?v=3.2&t=1801900000" defer></script>
 <!-- Main Application Logic -->
-<script src="/js/app.min.js?v=219.0&t=1806000000" defer></script>
+<script src="/js/app.min.js?v=220.0&t=1806100000" defer></script>
 <!-- Store Compliance (Account Deletion, UGC Report & User Blocking) -->
 <script src="/js/compliance.js?v=1.0&t=1796090000" defer></script>
   <!-- PWA & Android App Installation Controller -->

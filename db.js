@@ -199,6 +199,16 @@ function initDb() {
       val INTEGER NOT NULL DEFAULT 0
     );
 
+    CREATE TABLE IF NOT EXISTS classroom_visits (
+      room_id INTEGER NOT NULL,
+      user_id INTEGER NOT NULL,
+      last_visited_at INTEGER NOT NULL,
+      PRIMARY KEY (room_id, user_id)
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_classroom_visits_room_time
+      ON classroom_visits(room_id, last_visited_at DESC);
+
 
 
     CREATE TABLE IF NOT EXISTS users (
@@ -5722,6 +5732,29 @@ const hezaraDb = {
   }
 };
 
+const classroomVisits = {
+  recordVisit(roomId, userId, now = Date.now()) {
+    const rId = parseInt(roomId, 10) || 1;
+    const uId = parseInt(userId, 10);
+    if (!uId) return;
+    db.prepare(`
+      INSERT INTO classroom_visits (room_id, user_id, last_visited_at)
+      VALUES (?, ?, ?)
+      ON CONFLICT(room_id, user_id) DO UPDATE SET last_visited_at = MAX(last_visited_at, excluded.last_visited_at)
+    `).run(rId, uId, Number(now) || Date.now());
+  },
+
+  get24hCount(roomId, cutoff = Date.now() - 24 * 60 * 60 * 1000) {
+    const rId = parseInt(roomId, 10) || 1;
+    const row = db.prepare(`
+      SELECT COUNT(DISTINCT user_id) AS cnt
+      FROM classroom_visits
+      WHERE room_id = ? AND last_visited_at >= ?
+    `).get(rId, cutoff);
+    return Number(row && row.cnt) || 0;
+  }
+};
+
 module.exports = {
   articlesDb,
   articles: articlesDb,
@@ -5732,6 +5765,7 @@ module.exports = {
   db,
   dbPath,
   classrooms,
+  classroomVisits,
   announcements: announcementsDb,
   dreamPosts: dreamPostsDb,
   getAnnouncements: announcementsDb.getAnnouncements,

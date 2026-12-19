@@ -2531,6 +2531,10 @@ function initSocket() {
     loadAllMembers();
   });
 
+  socket.on('classroom_presence', (data) => {
+    updateClassroomPresenceUI(data);
+  });
+
   socket.on('new_message', (msg) => {
     const msgRoomId = Number(msg.room_id || msg.roomId) || 1;
     if (!currentClassroomId || currentClassroomId !== msgRoomId) {
@@ -3831,6 +3835,20 @@ function handleOtherClassroomNewMessage(msg) {
 }
 
 // --- MESSAGES LOGIC ---
+function updateClassroomPresenceUI(data) {
+  if (!data || typeof data !== 'object') return;
+  const activeRoom = Number(currentClassroomId) || 1;
+  if (data.roomId && Number(data.roomId) !== activeRoom) return;
+  const onlineEl = document.getElementById('chatOnlineNowCount');
+  const visitsEl = document.getElementById('chatVisitors24hCount');
+  if (onlineEl && typeof data.onlineCount === 'number') {
+    onlineEl.textContent = String(Math.max(0, data.onlineCount));
+  }
+  if (visitsEl && typeof data.visits24h === 'number') {
+    visitsEl.textContent = String(Math.max(0, data.visits24h));
+  }
+}
+
 async function loadMessages() {
   isRestoringChatPosition = true;
   const rId = currentClassroomId || 1;
@@ -3839,6 +3857,9 @@ async function loadMessages() {
       headers: { 'Authorization': `Bearer ${token}` }
     });
     const data = await res.json();
+    if (data && data.presence) {
+      updateClassroomPresenceUI(data.presence);
+    }
     const container = document.getElementById('messagesContainer');
     container.innerHTML = '';
 
