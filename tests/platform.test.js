@@ -2296,7 +2296,7 @@ test('Scheduled chat question defers chat placement and notification until publi
     const qId = Number(schedData.question.id);
     createdQuestionIds.push(qId);
 
-    const msgsBefore = db.prepare("SELECT COUNT(*) as c FROM messages WHERE type = 'question' AND reply_to_id = ?").get(qId);
+    const msgsBefore = db.prepare("SELECT COUNT(*) as c FROM messages WHERE type = 'question' AND question_id = ?").get(qId);
     assert.equal(msgsBefore.c, 0, 'Scheduled question must not be placed in chat yet');
 
     // Students must not see unpublished scheduled questions in archive
@@ -2316,7 +2316,7 @@ test('Scheduled chat question defers chat placement and notification until publi
     assert.equal(Number(qAfter.is_published), 1);
     assert.equal(Number(qAfter.is_active), 1);
 
-    const msgsAfter = db.prepare("SELECT COUNT(*) as c FROM messages WHERE type = 'question' AND reply_to_id = ?").get(qId);
+    const msgsAfter = db.prepare("SELECT COUNT(*) as c FROM messages WHERE type = 'question' AND question_id = ?").get(qId);
     assert.equal(msgsAfter.c, 1, 'Question must be placed in chat once publish time arrives');
 
     const stuArchAfter = await fetch(`${BASE_URL}/api/chat/questions/archive`, {
@@ -2327,7 +2327,7 @@ test('Scheduled chat question defers chat placement and notification until publi
     assert.equal(foundPublished.correct_answer, null, 'Correct answer stays hidden before reveal');
   } finally {
     for (const qid of createdQuestionIds) {
-      try { db.prepare("DELETE FROM messages WHERE type IN ('question','revealed_submissions') AND reply_to_id = ?").run(qid); } catch (e) {}
+      try { db.prepare("DELETE FROM messages WHERE type IN ('question','revealed_submissions') AND question_id = ?").run(qid); } catch (e) {}
       try { db.prepare('DELETE FROM question_submissions WHERE question_id = ?').run(qid); } catch (e) {}
       try { db.prepare('DELETE FROM questions WHERE id = ?').run(qid); } catch (e) {}
     }
