@@ -2240,3 +2240,99 @@ test('Classroom chat presence bar tracks live online count and unique 24-hour vi
     }
   }
 });
+
+test('Scheduled chat question defers chat placement and notification until publish time arrives', async () => {
+  try { require('dotenv').config(); } catch (e) {}
+  initDb();
+  const jwtSecret = process.env.JWT_SECRET || 'seereen_group_chat_super_secret_key_2026';
+  const ts = Date.now();
+  const createdQuestionIds = [];
+  const createdUserIds = [];
+
+  try {
+    const adminRow = db.prepare("SELECT * FROM users WHERE role IN ('super_admin','admin') LIMIT 1").get();
+    assert.ok(adminRow, 'Expected admin user');
+    const adminToken = jwt.sign({ id: adminRow.id, username: adminRow.username, role: adminRow.role }, jwtSecret, { expiresIn: '1h' });
+
+    const studentId = Number(
+      db.prepare("INSERT INTO users (username, full_name, password_hash, gender, role, status, created_at) VALUES (?, ?, 'hash', 'male', 'student', 'approved', ?)")
+        .run(`sched_stu_${ts}`, 'فێرخواز تێست', ts).lastInsertRowid
+    );
+    createdUserIds.push(studentId);
+    const studentToken = jwt.sign({ id: studentId, username: `sched_stu_${ts}`, role: 'student' }, jwtSecret, { expiresIn: '1h' });
+
+    // 1. Past/invalid publish_at must return 400 (never silently blast an immediate notification)
+    const badSchedRes = await fetch(`${BASE_URL}/api/chat/question`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${adminToken}` },
+      body: JSON.stringify({
+        question_text: `پرسیاری هەڵە ${ts}`,
+        publish_at: ts - 60000,
+        duration_minutes: 5,
+        room_id: 1
+      })
+    });
+    assert.equal(badSchedRes.status, 400);
+
+    // 2. Schedule for tomorrow (ISO string supported too!) -> deferred, zero chat messages posted
+    const tomorrowIso = new Date(ts + 24 * 60 * 60 * 1000).toISOString();
+    const schedRes = await fetch(`${BASE_URL}/api/chat/question`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${adminToken}` },
+      body: JSON.stringify({
+        question_text: `پرسیاری میقاتکراو ${ts}`,
+        correct_answer: `وەڵام ${ts}`,
+        publish_at: tomorrowIso,
+        duration_minutes: 10,
+        target_room_ids: [1]
+      })
+    });
+    assert.equal(schedRes.status, 201);
+    const schedData = await schedRes.json();
+    assert.equal(schedData.scheduled, true);
+    assert.equal(schedData.notification_deferred, true);
+    assert.equal(Number(schedData.question.is_published), 0);
+    assert.equal(Number(schedData.question.is_active), 0);
+    const qId = Number(schedData.question.id);
+    createdQuestionIds.push(qId);
+
+    const msgsBefore = db.prepare("SELECT COUNT(*) as c FROM messages WHERE type = 'question' AND reply_to_id = ?").get(qId);
+    assert.equal(msgsBefore.c, 0, 'Scheduled question must not be placed in chat yet');
+
+    // Students must not see unpublished scheduled questions in archive
+    const stuArchBefore = await fetch(`${BASE_URL}/api/chat/questions/archive`, {
+      headers: { 'Authorization': `Bearer ${studentToken}` }
+    }).then(r => r.json());
+    assert.equal((stuArchBefore.questions || []).some(q => Number(q.id) === qId), false);
+
+    // 3. When scheduled publish time triggers (publish-now / timer), it lands in chat and becomes published
+    const pubRes = await fetch(`${BASE_URL}/api/chat/question/${qId}/publish-now`, {
+      method: 'POST',
+      headers: { 'Authorization': `Bearer ${adminToken}` }
+    });
+    assert.equal(pubRes.status, 200);
+
+    const qAfter = db.prepare('SELECT * FROM questions WHERE id = ?').get(qId);
+    assert.equal(Number(qAfter.is_published), 1);
+    assert.equal(Number(qAfter.is_active), 1);
+
+    const msgsAfter = db.prepare("SELECT COUNT(*) as c FROM messages WHERE type = 'question' AND reply_to_id = ?").get(qId);
+    assert.equal(msgsAfter.c, 1, 'Question must be placed in chat once publish time arrives');
+
+    const stuArchAfter = await fetch(`${BASE_URL}/api/chat/questions/archive`, {
+      headers: { 'Authorization': `Bearer ${studentToken}` }
+    }).then(r => r.json());
+    const foundPublished = (stuArchAfter.questions || []).find(q => Number(q.id) === qId);
+    assert.ok(foundPublished, 'Published question appears in student archive');
+    assert.equal(foundPublished.correct_answer, null, 'Correct answer stays hidden before reveal');
+  } finally {
+    for (const qid of createdQuestionIds) {
+      try { db.prepare("DELETE FROM messages WHERE type IN ('question','revealed_submissions') AND reply_to_id = ?").run(qid); } catch (e) {}
+      try { db.prepare('DELETE FROM question_submissions WHERE question_id = ?').run(qid); } catch (e) {}
+      try { db.prepare('DELETE FROM questions WHERE id = ?').run(qid); } catch (e) {}
+    }
+    for (const uid of createdUserIds) {
+      try { db.prepare('DELETE FROM users WHERE id = ?').run(uid); } catch (e) {}
+    }
+  }
+});

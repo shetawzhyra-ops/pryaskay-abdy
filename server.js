@@ -4035,20 +4035,20 @@ async function executeAdvisorAction(actionName, args, reqUser, ioInstance) {
       }
 
       case 'create_question': {
+        let publishAt = 0;
         let expiresAt = null;
         let durationMinutes = parseInt(args.duration_minutes) || 5;
 
         if (args.scheduled_for_text) {
           const customTimestamp = parseKurdishTime(args.scheduled_for_text);
           if (customTimestamp && customTimestamp > Date.now()) {
-            expiresAt = customTimestamp;
-            durationMinutes = Math.max(1, Math.round((expiresAt - Date.now()) / (60 * 1000)));
+            publishAt = customTimestamp;
           }
         }
 
-        if (!expiresAt) {
-          expiresAt = Date.now() + (durationMinutes * 60 * 1000);
-        }
+        const isScheduled = publishAt > Date.now();
+        const baseTime = isScheduled ? publishAt : Date.now();
+        expiresAt = baseTime + (durationMinutes * 60 * 1000);
 
         const q = questions.create(
           reqUser.id,
@@ -4056,8 +4056,22 @@ async function executeAdvisorAction(actionName, args, reqUser, ioInstance) {
           args.question_text.trim(),
           args.correct_answer ? args.correct_answer.trim() : null,
           durationMinutes,
-          expiresAt
+          expiresAt,
+          publishAt,
+          { target_room_ids: [1] }
         );
+
+        if (isScheduled) {
+          if (ioInstance) {
+            ioInstance.emit('question_scheduled', { question: q });
+          }
+          const pubTimeStr = new Date(publishAt).toLocaleString('ku', { hour: '2-digit', minute: '2-digit', month: 'numeric', day: 'numeric' });
+          return {
+            success: true,
+            scheduled: true,
+            message: `پرسیاری #${q.question_number || q.id} میقاتکرا بۆ (${pubTimeStr}). هیچ ئاگادارییەک ئێستا نەنێردرا و تەنها کاتێک کاتی هات و چووە چات ئاگاداری دەنێردرێت 📅.`
+          };
+        }
 
         if (typeof setupQuestionTimer === 'function') {
           setupQuestionTimer(q);
@@ -6507,12 +6521,16 @@ app.post('/api/chat/question', authMiddleware, requireAdmin, (req, res) => {
 
   let cleanPublishAt = 0;
   let isScheduled = false;
-  if (publish_at) {
-    const pubTime = Number(publish_at);
-    if (!isNaN(pubTime) && pubTime > Date.now()) {
-      cleanPublishAt = pubTime;
-      isScheduled = true;
+  const hasExplicitPublishAt = publish_at !== undefined && publish_at !== null && String(publish_at).trim() !== '' && Number(publish_at) !== 0;
+  if (hasExplicitPublishAt) {
+    const pubTime = (typeof publish_at === 'string' && isNaN(Number(publish_at)))
+      ? Date.parse(publish_at)
+      : Number(publish_at);
+    if (!Number.isFinite(pubTime) || pubTime <= Date.now()) {
+      return res.status(400).json({ error: 'تکایە بەروار و کاتێکی داهاتوو بۆ میقاتکردن دیاری بکە کە لە کاتی ئێستا درەنگتر بێت' });
     }
+    cleanPublishAt = pubTime;
+    isScheduled = true;
   }
 
   const baseTime = isScheduled ? cleanPublishAt : Date.now();
@@ -6547,7 +6565,10 @@ app.post('/api/chat/question', authMiddleware, requireAdmin, (req, res) => {
       success: true,
       question: q,
       scheduled: true,
-      message: 'پرسیارەکە بە سەرکەوتوویی میقاتکرا بۆ بڵاوبوونەوە لە کاتی دیاریکراودا 📅'
+      is_scheduled: true,
+      notification_deferred: true,
+      target_room_ids: targetRooms,
+      message: 'پرسیارەکە بە سەرکەوتوویی میقاتکرا؛ هیچ ئاگادارییەک ئێستا نەنێردرا و تەنها لە کاتی دانانی لە چاتدا ئاگادارییان بۆ دەچێت 📅'
     });
   }
 
@@ -7096,7 +7117,9 @@ app.post('/api/chat/question/edit', authMiddleware, requireTeacherOrSuperAdmin, 
 // 20. Questions Archive & Bank (Available to all users)
 app.get('/api/chat/questions/archive', authMiddleware, (req, res) => {
   const canSeeAnswer = hasSuperAdminPrivileges(req.user);
-  const list = questions.getAllArchive().map(q => {
+  const list = questions.getAllArchive()
+    .filter(q => canSeeAnswer || Number(q.is_published) === 1)
+    .map(q => {
     const showAns = !!(q.is_revealed || canSeeAnswer);
     return {
       ...q,

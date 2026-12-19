@@ -7410,6 +7410,7 @@ function setPublishScheduleMode(mode) {
   const nowBtn = document.getElementById('publishModeNowBtn');
   const schedBtn = document.getElementById('publishModeScheduleBtn');
   const schedSection = document.getElementById('publishScheduleSection');
+  const submitBtn = document.getElementById('questionSubmitBtn');
 
   if (!nowBtn || !schedBtn || !schedSection) return;
 
@@ -7417,6 +7418,9 @@ function setPublishScheduleMode(mode) {
     schedBtn.classList.add('is-active');
     nowBtn.classList.remove('is-active');
     schedSection.classList.remove('hidden');
+    if (submitBtn) {
+      submitBtn.innerHTML = '<i class="fa-regular fa-calendar-check text-xs"></i><span>میقاتکردنی پرسیار</span>';
+    }
     const input = document.getElementById('questionPublishDateTime');
     if (input && !input.value) {
       setQuickPublishPreset('tomorrow_10');
@@ -7425,6 +7429,9 @@ function setPublishScheduleMode(mode) {
     nowBtn.classList.add('is-active');
     schedBtn.classList.remove('is-active');
     schedSection.classList.add('hidden');
+    if (submitBtn) {
+      submitBtn.innerHTML = '<i class="fa-solid fa-bullhorn text-xs"></i><span>بڵاوکردنەوەی پرسیار</span>';
+    }
   }
 }
 
@@ -7552,11 +7559,11 @@ async function loadExistingQuestionDatesNotice() {
     const questions = data.questions || [];
     const dateMap = new Map();
     questions.forEach(q => {
-      const dStr = q.scheduled_publish_time || q.created_at;
-      if (!dStr) return;
-      const d = new Date(dStr);
+      const pubAt = q.publish_at && Number(q.publish_at) > 0 ? Number(q.publish_at) : (q.scheduled_publish_time || q.created_at);
+      if (!pubAt) return;
+      const d = new Date(pubAt);
       const key = d.toLocaleDateString('ku-IQ', { weekday: 'long', year: 'numeric', month: 'numeric', day: 'numeric' });
-      const status = q.is_active ? 'کارا 🟢' : (q.scheduled_publish_time && new Date(q.scheduled_publish_time) > new Date() ? 'میقاتکراو ⏳' : 'تەواوبوو');
+      const status = Number(q.is_published) === 0 ? 'میقاتکراو ⏳' : (q.is_active ? 'کارا 🟢' : 'تەواوبوو');
       if (!dateMap.has(key)) {
         dateMap.set(key, status);
       }
@@ -7764,7 +7771,9 @@ async function handlePostQuestion(e) {
   const origBtnHtml = submitBtn ? submitBtn.innerHTML : '';
   if (submitBtn) {
     submitBtn.disabled = true;
-    submitBtn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin text-xs"></i><span>بارکردن و بڵاوکردنەوە...</span>';
+    submitBtn.innerHTML = questionPublishMode === 'schedule'
+      ? '<i class="fa-solid fa-circle-notch fa-spin text-xs"></i><span>پاشەکەوتکردن و میقاتکردن...</span>'
+      : '<i class="fa-solid fa-circle-notch fa-spin text-xs"></i><span>بارکردن و بڵاوکردنەوە...</span>';
   }
 
   try {
@@ -7792,7 +7801,7 @@ async function handlePostQuestion(e) {
       closePostQuestionModal();
       const gCount = Array.isArray(data.target_room_ids) ? data.target_room_ids.length : targetRoomIds.length;
       if (data.scheduled || data.is_scheduled) {
-        showLiveToastNotification(`📅 پرسیارەکە بە سەرکەوتوویی میقات کرا بۆ ${gCount} گروپ`, 'emerald');
+        showLiveToastNotification(`📅 پرسیارەکە بۆ ${gCount} گروپ میقات کرا (ئاگاداری تەنها لە کاتی دانانیدا دەچێت)`, 'emerald');
       } else {
         showLiveToastNotification(gCount > 1 ? `✅ پرسیارەکە لە ${gCount} گروپدا بڵاوکرایەوە` : '✅ پرسیارەکە دەستبەجێ لە گرووپ بڵاوکرایەوە', 'emerald');
       }
