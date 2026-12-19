@@ -9440,39 +9440,28 @@ function validateDreamReplyTarget(rawReplyToId, targetSessionId, isDreamer) {
   return { valid: true, replyToId: parsedId };
 }
 
-// 3. Send Message in Dream Chat (Staff always allowed; Dreamer's first message MUST be voice, then text unlocks)
+// 3. Send Message in Dream Chat (Interpreter/Admin text reply ONLY; dreamers must use voice)
 app.post('/api/dream/message', async (req, res) => {
   try {
     const dreamToken = req.headers['x-dream-token'];
     const authHeader = req.headers['authorization'];
     const { sessionId, content, reply_to_id } = req.body;
 
+    if (dreamToken) {
+      return res.status(403).json({
+        error: 'ناردنی نامەی نووسین قەدەغەیە؛ تکایە خەونەکەت تەنها بە نامەی دەنگی (ڤۆیس) بنێرە 🎙️',
+        voiceOnly: true
+      });
+    }
+
+    if (!content || !content.trim()) return res.status(400).json({ error: 'پەیام بەتاڵە' });
+
     let senderType = '';
     let senderName = '';
     let targetSessionId = null;
     let session = null;
 
-    if (dreamToken) {
-      session = dreamSessions.findByToken(dreamToken);
-      if (!session) return res.status(403).json({ error: 'ڕێگاپێدراو نییە' });
-      if (!isDreamProfileComplete(session)) {
-        return res.status(400).json({
-          error: 'تکایە سەرەتا تەواوی زانیارییە داواکراوەکان (ناو، تەمەن، باری خێزانی، شار، پیشە و ڕەگەز) پڕبکەرەوە.',
-          profileIncomplete: true
-        });
-      }
-      if (!dreamMessages.hasDreamerVoice(session.id)) {
-        return res.status(403).json({
-          error: 'سەرەتا دەبێت یەکەم نامەی خەونەکەت بە دەنگ (ڤۆیس) بنێریت؛ دوای ناردنی یەکەم ڤۆیس چاتی نووسینیش بۆت دەکرێتەوە 🎙️',
-          voiceOnly: true
-        });
-      }
-      if (!content || !content.trim()) return res.status(400).json({ error: 'پەیام بەتاڵە' });
-      targetSessionId = session.id;
-      senderType = 'dreamer';
-      senderName = session.dreamer_name;
-    } else if (authHeader) {
-      if (!content || !content.trim()) return res.status(400).json({ error: 'پەیام بەتاڵە' });
+    if (authHeader) {
       // Sent by logged in staff user
       const token = authHeader.split(' ')[1];
       if (!token) return res.status(401).json({ error: 'تکایە سەرەتا بچۆ ژوورەوە' });
@@ -9493,22 +9482,7 @@ app.post('/api/dream/message', async (req, res) => {
       return res.status(401).json({ error: 'ڕێگاپێدراو نییە' });
     }
 
-    // AI Guardian check on dream messages
-    if (senderType === 'dreamer') {
-      const nlp = scanKurdishSmartText(content);
-      if (nlp.isBlocked) {
-        aiSecurity.logIncident('bad_word', null, senderName, `خەون: "${nlp.matched}"`, 'high', 'blocked');
-        return res.status(400).json({ error: '⚠️ پەیامەکەت دەستەواژەی نەشیاوی تێدایە و ڕێگری لێکرا.' });
-      }
-
-      const harass = checkHarassmentContent(content, 'dreamer');
-      if (harass.isHarassment) {
-        aiSecurity.logIncident('harassment', null, senderName, `هەراسانکردن/ژمارە لە خەون: "${content.substring(0, 60)}"`, 'high', 'blocked');
-        return res.status(400).json({ error: '❌ ناردنی ژمارەی مۆبایل یان هەژماری کەسی لە بەشی خەونەکاندا قەدەغەیە!' });
-      }
-    }
-
-    const replyCheck = validateDreamReplyTarget(reply_to_id, targetSessionId, senderType === 'dreamer');
+    const replyCheck = validateDreamReplyTarget(reply_to_id, targetSessionId, false);
     if (!replyCheck.valid) {
       return res.status(400).json({ error: replyCheck.error });
     }
@@ -9518,60 +9492,24 @@ app.post('/api/dream/message', async (req, res) => {
     delete adminMsg.reply_to_is_secret;
 
     // Broadcast message to dream room and dream admins
-    const isStaffReply = senderType !== 'dreamer';
     const dreamerMsg = maskDreamMessageForDreamer(msg);
     io.to(`dream_${targetSessionId}`).emit('dream_new_message', dreamerMsg);
     emitToDreamAdmins('dream_admin_new_message', { sessionId: targetSessionId, message: adminMsg });
 
-    if (isStaffReply) {
-      dreamSessions.markAnswered(targetSessionId, senderName, senderType || 'dream_interpreter');
-      emitToDreamAdmins('dream_session_answered', {
-        sessionId: targetSessionId,
-        answered_by_name: senderName,
-        answered_by_role: senderType
-      });
-      emitToDreamAdmins('dream_session_updated', {
-        sessionId: targetSessionId,
-        lastMessage: content.trim(),
-        answered_by_name: senderName,
-        answered_by_role: senderType
-      });
-    } else {
-      emitToDreamAdmins('dream_session_updated', { sessionId: targetSessionId, lastMessage: content.trim() });
-    }
+    dreamSessions.markAnswered(targetSessionId, senderName, senderType || 'dream_interpreter');
+    emitToDreamAdmins('dream_session_answered', {
+      sessionId: targetSessionId,
+      answered_by_name: senderName,
+      answered_by_role: senderType
+    });
+    emitToDreamAdmins('dream_session_updated', {
+      sessionId: targetSessionId,
+      lastMessage: content.trim(),
+      answered_by_name: senderName,
+      answered_by_role: senderType
+    });
 
-    if (senderType === 'dreamer') {
-      const resetResult = dreamSessions.resetInterpretedOnDreamerMessage(targetSessionId);
-      if (resetResult && resetResult.was_reset) {
-        emitToDreamAdmins('dream_session_interpreted', {
-          sessionId: targetSessionId,
-          is_interpreted: 0,
-          interpreted_at: null,
-          answered_by_name: null,
-          answered_by_role: null,
-          interpreted_count: resetResult.interpreted_count,
-          total_interpreted: resetResult.total_interpreted,
-          interpreted_marks: resetResult.interpreted_marks
-        });
-      }
-    }
-
-    // Automated greeting reply for dreamer follow-up text messages
-    const autoMessages = [];
-    if (senderType === 'dreamer') {
-      const lowerText = content.trim().toLowerCase();
-      const isGreeting = lowerText.includes('سلام') || lowerText.includes('سڵاو') || lowerText.includes('سلاو') || lowerText.includes('slaw') || lowerText.includes('slam');
-
-      if (isGreeting) {
-        const reply = dreamMessages.create(targetSessionId, 'system', 'سیستەمی سیرین', 'عَلَيْكُمُ السَّلَامُ وَرَحْمَةُ اللهِ وَبَرَكَاتُهُ', 'text');
-        autoMessages.push(reply);
-        io.to(`dream_${targetSessionId}`).emit('dream_new_message', reply);
-        emitToDreamAdmins('dream_admin_new_message', { sessionId: targetSessionId, message: reply });
-        emitToDreamAdmins('dream_session_updated', { sessionId: targetSessionId, lastMessage: reply.content });
-      }
-    }
-
-    res.json({ success: true, message: isStaffReply ? adminMsg : dreamerMsg, auto_messages: autoMessages });
+    res.json({ success: true, message: adminMsg, auto_messages: [] });
   } catch (err) {
     console.error('Dream message error:', err);
     res.status(500).json({ error: 'هەڵە لە ناردنی پەیام' });

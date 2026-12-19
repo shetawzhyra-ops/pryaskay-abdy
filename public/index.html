@@ -1473,7 +1473,7 @@ body.light-theme #mainMenuDrawerPanel .overflow-y-auto button:not(#drawerCreateG
   <meta name="apple-mobile-web-app-title" content="pryaska">
   <link rel="preload" href="/css/tailwind.built.css?v=2.3" as="style">
   <link rel="preload" href="/css/style.min.css?v=118.0&t=1803400000" as="style">
-  <link rel="preload" href="/js/app.min.js?v=216.0&t=1805700000" as="script">
+  <link rel="preload" href="/js/app.min.js?v=217.0&t=1805800000" as="script">
   <link rel="preload" href="/js/triple-calendar.min.js?v=3.2&t=1801900000" as="script">
   <script src="/js/public-font-scale.min.js?v=3.6&t=1805200000" defer></script>
 <!-- Tailwind CSS -->
@@ -1760,7 +1760,7 @@ background: rgba(56, 189, 248, 0.85);
   <!-- Botanical & Pouch Ornamental Overlay for Sage Light Mode -->
   <link rel="stylesheet" href="/css/sage-pattern.css?v=4.3&t=1805300000">
   <!-- Inside Application Nocturnal Emerald-Obsidian Dark Mode -->
-  <link id="appDarkThemeCss" rel="stylesheet" href="/css/app-dark-theme.min.css?v=47.0&t=1805700000">
+  <link id="appDarkThemeCss" rel="stylesheet" href="/css/app-dark-theme.min.css?v=48.0&t=1805800000">
 </head>
 <body class="light-theme light-mode bg-slate-950 text-slate-100 min-h-screen flex flex-col antialiased selection:bg-amber-400 selection:text-slate-950 in-landing">
 <!-- ================= QURANIC AYAH INTRO SPLASH ================= -->
@@ -5874,34 +5874,16 @@ class="w-full bg-slate-800/90 border border-slate-700/70 rounded-xl pr-8 pl-3 py
 </button>
 </div>
 </div>
-<!-- Input Bar (First Dream Message Strictly Voice, Then Text Chat Unlocks) -->
-<div id="dreamerVoiceOnlyBar" class="px-3 sm:px-4 py-2.5 bg-[#eee0cc] border-t border-[#9c784e]/35 shrink-0">
-<div id="dreamerVoiceLockedRow" class="flex flex-col items-center gap-1.5">
+<!-- Input Bar (Strictly Voice Only for Dreamers) -->
+<div id="dreamerVoiceOnlyBar" class="px-3 sm:px-4 py-2.5 bg-[#eee0cc] border-t border-[#9c784e]/35 flex flex-col items-center gap-1.5 shrink-0">
 <button type="button" id="dreamRecordVoiceBtn" onclick="toggleDreamVoiceRecording(false)" class="w-full max-w-md py-2.5 px-5 rounded-xl bg-gradient-to-r from-amber-600 to-amber-700 hover:brightness-105 text-white font-black text-xs sm:text-sm flex items-center justify-center gap-2 transition active:scale-[0.98] shadow-md border border-amber-500/40 cursor-pointer" title="تۆمارکردنی نامەی دەنگی">
 <i class="fa-solid fa-microphone text-sm"></i>
 <span>تۆمارکردنی نامەی دەنگی</span>
 </button>
 <p class="text-[11px] font-semibold text-[#6b4829] flex items-center gap-1.5 text-center">
 <i class="fa-solid fa-circle-info text-amber-700 text-[10px] shrink-0"></i>
-<span>یەکەم نامەت دەبێت بە دەنگ (ڤۆیس) بێت؛ دوای ناردنی یەکەم ڤۆیس چاتی نووسینیش بۆت دەکرێتەوە</span>
+<span>تەنها بە نامەی دەنگی (ڤۆیس) دەتوانیت خەون بنێریت</span>
 </p>
-</div>
-<div id="dreamerTextComposerRow" class="hidden flex items-end gap-1.5 sm:gap-2 w-full min-w-0">
-<button id="dreamRecordVoiceUnlockedBtn" type="button" onclick="toggleDreamVoiceRecording(false)" class="w-10 h-10 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-800 border border-amber-500/40 flex items-center justify-center text-sm transition active:scale-95 shrink-0 cursor-pointer" title="تۆمارکردنی نامەی دەنگی">
-<i class="fa-solid fa-microphone"></i>
-</button>
-<textarea
-id="dreamerTextInput"
-rows="1"
-oninput="autoResizeDreamAdminInput(this)"
-onkeydown="handleDreamerTextKeydown(event, this)"
-placeholder="پەیامەکەت بنووسە..."
-class="flex-1 min-w-0 w-full px-3 py-2 bg-[#ffffff] border border-[#9c784e]/35 rounded-xl text-xs md:text-sm text-[#361c0c] focus:outline-none focus:border-amber-600 resize-none leading-relaxed max-h-28 overflow-y-auto"
-></textarea>
-<button id="dreamerSendTextBtn" type="button" onclick="sendDreamTextMessage(false)" class="w-10 h-10 rounded-xl bg-gradient-to-r from-amber-600 to-amber-700 hover:brightness-105 text-white flex items-center justify-center text-sm shadow-sm transition active:scale-95 shrink-0 cursor-pointer" title="ناردنی پەیام">
-<i class="fa-solid fa-paper-plane"></i>
-</button>
-</div>
 </div>
 </div>
 </div>
@@ -8972,7 +8954,7 @@ class="w-full bg-slate-950/80 border border-slate-700 rounded-xl px-3 py-2 text-
 <!-- Interactive Kurdish, Hijri & Gregorian Calendar Widget -->
 <script src="/js/triple-calendar.min.js?v=3.2&t=1801900000" defer></script>
 <!-- Main Application Logic -->
-<script src="/js/app.min.js?v=216.0&t=1805700000" defer></script>
+<script src="/js/app.min.js?v=217.0&t=1805800000" defer></script>
 <!-- Store Compliance (Account Deletion, UGC Report & User Blocking) -->
 <script src="/js/compliance.js?v=1.0&t=1796090000" defer></script>
   <!-- PWA & Android App Installation Controller -->

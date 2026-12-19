@@ -312,7 +312,7 @@ test('Dream profile validator strictly enforces max 15 chars for name/city/profe
   assert.equal(validateDreamProfilePayload({ ...validProfile, gender: '' }).field, 'gender');
 });
 
-test('Dream API rejects incomplete profile, blocks text before first voice, and unlocks text chat after first voice', async () => {
+test('Dream API rejects incomplete profile and strictly enforces voice-only messages for dreamers', async () => {
   const badRes = await fetch(`${BASE_URL}/api/dream/start`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -359,16 +359,8 @@ test('Dream API rejects incomplete profile, blocks text before first voice, and 
       VALUES (?, 'dreamer', 'تێستی_خەون', 'پەیامی دەنگی (0:05)', 'voice', '/uploads/test-voice.webm', 0, ?)
     `).run(startData.session.id, Date.now());
 
-    // 3. Session state should now report hasSentVoice: true
-    const sessionRes = await fetch(`${BASE_URL}/api/dream/session`, {
-      headers: { 'x-dream-token': startData.token }
-    });
-    assert.equal(sessionRes.status, 200);
-    const sessionData = await sessionRes.json();
-    assert.equal(sessionData.session.hasSentVoice, true);
-
-    // 4. Follow-up dreamer text message MUST now succeed
-    const textRes = await fetch(`${BASE_URL}/api/dream/message`, {
+    // 3. Follow-up dreamer text message MUST STILL be blocked (strictly voice-only!)
+    const stillBlockedRes = await fetch(`${BASE_URL}/api/dream/message`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -376,11 +368,9 @@ test('Dream API rejects incomplete profile, blocks text before first voice, and 
       },
       body: JSON.stringify({ content: 'ئەمە پرسیاری نووسراوە دوای ناردنی ڤۆیس' })
     });
-    assert.equal(textRes.status, 200);
-    const textData = await textRes.json();
-    assert.equal(textData.success, true);
-    assert.equal(textData.message.type, 'text');
-    assert.equal(textData.message.sender_type, 'dreamer');
+    assert.equal(stillBlockedRes.status, 403);
+    const stillBlockedData = await stillBlockedRes.json();
+    assert.equal(stillBlockedData.voiceOnly, true);
   } finally {
     db.prepare('DELETE FROM dream_messages WHERE session_id = ?').run(startData.session.id);
     db.prepare('DELETE FROM dream_sessions WHERE id = ?').run(startData.session.id);
@@ -454,30 +444,45 @@ test('Dream answered toggle marks session and auto-clears only when a new dreame
     assert.equal(toggleData.interpreted_marks[0].dream_number, 1);
     assert.equal(toggleData.interpreted_marks[0].message_id, firstReplyMsgId);
 
-    // 2. Follow-up message within 24 hours MUST keep "وەڵام دراوەتەوە" (is_interpreted === 1)
-    const within24Res = await fetch(`${BASE_URL}/api/dream/message`, {
+    // 2. Follow-up voice message within 24 hours MUST keep "وەڵام دراوەتەوە" (is_interpreted === 1)
+    const within24Form = new FormData();
+    within24Form.append('voice', new Blob([Buffer.from('dummy-within-24')], { type: 'audio/webm' }), `within24-${ts}.webm`);
+    within24Form.append('duration', '0:03');
+    const within24Res = await fetch(`${BASE_URL}/api/dream/upload-voice`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-dream-token': startData.token },
-      body: JSON.stringify({ content: 'زۆر سوپاس مامۆستا گیان' })
+      headers: { 'x-dream-token': startData.token },
+      body: within24Form
     });
     assert.equal(within24Res.status, 200);
+    const within24Data = await within24Res.json();
+    if (within24Data?.message?.attachment_url) {
+      const f = path.join(__dirname, '..', 'public', within24Data.message.attachment_url.replace(/^\/+/, ''));
+      try { if (fs.existsSync(f)) fs.unlinkSync(f); } catch (e) {}
+    }
 
     const checkWithin = db.prepare('SELECT is_interpreted, answered_by_name FROM dream_sessions WHERE id = ?').get(sessionId);
     assert.equal(checkWithin.is_interpreted, 1);
     assert.ok(checkWithin.answered_by_name);
 
-    // 3. Simulate 25 hours passing since marked as answered, then dreamer sends a new message
+    // 3. Simulate 25 hours passing since marked as answered, then dreamer sends a new voice message
     const twentyFiveHoursAgo = Date.now() - (25 * 60 * 60 * 1000);
     db.prepare('UPDATE dream_sessions SET interpreted_at = ?, answered_at = ? WHERE id = ?')
       .run(twentyFiveHoursAgo, twentyFiveHoursAgo, sessionId);
 
-    const after24Res = await fetch(`${BASE_URL}/api/dream/message`, {
+    const after24Form = new FormData();
+    after24Form.append('voice', new Blob([Buffer.from('dummy-after-24')], { type: 'audio/webm' }), `after24-${ts}.webm`);
+    after24Form.append('duration', '0:06');
+    const after24Res = await fetch(`${BASE_URL}/api/dream/upload-voice`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-dream-token': startData.token },
-      body: JSON.stringify({ content: 'خەونێکی ترم دیوە دوای ٢٤ سەعات' })
+      headers: { 'x-dream-token': startData.token },
+      body: after24Form
     });
     assert.equal(after24Res.status, 200);
     const after24Data = await after24Res.json();
+    if (after24Data?.message?.attachment_url) {
+      const f = path.join(__dirname, '..', 'public', after24Data.message.attachment_url.replace(/^\/+/, ''));
+      try { if (fs.existsSync(f)) fs.unlinkSync(f); } catch (e) {}
+    }
     const secondDreamMsgId = Number(after24Data?.message?.id);
     assert.ok(secondDreamMsgId > firstReplyMsgId);
 
@@ -1681,7 +1686,7 @@ test('Dream chat supports text & voice replies with teacher alias masking, edit 
 
     const adminMsgId = Number(adminTextData.message.id);
 
-    // 2. Dreamer text reply to admin text message (must mask staff alias!)
+    // 2. Dreamer text reply MUST be rejected (strictly voice-only)
     const dreamerTextRes = await fetch(`${BASE_URL}/api/dream/message`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-dream-token': dreamToken },
@@ -1690,22 +1695,16 @@ test('Dream chat supports text & voice replies with teacher alias masking, edit 
         reply_to_id: adminMsgId
       })
     });
-    assert.equal(dreamerTextRes.status, 200);
-    const dreamerTextData = await dreamerTextRes.json();
-    assert.equal(dreamerTextData.success, true);
-    assert.equal(Number(dreamerTextData.message.reply_to_id), adminMsgId);
-    assert.equal(dreamerTextData.message.reply_to_type, 'text');
-    assert.ok(String(dreamerTextData.message.reply_to_sender || '').includes('مامۆستا'));
-    assert.ok(!String(dreamerTextData.message.reply_to_sender || '').includes(azadUser.full_name || 'ئازادی موعەبیر'));
+    assert.equal(dreamerTextRes.status, 403);
+    const dreamerTextErr = await dreamerTextRes.json();
+    assert.equal(dreamerTextErr.voiceOnly, true);
 
-    const dreamerTextMsgId = Number(dreamerTextData.message.id);
-
-    // 3. Admin voice reply to dreamer text message
+    // 3. Admin voice reply to dreamer voice message
     const adminVoiceForm = new FormData();
     adminVoiceForm.append('voice', new Blob([Buffer.from('dummy-webm-audio-data')], { type: 'audio/webm' }), `admin-reply-${suf}.webm`);
     adminVoiceForm.append('duration', '0:07');
     adminVoiceForm.append('sessionId', String(sid));
-    adminVoiceForm.append('reply_to_id', String(dreamerTextMsgId));
+    adminVoiceForm.append('reply_to_id', String(dreamerVoice.id));
     const adminVoiceRes = await fetch(`${BASE_URL}/api/dream/upload-voice`, {
       method: 'POST',
       headers: { 'Authorization': `Bearer ${azadToken}` },
@@ -1717,9 +1716,8 @@ test('Dream chat supports text & voice replies with teacher alias masking, edit 
       uploadedFiles.push(path.join(__dirname, '..', 'public', adminVoiceData.message.attachment_url.replace(/^\/+/, '')));
     }
     assert.equal(adminVoiceData.message.type, 'voice');
-    assert.equal(Number(adminVoiceData.message.reply_to_id), dreamerTextMsgId);
-    assert.equal(adminVoiceData.message.reply_to_type, 'text');
-    assert.equal(adminVoiceData.message.reply_to_content, 'زۆر سوپاس بۆ ڕوونکردنەوەکەت');
+    assert.equal(Number(adminVoiceData.message.reply_to_id), Number(dreamerVoice.id));
+    assert.equal(adminVoiceData.message.reply_to_type, 'voice');
 
     // 4. Dreamer voice reply to admin text message (sender alias masked!)
     const dreamerVoiceForm = new FormData();
@@ -1736,26 +1734,13 @@ test('Dream chat supports text & voice replies with teacher alias masking, edit 
     if (dreamerVoiceData.message && dreamerVoiceData.message.attachment_url) {
       uploadedFiles.push(path.join(__dirname, '..', 'public', dreamerVoiceData.message.attachment_url.replace(/^\/+/, '')));
     }
+    const dreamerVoiceReplyId = Number(dreamerVoiceData.message.id);
     assert.equal(dreamerVoiceData.message.type, 'voice');
     assert.equal(Number(dreamerVoiceData.message.reply_to_id), adminMsgId);
     assert.ok(String(dreamerVoiceData.message.reply_to_sender || '').includes('مامۆستا'));
     assert.ok(!String(dreamerVoiceData.message.reply_to_sender || '').includes(azadUser.full_name || 'ئازادی موعەبیر'));
 
-    // 5. Security guards: cross-session IDOR and secret recording replies must be rejected
-    const crossSessionRes = await fetch(`${BASE_URL}/api/dream/message`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-dream-token': dreamToken },
-      body: JSON.stringify({ content: 'تێست', reply_to_id: otherMsg.id })
-    });
-    assert.equal(crossSessionRes.status, 400);
-
-    const secretReplyRes = await fetch(`${BASE_URL}/api/dream/message`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-dream-token': dreamToken },
-      body: JSON.stringify({ content: 'تێست', reply_to_id: secretCall.id })
-    });
-    assert.equal(secretReplyRes.status, 400);
-
+    // 5. Security guards: cross-session IDOR and secret recording replies must be rejected on upload-voice
     const badVoiceReplyForm = new FormData();
     badVoiceReplyForm.append('voice', new Blob([Buffer.from('dummy-bad-voice')], { type: 'audio/webm' }), `bad-reply-${suf}.webm`);
     badVoiceReplyForm.append('duration', '0:02');
@@ -1766,6 +1751,17 @@ test('Dream chat supports text & voice replies with teacher alias masking, edit 
       body: badVoiceReplyForm
     });
     assert.equal(badVoiceRes.status, 400);
+
+    const secretVoiceReplyForm = new FormData();
+    secretVoiceReplyForm.append('voice', new Blob([Buffer.from('dummy-secret-voice')], { type: 'audio/webm' }), `secret-reply-${suf}.webm`);
+    secretVoiceReplyForm.append('duration', '0:02');
+    secretVoiceReplyForm.append('reply_to_id', String(secretCall.id));
+    const secretVoiceRes = await fetch(`${BASE_URL}/api/dream/upload-voice`, {
+      method: 'POST',
+      headers: { 'x-dream-token': dreamToken },
+      body: secretVoiceReplyForm
+    });
+    assert.equal(secretVoiceRes.status, 400);
 
     // 6. Edit sync + persisted admin/dreamer views
     const editRes = await fetch(`${BASE_URL}/api/dream/admin/message/${adminMsgId}`, {
@@ -1778,7 +1774,7 @@ test('Dream chat supports text & voice replies with teacher alias masking, edit 
     const dreamerSessionData = await (await fetch(`${BASE_URL}/api/dream/session`, {
       headers: { 'x-dream-token': dreamToken }
     })).json();
-    const quotedInDreamer = (dreamerSessionData.messages || []).find(m => Number(m.id) === dreamerTextMsgId);
+    const quotedInDreamer = (dreamerSessionData.messages || []).find(m => Number(m.id) === dreamerVoiceReplyId);
     assert.ok(quotedInDreamer);
     assert.equal(quotedInDreamer.reply_to_content, 'لێکدانەوەی نوێکراوی خەونەکەت ✨');
     assert.ok(String(quotedInDreamer.reply_to_sender || '').includes('مامۆستا'));
@@ -1788,7 +1784,7 @@ test('Dream chat supports text & voice replies with teacher alias masking, edit 
     const adminSessionData = await (await fetch(`${BASE_URL}/api/dream/admin/session/${sid}/messages`, {
       headers: { 'Authorization': `Bearer ${azadToken}` }
     })).json();
-    const quotedInAdmin = (adminSessionData.messages || []).find(m => Number(m.id) === dreamerTextMsgId);
+    const quotedInAdmin = (adminSessionData.messages || []).find(m => Number(m.id) === dreamerVoiceReplyId);
     assert.ok(quotedInAdmin);
     assert.equal(quotedInAdmin.reply_to_content, 'لێکدانەوەی نوێکراوی خەونەکەت ✨');
 
